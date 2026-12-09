@@ -9,11 +9,39 @@ Configurable via NEXUSRAG_EMBEDDING_MODEL in settings.
 from __future__ import annotations
 
 import logging
+import threading
 from typing import Sequence, Optional
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+_model_cache: dict[str, object] = {}
+_model_lock = threading.Lock()
+
+
+def load_sentence_transformer(model_name: str):
+    """Load a sentence-transformers model once per process.
+
+    The vector-store embedder and the KG (LightRAG) embedder usually use the
+    same model (bge-m3, ~2.2 GB); sharing one instance halves memory and
+    avoids a slow second load inside LightRAG's embedding timeout.
+    """
+    model = _model_cache.get(model_name)
+    if model is None:
+        with _model_lock:
+            model = _model_cache.get(model_name)
+            if model is None:
+                from sentence_transformers import SentenceTransformer
+                logger.info(f"Loading sentence-transformers model: {model_name}")
+                model = SentenceTransformer(model_name)
+                _model_cache[model_name] = model
+                logger.info(
+                    f"Model loaded: {model_name} "
+                    f"(dim={model.get_sentence_embedding_dimension()})"
+                )
+    return model
 
 
 class EmbeddingService:
@@ -39,13 +67,7 @@ class EmbeddingService:
     def model(self):
         """Lazy load the model."""
         if self._model is None:
-            from sentence_transformers import SentenceTransformer
-            logger.info(f"Loading embedding model: {self.model_name}")
-            self._model = SentenceTransformer(self.model_name)
-            logger.info(
-                f"Embedding model loaded: {self.model_name} "
-                f"(dim={self._model.get_sentence_embedding_dimension()})"
-            )
+            self._model = load_sentence_transformer(self.model_name)
         return self._model
 
     @property

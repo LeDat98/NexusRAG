@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     KG_EMBEDDING_PROVIDER: str = Field(default="gemini")
     KG_EMBEDDING_MODEL: str = Field(default="gemini-embedding-001")
     KG_EMBEDDING_DIMENSION: int = Field(default=3072)
+    # Seconds LightRAG waits per embedding call (local CPU models need more than 60s)
+    NEXUSRAG_KG_EMBEDDING_TIMEOUT: int = Field(default=300)
 
     # ChromaDB
     CHROMA_HOST: str = Field(default="localhost")

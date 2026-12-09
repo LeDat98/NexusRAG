@@ -205,6 +205,10 @@ KG_EMBEDDING_DIMENSION=1024
 
 Live smoke test (stubbed retrieval, no database needed): `cd backend && ANTHROPIC_API_KEY=... python scripts/test_anthropic_provider.py claude-haiku-5-5`
 
+Full end-to-end check against a running stack (upload → queue → Docling → Chroma + KG → agent chat; asserts table, chart, KG, no-search and not-in-docs answers): `cd backend && python scripts/e2e_pipeline.py`. Verified with `claude-haiku-5-5` (about $0.004 for ingestion plus 5 questions) and `claude-sonnet-5-5`.
+
+> **Network note:** first start downloads models from `huggingface.co` (redirects to `us.aws.cdn.hf.co`), and LightRAG fetches its tiktoken tokenizer from `openaipublic.blob.core.windows.net`. Allow those hosts or pre-populate `~/.cache/huggingface` and `TIKTOKEN_CACHE_DIR` in restricted networks.
+
 #### Ollama (Local / Self-hosted)
 
 | Model | Parameters | Tool Calling | Recommendation |

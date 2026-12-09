@@ -127,7 +127,15 @@ class KnowledgeGraphService:
         async def embedding_func(texts: list[str]) -> np.ndarray:
             return await _kg_embed(texts)
 
+        # Local CPU embedding of many entity descriptions can exceed
+        # LightRAG's 60s default; only pass the knob if this version has it.
+        import dataclasses
+        extra_kwargs = {}
+        if "default_embedding_timeout" in {f.name for f in dataclasses.fields(LightRAG)}:
+            extra_kwargs["default_embedding_timeout"] = settings.NEXUSRAG_KG_EMBEDDING_TIMEOUT
+
         self._rag = LightRAG(
+            **extra_kwargs,
             working_dir=self.working_dir,
             llm_model_func=_kg_llm_complete,
             embedding_func=embedding_func,

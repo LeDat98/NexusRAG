@@ -47,16 +47,11 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
     @property
     def model(self):
         if self._model is None:
-            from sentence_transformers import SentenceTransformer
+            # Shared with the vector-store embedder when the model is the same.
+            from app.services.embedder import load_sentence_transformer
 
-            logger.info("Loading sentence-transformers KG embedding model: %s", self._model_name)
-            self._model = SentenceTransformer(self._model_name)
+            self._model = load_sentence_transformer(self._model_name)
             self._dimension = self._model.get_sentence_embedding_dimension()
-            logger.info(
-                "KG embedding model loaded: %s (dim=%d)",
-                self._model_name,
-                self._dimension,
-            )
         return self._model
 
     def embed_sync(self, texts: list[str]) -> np.ndarray:
