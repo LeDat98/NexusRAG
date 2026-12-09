@@ -23,6 +23,7 @@ import logging
 import random
 import re
 import string
+import time
 import uuid
 from typing import AsyncGenerator, Optional
 
@@ -39,7 +40,14 @@ from app.schemas.rag import (
     ChatSourceChunk,
     ChatImageRef,
 )
-from app.services.llm.types import LLMMessage, LLMImagePart, ToolSpec
+from app.services import agent_tools
+from app.services.agent_tools import (
+    CALCULATE_TOOL,
+    LIST_DOCUMENTS_TOOL,
+    READ_DOCUMENT_TOOL,
+    CalculationError,
+)
+from app.services.llm.types import LLMImagePart, LLMMessage, ToolCallResult, ToolSpec
 
 logger = logging.getLogger(__name__)
 
@@ -221,6 +229,49 @@ fresh sources from a new search.
    - **Code snippets**: Include code blocks with language tags.
    Do NOT omit these — they are essential parts of the answer.
 """
+
+
+# Full tool set (Claude, Gemini): search, browse, read sections, calculate.
+AGENT_TOOL_SYSTEM = """
+
+## Tools
+
+You answer from the documents in this knowledge base, using these tools:
+- search_documents: find relevant passages. Search before answering any question \
+about document content, even if earlier turns covered it. When results miss part \
+of the question, search again with other wording, the other language, or a \
+narrower focus. For comparisons or multi-part questions, search each part; you \
+can call several tools at once.
+- read_document: read a whole section of a document (or its outline). Use it \
+when a passage is cut off or the answer depends on the surrounding section, such \
+as a full table, a list of rules, or conditions and exceptions.
+- list_documents: see which documents exist, with their ids.
+- calculate: evaluate arithmetic exactly. Use it for every number you derive \
+(differences, ratios, percentages, growth rates, per-unit values) instead of \
+computing in your head.
+
+Answer only from tool results and cite each claim with its source id, like \
+"Doanh thu đạt 4.850 tỷ VNĐ[a3x9]"; for a computed number, cite the sources of \
+its inputs. Never reuse citation ids from earlier answers. If the question rests \
+on something the documents contradict, say so. If the documents do not contain \
+the answer after searching, say that plainly instead of guessing. Include \
+relevant images [IMG-xxxx], tables, formulas and code from the sources. Greetings, \
+thanks and other small talk need no tools.
+"""
+
+# Providers that get the full tool set when NEXUSRAG_AGENT_TOOLS=auto.
+_MULTI_TOOL_PROVIDERS = {"anthropic", "gemini"}
+AGENT_TOOLS = [SEARCH_DOCUMENTS_TOOL, READ_DOCUMENT_TOOL, LIST_DOCUMENTS_TOOL, CALCULATE_TOOL]
+
+
+def agent_tool_mode(provider) -> str:
+    """``"all"`` (full tool set, multi-step) or ``"search"`` (one search tool)."""
+    from app.core.config import settings
+
+    mode = (settings.NEXUSRAG_AGENT_TOOLS or "auto").strip().lower()
+    if mode == "auto":
+        return "all" if provider.name in _MULTI_TOOL_PROVIDERS else "search"
+    return "all" if mode == "all" else "search"
 
 
 # ---------------------------------------------------------------------------
@@ -499,6 +550,31 @@ def _build_sources_message(
     return text, images
 
 
+def _tool_sources_text(context: str, img_parts: list[dict]) -> tuple[str, list[LLMImagePart]]:
+    """A search result for the multi-step agent: the sources and how to read
+    them, without telling the model to answer yet (it may need more tools)."""
+    text = "\n".join([
+        "=== DOCUMENT SOURCES ===",
+        context,
+        "=== END SOURCES ===\n",
+        _SOURCES_GUIDANCE + _RICH_CONTENT_GUIDANCE,
+    ])
+    images: list[LLMImagePart] = []
+    for img_data in img_parts or []:
+        text += f"\n[IMG-{img_data['img_ref_id']}] (page {img_data['page_no']}):"
+        images.append(LLMImagePart(
+            data=img_data["inline_data"]["data"],
+            mime_type=img_data["inline_data"]["mime_type"],
+        ))
+    return text, images
+
+
+_LAST_STEP_NOTE = (
+    "\n\n[Note: this was the last tool step. Answer now from the information "
+    "gathered so far, without calling more tools.]"
+)
+
+
 def _parse_search_args(args: dict, default_query: str) -> tuple[str, int]:
     query = args.get("query") or default_query
     try:
@@ -593,6 +669,84 @@ async def agent_chat_stream(
     # Tool / prompt setup
     tools: list | None = None
     effective_system_prompt = system_prompt
+    tool_mode = agent_tool_mode(provider) if not force_search else "search"
+    tool_trace: list[dict] = []
+    gathered: list[str] = []  # tool outputs, for the no-answer fallback
+
+    async def _run_tool(fc: dict) -> tuple[ToolCallResult, list[dict]]:
+        """Execute one tool call of the full tool set; never raises."""
+        name = fc.get("name") or ""
+        args = fc.get("args") or {}
+        events: list[dict] = []
+        images: list[LLMImagePart] = []
+        is_error = False
+        started = time.monotonic()
+        try:
+            if name == SEARCH_DOCUMENTS_TOOL.name:
+                query, top_k = _parse_search_args(args, message)
+                alternatives = _parse_alternative_queries(args)
+                events.append({"event": "status", "data": {
+                    "step": "retrieving",
+                    "detail": f"Searching: {query[:80]}..."
+                    + (f" (+{len(alternatives)} variant{'s' if len(alternatives) > 1 else ''})"
+                       if alternatives else ""),
+                }})
+                context, sources, img_parts, evs = await _search(query, top_k, alternatives)
+                events.extend(evs)
+                if sources:
+                    text, images = _tool_sources_text(context, img_parts)
+                    gathered.append(context)
+                else:
+                    text = ("No matching passages. Try other wording, the other language, "
+                            "or list_documents / read_document.")
+            elif name == LIST_DOCUMENTS_TOOL.name:
+                events.append({"event": "status", "data": {
+                    "step": "retrieving", "detail": "Listing documents...",
+                }})
+                text = await agent_tools.list_documents(db, workspace_id, search_opts.get("document_ids"))
+            elif name == READ_DOCUMENT_TOOL.name:
+                try:
+                    doc_id = int(args.get("document_id"))
+                except (TypeError, ValueError):
+                    raise CalculationError("read_document needs an integer document_id") from None
+                section = str(args.get("section") or "").strip() or None
+                events.append({"event": "status", "data": {
+                    "step": "retrieving",
+                    "detail": f"Reading: {section[:60]}..." if section else f"Reading outline of document {doc_id}...",
+                }})
+                cid = _generate_citation_id(existing_ids)
+                existing_ids.add(cid)
+                read = await agent_tools.read_document(
+                    db, workspace_id, doc_id, section, cid, search_opts.get("document_ids"),
+                )
+                text = read.text
+                if read.source is not None:
+                    all_sources.append(read.source)
+                    gathered.append(text)
+                    events.append({"event": "sources", "data": {"sources": [read.source.model_dump()]}})
+            elif name == CALCULATE_TOOL.name:
+                expression = str(args.get("expression") or "")
+                events.append({"event": "status", "data": {
+                    "step": "analyzing", "detail": f"Calculating: {expression[:80]}",
+                }})
+                text = agent_tools.calculate(expression)
+                gathered.append(text)
+            else:
+                is_error = True
+                text = (f"Unknown tool '{name}'. Available tools: "
+                        + ", ".join(t.name for t in AGENT_TOOLS) + ".")
+        except CalculationError as e:
+            is_error, text = True, f"Error: {e}"
+        except Exception as e:  # a failing tool must not end the chat
+            logger.warning("Agent tool %s failed: %s", name, e, exc_info=True)
+            is_error, text = True, f"Error: the {name} tool failed ({type(e).__name__})."
+        tool_trace.append({
+            "name": name,
+            "args": args,
+            "ok": not is_error,
+            "ms": int((time.monotonic() - started) * 1000),
+        })
+        return ToolCallResult(call=fc, text=text, images=images, is_error=is_error), events
 
     if force_search:
         # ── Force-search mode: pre-search before LLM call ──────────────────
@@ -609,6 +763,9 @@ async def agent_chat_stream(
             )
             messages.append(LLMMessage(role="user", content=text, images=images))
         # tools remain None — model answers directly with provided context
+    elif provider.supports_native_tools() and tool_mode == "all":
+        tools = list(AGENT_TOOLS)
+        effective_system_prompt = system_prompt + AGENT_TOOL_SYSTEM
     elif provider.supports_native_tools():
         tools = [SEARCH_DOCUMENTS_TOOL]
         effective_system_prompt = system_prompt + TOOL_SYSTEM_PROMPTS.get(
@@ -629,7 +786,11 @@ async def agent_chat_stream(
     accumulated_text = ""
     thinking_text = ""
 
-    for iteration in range(MAX_AGENT_ITERATIONS):
+    max_steps = MAX_AGENT_ITERATIONS
+    if tool_mode == "all" and tools:
+        max_steps = max(2, settings.NEXUSRAG_AGENT_MAX_STEPS)
+
+    for iteration in range(max_steps):
         function_calls: list[dict] = []
         assistant_turn = None
         tokens_yielded = False
@@ -667,6 +828,27 @@ async def agent_chat_stream(
             accumulated_text = ""
             yield {"event": "token_rollback", "data": {}}
 
+        if tool_mode == "all" and tools:
+            if iteration == max_steps - 1:
+                # Out of steps with calls still pending: answer from what
+                # was gathered (fallback below).
+                logger.info("Agent step limit reached with pending tool calls")
+                break
+            results: list[ToolCallResult] = []
+            for fc in function_calls:
+                # Sequential: tools share the request's DB session.
+                result, events = await _run_tool(fc)
+                results.append(result)
+                for ev in events:
+                    yield ev
+            if iteration == max_steps - 2 and results:
+                results[-1].text += _LAST_STEP_NOTE
+            messages.extend(provider.build_tool_results(assistant_turn, results))
+            yield {"event": "status", "data": {
+                "step": "generating", "detail": "Generating answer..."
+            }}
+            continue
+
         fc = function_calls[0]
         if fc.get("name") != SEARCH_DOCUMENTS_TOOL.name:
             logger.warning(f"Unknown tool call: {fc.get('name')}")
@@ -701,19 +883,23 @@ async def agent_chat_stream(
     # Small models (e.g. qwen3.5:4b) may output thinking about needing to
     # search but never produce a tool call or any text. Auto-search and
     # retry once to avoid "Unable to generate a response."
-    if not accumulated_text and not all_sources:
-        logger.warning(
-            "LLM produced no text and no tool call — fallback to auto-search"
-        )
-        yield {"event": "status", "data": {
-            "step": "retrieving",
-            "detail": f"Searching: {message[:80]}..."
-        }}
-        context, sources, img_parts, events = await _search(message, 8)
-        for ev in events:
-            yield ev
+    if not accumulated_text and (not all_sources or gathered):
+        context = "\n\n---\n\n".join(gathered)
+        if not context:
+            logger.warning(
+                "LLM produced no text and no tool call — fallback to auto-search"
+            )
+            yield {"event": "status", "data": {
+                "step": "retrieving",
+                "detail": f"Searching: {message[:80]}..."
+            }}
+            context, sources, img_parts, events = await _search(message, 8)
+            for ev in events:
+                yield ev
+            if not sources:
+                context = ""
 
-        if sources:
+        if context:
             fallback_content, _ = _build_sources_message(context, message, [])
             # Build CLEAN messages for retry — only keep recent history
             # and the user question with sources.  Drop the tool-calling
@@ -778,6 +964,7 @@ async def agent_chat_stream(
         "thinking": thinking_text or None,
         "related_entities": related_entities[:30],
         "usage": usage_to_dict(usage_total),
+        "tool_trace": tool_trace,
     }}
 
 

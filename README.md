@@ -269,6 +269,7 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 - **Agent steps** — Visual timeline: Analyzing → Retrieving → Generating → Done (with live timers)
 - **Extended thinking** — Gemini/Ollama reasoning displayed in a collapsible panel
 - **Function calling** — 3-tier: Native (Gemini), Native (Ollama — Gemma 4, Qwen 3.5), or prompt-based fallback (older models). Auto-detected via probe
+- **Multi-tool agent** (Claude, Gemini) — `search_documents`, `read_document` (outline or a whole section, citable), `list_documents` and `calculate` (exact arithmetic for derived numbers). Parallel tool calls run in one step; up to `NEXUSRAG_AGENT_MAX_STEPS` model requests per turn, then the answer is written from what was gathered. The `complete` event carries a `tool_trace`. Ollama keeps the single search tool (`NEXUSRAG_AGENT_TOOLS=auto`)
 - **Force-search mode** — Pre-retrieval before LLM generation for guaranteed grounded answers
 - **Heartbeat** — 15s SSE keepalive prevents TCP timeout on slow responses
 - **Fallback** — If Ollama produces empty output, auto-triggers search + retry
@@ -600,6 +601,8 @@ cp .env.example .env
 | `NEXUSRAG_QUERY_REWRITE` | `auto` | Forced search: rewrite follow-ups into standalone queries (`auto`), always expand (`always`) or `off` |
 | `NEXUSRAG_CONTEXTUAL_CHUNKS` | `false` | Contextual retrieval: LLM writes a situating context per chunk at ingestion (document prompt-cached) |
 | `NEXUSRAG_CONTEXTUAL_MODEL` | — | Model for chunk contexts, e.g. `claude-haiku-5-5` (default: chat model) |
+| `NEXUSRAG_AGENT_TOOLS` | `auto` | Chat tools: `all` (search, read_document, list_documents, calculate), `search` (one search tool), `auto` (all for Claude/Gemini, search for Ollama) |
+| `NEXUSRAG_AGENT_MAX_STEPS` | `6` | Model requests per chat turn with the full tool set |
 | `NEXUSRAG_INGESTION_WORKER_ENABLED` | `true` | Run the ingestion worker inside the API process (set `false` and run `python -m app.worker` to scale it out) |
 | `NEXUSRAG_INGESTION_CONCURRENCY` | `1` | Documents processed in parallel per worker |
 | `NEXUSRAG_INGESTION_MAX_ATTEMPTS` | `3` | Attempts per job before it is marked failed (backoff 30s, 60s, ...) |

@@ -200,7 +200,7 @@ export interface ChatSourceChunk {
   page_no: number;
   heading_path: string[];
   score: number;
-  source_type?: "vector" | "kg";
+  source_type?: "vector" | "kg" | "section";
 }
 
 export interface ChatResponseData {

@@ -69,6 +69,19 @@ class ToolSpec:
 
 
 @dataclass
+class ToolCallResult:
+    """The outcome of executing one tool call of an assistant turn.
+
+    ``call`` is the ``function_call`` dict from the stream (``name``, ``args``
+    and, for native tool calling, ``id``). ``images`` belong to the result.
+    """
+    call: dict
+    text: str
+    images: list[LLMImagePart] = field(default_factory=list)
+    is_error: bool = False
+
+
+@dataclass
 class LLMUsage:
     """Token usage and latency of one LLM request."""
     model: str = ""

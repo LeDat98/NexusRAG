@@ -120,7 +120,12 @@ def test_claude_request_params():
     assert p["thinking"] == {"type": "adaptive", "display": "summarized"}
     assert p["output_config"] == {"effort": "xhigh"}
     assert p["fallbacks"] == "default" and p["betas"]
-    assert p["tool_choice"] == {"type": "auto", "disable_parallel_tool_use": True}
+    assert p["tool_choice"] == {"type": "auto", "disable_parallel_tool_use": True}  # single tool
+    multi = claude("claude-sonnet-5-5")._request_params(
+        [LLMMessage(role="user", content="hi")], max_tokens=100, system_prompt=None,
+        think=False, tools=[TOOL, TOOL],
+    )
+    assert multi["tool_choice"] == {"type": "auto"}  # several tools: parallel calls allowed
     assert p["tools"][0]["input_schema"]["additionalProperties"] is False
     assert p["system"] == [{"type": "text", "text": "S", "cache_control": {"type": "ephemeral"}}]
 

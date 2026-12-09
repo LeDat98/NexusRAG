@@ -24,6 +24,7 @@ from app.services.llm.types import (
     LLMResult,
     LLMUsage,
     StreamChunk,
+    ToolCallResult,
     ToolSpec,
 )
 from app.services.llm.usage import record_usage
@@ -339,6 +340,31 @@ class GeminiLLMProvider(LLMProvider):
                 content="Referenced document images:",
                 images=list(images),
             ))
+        return msgs
+
+    def build_tool_results(
+        self,
+        assistant_turn: object | None,
+        results: list[ToolCallResult],
+    ) -> list[LLMMessage]:
+        """Replay the model Content, answer every call with its own
+        FunctionResponse part, then send all images in one user message."""
+        if assistant_turn is None or len(results) == 1:
+            return super().build_tool_results(assistant_turn, results)
+        parts = [
+            types.Part.from_function_response(
+                name=r.call.get("name", "tool"),
+                response={"error": r.text} if r.is_error else {"result": r.text},
+            )
+            for r in results
+        ]
+        msgs = [
+            LLMMessage(role="assistant", _raw_provider_content=assistant_turn),
+            LLMMessage(role="user", _raw_provider_content=types.Content(role="user", parts=parts)),
+        ]
+        images = [img for r in results for img in r.images]
+        if images:
+            msgs.append(LLMMessage(role="user", content="Referenced document images:", images=images))
         return msgs
 
     def supports_vision(self) -> bool:

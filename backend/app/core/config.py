@@ -105,6 +105,11 @@ class Settings(BaseSettings):
     NEXUSRAG_CONTEXTUAL_MAX_DOC_CHARS: int = 120_000
     NEXUSRAG_CONTEXTUAL_CONCURRENCY: int = 4
 
+    # Chat agent tools (L3). auto: full tool set (search, list_documents,
+    # read_document, calculate) for Claude and Gemini, search only for Ollama.
+    NEXUSRAG_AGENT_TOOLS: str = "auto"        # auto | all | search
+    NEXUSRAG_AGENT_MAX_STEPS: int = 6         # model requests per chat turn (full tool set)
+
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
     NEXUSRAG_INGESTION_CONCURRENCY: int = 1          # jobs processed in parallel per worker

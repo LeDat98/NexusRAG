@@ -20,6 +20,7 @@ from app.services.llm.types import (
     LLMResult,
     LLMUsage,
     StreamChunk,
+    ToolCallResult,
     ToolSpec,
 )
 from app.services.llm.usage import record_usage
@@ -409,6 +410,26 @@ class OllamaLLMProvider(LLMProvider):
                 content="Referenced document images:",
                 images=list(images),
             ))
+        return msgs
+
+    def build_tool_results(
+        self,
+        assistant_turn: object | None,
+        results: list[ToolCallResult],
+    ) -> list[LLMMessage]:
+        """Replay the assistant tool_calls message, then one ``tool`` message
+        per call (in call order), then any images as a user message."""
+        if assistant_turn is None or len(results) == 1:
+            return super().build_tool_results(assistant_turn, results)
+        msgs = [LLMMessage(role="assistant", _raw_provider_content=assistant_turn)]
+        for r in results:
+            msgs.append(LLMMessage(
+                role="tool",
+                _raw_provider_content={"role": "tool", "content": r.text},
+            ))
+        images = [img for r in results for img in r.images]
+        if images:
+            msgs.append(LLMMessage(role="user", content="Referenced document images:", images=images))
         return msgs
 
     def supports_vision(self) -> bool:
