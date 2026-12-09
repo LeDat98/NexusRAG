@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = Field(default="postgresql+asyncpg://postgres:postgres@localhost:5433/nexusrag")
 
-    # LLM Provider: "gemini" | "ollama"
+    # LLM Provider: "gemini" | "ollama" | "anthropic"
     LLM_PROVIDER: str = Field(default="gemini")
 
     # Google AI
@@ -30,6 +30,18 @@ class Settings(BaseSettings):
     OLLAMA_HOST: str = Field(default="http://localhost:11434")
     OLLAMA_MODEL: str = Field(default="gemma3:12b")
     OLLAMA_ENABLE_THINKING: bool = Field(default=False)
+
+    # Anthropic (Claude) — used when LLM_PROVIDER=anthropic
+    ANTHROPIC_API_KEY: str = Field(default="")
+    # e.g. claude-haiku-5-5 (fast, cheap) | claude-sonnet-5-5 | claude-opus-5-5
+    ANTHROPIC_MODEL: str = Field(default="claude-sonnet-5-5")
+    # Effort when thinking is enabled: "low" | "medium" | "high" | "xhigh" | "max"
+    # (thinking off → "low"). Claude thinking is always adaptive.
+    ANTHROPIC_EFFORT: str = Field(default="high")
+    # Server-side refusal fallback (Sonnet 5.5 / Opus 5.5; Haiku has none)
+    ANTHROPIC_ENABLE_FALLBACK: bool = Field(default=True)
+    # Optional custom endpoint (proxy / gateway)
+    ANTHROPIC_BASE_URL: str = Field(default="")
 
     # LLM (fast model for chat + KG extraction — used when provider=gemini)
     LLM_MODEL_FAST: str = Field(default="gemini-2.5-flash")
@@ -92,6 +104,16 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: list[str] = ["http://localhost:5174", "http://localhost:3000"]
+
+    @property
+    def active_llm_model(self) -> str:
+        """Model name of the active LLM provider (for logs / UI)."""
+        provider = self.LLM_PROVIDER.lower()
+        if provider == "ollama":
+            return self.OLLAMA_MODEL
+        if provider == "anthropic":
+            return self.ANTHROPIC_MODEL
+        return self.LLM_MODEL_FAST
 
     model_config = {
         "env_file": str(ENV_FILE),

@@ -70,7 +70,9 @@ export const TopBar = memo(function TopBar({ actions, className }: TopBarProps) 
                 "flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium",
                 config.llm_provider === "ollama"
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                  : config.llm_provider === "anthropic"
+                    ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                    : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
               )}
               title={`LLM: ${config.llm_provider} / ${config.llm_model}`}
             >

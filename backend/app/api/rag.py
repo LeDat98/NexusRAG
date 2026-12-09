@@ -1213,7 +1213,7 @@ async def get_llm_capabilities():
 
     return LLMCapabilitiesResponse(
         provider=settings.LLM_PROVIDER,
-        model=settings.OLLAMA_MODEL if provider_name == "ollama" else settings.LLM_MODEL_FAST,
+        model=settings.active_llm_model,
         supports_thinking=provider.supports_thinking(),
         supports_vision=provider.supports_vision(),
         thinking_default=thinking_default,
@@ -1380,5 +1380,5 @@ async def debug_chat(
         thinking=thinking_text,
         image_count=0,
         provider=_s.LLM_PROVIDER,
-        model=_s.OLLAMA_MODEL if _s.LLM_PROVIDER == "ollama" else _s.LLM_MODEL_FAST,
+        model=_s.active_llm_model,
     )

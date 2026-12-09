@@ -13,7 +13,7 @@
 
 **Upload documents. Ask questions. Get cited answers.**
 
-NexusRAG combines vector search, knowledge graph, and cross-encoder reranking into one seamless RAG pipeline — powered by Gemini, local Ollama, or fully offline sentence-transformers.
+NexusRAG combines vector search, knowledge graph, and cross-encoder reranking into one seamless RAG pipeline — powered by Gemini, Anthropic Claude, local Ollama, or fully offline sentence-transformers.
 
 [Features](#features) · [Quick Start](#quick-start) · [Model Recommendations](#multi-provider-llm) · [Tech Stack](#tech-stack)
 
@@ -98,7 +98,7 @@ NEXUSRAG_DOCUMENT_PARSER=marker   # or "docling" (default)
 | **Vector Search** | ChromaDB | Cosine similarity, over-fetch top-20 candidates |
 | **Knowledge Graph** | LightRAG | Entity/relationship extraction, keyword-to-entity matching |
 | **Reranking** | BAAI/bge-reranker-v2-m3 | Cross-encoder joint scoring — encodes (query, chunk) pairs together |
-| **Generation** | Gemini / Ollama | Agentic streaming chat with function calling |
+| **Generation** | Gemini / Claude / Ollama | Agentic streaming chat with function calling |
 
 **Why two embedding models?** Vector search needs speed (local bge-m3, 1024-dim). Knowledge graph extraction needs semantic richness for entity recognition — choose Gemini Embedding (3072-dim, cloud), Ollama, or sentence-transformers (fully local, no API needed). Each model is optimized for its role.
 
@@ -184,6 +184,27 @@ Switch between cloud and local models with a single environment variable:
 
 Extended thinking is automatically configured — Gemini 2.5 uses `thinking_budget_tokens`, Gemini 3.x uses `thinking_level`.
 
+#### Anthropic Claude (Cloud)
+
+| Model | Best For | Tested |
+|---|---|---|
+| `claude-haiku-5-5` | Fastest and cheapest ($0.10 / $0.50 per 1M tokens) — high-volume KG extraction & captioning | ✅ 9/9 smoke tests |
+| `claude-sonnet-5-5` | Balanced quality / speed ($2 / $10) — **Recommended default** for chat | ✅ 9/9 smoke tests |
+| `claude-opus-5-5` | Highest quality ($4 / $20) | — |
+
+Native tool use (`search_documents`), vision captioning, and streamed thinking. Thinking is always *adaptive*: the UI "Thinking" toggle maps to `ANTHROPIC_EFFORT` (default `high`) with a summarized thinking display; with thinking off, requests run at `low` effort. Claude has no embedding model — keep `KG_EMBEDDING_PROVIDER` on Gemini, Ollama or sentence-transformers.
+
+```bash
+LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=your-key
+ANTHROPIC_MODEL=claude-sonnet-5-5   # or claude-haiku-5-5
+KG_EMBEDDING_PROVIDER=sentence_transformers   # fully local
+KG_EMBEDDING_MODEL=BAAI/bge-m3
+KG_EMBEDDING_DIMENSION=1024
+```
+
+Live smoke test (stubbed retrieval, no database needed): `cd backend && ANTHROPIC_API_KEY=... python scripts/test_anthropic_provider.py claude-haiku-5-5`
+
 #### Ollama (Local / Self-hosted)
 
 | Model | Parameters | Tool Calling | Recommendation |
@@ -204,6 +225,11 @@ Extended thinking is automatically configured — Gemini 2.5 uses `thinking_budg
 # Cloud (Gemini)
 LLM_PROVIDER=gemini
 GOOGLE_AI_API_KEY=your-key
+
+# Cloud (Anthropic Claude) — uncomment to switch
+# LLM_PROVIDER=anthropic
+# ANTHROPIC_API_KEY=your-key
+# ANTHROPIC_MODEL=claude-sonnet-5-5
 
 # Local (Ollama) — uncomment to switch
 # LLM_PROVIDER=ollama
@@ -396,6 +422,7 @@ Goal: compare cost-efficiency (local 4B/9B) vs cloud quality across faithfulness
 | **Docling / Marker** | Document parsing — PDF, DOCX, PPTX, HTML with structural extraction (switchable via config) |
 | **sentence-transformers** | BAAI/bge-m3 embeddings + BAAI/bge-reranker-v2-m3 reranking |
 | **google-genai** | Gemini API — chat, vision, function calling, extended thinking |
+| **anthropic** | Claude API — chat, vision, native tool use, adaptive thinking |
 | **ollama** | Local LLM — tool calling via prompt tags, multimodal support |
 
 </details>
@@ -494,17 +521,22 @@ cp .env.example .env
 | Variable | Description |
 |---|---|
 | `GOOGLE_AI_API_KEY` | Google AI API key (required for Gemini provider) |
+| `ANTHROPIC_API_KEY` | Anthropic API key (required for the `anthropic` provider) |
 
 ### LLM
 
 | Variable | Default | Description |
 |---|---|---|
-| `LLM_PROVIDER` | `gemini` | `gemini` or `ollama` |
+| `LLM_PROVIDER` | `gemini` | `gemini`, `anthropic` or `ollama` |
 | `LLM_MODEL_FAST` | `gemini-2.5-flash` | Model for chat and KG extraction |
 | `LLM_THINKING_LEVEL` | `medium` | Gemini 3.x thinking: `minimal` / `low` / `medium` / `high` |
 | `LLM_MAX_OUTPUT_TOKENS` | `8192` | Max output tokens (includes thinking) |
 | `OLLAMA_HOST` | `http://localhost:11434` | Ollama server URL |
 | `OLLAMA_MODEL` | `gemma3:12b` | Ollama model name |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Claude model (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`) |
+| `ANTHROPIC_EFFORT` | `high` | Effort when thinking is on: `low` / `medium` / `high` / `xhigh` / `max` |
+| `ANTHROPIC_ENABLE_FALLBACK` | `true` | Server-side refusal fallback (Sonnet 5.5 / Opus 5.5) |
+| `ANTHROPIC_BASE_URL` | — | Optional custom API endpoint |
 
 ### KG Embedding
 

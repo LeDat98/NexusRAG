@@ -43,7 +43,22 @@ def get_llm_provider() -> LLMProvider:
             model=settings.OLLAMA_MODEL,
         )
 
-    raise ValueError(f"Unknown LLM_PROVIDER: {provider!r}. Supported: gemini, ollama")
+    if provider == "anthropic":
+        from app.services.llm.anthropic import AnthropicLLMProvider
+
+        if not settings.ANTHROPIC_API_KEY:
+            raise ValueError("ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic")
+        return AnthropicLLMProvider(
+            api_key=settings.ANTHROPIC_API_KEY,
+            model=settings.ANTHROPIC_MODEL,
+            effort=settings.ANTHROPIC_EFFORT,
+            enable_fallback=settings.ANTHROPIC_ENABLE_FALLBACK,
+            base_url=settings.ANTHROPIC_BASE_URL or None,
+        )
+
+    raise ValueError(
+        f"Unknown LLM_PROVIDER: {provider!r}. Supported: gemini, ollama, anthropic"
+    )
 
 
 @lru_cache

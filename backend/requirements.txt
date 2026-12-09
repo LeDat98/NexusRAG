@@ -31,6 +31,7 @@ langchain-text-splitters>=0.0.1
 # LLM providers
 google-genai>=1.0.0
 ollama>=0.4.0
+anthropic>=2.18.0
 
 # Knowledge Graph (LightRAG)
 lightrag-hku>=1.0.0

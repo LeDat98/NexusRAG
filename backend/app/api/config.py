@@ -13,10 +13,7 @@ async def get_config_status():
     """Return active provider and model names for UI display."""
     llm_provider = settings.LLM_PROVIDER.lower()
 
-    if llm_provider == "ollama":
-        llm_model = settings.OLLAMA_MODEL
-    else:
-        llm_model = settings.LLM_MODEL_FAST
+    llm_model = settings.active_llm_model
 
     kg_provider = settings.KG_EMBEDDING_PROVIDER.lower()
     kg_model = settings.KG_EMBEDDING_MODEL

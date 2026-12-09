@@ -103,6 +103,41 @@ def _get_gemini_tool():
 
 
 
+# Anthropic (Claude) native tool use
+def _get_anthropic_tool() -> list[dict]:
+    """Tool definition in Anthropic Messages API format."""
+    return [{
+        "name": "search_documents",
+        "description": (
+            "Search the knowledge base for relevant document sections. "
+            "Use this tool when the user asks about document content, data, or facts. "
+            "Rewrite the user's question as a detailed, specific search query "
+            "to get better retrieval results. "
+            "Do not use this tool for greetings, chitchat, or non-document questions."
+        ),
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": (
+                        "A rewritten, detailed search query based on the user's question. "
+                        "Examples: 'revenue?' -> 'total revenue figures and financial performance metrics'. "
+                        "'AI là gì?' -> 'định nghĩa trí tuệ nhân tạo, lịch sử và ứng dụng'"
+                    ),
+                },
+                "top_k": {
+                    "type": "integer",
+                    "description": "Number of relevant chunks to retrieve (default: 8, max: 10)",
+                },
+            },
+            "required": ["query"],
+            "additionalProperties": False,
+        },
+    }]
+
+
 # ---------------------------------------------------------------------------
 # Ollama prompt-based tool calling — MANDATORY search before answering
 # ---------------------------------------------------------------------------
@@ -493,6 +528,7 @@ async def agent_chat_stream(
     provider = get_llm_provider()
     provider_name = settings.LLM_PROVIDER.lower()
     is_gemini = provider_name == "gemini"
+    is_anthropic = provider_name == "anthropic"
 
     existing_ids: set[str] = set()
     all_sources: list[ChatSourceChunk] = []
@@ -562,6 +598,12 @@ async def agent_chat_stream(
                 images=user_images_fs,
             ))
         # tools remain None — model answers directly with provided context
+    elif is_anthropic:
+        tools = _get_anthropic_tool()
+        # Same tool-usage rules as Gemini. The system prompt stays fixed for
+        # the whole turn: changing it between requests would invalidate the
+        # thinking blocks Claude needs back (and the prompt cache).
+        effective_system_prompt = system_prompt + GEMINI_TOOL_SYSTEM
     elif is_gemini:
         tools = [_get_gemini_tool()]
         # Reinforce tool-calling obligation in system prompt for Gemini
@@ -597,7 +639,7 @@ async def agent_chat_stream(
             max_tokens=settings.LLM_MAX_OUTPUT_TOKENS,
             system_prompt=effective_system_prompt,
             think=enable_thinking,
-            tools=tools if (is_gemini or is_ollama_native) else None,
+            tools=tools if (is_gemini or is_ollama_native or is_anthropic) else None,
         ):
             if chunk.type == "thinking":
                 thinking_text += chunk.text
@@ -623,8 +665,11 @@ async def agent_chat_stream(
             fc_args = fc.get("args", {})
 
             if fc_name == "search_documents":
-                query = fc_args.get("query", message)
-                top_k = int(fc_args.get("top_k", 8))
+                query = fc_args.get("query") or message
+                try:
+                    top_k = max(1, min(int(fc_args.get("top_k", 8)), 10))
+                except (TypeError, ValueError):
+                    top_k = 8
 
                 yield {"event": "status", "data": {
                     "step": "retrieving",
@@ -678,7 +723,28 @@ async def agent_chat_stream(
 
                 tool_result_content += f"\n\nNow answer the question: {message}"
 
-                if is_gemini:
+                if is_anthropic:
+                    # Claude: append the assistant turn unchanged (thinking +
+                    # tool_use blocks), then answer every tool_use id with a
+                    # tool_result. Images go inside the tool_result.
+                    from app.services.llm.anthropic import build_tool_result_message
+
+                    messages.append(LLMMessage(
+                        role="assistant",
+                        _raw_provider_content={
+                            "role": "assistant",
+                            "content": fc["assistant_content"],
+                        },
+                    ))
+                    tool_ids = [f["id"] for f in function_calls if f.get("id")]
+                    messages.append(LLMMessage(
+                        role="user",
+                        _raw_provider_content=build_tool_result_message(
+                            tool_ids, tool_result_content, user_images,
+                        ),
+                    ))
+                    # effective_system_prompt and tools are left unchanged.
+                elif is_gemini:
                     # Gemini: use native Content with thought_signature
                     # (required by Gemini 3 for proper multi-turn reasoning)
                     # and native FunctionResponse for the tool result.

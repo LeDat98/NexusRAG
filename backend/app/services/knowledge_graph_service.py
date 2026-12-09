@@ -175,11 +175,7 @@ class KnowledgeGraphService:
                 all_nodes = await rag.chunk_entity_relation_graph.get_all_nodes()
                 if not all_nodes:
                     from app.core.config import settings
-                    model = (
-                        settings.OLLAMA_MODEL
-                        if settings.LLM_PROVIDER.lower() == "ollama"
-                        else settings.LLM_MODEL_FAST
-                    )
+                    model = settings.active_llm_model
                     logger.warning(
                         f"KG extraction produced 0 entities for workspace {self.workspace_id}. "
                         f"Model '{model}' may not support LightRAG's entity extraction format. "
