@@ -124,6 +124,15 @@ class Settings(BaseSettings):
     # Also mask e-mail addresses, phone and card numbers in tool output and answers.
     NEXUSRAG_SAFETY_REDACT_PII: bool = False
 
+    # --- Connectors (L4) ---
+    # Server directories that folder connectors may read (comma-separated).
+    # Empty = folder connectors disabled.
+    NEXUSRAG_CONNECTOR_ROOTS: str = ""
+    # Web connectors refuse private / loopback addresses unless this is true.
+    NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS: bool = False
+    NEXUSRAG_CONNECTOR_MAX_PAGES: int = 200
+    NEXUSRAG_CONNECTOR_SCHEDULER_ENABLED: bool = True
+
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
     NEXUSRAG_INGESTION_CONCURRENCY: int = 1          # jobs processed in parallel per worker

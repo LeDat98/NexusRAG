@@ -19,7 +19,7 @@ sentence-transformers>=2.2.2
 
 # Document parsing (Docling — default)
 docling>=2.0.0
-openpyxl>=3.1.0             # .xlsx connector-free import (format_converters)
+openpyxl>=3.1.0             # .xlsx parsing (format_converters)
 # faster-whisper>=1.0.0      # optional: audio/video transcription (needs ffmpeg)
 
 # Document parsing (Marker — alternative, better math/formula, lighter GPU)
