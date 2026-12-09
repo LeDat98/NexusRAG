@@ -104,6 +104,7 @@ async def query_documents(
             document_ids=request.document_ids,
             mode=request.mode,
             metadata_filter=request.metadata_filter,
+            extra_queries=request.extra_queries,
         )
 
         chunks_response = []
@@ -861,6 +862,7 @@ async def chat_with_documents(
             question=request.message,
             top_k=8,
             document_ids=request.document_ids,
+            metadata_filter=request.metadata_filter,
             mode="hybrid",
             include_images=False,  # No longer need separate image lookup
         )

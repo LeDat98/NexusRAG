@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
                     logger.info("Database tables created from schema.sql")
                     
                     # Stamp the alembic version
-                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('3a1f9c2e7b10') ON CONFLICT DO NOTHING;"))
+                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('5c2d8e1f4a90') ON CONFLICT DO NOTHING;"))
                 else:
                     await conn.run_sync(Base.metadata.create_all)
                     logger.info("Database tables created/verified (Base.metadata.create_all)")
@@ -58,10 +58,12 @@ async def lifespan(app: FastAPI):
         # Tables added after the initial schema (existing databases are not
         # re-initialised from schema.sql). Idempotent.
         from app.models.ingestion_job import IngestionJob
+        from app.models.document_chunk import DocumentChunk
         async with engine.begin() as conn:
-            await conn.run_sync(
-                lambda sync_conn: IngestionJob.__table__.create(sync_conn, checkfirst=True)
-            )
+            for table in (IngestionJob.__table__, DocumentChunk.__table__):
+                await conn.run_sync(
+                    lambda sync_conn, t=table: t.create(sync_conn, checkfirst=True)
+                )
 
         # Recover stale processing documents (stuck from previous runs) that
         # are not tracked by an active ingestion job — those are handled by the
@@ -160,4 +162,4 @@ _docling_data.mkdir(parents=True, exist_ok=True)
 app.mount("/static/doc-images", StaticFiles(directory=str(_docling_data)), name="static_doc_images")
 
 # Import models so SQLAlchemy registers them
-from app.models import knowledge_base, document, chat_message, ingestion_job  # noqa: E402, F401
+from app.models import knowledge_base, document, chat_message, ingestion_job, document_chunk  # noqa: E402, F401

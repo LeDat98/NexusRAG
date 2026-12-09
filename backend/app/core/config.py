@@ -92,6 +92,13 @@ class Settings(BaseSettings):
     # Processing timeout (minutes) — stale documents auto-recover to FAILED
     NEXUSRAG_PROCESSING_TIMEOUT_MINUTES: int = 10
 
+    # Hybrid retrieval: BM25 over Postgres full-text + vector, fused with RRF
+    NEXUSRAG_HYBRID_SEARCH: bool = True
+    NEXUSRAG_LEXICAL_PREFETCH: int = 20       # lexical candidates per query
+    NEXUSRAG_RRF_K: int = 60                  # reciprocal-rank-fusion constant
+    NEXUSRAG_MAX_QUERY_VARIANTS: int = 4      # main query + alternative phrasings
+    NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
+
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
     NEXUSRAG_INGESTION_CONCURRENCY: int = 1          # jobs processed in parallel per worker

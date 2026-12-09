@@ -88,6 +88,15 @@ SEARCH_DOCUMENTS_TOOL = ToolSpec(
                     "'AI là gì?' → 'định nghĩa trí tuệ nhân tạo, lịch sử và ứng dụng'"
                 ),
             },
+            "alternative_queries": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": (
+                    "Optional: up to 3 differently worded queries searched in parallel with "
+                    "'query' (synonyms, the wording the documents likely use, the other language, "
+                    "key names/codes on their own). Use them for ambiguous or multi-part questions."
+                ),
+            },
             "top_k": {
                 "type": "integer",
                 "description": "Number of relevant chunks to retrieve (default: 8, max: 10)",
@@ -274,6 +283,10 @@ async def _execute_search_documents(
     top_k: int,
     db: AsyncSession,
     existing_ids: set[str],
+    *,
+    document_ids: list[int] | None = None,
+    metadata_filter: dict | None = None,
+    extra_queries: list[str] | None = None,
 ) -> tuple[str, list[ChatSourceChunk], list[ChatImageRef], list[dict]]:
     """Execute document search and return formatted context + structured sources.
 
@@ -295,12 +308,15 @@ async def _execute_search_documents(
             top_k=min(top_k, 10),
             mode="hybrid",
             include_images=False,
+            document_ids=document_ids,
+            metadata_filter=metadata_filter,
+            extra_queries=extra_queries,
         )
         chunks = result.chunks
         citations = result.citations
     else:
         from types import SimpleNamespace
-        legacy = rag_service.query(question=query, top_k=min(top_k, 10))
+        legacy = rag_service.query(question=query, top_k=min(top_k, 10), document_ids=document_ids)
         for i, c in enumerate(legacy.chunks):
             chunks.append(SimpleNamespace(
                 content=c.content,
@@ -492,6 +508,15 @@ def _parse_search_args(args: dict, default_query: str) -> tuple[str, int]:
     return str(query), top_k
 
 
+def _parse_alternative_queries(args: dict) -> list[str]:
+    alts = args.get("alternative_queries") or []
+    if isinstance(alts, str):
+        alts = [alts]
+    if not isinstance(alts, list):
+        return []
+    return [str(a).strip() for a in alts if str(a).strip()][:3]
+
+
 async def agent_chat_stream(
     workspace_id: int,
     message: str,
@@ -500,8 +525,12 @@ async def agent_chat_stream(
     db: AsyncSession,
     system_prompt: str,
     force_search: bool = False,
+    document_ids: list[int] | None = None,
+    metadata_filter: dict | None = None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
+
+    ``document_ids`` / ``metadata_filter`` restrict every search of the turn.
 
     - force_search=True: pre-search before calling LLM, inject sources as context.
       Guarantees retrieval for every query regardless of model tool-calling ability.
@@ -533,10 +562,19 @@ async def agent_chat_stream(
         messages.append(LLMMessage(role=role, content=msg["content"]))
     messages.append(LLMMessage(role="user", content=message))
 
-    async def _search(query: str, top_k: int):
+    search_opts: dict = {}
+    if document_ids:
+        search_opts["document_ids"] = list(document_ids)
+    if metadata_filter:
+        search_opts["metadata_filter"] = metadata_filter
+
+    async def _search(query: str, top_k: int, extra_queries: list[str] | None = None):
         """Run retrieval, record results; returns (context, img_parts, events)."""
+        opts = dict(search_opts)
+        if extra_queries:
+            opts["extra_queries"] = extra_queries
         context, sources, images, img_parts = await _execute_search_documents(
-            workspace_id, query, top_k, db, existing_ids,
+            workspace_id, query, top_k, db, existing_ids, **opts,
         )
         all_sources.extend(sources)
         all_images.extend(images)
@@ -559,8 +597,10 @@ async def agent_chat_stream(
     if force_search:
         # ── Force-search mode: pre-search before LLM call ──────────────────
         # Retrieve sources immediately, inject as context. No tool calling needed.
-        yield {"event": "status", "data": {"step": "retrieving", "detail": f"Searching: {message[:80]}..."}}
-        context, sources, img_parts, events = await _search(message, 8)
+        from app.services.query_rewrite import rewrite_search_queries
+        queries = await rewrite_search_queries(message, history, provider=provider)
+        yield {"event": "status", "data": {"step": "retrieving", "detail": f"Searching: {queries[0][:80]}..."}}
+        context, sources, img_parts, events = await _search(queries[0], 8, queries[1:])
         for ev in events:
             yield ev
         if sources:
@@ -633,11 +673,13 @@ async def agent_chat_stream(
             break
 
         query, top_k = _parse_search_args(fc.get("args") or {}, message)
+        alternatives = _parse_alternative_queries(fc.get("args") or {})
         yield {"event": "status", "data": {
             "step": "retrieving",
             "detail": f"Searching: {query[:80]}..."
+            + (f" (+{len(alternatives)} variant{'s' if len(alternatives) > 1 else ''})" if alternatives else "")
         }}
-        context, _sources, img_parts, events = await _search(query, top_k)
+        context, _sources, img_parts, events = await _search(query, top_k, alternatives)
         for ev in events:
             yield ev
 
@@ -808,6 +850,8 @@ async def chat_stream_endpoint(
                 db=db,
                 system_prompt=system_prompt,
                 force_search=request.force_search,
+                document_ids=request.document_ids,
+                metadata_filter=request.metadata_filter,
             ):
                 event_type = event["event"]
                 event_data = event["data"]
