@@ -47,6 +47,9 @@ from app.services.agent_tools import (
     READ_DOCUMENT_TOOL,
     CalculationError,
 )
+from app.services import safety
+from app.services.file_search import FileSearchError
+from app.services.file_tools import FILE_TOOL_NAMES, FILE_TOOLS, FileToolRunner, file_tools_prompt
 from app.services.llm.types import LLMImagePart, LLMMessage, ToolCallResult, ToolSpec
 
 logger = logging.getLogger(__name__)
@@ -258,6 +261,52 @@ the answer after searching, say that plainly instead of guessing. Include \
 relevant images [IMG-xxxx], tables, formulas and code from the sources. Greetings, \
 thanks and other small talk need no tools.
 """
+
+# Search-mode variants of the tool prompt (the full tool set).
+FILES_TOOL_SYSTEM = """
+
+## Tools
+
+You answer from the documents in this knowledge base, using these tools:
+- grep / glob / read_file: search the documents' text files exactly (regex), find \
+files by name, and read them with line numbers. Search before answering any \
+question about document content, even if earlier turns covered it. For \
+comparisons or multi-part questions, search each part; you can call several \
+tools at once.
+- list_documents: see which documents exist.
+- calculate: evaluate arithmetic exactly. Use it for every number you derive \
+(differences, ratios, percentages, growth rates, per-unit values) instead of \
+computing in your head.
+
+Answer only from tool results and cite each claim with its source id, like \
+"Doanh thu đạt 4.850 tỷ VNĐ[a3x9]"; for a computed number, cite the sources of \
+its inputs. Never reuse citation ids from earlier answers. If the question rests \
+on something the documents contradict, say so. If the documents do not contain \
+the answer after searching, say that plainly instead of guessing. Greetings, \
+thanks and other small talk need no tools.
+"""
+
+SEARCH_MODES = ("semantic", "files", "hybrid")
+
+
+def resolve_search_mode(requested: str | None) -> str:
+    """``semantic`` (vector + lexical search tools), ``files`` (grep / glob /
+    read_file) or ``hybrid`` (both; the model picks per step)."""
+    from app.core.config import settings
+
+    mode = (requested or settings.NEXUSRAG_SEARCH_MODE or "semantic").strip().lower()
+    if mode == "auto":
+        mode = "hybrid"
+    return mode if mode in SEARCH_MODES else "semantic"
+
+
+def tools_for_mode(mode: str) -> list[ToolSpec]:
+    if mode == "files":
+        return [*FILE_TOOLS, LIST_DOCUMENTS_TOOL, CALCULATE_TOOL]
+    if mode == "hybrid":
+        return [SEARCH_DOCUMENTS_TOOL, *FILE_TOOLS, READ_DOCUMENT_TOOL, LIST_DOCUMENTS_TOOL, CALCULATE_TOOL]
+    return list(AGENT_TOOLS)
+
 
 # Providers that get the full tool set when NEXUSRAG_AGENT_TOOLS=auto.
 _MULTI_TOOL_PROVIDERS = {"anthropic", "gemini"}
@@ -603,8 +652,12 @@ async def agent_chat_stream(
     force_search: bool = False,
     document_ids: list[int] | None = None,
     metadata_filter: dict | None = None,
+    search_mode: str | None = None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
+
+    ``search_mode`` (full tool set only): ``semantic``, ``files`` (grep / glob
+    / read_file over the workspace sandbox) or ``hybrid``.
 
     ``document_ids`` / ``metadata_filter`` restrict every search of the turn.
 
@@ -625,6 +678,7 @@ async def agent_chat_stream(
 
     provider = get_llm_provider()
     usage_total = LLMUsage()
+    system_prompt = system_prompt + safety.SECURITY_PROMPT
 
     existing_ids: set[str] = set()
     all_sources: list[ChatSourceChunk] = []
@@ -652,6 +706,12 @@ async def agent_chat_stream(
         context, sources, images, img_parts = await _execute_search_documents(
             workspace_id, query, top_k, db, existing_ids, **opts,
         )
+        for src in sources:
+            src.content = safety.redact_secrets(src.content, pii=redact_pii).text
+        if context:
+            context, flags, kinds = safety.guard_tool_output(context, source="search_documents", pii=redact_pii)
+            safety_log["injection_flags"].extend(flags)
+            safety_log["redactions"].extend(kinds)
         all_sources.extend(sources)
         all_images.extend(images)
         all_image_parts.extend(img_parts)
@@ -672,6 +732,23 @@ async def agent_chat_stream(
     tool_mode = agent_tool_mode(provider) if not force_search else "search"
     tool_trace: list[dict] = []
     gathered: list[str] = []  # tool outputs, for the no-answer fallback
+    redact_pii = settings.NEXUSRAG_SAFETY_REDACT_PII
+    safety_log: dict[str, list[str]] = {"injection_flags": [], "redactions": [], "answer": []}
+    mode = resolve_search_mode(search_mode) if tool_mode == "all" else "semantic"
+    agent_tools_list = tools_for_mode(mode)
+    file_runner = FileToolRunner(db, workspace_id, search_opts.get("document_ids")) \
+        if mode in ("files", "hybrid") else None
+
+    def _new_cid() -> str:
+        cid = _generate_citation_id(existing_ids)
+        existing_ids.add(cid)
+        return cid
+
+    def _guard(text: str, source: str) -> str:
+        fenced, flags, kinds = safety.guard_tool_output(text, source=source, pii=redact_pii)
+        safety_log["injection_flags"].extend(flags)
+        safety_log["redactions"].extend(kinds)
+        return fenced
 
     async def _run_tool(fc: dict) -> tuple[ToolCallResult, list[dict]]:
         """Execute one tool call of the full tool set; never raises."""
@@ -719,8 +796,9 @@ async def agent_chat_stream(
                 read = await agent_tools.read_document(
                     db, workspace_id, doc_id, section, cid, search_opts.get("document_ids"),
                 )
-                text = read.text
+                text = _guard(read.text, f"read_document:{doc_id}")
                 if read.source is not None:
+                    read.source.content = safety.redact_secrets(read.source.content, pii=redact_pii).text
                     all_sources.append(read.source)
                     gathered.append(text)
                     events.append({"event": "sources", "data": {"sources": [read.source.model_dump()]}})
@@ -731,11 +809,22 @@ async def agent_chat_stream(
                 }})
                 text = agent_tools.calculate(expression)
                 gathered.append(text)
+            elif name in FILE_TOOL_NAMES and file_runner is not None:
+                out = await file_runner.run(name, args, _new_cid)
+                events.append({"event": "status", "data": {"step": "retrieving", "detail": out.detail}})
+                text = _guard(out.text, name)
+                if out.sources:
+                    for src in out.sources:
+                        src.content = safety.redact_secrets(src.content, pii=redact_pii).text
+                    all_sources.extend(out.sources)
+                    gathered.append(text)
+                    events.append({"event": "sources", "data": {
+                        "sources": [src.model_dump() for src in out.sources]}})
             else:
                 is_error = True
                 text = (f"Unknown tool '{name}'. Available tools: "
-                        + ", ".join(t.name for t in AGENT_TOOLS) + ".")
-        except CalculationError as e:
+                        + ", ".join(t.name for t in agent_tools_list) + ".")
+        except (CalculationError, FileSearchError) as e:
             is_error, text = True, f"Error: {e}"
         except Exception as e:  # a failing tool must not end the chat
             logger.warning("Agent tool %s failed: %s", name, e, exc_info=True)
@@ -764,8 +853,17 @@ async def agent_chat_stream(
             messages.append(LLMMessage(role="user", content=text, images=images))
         # tools remain None — model answers directly with provided context
     elif provider.supports_native_tools() and tool_mode == "all":
-        tools = list(AGENT_TOOLS)
-        effective_system_prompt = system_prompt + AGENT_TOOL_SYSTEM
+        tools = list(agent_tools_list)
+        effective_system_prompt = system_prompt + (FILES_TOOL_SYSTEM if mode == "files" else AGENT_TOOL_SYSTEM)
+        if file_runner is not None:
+            try:
+                overview = await file_runner.overview()
+                effective_system_prompt += file_tools_prompt(overview, with_semantic=mode == "hybrid")
+            except Exception as e:  # the sandbox is optional: fall back to semantic tools
+                logger.warning("File sandbox unavailable (%s); using semantic search", e, exc_info=True)
+                mode, file_runner = "semantic", None
+                tools = list(AGENT_TOOLS)
+                effective_system_prompt = system_prompt + AGENT_TOOL_SYSTEM
     elif provider.supports_native_tools():
         tools = [SEARCH_DOCUMENTS_TOOL]
         effective_system_prompt = system_prompt + TOOL_SYSTEM_PROMPTS.get(
@@ -952,6 +1050,14 @@ async def agent_chat_stream(
     # Strip artifacts
     if accumulated_text:
         accumulated_text = re.sub(r'<unused\d+>:?\s*', '', accumulated_text).strip()
+        allowed_urls = safety.urls_in(message)
+        for src in all_sources:
+            allowed_urls |= safety.urls_in(src.content)
+        cleaned = safety.sanitize_answer(accumulated_text, allowed_urls=allowed_urls, pii=redact_pii)
+        if cleaned.kinds:
+            logger.warning("Answer sanitised | workspace=%s removed=%s", workspace_id, cleaned.kinds)
+            safety_log["answer"].extend(cleaned.kinds)
+            accumulated_text = cleaned.text
 
     if not usage_total.model:
         usage_total.model = settings.active_llm_model
@@ -969,6 +1075,8 @@ async def agent_chat_stream(
         "related_entities": related_entities[:30],
         "usage": usage_to_dict(usage_total),
         "tool_trace": tool_trace,
+        "search_mode": mode,
+        "safety": {k: sorted(set(v)) for k, v in safety_log.items()},
     }}
 
 
@@ -1043,6 +1151,7 @@ async def chat_stream_endpoint(
                 force_search=request.force_search,
                 document_ids=request.document_ids,
                 metadata_filter=request.metadata_filter,
+                search_mode=request.search_mode,
             ):
                 event_type = event["event"]
                 event_data = event["data"]

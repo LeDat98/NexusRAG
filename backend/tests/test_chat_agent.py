@@ -14,6 +14,10 @@ from app.api.chat_agent import (
 )
 from app.services.llm.types import LLMUsage, StreamChunk
 
+from app.services.safety import SECURITY_PROMPT
+
+SYS = "SYS" + SECURITY_PROMPT  # base prompt as the agent sends it
+
 
 async def test_native_tool_call_flow(use_provider, fake_search):
     provider = use_provider(FakeProvider([
@@ -26,7 +30,7 @@ async def test_native_tool_call_flow(use_provider, fake_search):
     # Tool + tool-usage instructions are sent on the first request
     first, second = provider.calls
     assert first["tools"] == [SEARCH_DOCUMENTS_TOOL]
-    assert first["system_prompt"] == "SYS" + NATIVE_TOOL_SYSTEM
+    assert first["system_prompt"] == SYS + NATIVE_TOOL_SYSTEM
     # Search ran with the model's rewritten query and the default top_k
     assert fake_search.queries == [("detailed revenue query", 8)]
     # The speculative preamble tokens were rolled back
@@ -37,7 +41,7 @@ async def test_native_tool_call_flow(use_provider, fake_search):
     assert "=== DOCUMENT SOURCES ===" in tail[1].content
     assert "Now answer the question: Revenue?" in tail[1].content
     # Default providers drop the tool instructions after searching
-    assert second["system_prompt"] == "SYS"
+    assert second["system_prompt"] == SYS
     assert second["tools"] == [SEARCH_DOCUMENTS_TOOL]
 
     done = events["complete"][0]
@@ -91,7 +95,7 @@ async def test_prompt_based_tools_for_non_native_models(use_provider, fake_searc
 
     first, second = provider.calls
     assert first["tools"] is None
-    assert first["system_prompt"] == "SYS\n\n" + OLLAMA_TOOL_SYSTEM
+    assert first["system_prompt"] == SYS + "\n\n" + OLLAMA_TOOL_SYSTEM
     assert first["messages"][-1].content.endswith(OLLAMA_TOOL_REMINDER)
     # Text fallback history keeps user/assistant alternation
     assert [m.role for m in second["messages"][-2:]] == ["assistant", "user"]
@@ -104,7 +108,7 @@ async def test_ollama_uses_its_own_tool_prompt(use_provider, fake_search):
 
     provider = use_provider(Ollamaish([text_turn("hi")]))
     await run_agent("hello")
-    assert provider.calls[0]["system_prompt"] == "SYS" + chat_agent.TOOL_SYSTEM_PROMPTS["ollama"]
+    assert provider.calls[0]["system_prompt"] == SYS + chat_agent.TOOL_SYSTEM_PROMPTS["ollama"]
 
 
 async def test_force_search_pre_retrieves_without_tools(use_provider, fake_search):
@@ -123,7 +127,7 @@ async def test_empty_response_falls_back_to_auto_search(use_provider, fake_searc
 
     assert fake_search.queries == [("question", 8)]
     assert provider.calls[1]["tools"] is None
-    assert provider.calls[1]["system_prompt"] == "SYS"
+    assert provider.calls[1]["system_prompt"] == SYS
     assert events["complete"][0]["answer"] == "fallback answer"
 
 

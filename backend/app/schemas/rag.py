@@ -184,6 +184,8 @@ class ChatRequest(BaseModel):
     metadata_filter: dict | None = None  # Chroma-style filter, e.g. {"year": {"$gte": 2024}}
     enable_thinking: bool = False
     force_search: bool = False  # Pre-search before LLM call; injects sources as context directly
+    # semantic | files (grep/glob/read_file sandbox) | hybrid; None = server default
+    search_mode: Literal["semantic", "files", "hybrid", "auto"] | None = None
 
 
 class ChatSourceChunk(BaseModel):
@@ -200,7 +202,7 @@ class ChatSourceChunk(BaseModel):
     page_no: int = 0
     heading_path: list[str] = []
     score: float = 0.0
-    source_type: str = "vector"  # "vector" | "kg"
+    source_type: str = "vector"  # "vector" | "kg" | "section" | "file"
 
 
 class ChatImageRef(BaseModel):

@@ -125,6 +125,12 @@ app = FastAPI(
     redirect_slashes=False,
 )
 
+# Auth, rate limiting, security headers (added first, so it runs inside CORS
+# and CORS preflights/headers still apply to its 401/429 answers).
+from app.core import security as _security  # noqa: E402
+
+_security.install(app)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,

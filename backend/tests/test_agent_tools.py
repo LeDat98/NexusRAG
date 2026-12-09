@@ -11,6 +11,10 @@ from app.services import agent_tools
 from app.services.agent_tools import CalculationError, calculate, find_section, parse_sections
 from app.services.llm.types import LLMImagePart, StreamChunk, ToolCallResult
 
+from app.services.safety import SECURITY_PROMPT
+
+SYS = "SYS" + SECURITY_PROMPT  # base prompt as the agent sends it
+
 # ---------------------------------------------------------------------------
 # calculate
 # ---------------------------------------------------------------------------
@@ -260,7 +264,7 @@ async def test_parallel_tool_calls_run_and_are_answered_together(use_provider, f
 
     first = provider.calls[0]
     assert first["tools"] == chat_agent.AGENT_TOOLS
-    assert first["system_prompt"] == "SYS" + chat_agent.AGENT_TOOL_SYSTEM
+    assert first["system_prompt"] == SYS + chat_agent.AGENT_TOOL_SYSTEM
     assert fake_search.queries == [("Helios revenue", 8), ("Borealis revenue", 8)]
     assert fake_search.opts[1] == {"extra_queries": ["BORE"]}
     step1, step2 = provider.tool_results
@@ -268,7 +272,7 @@ async def test_parallel_tool_calls_run_and_are_answered_together(use_provider, f
     assert "=== DOCUMENT SOURCES ===" in step1[0].text and "Now answer" not in step1[0].text
     assert step2[0].text == "870 / 640 = 1.359375" and not step2[0].is_error
     # The system prompt stays across steps
-    assert {c["system_prompt"] for c in provider.calls} == {"SYS" + chat_agent.AGENT_TOOL_SYSTEM}
+    assert {c["system_prompt"] for c in provider.calls} == {SYS + chat_agent.AGENT_TOOL_SYSTEM}
 
     done = events["complete"][0]
     assert done["answer"] == "Helios is 1.36x Borealis[ab12]."

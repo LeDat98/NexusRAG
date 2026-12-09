@@ -109,6 +109,18 @@ class Settings(BaseSettings):
     # read_document, calculate) for Claude and Gemini, search only for Ollama.
     NEXUSRAG_AGENT_TOOLS: str = "auto"        # auto | all | search
     NEXUSRAG_AGENT_MAX_STEPS: int = 6         # model requests per chat turn (full tool set)
+    # Default search mode of the full tool set: semantic | files | hybrid
+    # (files = grep/glob/read_file over the workspace sandbox). Per request: search_mode.
+    NEXUSRAG_SEARCH_MODE: str = "semantic"
+
+    # --- Security ---
+    # Comma-separated API keys. When set, every /api request must send one as
+    # "Authorization: Bearer <key>" or "X-API-Key: <key>". Empty = no auth (local use).
+    NEXUSRAG_API_KEYS: str = ""
+    # Chat requests per minute per client (API key or IP); 0 disables.
+    NEXUSRAG_RATE_LIMIT_PER_MINUTE: int = 30
+    # Also mask e-mail addresses, phone and card numbers in tool output and answers.
+    NEXUSRAG_SAFETY_REDACT_PII: bool = False
 
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process

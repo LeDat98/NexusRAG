@@ -55,6 +55,38 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md", ".docx", ".pptx"}
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
 
+# File signatures: the content must match the extension, so a renamed
+# executable or archive is not handed to the parsers.
+_ZIP_MAGIC = b"PK\x03\x04"
+_MAGIC = {".pdf": [b"%PDF-"], ".docx": [_ZIP_MAGIC], ".pptx": [_ZIP_MAGIC], ".xlsx": [_ZIP_MAGIC],
+          ".epub": [_ZIP_MAGIC], ".png": [b"\x89PNG\r\n\x1a\n"], ".jpg": [b"\xff\xd8\xff"],
+          ".jpeg": [b"\xff\xd8\xff"], ".gif": [b"GIF87a", b"GIF89a"], ".webp": [b"RIFF"]}
+_TEXT_EXTENSIONS = {".txt", ".md", ".csv", ".tsv", ".json", ".html", ".htm", ".eml", ".xml", ".yaml", ".yml"}
+
+
+def safe_filename(name: str) -> str:
+    """Display name for an upload: no directories, control characters or
+    leading dots, at most 200 characters (the stored file uses a UUID)."""
+    name = name.replace("\\", "/").rsplit("/", 1)[-1]
+    name = re.sub(r"[\x00-\x1f\x7f]", "", name).strip().lstrip(".")
+    if len(name) > 200:
+        stem, ext = Path(name).stem, Path(name).suffix
+        name = stem[: 200 - len(ext)] + ext
+    return name or "upload"
+
+
+def content_mismatch(ext: str, content: bytes) -> str | None:
+    """Why ``content`` does not look like a ``ext`` file, or None."""
+    if not content:
+        return "File is empty"
+    if ext in _MAGIC:
+        if not any(content.startswith(m) for m in _MAGIC[ext]):
+            return f"File content does not match its {ext} extension"
+    elif ext in _TEXT_EXTENSIONS:
+        if b"\x00" in content[:8192]:
+            return f"File content does not look like {ext} text"
+    return None
+
 
 @router.get("/workspace/{workspace_id}", response_model=list[DocumentResponse])
 async def list_documents(
@@ -107,19 +139,27 @@ async def upload_document(
     if kb is None:
         raise NotFoundError("KnowledgeBase", workspace_id)
 
-    ext = Path(file.filename).suffix.lower()
+    original_name = safe_filename(file.filename or "")
+    ext = Path(original_name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File type {ext} not allowed. Allowed: {ALLOWED_EXTENSIONS}"
+            detail=f"File type {ext} not allowed. Allowed: {sorted(ALLOWED_EXTENSIONS)}"
         )
 
-    content = await file.read()
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File too large. Max size: {MAX_FILE_SIZE // 1024 // 1024}MB"
-        )
+    # Read in chunks so an oversized upload is refused without buffering it all.
+    buf = bytearray()
+    while chunk := await file.read(1024 * 1024):
+        buf.extend(chunk)
+        if len(buf) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File too large. Max size: {MAX_FILE_SIZE // 1024 // 1024}MB"
+            )
+    content = bytes(buf)
+    problem = content_mismatch(ext, content)
+    if problem:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=problem)
 
     filename = f"{uuid.uuid4()}{ext}"
     file_path = UPLOAD_DIR / filename
@@ -131,7 +171,7 @@ async def upload_document(
     document = Document(
         workspace_id=workspace_id,
         filename=filename,
-        original_filename=file.filename,
+        original_filename=original_name,
         file_type=ext[1:],
         file_size=len(content),
         status=DocumentStatus.PENDING,
