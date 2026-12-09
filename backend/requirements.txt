@@ -31,7 +31,8 @@ langchain-text-splitters>=0.0.1
 # LLM providers
 google-genai>=1.0.0
 ollama>=0.4.0
-anthropic>=2.18.0
+# marker-pdf pins anthropic<1; the Claude provider supports both SDK lines.
+anthropic>=0.69.0
 
 # Knowledge Graph (LightRAG)
 lightrag-hku>=1.0.0

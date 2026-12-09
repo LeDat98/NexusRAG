@@ -10,8 +10,13 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (lint + tests)
+    name: Backend (lint + tests, ${{ matrix.anthropic }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2.x is what a plain install resolves to; marker-pdf pins <1.
+        anthropic: ["anthropic>=2.18.0", "anthropic<1"]
     services:
       postgres:
         image: postgres:16
@@ -36,7 +41,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-test.txt
       - name: Install test dependencies
-        run: pip install -r requirements-test.txt
+        run: pip install -r requirements-test.txt "${{ matrix.anthropic }}"
       - name: Lint (ruff)
         run: ruff check .
       - name: Unit tests

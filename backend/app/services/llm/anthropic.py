@@ -24,6 +24,8 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
 from __future__ import annotations
 
 import base64
+import functools
+import inspect
 import logging
 import time
 from typing import Any, AsyncGenerator, Optional
@@ -65,6 +67,34 @@ REFUSAL_MESSAGE = (
 # Block types that must not be echoed when they appear *before* the last
 # ``fallback`` block of a response (they belong to the model that declined).
 _PRE_FALLBACK_DROP = {"thinking", "redacted_thinking", "tool_use"}
+
+
+@functools.lru_cache(maxsize=8)
+def _sdk_param_names(method) -> frozenset[str] | None:
+    try:
+        sig = inspect.signature(method)
+    except (TypeError, ValueError):
+        return None
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+        return None
+    return frozenset(sig.parameters)
+
+
+def _fit_to_sdk(method, params: dict) -> dict:
+    """Send request fields the installed SDK does not know yet via ``extra_body``.
+
+    ``marker-pdf`` pins ``anthropic<1``, so this provider must also work with
+    0.x SDKs, whose ``messages.stream`` lacks newer keyword arguments such as
+    ``output_config`` or ``cache_control``. The API accepts them either way.
+    """
+    known = _sdk_param_names(getattr(method, "__func__", method))
+    if known is None:
+        return params
+    fitted = {k: v for k, v in params.items() if k in known}
+    extra = {k: v for k, v in params.items() if k not in known}
+    if extra:
+        fitted["extra_body"] = {**params.get("extra_body", {}), **extra}
+    return fitted
 
 
 def _image_block(img: LLMImagePart) -> dict:
@@ -215,9 +245,8 @@ class AnthropicLLMProvider(LLMProvider):
 
     def _stream_ctx(self, client, params: dict):
         """Open a streaming context on the beta endpoint when fallbacks are on."""
-        if "betas" in params:
-            return client.beta.messages.stream(**params)
-        return client.messages.stream(**params)
+        method = client.beta.messages.stream if "betas" in params else client.messages.stream
+        return method(**_fit_to_sdk(method, params))
 
     # ------------------------------------------------------------------
     # Response helpers
