@@ -376,6 +376,37 @@ NexusRAG was evaluated using two complementary methods: **16 hand-crafted tests*
 
 </details>
 
+<details open>
+<summary><b>Retrieval Eval — Hybrid search & contextual chunks (Claude)</b></summary>
+
+`backend/scripts/eval_retrieval.py` runs 38 labelled questions (EN + VI: exact codes,
+look-alike companies, paraphrases, tables, cross-language, out-of-scope) over the
+5-document corpus in `backend/eval/` and reports hit@k / MRR for each retrieval
+configuration, plus answer correctness and faithfulness judged by Claude Sonnet.
+Settings: 128-token chunks, bge-m3 + bge-reranker-v2-m3, KG off, chat on Claude Haiku.
+
+| Retrieval (35 answerable questions) | hit@1 | hit@3 | MRR |
+|---|---|---|---|
+| vector + rerank | 0.800 | 0.943 | 0.862 |
+| hybrid (vector + BM25, RRF) | 0.771 | 0.943 | 0.848 |
+| hybrid + query expansion | 0.800 | 0.971 | 0.876 |
+| **contextual chunks** + vector | **1.000** | **1.000** | **1.000** |
+| **contextual chunks** + hybrid | 0.971 | 0.971 | 0.971 |
+| **contextual chunks** + hybrid + expansion | **1.000** | **1.000** | **1.000** |
+
+Answers with contextual chunks (agent chat, all 38 questions): correctness 1.00,
+faithfulness 1.00, no false refusals; 2 of 3 out-of-scope questions were declined
+explicitly and the third ("any factories abroad?") was answered correctly from the
+listed domestic plants. Average chat cost ≈ $0.015 per question.
+
+Reproduce: start the API, then
+`python scripts/eval_retrieval.py --setup --label mine [--answers]`
+(results go to `backend/eval/results/`; set `NEXUSRAG_CONTEXTUAL_CHUNKS=true` on the
+API to compare). The corpus is small, so treat the numbers as a regression check rather
+than a benchmark.
+
+</details>
+
 <details>
 <summary><b>Strengths & Known Limitations</b></summary>
 
