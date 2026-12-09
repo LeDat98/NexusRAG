@@ -619,8 +619,6 @@ def _glob_to_regex(pattern: str) -> str:
 
 # Extensions kept as-is in the mirror (the parsed text *is* the file's text);
 # any other document is mirrored as "<original name>.md".
-TEXT_SUFFIXES = {".md", ".markdown", ".txt", ".csv", ".tsv", ".json", ".jsonl", ".yaml", ".yml",
-                 ".html", ".htm", ".xml"}
 DOCS_ROOT = "docs"
 
 
@@ -634,8 +632,8 @@ def _mirror_name(original: str, doc_id: int, taken: set[str]) -> str:
     name = re.sub(r"[\x00-\x1f/\\:]+", "_", original or f"document-{doc_id}").strip(" .") or f"document-{doc_id}"
     if name.startswith("."):
         name = "_" + name[1:]
-    if Path(name).suffix.lower() not in TEXT_SUFFIXES:
-        name += ".md"
+    if Path(name).suffix.lower() not in (".md", ".markdown", ".txt"):
+        name += ".md"  # the mirror holds parsed Markdown, whatever the source format
     if name.lower() in taken:
         p = Path(name)
         name = f"{p.stem}-{doc_id}{p.suffix}"

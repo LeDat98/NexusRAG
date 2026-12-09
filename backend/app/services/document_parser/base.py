@@ -56,6 +56,50 @@ class BaseDocumentParser(ABC):
         """Return the set of file extensions this parser handles."""
         ...
 
+    # ------------------------------------------------------------------
+    # Formats handled by app.services.format_converters (L4)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def use_converter(suffix: str, native: set[str]) -> bool:
+        """Tables always use the converter (row groups keep their header);
+        other convertible formats only when the layout parser lacks them."""
+        from app.services.format_converters import CONVERTIBLE_EXTENSIONS, TABLE_EXTENSIONS
+
+        return suffix in TABLE_EXTENSIONS or (suffix in CONVERTIBLE_EXTENSIONS and suffix not in native)
+
+    def _parse_converted(self, file_path: Path, document_id: int, original_filename: str) -> ParsedDocument:
+        from app.services.chunker import DocumentChunker
+        from app.services.format_converters import convert
+
+        conv = convert(file_path, original_filename)
+        if conv.chunks:
+            texts = conv.chunks
+        else:
+            chunker = DocumentChunker(chunk_size=1500, chunk_overlap=150)
+            texts = [tc.content for tc in chunker.split_text(text=conv.markdown, source=original_filename)]
+        chunks = []
+        for i, text in enumerate(t for t in texts if t.strip()):
+            first = text.split("\n", 1)[0].strip()
+            chunks.append(EnrichedChunk(
+                content=text,
+                chunk_index=i,
+                source_file=original_filename,
+                document_id=document_id,
+                page_no=0,
+                heading_path=[first[:200]] if first and conv.chunks else [],
+                has_table="|---|" in text,
+            ))
+        return ParsedDocument(
+            document_id=document_id,
+            original_filename=original_filename,
+            markdown=conv.markdown,
+            page_count=conv.page_count,
+            chunks=chunks,
+            images=[],
+            tables_count=sum(1 for c in chunks if c.has_table),
+        )
+
     @classmethod
     def is_supported(cls, file_path: str | Path) -> bool:
         """Check whether *file_path* can be handled by this parser."""

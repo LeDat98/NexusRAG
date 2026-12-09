@@ -112,6 +112,8 @@ class Settings(BaseSettings):
     # Default search mode of the full tool set: semantic | files | hybrid
     # (files = grep/glob/read_file over the workspace sandbox). Per request: search_mode.
     NEXUSRAG_SEARCH_MODE: str = "semantic"
+    # faster-whisper model for audio/video transcription (optional dependency)
+    NEXUSRAG_WHISPER_MODEL: str = "small"
 
     # --- Security ---
     # Comma-separated API keys. When set, every /api request must send one as

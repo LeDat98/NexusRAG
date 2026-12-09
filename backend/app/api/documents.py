@@ -52,7 +52,13 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 UPLOAD_DIR = settings.BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
-ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md", ".docx", ".pptx"}
+ALLOWED_EXTENSIONS = {
+    ".pdf", ".txt", ".md", ".docx", ".pptx",
+    # L4 formats (app.services.format_converters)
+    ".csv", ".tsv", ".xlsx", ".json", ".jsonl", ".yaml", ".yml", ".xml", ".html", ".htm", ".epub", ".eml",
+    ".png", ".jpg", ".jpeg", ".webp", ".gif",
+    ".mp3", ".wav", ".m4a", ".ogg", ".flac", ".mp4", ".mov", ".mkv", ".webm",
+}
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
 
 # File signatures: the content must match the extension, so a renamed
