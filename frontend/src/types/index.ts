@@ -248,6 +248,7 @@ export type AgentStepType =
   | "understood"
   | "retrieving"
   | "sources_found"
+  | "tool"
   | "generating"
   | "done"
   | "error";

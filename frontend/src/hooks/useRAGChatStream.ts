@@ -346,10 +346,20 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
                       ]);
                     } else if (step === "retrieving") {
                       setStatus("retrieving");
+                      // The multi-step agent can search several times: mark the
+                      // query as understood only once.
                       syncUpdateSteps((prev) => [
                         ...completeActiveStep(prev),
-                        createStep("understood", "Understood query", "completed"),
+                        ...(prev.some((s) => s.step === "understood")
+                          ? []
+                          : [createStep("understood", "Understood query", "completed")]),
                         createStep("retrieving", detail || "Searching documents..."),
+                      ]);
+                    } else if (step === "tool") {
+                      // Non-retrieval tool (e.g. calculate)
+                      syncUpdateSteps((prev) => [
+                        ...completeActiveStep(prev),
+                        createStep("tool", detail || "Calculating..."),
                       ]);
                     } else if (step === "generating") {
                       setStatus("generating");
