@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import mimetypes
 import os
 import time
 from pathlib import Path
@@ -41,9 +42,11 @@ async def setup_workspace(base: str, label: str, corpora: list[str], timeout: in
         ws = r.json()["id"]
         doc_ids = []
         for corpus in corpora:
-            for path in sorted((EVAL_DIR / corpus).glob("*.md")):
-                r = await c.post(f"/documents/upload/{ws}",
-                                 files={"file": (path.name, path.read_bytes(), "text/markdown")})
+            for path in sorted((EVAL_DIR / corpus).iterdir()):
+                if path.suffix in (".py", "") or path.name.startswith("."):
+                    continue
+                mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+                r = await c.post(f"/documents/upload/{ws}", files={"file": (path.name, path.read_bytes(), mime)})
                 r.raise_for_status()
                 doc_ids.append(r.json()["id"])
         (await c.post("/rag/process-batch", json={"document_ids": doc_ids})).raise_for_status()

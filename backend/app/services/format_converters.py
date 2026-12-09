@@ -412,6 +412,24 @@ def transcript_chunks(name: str, segments: list[tuple[float, float, str]]) -> tu
     return md, chunks
 
 
+def decode_audio_ffmpeg(path: Path, sample_rate: int = 16000):
+    """Mono float32 samples via the ffmpeg CLI (any container/codec), or None
+    when ffmpeg is not installed (faster-whisper then decodes with PyAV)."""
+    import shutil
+    import subprocess
+
+    import numpy as np
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return None
+    proc = subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-i", str(path), "-vn", "-f", "s16le",
+                           "-ac", "1", "-ar", str(sample_rate), "-"], capture_output=True, timeout=1800, check=False)
+    if proc.returncode != 0 or not proc.stdout:
+        raise ConversionError(f"ffmpeg could not decode the audio: {proc.stderr.decode('utf-8', 'replace')[-200:]}")
+    return np.frombuffer(proc.stdout, np.int16).astype(np.float32) / 32768.0
+
+
 def convert_media(path: Path, name: str) -> Converted:
     try:
         from faster_whisper import WhisperModel
@@ -423,7 +441,8 @@ def convert_media(path: Path, name: str) -> Converted:
     from app.core.config import settings
 
     model = WhisperModel(settings.NEXUSRAG_WHISPER_MODEL, device="auto", compute_type="int8")
-    segs, info = model.transcribe(str(path), vad_filter=True)
+    audio = decode_audio_ffmpeg(path)
+    segs, info = model.transcribe(audio if audio is not None else str(path), vad_filter=True)
     segments = [(s.start, s.end, s.text) for s in segs]
     if not segments:
         raise ConversionError("no speech found")
