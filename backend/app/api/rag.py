@@ -1,7 +1,7 @@
 """
 RAG API endpoints for document querying and retrieval.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
@@ -9,6 +9,7 @@ from app.core.deps import get_db
 from app.core.exceptions import NotFoundError
 from app.models.knowledge_base import KnowledgeBase
 from app.models.document import Document, DocumentImage, DocumentStatus
+from app.models.ingestion_job import IngestionJob, JobKind
 import logging
 
 from app.schemas.rag import (
@@ -64,7 +65,6 @@ def _generate_citation_id(existing: set[str]) -> str:
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
-UPLOAD_DIR = "uploads"
 
 # Prompt constants — see chat_prompt.py for full documentation
 from app.api.chat_prompt import DEFAULT_SYSTEM_PROMPT, HARD_SYSTEM_PROMPT
@@ -192,29 +192,20 @@ async def process_document(
     document_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """Trigger document processing (parsing + indexing) as a background task."""
+    """Queue document processing (parsing + indexing) on the durable ingestion queue."""
+    from app.services.ingestion_queue import enqueue, get_active_job, upload_path, wake_workers
+
     result = await db.execute(select(Document).where(Document.id == document_id))
     document = result.scalar_one_or_none()
 
     if document is None:
         raise NotFoundError("Document", document_id)
 
-    if document.status in (DocumentStatus.PROCESSING, DocumentStatus.PARSING, DocumentStatus.INDEXING):
-        # Check if stale (exceeded processing timeout) — auto-recover
-        from datetime import datetime, timedelta
-        from app.core.config import settings
-        timeout = settings.NEXUSRAG_PROCESSING_TIMEOUT_MINUTES
-        cutoff = datetime.utcnow() - timedelta(minutes=timeout)
-        if document.updated_at < cutoff:
-            # Stale — reset to allow re-processing
-            document.status = DocumentStatus.FAILED
-            document.error_message = f"Processing timeout ({timeout}min). Retrying..."
-            await db.commit()
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Document is already being analyzed"
-            )
+    if await get_active_job(db, document_id) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Document is already being analyzed"
+        )
 
     if document.status == DocumentStatus.INDEXED:
         return DocumentProcessResponse(
@@ -224,32 +215,23 @@ async def process_document(
             message="Document is already indexed"
         )
 
-    from pathlib import Path
-    file_path = Path(UPLOAD_DIR) / document.filename
-
-    if not file_path.exists():
+    if not upload_path(document.filename).exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Document file not found on disk"
         )
 
-    # Mark as processing immediately so UI updates
-    document.status = DocumentStatus.PROCESSING
-    document.error_message = None
+    # A document left in PROCESSING without an active job (e.g. from before
+    # the queue existed) is simply queued again.
+    job, _ = await enqueue(db, document)
     await db.commit()
-
-    # Launch background task
-    from app.api.documents import process_document_background
-    import asyncio
-    asyncio.get_event_loop().create_task(
-        process_document_background(document_id, str(file_path), document.workspace_id)
-    )
+    wake_workers()
 
     return DocumentProcessResponse(
         document_id=document_id,
         status="processing",
         chunk_count=0,
-        message="Processing started. Document will be parsed and indexed in the background."
+        message=f"Processing queued (job {job.id}). Document will be parsed and indexed in the background."
     )
 
 
@@ -259,66 +241,41 @@ async def process_batch(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Process multiple documents sequentially in the background.
-    Marks all as PROCESSING immediately, then processes one-by-one to avoid
-    resource contention (each doc uses Docling + embeddings + KG ingest).
+    Queue multiple documents. The ingestion worker processes them in order
+    (NEXUSRAG_INGESTION_CONCURRENCY at a time) to avoid resource contention.
     """
-    from pathlib import Path as _P
+    from app.services.ingestion_queue import enqueue, get_active_job, upload_path, wake_workers
 
-    accepted_ids = []
-    skipped_ids = []
+    accepted_ids: list[int] = []
+    skipped_ids: list[int] = []
+    job_ids: list[int] = []
 
     for doc_id in request.document_ids:
         result = await db.execute(select(Document).where(Document.id == doc_id))
         doc = result.scalar_one_or_none()
-        if doc is None:
+        if doc is None or not upload_path(doc.filename).exists():
             skipped_ids.append(doc_id)
             continue
 
-        # Skip documents already being processed or already indexed
-        if doc.status in (
-            DocumentStatus.PROCESSING, DocumentStatus.PARSING, DocumentStatus.INDEXING,
-        ):
+        # Skip documents that already have a queued/running job
+        if await get_active_job(db, doc_id) is not None:
             skipped_ids.append(doc_id)
             continue
 
-        file_path = _P(UPLOAD_DIR) / doc.filename
-        if not file_path.exists():
-            skipped_ids.append(doc_id)
-            continue
-
-        # Mark as processing immediately so UI updates
-        doc.status = DocumentStatus.PROCESSING
-        doc.error_message = None
-        accepted_ids.append((doc_id, str(file_path), doc.workspace_id))
+        job, _ = await enqueue(db, doc)
+        accepted_ids.append(doc_id)
+        job_ids.append(job.id)
 
     await db.commit()
-
     if accepted_ids:
-        import asyncio
-        asyncio.get_event_loop().create_task(
-            _process_batch_background(accepted_ids)
-        )
+        wake_workers()
 
     return {
         "message": f"Processing {len(accepted_ids)} document(s)",
-        "accepted": [aid[0] for aid in accepted_ids],
+        "accepted": accepted_ids,
         "skipped": skipped_ids,
+        "job_ids": job_ids,
     }
-
-
-async def _process_batch_background(
-    items: list[tuple[int, str, int]],
-):
-    """Process documents sequentially to avoid resource contention."""
-    from app.api.documents import process_document_background
-
-    for doc_id, file_path, workspace_id in items:
-        try:
-            await process_document_background(doc_id, file_path, workspace_id)
-            logger.info(f"Batch: document {doc_id} processed")
-        except Exception as e:
-            logger.error(f"Batch: document {doc_id} failed: {e}")
 
 
 @router.post("/reindex/{document_id}", response_model=DocumentProcessResponse)
@@ -333,14 +290,17 @@ async def reindex_document(
     if document is None:
         raise NotFoundError("Document", document_id)
 
-    if document.status in (DocumentStatus.PROCESSING, DocumentStatus.PARSING, DocumentStatus.INDEXING):
+    from app.services.ingestion_queue import get_active_job, upload_path
+
+    if await get_active_job(db, document_id) is not None or document.status in (
+        DocumentStatus.PROCESSING, DocumentStatus.PARSING, DocumentStatus.INDEXING,
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Document is currently being processed"
         )
 
-    from pathlib import Path
-    file_path = Path(UPLOAD_DIR) / document.filename
+    file_path = upload_path(document.filename)
 
     if not file_path.exists():
         raise HTTPException(
@@ -387,7 +347,6 @@ async def reindex_document(
 @router.post("/reindex-workspace/{workspace_id}")
 async def reindex_workspace(
     workspace_id: int,
-    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -423,55 +382,74 @@ async def reindex_workspace(
     except Exception as e:
         logger.warning(f"Failed to delete old collection: {e}")
 
-    async def _reindex_all(doc_ids: list[int], ws_id: int):
-        """Background task: reindex each document sequentially."""
-        from app.core.database import AsyncSessionLocal
-        async with AsyncSessionLocal() as session:
-            rag_service = get_rag_service(session, ws_id)
-            for did in doc_ids:
-                try:
-                    res = await session.execute(
-                        select(Document).where(Document.id == did)
-                    )
-                    doc = res.scalar_one_or_none()
-                    if not doc:
-                        continue
+    from app.services.ingestion_queue import enqueue, wake_workers
 
-                    from pathlib import Path
-                    file_path = Path(UPLOAD_DIR) / doc.filename
-                    if not file_path.exists():
-                        logger.warning(f"Skipping doc {did}: file not found")
-                        continue
-
-                    # Delete old chunk data for this document
-                    try:
-                        await rag_service.delete_document(did)
-                    except Exception:
-                        pass
-
-                    # Reset metadata
-                    doc.status = DocumentStatus.PENDING
-                    doc.chunk_count = 0
-                    doc.image_count = 0
-                    doc.error_message = None
-                    await session.commit()
-
-                    # Re-process
-                    await rag_service.process_document(
-                        document_id=did, file_path=str(file_path)
-                    )
-                    logger.info(f"Reindexed document {did} in workspace {ws_id}")
-                except Exception as e:
-                    logger.error(f"Failed to reindex document {did}: {e}")
-
-    doc_ids = [d.id for d in documents]
-    background_tasks.add_task(_reindex_all, doc_ids, workspace_id)
+    doc_ids: list[int] = []
+    for doc in documents:
+        job, created = await enqueue(db, doc, kind=JobKind.REINDEX)
+        if created:
+            doc_ids.append(doc.id)
+    await db.commit()
+    wake_workers()
 
     return {
         "message": f"Reindexing {len(doc_ids)} documents in background",
         "document_count": len(doc_ids),
         "document_ids": doc_ids,
     }
+
+
+# ---------------------------------------------------------------------------
+# Ingestion jobs
+# ---------------------------------------------------------------------------
+
+@router.get("/jobs")
+async def list_ingestion_jobs(
+    workspace_id: int | None = None,
+    document_id: int | None = None,
+    status_filter: str | None = Query(None, alias="status"),
+    limit: int = Query(50, ge=1, le=500),
+    db: AsyncSession = Depends(get_db),
+):
+    """List ingestion jobs, newest first (filter by workspace, document or status)."""
+    from app.services.ingestion_queue import job_to_dict
+
+    stmt = select(IngestionJob).order_by(IngestionJob.id.desc()).limit(limit)
+    if workspace_id is not None:
+        stmt = stmt.where(IngestionJob.workspace_id == workspace_id)
+    if document_id is not None:
+        stmt = stmt.where(IngestionJob.document_id == document_id)
+    if status_filter:
+        stmt = stmt.where(IngestionJob.status.in_(status_filter.split(",")))
+    jobs = (await db.execute(stmt)).scalars().all()
+    return {"jobs": [job_to_dict(j) for j in jobs]}
+
+
+@router.get("/jobs/{job_id}")
+async def get_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db)):
+    from app.services.ingestion_queue import job_to_dict
+
+    job = await db.get(IngestionJob, job_id)
+    if job is None:
+        raise NotFoundError("IngestionJob", job_id)
+    return job_to_dict(job)
+
+
+@router.post("/jobs/{job_id}/cancel")
+async def cancel_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db)):
+    """Cancel a job that is still queued (running jobs cannot be interrupted)."""
+    from app.services.ingestion_queue import cancel_job, job_to_dict
+
+    job = await db.get(IngestionJob, job_id)
+    if job is None:
+        raise NotFoundError("IngestionJob", job_id)
+    if not await cancel_job(db, job):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Job is {job.status}; only queued jobs can be cancelled",
+        )
+    await db.commit()
+    return job_to_dict(job)
 
 
 @router.get("/stats/{workspace_id}", response_model=ProjectRAGStatsResponse)

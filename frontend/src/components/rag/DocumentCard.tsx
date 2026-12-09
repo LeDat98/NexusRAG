@@ -205,7 +205,12 @@ export const DocumentCard = memo(function DocumentCard({
           </div>
           <MetadataChips doc={doc} />
           {doc.error_message && (
-            <p className="text-xs text-destructive mt-1 truncate">{doc.error_message}</p>
+            <p
+              className={`text-xs mt-1 truncate ${isActive ? "text-amber-400/90" : "text-destructive"}`}
+              title={doc.error_message}
+            >
+              {doc.error_message}
+            </p>
           )}
         </div>
 

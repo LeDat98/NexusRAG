@@ -48,15 +48,26 @@ async def lifespan(app: FastAPI):
                     logger.info("Database tables created from schema.sql")
                     
                     # Stamp the alembic version
-                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('2047460692d0') ON CONFLICT DO NOTHING;"))
+                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('3a1f9c2e7b10') ON CONFLICT DO NOTHING;"))
                 else:
                     await conn.run_sync(Base.metadata.create_all)
                     logger.info("Database tables created/verified (Base.metadata.create_all)")
             else:
                 logger.info("Database is already initialized.")
 
-        # Recover stale processing documents (stuck from previous runs)
+        # Tables added after the initial schema (existing databases are not
+        # re-initialised from schema.sql). Idempotent.
+        from app.models.ingestion_job import IngestionJob
+        async with engine.begin() as conn:
+            await conn.run_sync(
+                lambda sync_conn: IngestionJob.__table__.create(sync_conn, checkfirst=True)
+            )
+
+        # Recover stale processing documents (stuck from previous runs) that
+        # are not tracked by an active ingestion job — those are handled by the
+        # queue's own heartbeat-based recovery.
         from app.models.document import Document, DocumentStatus
+        from app.models.ingestion_job import ACTIVE_JOB_STATUSES
         from sqlalchemy.ext.asyncio import AsyncSession
         from sqlalchemy import select as sa_select
         async with AsyncSession(engine) as session:
@@ -67,11 +78,15 @@ async def lifespan(app: FastAPI):
                 DocumentStatus.PARSING,
                 DocumentStatus.INDEXING,
             ]
+            tracked = sa_select(IngestionJob.document_id).where(
+                IngestionJob.status.in_(ACTIVE_JOB_STATUSES)
+            )
             result = await session.execute(
                 update(Document)
                 .where(
                     Document.status.in_(stale_statuses),
                     Document.updated_at < cutoff,
+                    Document.id.notin_(tracked),
                 )
                 .values(
                     status=DocumentStatus.FAILED,
@@ -85,8 +100,16 @@ async def lifespan(app: FastAPI):
                 logger.warning(f"Recovered {len(stale_ids)} stale documents: {stale_ids}")
     else:
         logger.info("AUTO_CREATE_TABLES=false — skipping auto-migration")
+
+    from app.services import ingestion_queue
+    if settings.NEXUSRAG_INGESTION_WORKER_ENABLED:
+        ingestion_queue.start_worker()
+    else:
+        logger.info("In-process ingestion worker disabled (run `python -m app.worker`)")
+
     yield
     logger.info("Shutting down...")
+    await ingestion_queue.stop_worker()
     await engine.dispose()
 
 
@@ -137,4 +160,4 @@ _docling_data.mkdir(parents=True, exist_ok=True)
 app.mount("/static/doc-images", StaticFiles(directory=str(_docling_data)), name="static_doc_images")
 
 # Import models so SQLAlchemy registers them
-from app.models import knowledge_base, document, chat_message  # noqa: E402, F401
+from app.models import knowledge_base, document, chat_message, ingestion_job  # noqa: E402, F401

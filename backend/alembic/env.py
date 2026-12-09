@@ -1,7 +1,9 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
+import asyncio
+
 from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
@@ -29,6 +31,7 @@ from app.core.config import settings
 from app.models.document import Document, DocumentImage, DocumentTable
 from app.models.knowledge_base import KnowledgeBase
 from app.models.chat_message import ChatMessage
+from app.models.ingestion_job import IngestionJob
 
 target_metadata = Base.metadata
 
@@ -63,32 +66,33 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    """Run migrations in 'online' mode.
+def _run_sync_migrations(connection) -> None:
+    context.configure(connection=connection, target_metadata=target_metadata)
+    with context.begin_transaction():
+        context.run_migrations()
 
-    In this scenario we need to create an Engine
-    and associate a connection with the context.
 
-    """
+async def _run_async_migrations() -> None:
     configuration = config.get_section(config.config_ini_section, {})
-    url = config.get_main_option("sqlalchemy.url")
-    if url and url.startswith("postgresql+asyncpg"):
-        url = url.replace("postgresql+asyncpg", "postgresql")
+    url = config.get_main_option("sqlalchemy.url") or ""
+    # Use the app's async driver (asyncpg) so no sync Postgres driver is needed.
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
     configuration["sqlalchemy.url"] = url
-    
-    connectable = engine_from_config(
+
+    connectable = async_engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
+    async with connectable.connect() as connection:
+        await connection.run_sync(_run_sync_migrations)
+    await connectable.dispose()
 
-    with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
 
-        with context.begin_transaction():
-            context.run_migrations()
+def run_migrations_online() -> None:
+    """Run migrations in 'online' mode (async engine, asyncpg driver)."""
+    asyncio.run(_run_async_migrations())
 
 
 if context.is_offline_mode():

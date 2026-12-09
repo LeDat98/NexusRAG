@@ -90,6 +90,16 @@ class Settings(BaseSettings):
     # Processing timeout (minutes) — stale documents auto-recover to FAILED
     NEXUSRAG_PROCESSING_TIMEOUT_MINUTES: int = 10
 
+    # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
+    NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
+    NEXUSRAG_INGESTION_CONCURRENCY: int = 1          # jobs processed in parallel per worker
+    NEXUSRAG_INGESTION_MAX_ATTEMPTS: int = 3
+    NEXUSRAG_INGESTION_RETRY_BASE_SECONDS: int = 30  # backoff: base * 2^(attempt-1)
+    NEXUSRAG_INGESTION_JOB_TIMEOUT_MINUTES: int = 60
+    NEXUSRAG_INGESTION_HEARTBEAT_SECONDS: int = 15
+    NEXUSRAG_INGESTION_STALE_SECONDS: int = 120      # running job w/o heartbeat → requeued
+    NEXUSRAG_INGESTION_POLL_SECONDS: float = 2.0
+
     # Pre-ingestion Deduplication
     NEXUSRAG_DEDUP_ENABLED: bool = True
     NEXUSRAG_DEDUP_MIN_CHUNK_LENGTH: int = 50       # min meaningful chars

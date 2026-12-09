@@ -74,60 +74,6 @@ async def list_documents(
     return result.scalars().all()
 
 
-async def process_document_background(document_id: int, file_path: str, workspace_id: int):
-    """Background task to process document for RAG indexing."""
-    from app.core.database import async_session_maker
-    from app.services.rag_service import get_rag_service
-
-    async with async_session_maker() as db:
-        try:
-            # Load workspace-level KG settings
-            from sqlalchemy import select as sa_select
-            from app.models.knowledge_base import KnowledgeBase
-            ws_result = await db.execute(
-                sa_select(KnowledgeBase.kg_language, KnowledgeBase.kg_entity_types)
-                .where(KnowledgeBase.id == workspace_id)
-            )
-            ws_row = ws_result.one_or_none()
-            kg_language = ws_row.kg_language if ws_row else None
-            kg_entity_types = ws_row.kg_entity_types if ws_row else None
-
-            rag_service = get_rag_service(
-                db, workspace_id,
-                kg_language=kg_language,
-                kg_entity_types=kg_entity_types,
-            )
-            from app.services.llm.usage import track_usage, usage_to_dict
-            with track_usage() as usage:
-                await rag_service.process_document(document_id, file_path)
-            logger.info(
-                "Document %s processed successfully | LLM usage: %s",
-                document_id, usage_to_dict(usage),
-            )
-        except Exception as e:
-            logger.error(f"Failed to process document {document_id}: {e}")
-            # Guarantee FAILED status even if process_document's own handler failed
-            try:
-                from sqlalchemy import select, update
-                from app.models.document import Document, DocumentStatus
-                result = await db.execute(
-                    select(Document.status).where(Document.id == document_id)
-                )
-                current_status = result.scalar_one_or_none()
-                if current_status and current_status != DocumentStatus.FAILED:
-                    await db.execute(
-                        update(Document)
-                        .where(Document.id == document_id)
-                        .values(
-                            status=DocumentStatus.FAILED,
-                            error_message=str(e)[:500],
-                        )
-                    )
-                    await db.commit()
-            except Exception as recovery_err:
-                logger.error(f"Failed to set FAILED status for doc {document_id}: {recovery_err}")
-
-
 @router.post("/upload/{workspace_id}", response_model=DocumentUploadResponse)
 async def upload_document(
     workspace_id: int,

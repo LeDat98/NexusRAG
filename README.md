@@ -560,6 +560,9 @@ cp .env.example .env
 | `NEXUSRAG_ENABLE_IMAGE_EXTRACTION` | `true` | Extract images from documents |
 | `NEXUSRAG_ENABLE_IMAGE_CAPTIONING` | `true` | LLM-caption images for search |
 | `NEXUSRAG_KG_LANGUAGE` | `Vietnamese` | KG extraction language |
+| `NEXUSRAG_INGESTION_WORKER_ENABLED` | `true` | Run the ingestion worker inside the API process (set `false` and run `python -m app.worker` to scale it out) |
+| `NEXUSRAG_INGESTION_CONCURRENCY` | `1` | Documents processed in parallel per worker |
+| `NEXUSRAG_INGESTION_MAX_ATTEMPTS` | `3` | Attempts per job before it is marked failed (backoff 30s, 60s, ...) |
 
 </details>
 
@@ -627,7 +630,12 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 | `POST` | `/rag/query/{workspace_id}` | Hybrid search (supports `metadata_filter`) |
 | `POST` | `/rag/chat/{workspace_id}/stream` | Agentic streaming chat (SSE) (supports `metadata_filter`) |
 | `GET` | `/rag/chat/{workspace_id}/history` | Chat history |
-| `POST` | `/rag/process/{document_id}` | Process document |
+| `POST` | `/rag/process/{document_id}` | Queue document processing (durable job) |
+| `POST` | `/rag/process-batch` | Queue several documents |
+| `POST` | `/rag/reindex-workspace/{workspace_id}` | Queue a reindex of every document |
+| `GET` | `/rag/jobs` | Ingestion jobs (`workspace_id`, `document_id`, `status` filters) |
+| `GET` | `/rag/jobs/{job_id}` | Job status, attempts, error, LLM usage |
+| `POST` | `/rag/jobs/{job_id}/cancel` | Cancel a queued job |
 | `GET` | `/rag/graph/{workspace_id}` | Knowledge graph data |
 | `GET` | `/rag/analytics/{workspace_id}` | Full analytics |
 

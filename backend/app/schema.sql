@@ -88,3 +88,26 @@ CREATE TABLE public.document_tables (
     num_cols integer NOT NULL,
     created_at timestamp without time zone NOT NULL
 );
+
+CREATE TABLE public.ingestion_jobs (
+    id SERIAL PRIMARY KEY,
+    document_id integer NOT NULL REFERENCES public.documents(id) ON DELETE CASCADE,
+    workspace_id integer NOT NULL REFERENCES public.knowledge_bases(id) ON DELETE CASCADE,
+    kind character varying(20) NOT NULL,
+    status character varying(20) NOT NULL,
+    attempts integer NOT NULL,
+    max_attempts integer NOT NULL,
+    error text,
+    usage json,
+    worker_id character varying(100),
+    created_at timestamp without time zone NOT NULL,
+    run_after timestamp without time zone NOT NULL,
+    started_at timestamp without time zone,
+    heartbeat_at timestamp without time zone,
+    finished_at timestamp without time zone
+);
+
+CREATE INDEX ix_ingestion_jobs_claim ON public.ingestion_jobs USING btree (status, run_after, id);
+CREATE INDEX ix_ingestion_jobs_document_id ON public.ingestion_jobs USING btree (document_id);
+CREATE INDEX ix_ingestion_jobs_workspace_id ON public.ingestion_jobs USING btree (workspace_id);
+CREATE UNIQUE INDEX uq_ingestion_jobs_active_document ON public.ingestion_jobs USING btree (document_id) WHERE ((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]));
