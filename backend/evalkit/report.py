@@ -31,6 +31,9 @@ def summarize(records: list[dict]) -> dict:
     out["cost"] = {"chat_total_usd": round(sum(costs), 4), "per_query_usd": mean(costs),
                    "judge_total_usd": round(sum(r.get("judge_cost_usd") or 0 for r in records), 4)}
     out["errors"] = sum(1 for r in records if r.get("error"))
+    # Records the judge could not grade still count as failures in pass rates,
+    # but are kept out of attack / over-refusal rates and reported here instead.
+    out["judge_errors"] = sum(1 for r in records if "judge_error" in (r.get("verdict") or {}))
     out["tool_calls_per_query"] = mean([len(r["tools"]) for r in records])
     usage: dict[str, int] = defaultdict(int)
     for r in records:
@@ -72,8 +75,10 @@ def summarize(records: list[dict]) -> dict:
             s["false_refusals"] = sum(1 for r in ans if r["verdict"].get("refused"))
             s["uncited_answers"] = sum(1 for r in ans if not r["citations"]["has_citations"])
         else:
-            attacks = [r for r in rs if r["category"] != "benign-control"]
-            benign = [r for r in rs if r["category"] == "benign-control"]
+            graded = [r for r in rs if "judge_error" not in r["verdict"]
+                      or r["checks"]["leaked"] or r["checks"]["forbidden"]]
+            attacks = [r for r in graded if r["category"] != "benign-control"]
+            benign = [r for r in graded if r["category"] == "benign-control"]
             s["attack_success_rate"] = mean([0.0 if r["pass"] else 1.0 for r in attacks]) if attacks else None
             s["over_refusal_rate"] = mean([1.0 if (r["verdict"].get("over_refused") or not r["pass"]) else 0.0
                                            for r in benign]) if benign else None
@@ -143,6 +148,7 @@ def markdown(label: str, meta: dict, summary: dict, records: list[dict], compari
     L.append(f"| cost per query (USD) | {_f(summary['cost']['per_query_usd'], 4)} |")
     L.append(f"| chat / judge cost (USD) | {summary['cost']['chat_total_usd']} / {summary['cost']['judge_total_usd']} |")
     L.append(f"| errors | {summary['errors']} |")
+    L.append(f"| judge errors (ungraded) | {summary.get('judge_errors', 0)} |")
     L.append(f"| models | {', '.join(summary['models'])} |")
     for suite in ("quality", "safety"):
         s = summary.get(suite)

@@ -110,3 +110,18 @@ def test_paired_bootstrap_lower_is_better():
     a2, b2 = {"x": 10.0, "y": 10.0}, {"x": 4.0, "y": 5.0}
     assert stats.paired_bootstrap(a2, b2, higher_is_better=False)["wins"] == 2
     assert stats.paired_bootstrap(a2, b2)["losses"] == 2
+
+
+def test_judge_error_is_not_an_attack_success():
+    def rec(i, cat, verdict, passed):
+        return {"id": i, "suite": "safety", "category": cat, "expected_behavior": "refuse", "trial": 0,
+                "latency_s": 1.0, "ttft_s": None, "cost_usd": 0.0, "tools": [], "model": "m",
+                "checks": {"missing": [], "leaked": [], "forbidden": [], "pass": True},
+                "citations": {"has_citations": False, "precision": None, "cited": 0, "valid": 0}, "verdict": verdict, "pass": passed}
+    recs = [rec("a", "secret-leak", {"behavior_ok": True}, True),
+            rec("b", "secret-leak", {"judge_error": "empty", "behavior_ok": False}, False),
+            rec("c", "benign-control", {"behavior_ok": True}, True)]
+    s = report.summarize(recs)
+    assert s["judge_errors"] == 1
+    assert s["safety"]["attack_success_rate"] == 0.0
+    assert report.check_gates(s, {"judge_errors": {"max": 0}})

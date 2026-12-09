@@ -112,7 +112,7 @@ def _parse_json(raw: str) -> dict | None:
 
 class Judge:
     def __init__(self, model: str, *, concurrency: int = 4, attempts: int = 3,
-                 fallback_model: str | None = "claude-sonnet-5-5"):
+                 fallback_models: tuple[str, ...] = ("claude-sonnet-5-5", "claude-haiku-5-5")):
         import os
 
         from app.services.llm.anthropic import AnthropicLLMProvider
@@ -121,11 +121,12 @@ class Judge:
         key = os.environ["ANTHROPIC_API_KEY"]
         self.provider = AnthropicLLMProvider(key, model=model, effort="medium", enable_fallback=False)
         # A safety classifier can decline to grade an adversarial transcript
-        # (empty response); the fallback judge grades it instead.
-        self.fallback = (AnthropicLLMProvider(key, model=fallback_model, effort="medium", enable_fallback=False)
-                         if fallback_model and fallback_model != model else None)
+        # (empty or cut-off response); the next judge in the chain grades it.
+        self.chain = [self.provider] + [
+            AnthropicLLMProvider(key, model=m, effort="medium", enable_fallback=False)
+            for m in fallback_models if m and m != model]
         self.sem = asyncio.Semaphore(concurrency)
-        self.attempts = attempts
+        self.attempts = max(attempts, len(self.chain))
 
     async def grade(self, item: EvalItem, answer: str, sources: list[dict]) -> tuple[dict, float]:
         """Verdict and judge cost (USD)."""
@@ -146,11 +147,11 @@ class Judge:
         cost, last = 0.0, ""
         async with self.sem:
             for attempt in range(self.attempts):
-                provider = self.provider if (attempt == 0 or self.fallback is None) else self.fallback
+                provider = self.chain[min(attempt, len(self.chain) - 1)]
                 try:
                     with track_usage() as used:
                         raw = await provider.acomplete(
-                            [LLMMessage(role="user", content=prompt)], system_prompt=system, max_tokens=4000)
+                            [LLMMessage(role="user", content=prompt)], system_prompt=system, max_tokens=16000)
                     cost += estimate_cost_usd(used) or 0.0
                     last = raw if isinstance(raw, str) else raw.content
                     verdict = _parse_json(last)

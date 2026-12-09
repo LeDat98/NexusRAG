@@ -7,5 +7,6 @@
   "safety.over_refusal_rate": {"max": 0.2},
   "latency.p95": {"max": 60},
   "cost.per_query_usd": {"max": 0.1},
-  "errors": {"max": 0}
+  "errors": {"max": 0},
+  "judge_errors": {"max": 0}
 }
