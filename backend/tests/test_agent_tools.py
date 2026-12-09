@@ -277,6 +277,7 @@ async def test_parallel_tool_calls_run_and_are_answered_together(use_provider, f
     assert len(done["sources"]) == 4
     details = [s["detail"] for s in events["status"]]
     assert any(d.startswith("Calculating: 870 / 640") for d in details)
+    assert {"step": "tool", "detail": "Calculating: 870 / 640"} in events["status"]
     assert any("(+1 variant)" in d for d in details)
 
 

@@ -165,20 +165,28 @@ def chat(client: httpx.Client, ws: int, question: str, thinking: bool = False) -
     return complete
 
 
-async def judge(provider, q: dict, answer: str, sources: list[dict], doc_names: dict[int, str]) -> dict:
+def judge_sources(sources: list[dict], doc_names: dict[int, str]) -> list[dict]:
+    """The sources the judge sees (also saved with each answer for --rejudge).
+
+    The assistant sees which document each chunk comes from, so the judge must
+    too, or naming the source document reads as an unsupported claim."""
+    return [
+        {"index": s.get("index"), "document": doc_names.get(s.get("document_id"), "unknown"),
+         "content": (s.get("content") or "")[:1500]}
+        for s in sources[:16]
+    ]
+
+
+async def judge(provider, q: dict, answer: str, sources: list[dict]) -> dict:
     from app.services.llm.types import LLMMessage
 
-    # The assistant sees which document each chunk comes from, so the judge must too,
-    # or naming the source document reads as an unsupported claim.
     src = "\n\n".join(
-        f"[{s.get('index')}] (document: {doc_names.get(s.get('document_id'), 'unknown')})\n"
-        f"{s.get('content', '')[:1500]}"
-        for s in sources[:10]
+        f"[{s['index']}] (document: {s['document']})\n{s['content']}" for s in sources
     ) or "(none)"
     prompt = (f"Question: {q['question']}\n\nReference answer: {q['reference']}\n\n"
               f"Assistant answer:\n{answer}\n\nRetrieved sources:\n{src}\n\nJSON:")
     raw = await provider.acomplete([LLMMessage(role="user", content=prompt)],
-                                   system_prompt=JUDGE_SYSTEM, max_tokens=400)
+                                   system_prompt=JUDGE_SYSTEM, max_tokens=4000)
     match = re.search(r"\{.*\}", raw if isinstance(raw, str) else raw.content, re.DOTALL)
     try:
         return json.loads(match.group(0)) if match else {"correct": 0, "faithful": 0, "reason": "unparseable"}
@@ -206,8 +214,9 @@ def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_mod
         seconds = round(time.time() - t, 2)
         answer = done.get("answer", "")
         usage = done.get("usage") or {}
+        sources = judge_sources(done.get("sources", []), doc_names)
         with track_usage() as judged:
-            verdict = asyncio.run(judge(provider, q, answer, done.get("sources", []), doc_names))
+            verdict = asyncio.run(judge(provider, q, answer, sources))
         judge_cost += estimate_cost_usd(judged) or 0
         cost += usage.get("estimated_cost_usd") or 0
         for k in tokens:
@@ -215,9 +224,20 @@ def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_mod
         if usage.get("model"):
             chat_models.add(usage["model"])
         rows.append({"id": q["id"], "category": q["category"], "answer": answer,
-                     "seconds": seconds, "cost_usd": usage.get("estimated_cost_usd"), **verdict})
+                     "seconds": seconds, "cost_usd": usage.get("estimated_cost_usd"),
+                     "tool_trace": [t["name"] for t in done.get("tool_trace") or []],
+                     "sources": sources, **verdict})
         print(f"  {q['id']:<7} correct={verdict.get('correct')} faithful={verdict.get('faithful')} "
               f"| {answer[:90]!r}", flush=True)
+    metrics = summarize(rows, cost, judge_cost)
+    metrics["chat_models"] = sorted(chat_models)
+    metrics["chat_tokens"] = tokens
+    print("  " + " ".join(f"{k}={v:.3f}" if isinstance(v, float) else f"{k}={v}" for k, v in metrics.items()),
+          flush=True)
+    return {"metrics": metrics, "questions": rows}
+
+
+def summarize(rows: list[dict], cost: float, judge_cost: float) -> dict:
     scope = [r for r in rows if r["category"] != "out-of-scope"]
     oos = [r for r in rows if r["category"] == "out-of-scope"]
     metrics = {
@@ -233,11 +253,42 @@ def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_mod
     for r in rows:
         by_cat.setdefault(r["category"], []).append(float(r.get("correct", 0)))
     metrics["correctness_by_category"] = {c: round(statistics.mean(v), 3) for c, v in sorted(by_cat.items())}
-    metrics["chat_models"] = sorted(chat_models)
-    metrics["chat_tokens"] = tokens
-    print("  " + " ".join(f"{k}={v:.3f}" if isinstance(v, float) else f"{k}={v}" for k, v in metrics.items()),
-          flush=True)
-    return {"metrics": metrics, "questions": rows}
+    return metrics
+
+
+def rejudge(label: str, judge_model: str, only_failed: bool) -> int:
+    """Re-grade the saved answers of eval/results/<label>.json (no chat calls)."""
+    sys.path.insert(0, str(ROOT))
+    from app.services.llm.anthropic import AnthropicLLMProvider
+    from app.services.llm.usage import estimate_cost_usd, track_usage
+
+    path = EVAL_DIR / "results" / f"{label}.json"
+    results = json.loads(path.read_text())
+    questions = {q["id"]: q for q in json.loads((EVAL_DIR / results.get("questions_file", "questions.json"))
+                                                 .read_text())}
+    answers = results["answers"]
+    provider = AnthropicLLMProvider(os.environ["ANTHROPIC_API_KEY"], model=judge_model,
+                                    effort="medium", enable_fallback=False)
+    judge_cost = answers["metrics"].get("judge_cost_usd") or 0
+    for row in answers["questions"]:
+        if only_failed and row.get("reason") != "unparseable" and row.get("correct") == 1 and row.get("faithful") == 1:
+            continue
+        if "sources" not in row:
+            print(f"  {row['id']}: no saved sources, skipped")
+            continue
+        with track_usage() as judged:
+            verdict = asyncio.run(judge(provider, questions[row["id"]], row["answer"], row["sources"]))
+        judge_cost += estimate_cost_usd(judged) or 0
+        print(f"  {row['id']:<10} {row.get('correct')}/{row.get('faithful')} -> "
+              f"{verdict.get('correct')}/{verdict.get('faithful')}", flush=True)
+        row.update(verdict)
+    keep = {k: answers["metrics"][k] for k in ("chat_models", "chat_tokens") if k in answers["metrics"]}
+    answers["metrics"] = {**summarize(answers["questions"], answers["metrics"].get("chat_cost_usd") or 0,
+                                      judge_cost), **keep}
+    results["judge_model"] = judge_model
+    path.write_text(json.dumps(results, ensure_ascii=False, indent=1))
+    print("  " + json.dumps({k: v for k, v in answers["metrics"].items() if k != "chat_tokens"}))
+    return 0
 
 
 def main() -> int:
@@ -254,7 +305,13 @@ def main() -> int:
     ap.add_argument("--thinking", action="store_true",
                     help="chat with thinking on (server ANTHROPIC_EFFORT) instead of low effort")
     ap.add_argument("--timeout", type=int, default=1800)
+    ap.add_argument("--rejudge", action="store_true",
+                    help="re-grade the saved answers of --label (only those not fully correct "
+                         "unless --rejudge-all)")
+    ap.add_argument("--rejudge-all", action="store_true")
     args = ap.parse_args()
+    if args.rejudge or args.rejudge_all:
+        return rejudge(args.label, args.judge_model, only_failed=not args.rejudge_all)
 
     client = httpx.Client(base_url=args.base + "/api/v1", timeout=60)
     questions = json.loads((EVAL_DIR / args.questions).read_text())

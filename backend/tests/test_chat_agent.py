@@ -139,10 +139,17 @@ async def test_unknown_tool_stops_loop(use_provider, fake_search):
 
 
 async def test_iterations_are_bounded(use_provider, fake_search):
-    turns = [tool_turn(f"q{i}") for i in range(10)]
-    provider = use_provider(FakeProvider(turns))
-    await run_agent("question")
-    assert len(provider.calls) == chat_agent.MAX_AGENT_ITERATIONS
+    turns = [tool_turn(f"q{i}") for i in range(chat_agent.MAX_AGENT_ITERATIONS)]
+    provider = use_provider(FakeProvider(turns + [text_turn("answer from what was found")]))
+    events = await run_agent("question")
+    # Still searching when the steps ran out: one more, tool-free request
+    # answers from every search result gathered so far.
+    assert len(provider.calls) == chat_agent.MAX_AGENT_ITERATIONS + 1
+    final = provider.calls[-1]
+    assert final["tools"] is None
+    assert "Fact 0 about q0" in final["messages"][-1].content
+    assert "Fact 0 about q1" in final["messages"][-1].content
+    assert events["complete"][0]["answer"] == "answer from what was found"
 
 
 async def test_top_k_is_clamped(use_provider, fake_search):

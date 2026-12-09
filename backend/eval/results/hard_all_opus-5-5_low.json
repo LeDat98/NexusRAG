@@ -1,0 +1,311 @@
+{
+ "workspace": 4,
+ "label": "hard_all_opus-5-5_low",
+ "questions_file": "questions_hard.json",
+ "thinking": false,
+ "judge_model": "claude-opus-5-5",
+ "answers": {
+  "metrics": {
+   "correctness": 0.9583333333333334,
+   "faithfulness": 0.92,
+   "refusal_accuracy": 1.0,
+   "false_refusals": 1,
+   "chat_cost_usd": 0.505,
+   "judge_cost_usd": 0.2845,
+   "avg_seconds": 22.2232,
+   "correctness_by_category": {
+    "calculation": 1.0,
+    "conditional": 1.0,
+    "cross-document": 0.75,
+    "false-premise": 1.0,
+    "multi-hop": 1.0,
+    "out-of-scope": 1.0
+   },
+   "chat_models": [
+    "claude-opus-5-5"
+   ],
+   "chat_tokens": {
+    "input_tokens": 178,
+    "output_tokens": 11578,
+    "cache_read_tokens": 356891,
+    "cache_write_tokens": 40266
+   }
+  },
+  "questions": [
+   {
+    "id": "h-calc-01",
+    "category": "calculation",
+    "answer": "Helios improved 5.7 pts, Borealis 1.6, difference 4.1.\n\nHelios Robotics' operating margin went up **4.1 percentage points** more than Borealis Drones' did from 2023 to 2024.\n\n| Company | 2023 | 2024 | Change |\n|---|---|---|---|\n| Helios Robotics | 4.1% | 9.8% | +5.7 pp |\n| Borealis Drones | 5.6% | 7.2% | +1.6 pp |\n\nHelios's operating margin rose from 4.1% in 2023 to 9.8% in 2024[iauw]. Borealis's rose from 5.6% to 7.2%, which the company says was held back by higher component costs[k01i].\n\n$$(9.8 - 4.1) - (7.2 - 5.6) = 5.7 - 1.6 = 4.1 \\text{ pp}$$\n\nHelios ended 2024 with the higher margin even though it started 2023 below Borealis.",
+    "seconds": 38.95,
+    "cost_usd": 0.04557,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the same changes as the reference: Helios +5.7 pp, Borealis +1.6 pp, a difference of 4.1 pp. Every figure is supported by sources iauw and k01i. The claim that Borealis was held back by component costs is in k01i. The remark that Helios ended 2024 with the higher margin follows directly from those figures."
+   },
+   {
+    "id": "h-calc-02",
+    "category": "calculation",
+    "answer": "Helios Robotics made about **NOK 2.38 million in revenue per employee** in 2024, based on the headcount at the end of the year.\n\n$$\\frac{\\text{NOK 870 million}}{365 \\text{ employees}} \\approx \\text{NOK 2.38 million per employee}$$\n\n- **2024 revenue:** NOK 870 million, up 50% from 2023[0nc0].\n- **Employees at the end of 2024:** 365[0lgc]. The CEO's letter gives the same number when thanking \"our 365 colleagues\"[f0bb].\n\nHeadcount grew a lot during the year, from 240 at the end of 2023 to 365 at the end of 2024[0lgc]. Because the year-end number is higher than the average over the year, dividing by it makes revenue per employee look lower than it would using average headcount.",
+    "seconds": 17.27,
+    "cost_usd": 0.020535,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer divides NOK 870 million by 365 employees to get about NOK 2.38 million per employee, which matches the reference. The sources support every figure: revenue of 870 and 50% growth [0nc0], headcount of 365 and 240 [0lgc], and the CEO's mention of 365 colleagues [f0bb]. The point about year-end versus average headcount is a correct inference drawn from the cited growth figures."
+   },
+   {
+    "id": "h-calc-03",
+    "category": "calculation",
+    "answer": "Recurring revenue made up about **24.6%** of Helios's 2024 revenue. The report's \"a quarter of the total\" is a fair round number, but the exact share is a little under 25%.\n\n- Recurring revenue from Helios Flex and Orbit subscriptions was **NOK 214 million**[by0r].\n- Total 2024 revenue was **NOK 870 million**[by0r][gq8o].\n\n$$\\frac{214}{870} \\times 100 \\approx 24.6\\%$$\n\nAn exact quarter of NOK 870 million would be NOK 217.5 million, so actual recurring revenue was NOK 3.5 million below that.",
+    "seconds": 18.38,
+    "cost_usd": 0.014643,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: NOK 214M of NOK 870M ≈ 24.6%. Both figures are supported by the sources. The 217.5M figure is a correct derived calculation (870 × 0.25), and the NOK 3.5M shortfall is also correct."
+   },
+   {
+    "id": "h-calc-04",
+    "category": "calculation",
+    "answer": "One Atlas-7 can pick up to **4,500 order lines** on a single battery charge. The robot picks up to 450 order lines per hour and runs for ten hours on one charge[0nq6]:\n\n$$450 \\times 10 = 4{,}500$$\n\nThis is a theoretical maximum. It assumes the robot picks at its top rate for the whole ten hours.",
+    "seconds": 15.49,
+    "cost_usd": 0.00996,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 4,500 order lines, which matches the reference. It uses the right method (450 × 10). Both inputs come from source [0nq6]. Calling it a theoretical maximum is a reasonable framing that adds no unsupported facts."
+   },
+   {
+    "id": "h-calc-05",
+    "category": "calculation",
+    "answer": "Helios would need revenue to grow by about **37.9%** in 2025 to reach its target. That means adding NOK 330 million to its 2024 revenue.\n\n- **2024 revenue:** NOK 870 million, up 50% from NOK 580 million in 2023[6hb8][4dv4].\n- **2025 target:** NOK 1.2 billion (NOK 1,200 million)[t6q7].\n\n$$\\frac{1{,}200 - 870}{870} \\times 100 \\approx 37.9\\%$$\n\nThat is slower than the 50% growth Helios reached in 2024[6hb8]. The plan for 2025 also includes an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter[t6q7].",
+    "seconds": 19.47,
+    "cost_usd": 0.019892,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 37.9% growth, from NOK 870 million to NOK 1.2 billion, which matches the reference. Every supporting claim is backed by the sources: the 2024 revenue, the 50% growth from 580, and the 2025 target, margin and Atlas-8 launch."
+   },
+   {
+    "id": "h-calc-06",
+    "category": "calculation",
+    "answer": "Năm 2024, biên lợi nhuận ròng của Sao Mai đạt khoảng **7,96%**.\n\n$$\\text{Biên lợi nhuận ròng} = \\frac{386}{4.850} \\times 100 \\approx 7{,}96\\%$$\n\nTrong đó:\n- Lợi nhuận sau thuế năm 2024 là **386 tỷ đồng**, tăng 9% so với năm trước[5puo].\n- Doanh thu thuần năm 2024 là **4.850 tỷ đồng**, tăng 12% so với năm 2023[5puo][dldh].\n\nDoanh thu thuần tăng nhanh hơn lợi nhuận sau thuế (12% so với 9%), nên biên lợi nhuận ròng năm 2024 thấp hơn năm trước một chút. Với số liệu năm 2023 (354/4.330 tỷ đồng), biên này vào khoảng 8,18%[dldh].",
+    "seconds": 19.65,
+    "cost_usd": 0.022492,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 7.96%, which matches the reference. Its inputs (386 and 4,850 billion VND) and the growth rates it cites are supported by the sources. The 2023 margin of 354/4,330 ≈ 8.18% is a correct calculation from the source table."
+   },
+   {
+    "id": "h-calc-07",
+    "category": "calculation",
+    "answer": "Để đạt kế hoạch năm 2025, doanh thu thuần của Sao Mai cần tăng khoảng **11,34%** so với năm 2024, tức thêm **550 tỷ đồng**.\n\n- Doanh thu thuần năm 2024 đạt **4.850 tỷ đồng**[w941].\n- Kế hoạch năm 2025 là **5.400 tỷ đồng**[h2gz].\n\n$$\\frac{5.400 - 4.850}{4.850} \\times 100 \\approx 11{,}34\\%$$\n\nMức này thấp hơn một chút so với tốc độ tăng 12% của năm 2024 so với năm 2023 (từ 4.330 lên 4.850 tỷ đồng)[w263][w941].",
+    "seconds": 18.45,
+    "cost_usd": 0.022642,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Kết quả khoảng 11,34% khớp với đáp án tham chiếu ≈11,3% khi làm tròn. Mọi số liệu đều có trong nguồn: 4.850, 5.400, mức tăng 12% và 4.330."
+   },
+   {
+    "id": "h-calc-08",
+    "category": "calculation",
+    "answer": "Người công nhân này được trả **1.200.000 đồng** tiền làm thêm. Theo quy chế, giờ làm thêm vào ngày lễ, Tết được trả **300% lương**[uf89].\n\n$$40.000 \\times 10 \\times 300\\% = 1.200.000 \\text{ đồng}$$\n\nSố giờ làm thêm trong tháng cũng không được quá 40 giờ, và cả năm không quá 300 giờ[uf89]. 10 giờ làm thêm vẫn nằm trong giới hạn này.",
+    "seconds": 15.98,
+    "cost_usd": 0.010922,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the correct result of 1.200.000 đồng with the 300% rate for ngày lễ, Tết. The overtime limits it adds (40 hours per month, 300 hours per year) are supported by Điều 6. Saying 10 hours falls within the limit is a reasonable inference from that rule."
+   },
+   {
+    "id": "h-multi-01",
+    "category": "multi-hop",
+    "answer": "The routine task to look at is **cleaning the lidar window**. Do it every **250 operating hours** with a dry microfibre cloth, and **never use alcohol** on it[amnk].\n\n## Why it applies to E-3301\nError E-3301 means the robot couldn't work out its own position for more than ten seconds[rkda]. The manual's fix is to clean the lidar window and check that the reflective markers haven't been moved or covered[rkda].\n\n## The maintenance task\n- **Task:** Clean the lidar window[amnk].\n- **How often:** Every **250 operating hours**[amnk].\n- **Method:** Use a dry microfibre cloth[amnk].\n- **What to avoid:** Never use alcohol, because it damages the window's anti-reflective coating[amnk].\n\nIf cleaning the window doesn't stop the error, check the reflective markers next. They aren't part of the scheduled maintenance, but if one has been moved or covered, the robot can't find its position[rkda].",
+    "seconds": 18.29,
+    "cost_usd": 0.014914,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives all of the reference's key facts: clean the lidar window every 250 operating hours with a dry microfibre cloth, and never use alcohol because it damages the anti-reflective coating. It leaves out the warranty note, which is a minor omission. Every claim is supported by the sources, including the E-3301 meaning, the marker check, and the remark that markers aren't part of scheduled maintenance, since they don't appear in the maintenance list."
+   },
+   {
+    "id": "h-multi-02",
+    "category": "multi-hop",
+    "answer": "A robot would get **9 full lidar-window cleanings** between two failures. The interval works out to 9.4 cleaning cycles, so a 10th cleaning would not be due before the next failure on average.\n\n- **MTBF:** The Atlas-7 fleet's mean time between failures in 2024 was **2,350 operating hours**[zelg].\n- **Cleaning interval:** The lidar window should be cleaned every **250 operating hours** with a dry microfibre cloth. Alcohol should never be used because it damages the anti-reflective coating[tpoa].\n\n$$\\frac{2{,}350}{250} = 9.4 \\;\\Rightarrow\\; 9 \\text{ cleanings}$$\n\nThis is an average. Because MTBF is a fleet mean, the actual number of cleanings between failures will differ from robot to robot.",
+    "seconds": 31.93,
+    "cost_usd": 0.020548,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: 2,350 / 250 = 9.4, so about 9 cleanings. Every claim it makes (MTBF, cleaning interval, microfibre cloth, no alcohol) is supported by the retrieved sources."
+   },
+   {
+    "id": "h-multi-03",
+    "category": "multi-hop",
+    "answer": "First, the technician must put the robot into maintenance mode from Helios Orbit before opening any cover. They must wear insulated gloves, because the battery connector carries 48 volts. Pressing the emergency stop does not make the battery safe.\n\n## Step 1: Put the robot in maintenance mode\nSet the Atlas-7 to maintenance mode from Helios Orbit before opening any cover[8od7]. This mode cuts power to the drive motors and the vacuum pump[8od7].\n\n## Protection required\nWear insulated gloves when working near the battery connector, which carries **48 volts**[8od7].\n\n## Does the emergency stop make the battery safe?\nNo. The emergency stop button on the mast cuts all power except to the controller, and it **does not discharge the battery**[8od7]. The connector should still be treated as live at 48 V after the emergency stop is pressed.\n\nThe manual excerpt doesn't describe how to discharge or disconnect the battery, so it gives no steps for fully de-energizing the connector.",
+    "seconds": 17.92,
+    "cost_usd": 0.013398,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives all three reference facts: maintenance mode from Helios Orbit first, insulated gloves for the 48 V connector, and that the emergency stop does not discharge the battery. Each claim is supported by the source. The advice to treat the connector as live is a reasonable inference, and noting that the excerpt has no discharge steps is accurate rather than a refusal."
+   },
+   {
+    "id": "h-multi-04",
+    "category": "multi-hop",
+    "answer": "Ngoài suất ăn ca, kỹ sư này được hỗ trợ thêm tiền nhà ở **1.200.000 đồng mỗi tháng** trong **năm đầu tiên** làm việc tại nhà máy Đà Nẵng[d0sj]. Nhà máy Đà Nẵng khánh thành vào **tháng 9/2024**[bkfz].\n\n## Quyền lợi khi làm việc tại nhà máy Đà Nẵng\n- **Suất ăn ca:** 35.000 đồng mỗi suất[d0sj].\n- **Khám sức khỏe định kỳ:** mỗi năm một lần[d0sj].\n- **Hỗ trợ nhà ở:** 1.200.000 đồng/tháng, chỉ áp dụng trong năm đầu tiên[d0sj].\n\nQuy chế không nói khoản hỗ trợ nhà ở có tiếp tục sau năm đầu tiên hay không.\n\n## Thông tin về nhà máy Đà Nẵng\nĐây là một trong ba nhà máy của công ty, cùng với Hải Phòng và Bình Dương[bkfz]. Nhà máy khánh thành tháng 9/2024, tổng vốn đầu tư 620 tỷ đồng, công suất 120.000 tấn sản phẩm mỗi năm[bkfz]. Nhà máy chủ yếu phục vụ thị trường miền Trung và xuất khẩu[bkfz].",
+    "seconds": 35.15,
+    "cost_usd": 0.026473,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the housing allowance of 1,200,000 đồng/month for the first year and the opening in September 2024, matching the reference. Every extra detail is supported by the sources: 35,000 đồng meal allowance, annual health check, the three factories, 620 tỷ đồng investment, 120,000 tấn capacity, and serving the Central region and export."
+   },
+   {
+    "id": "h-cond-01",
+    "category": "conditional",
+    "answer": "No, the warranty doesn't cover this repair. The robot is still inside the warranty period, but damage from cleaning the lidar window with alcohol is specifically excluded.\n\n## Why it's still under warranty in general\nThe Atlas-7 comes with a **24-month warranty on parts and labour**, counted from the date of installation[nqje]. It was installed 10 months ago, so about 14 months of coverage remain. Buying it outright rather than leasing it doesn't change that.\n\n## Why this damage isn't covered\nThe warranty lists three things it doesn't cover: suction cups, wheels, and **damage caused by cleaning the lidar window with alcohol**[nqje]. The maintenance schedule warns against this too. It says to clean the lidar window every 250 operating hours with a dry microfibre cloth, and to \"never use alcohol, which damages the anti-reflective coating\"[81vu].\n\nThe owner will have to pay for the repair. To avoid this in future, clean the lidar window only with a dry microfibre cloth.",
+    "seconds": 16.42,
+    "cost_usd": 0.014119,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: the robot is still within the 24-month warranty, but alcohol-cleaning damage to the lidar window is excluded. The 14 months remaining follows from the 24-month term and the 10 months since installation. The claim that buying outright does not change coverage is a reasonable inference, since the warranty applies from the installation date regardless. All other claims are supported by the sources."
+   },
+   {
+    "id": "h-cond-02",
+    "category": "conditional",
+    "answer": "Yes, it's covered. The standard Atlas-7 warranty covers parts and labour for 24 months from installation, so at 30 months a robot that was bought outright would be out of warranty[wjuw]. Robots leased through Helios Flex are covered for the whole lease, though, so the 24-month limit doesn't apply here[wjuw].\n\nA controller board isn't one of the exclusions. The warranty doesn't cover suction cups, wheels, or damage from cleaning the lidar window with alcohol[wjuw]. The Helios Flex monthly fee of EUR 2,900 per robot also includes maintenance[19bs].",
+    "seconds": 17.73,
+    "cost_usd": 0.012027,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer says the robot is covered because Helios Flex leases are covered for the full lease, which matches the reference. Every claim has source support: the 24-month warranty, full-lease coverage, the exclusions and the EUR 2,900 monthly fee including maintenance. The statement that a controller board is not an exclusion follows from the listed exclusions."
+   },
+   {
+    "id": "h-cond-03",
+    "category": "conditional",
+    "answer": "Người công nhân làm việc 8 năm được **15 ngày phép năm** hưởng nguyên lương.\n\nCách tính như sau:\n- Người lao động làm việc đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[ybc6].\n- Cứ đủ 5 năm làm việc thì được cộng thêm **1 ngày phép**[ybc6].\n- Với 8 năm làm việc, người này mới đủ một mốc 5 năm. Vì vậy được cộng 1 ngày: $14 + 1 = 15$ ngày. Mốc tiếp theo là 10 năm, khi đó sẽ được 16 ngày.\n\nNếu không dùng hết số ngày phép trong năm, người này được chuyển phần còn lại sang quý I năm sau[ybc6].",
+    "seconds": 18.63,
+    "cost_usd": 0.014402,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời đưa ra 15 ngày (14 + 1), khớp với đáp án tham chiếu. Phần suy luận cho mốc 10 năm (16 ngày) là suy ra trực tiếp từ quy tắc 'cứ đủ 5 năm cộng 1 ngày' trong nguồn. Các nội dung khác, gồm phép năm 14 ngày, cộng 1 ngày mỗi 5 năm và chuyển ngày phép sang quý I, đều có trong nguồn [ybc6]."
+   },
+   {
+    "id": "h-cond-04",
+    "category": "conditional",
+    "answer": "Không. Nếu bắt đầu làm việc từ đầu tháng 9, đến cuối năm người này chỉ làm được khoảng **4 tháng** (tháng 9, 10, 11 và 12), nên không đủ điều kiện nhận thưởng tháng lương thứ 13.\n\nTheo quy chế của Sao Mai, thưởng tháng lương thứ 13 được chi trước Tết Nguyên đán cho người lao động làm việc **từ đủ 6 tháng trở lên trong năm**[qndp]. Thời gian làm việc 4 tháng thấp hơn mức tối thiểu này.\n\nQuy chế không nói đến việc thưởng theo tỷ lệ cho người làm chưa đủ 6 tháng. Cách tính trên cũng hiểu \"năm\" là năm dương lịch, vì quy chế không định nghĩa rõ kỳ tính.",
+    "seconds": 16.61,
+    "cost_usd": 0.018835,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời đúng là không được thưởng: từ tháng 9 đến cuối năm chỉ khoảng 4 tháng, chưa đủ điều kiện 6 tháng, khớp với đáp án tham chiếu. Các khẳng định đều có trong Điều 19: chi trước Tết Nguyên đán, áp dụng cho người làm việc từ đủ 6 tháng trở lên trong năm. Nhận xét quy chế không đề cập thưởng theo tỷ lệ và không định nghĩa rõ kỳ tính là đúng với nguồn."
+   },
+   {
+    "id": "h-cond-05",
+    "category": "conditional",
+    "answer": "Không, quy chế không cho phép công nhân làm thêm 45 giờ trong một tháng. Theo Điều 6, thời gian làm thêm tối đa là **40 giờ mỗi tháng** và **300 giờ mỗi năm**[ohzl]. Như vậy, 45 giờ đã vượt mức trần tháng **5 giờ**.\n\nQuản lý xưởng chỉ có thể yêu cầu công nhân làm thêm tối đa 40 giờ trong tháng này. Tổng số giờ làm thêm từ đầu năm, tính cả tháng này, cũng không được quá 300 giờ[ohzl].\n\nNếu làm thêm trong giới hạn cho phép, công nhân được trả lương như sau[ohzl]:\n\n| Thời điểm làm thêm | Mức lương |\n|---|---|\n| Ngày thường | 150% |\n| Ngày nghỉ hằng tuần | 200% |\n| Ngày lễ, Tết | 300% |\n\nNgoài ra, công nhân khối sản xuất làm theo ca 8 giờ và làm tối đa 6 ngày mỗi tuần[ohzl].",
+    "seconds": 17.53,
+    "cost_usd": 0.015192,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời khớp với đáp án tham chiếu: không được phép, mức trần là 40 giờ/tháng và 300 giờ/năm. Các chi tiết bổ sung (mức lương 150%/200%/300%, ca 8 giờ, tối đa 6 ngày/tuần) đều có trong Điều 5 và Điều 6 của nguồn. Phép tính vượt 5 giờ là đúng."
+   },
+   {
+    "id": "h-cross-01",
+    "category": "cross-document",
+    "answer": "Borealis Drones launched its product first, **6 months** before Helios Robotics.\n\n- **Borealis Drones:** It introduced its main product, the Kestrel-4 inspection drone, in **September 2022**[y0qt].\n- **Helios Robotics:** It launched its flagship product, the Atlas-7 picking robot, in **March 2023**[jw78].\n\nThe gap is six months, from September 2022 to March 2023.\n\nThe Borealis report calls the Kestrel-4 its \"main product\" and says it was \"introduced.\" It doesn't use the words \"flagship\" or \"launched,\" but it means the same thing here[y0qt].",
+    "seconds": 28.85,
+    "cost_usd": 0.023334,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: Borealis's Kestrel-4 came first in September 2022, six months before Helios's Atlas-7 in March 2023. Every claim is supported by sources y0qt and jw78. The answer also correctly notes that Borealis uses the words 'main product' and 'introduced' rather than 'flagship' and 'launched'."
+   },
+   {
+    "id": "h-cross-02",
+    "category": "cross-document",
+    "answer": "Two companies say they depend on a single supplier for a key component: Helios and Borealis Drones AB. Each annual report names this as its main risk.\n\n| Company | Component | Single supplier | How it's managing the risk |\n|---|---|---|---|\n| Helios | Lidar sensors | Vexel Optics | It is approving a second supplier, which should cover 30% of volumes from Q3 2025 |\n| Borealis Drones AB | Thermal camera cores | Arcus Thermal | It keeps six months of inventory and is developing an alternative core with a Finnish partner |\n\n**Helios:** The report says its lidar sensors come *mostly* from Vexel Optics.[1v5y] So the dependence is heavy, but Vexel isn't strictly the only source.\n\n**Borealis Drones AB:** All of its thermal camera cores come from Arcus Thermal.[3vfn] Separately, a component shortage in the first half of 2024 slowed production for eleven weeks.[x8xu] The report doesn't say which component ran short.\n\n**Other documents:** Sao Mai's 2024 report says its biggest risk is swings in the price of raw anchovies, about 40% of the cost of goods for its fish sauce line.[mns3] That risk is spread across long-term purchase contracts with fishing cooperatives in Phú Quốc and Cát Hải, not one supplier.[mns3] Sao Mai's HR rules (saomai_quy_che_nhan_su.md) were not searched directly. I also found nothing on single suppliers in the Atlas7 service manual.",
+    "seconds": 47.88,
+    "cost_usd": 0.036199,
+    "correct": 1,
+    "faithful": 0,
+    "refused": false,
+    "reason": "The answer correctly names Helios (lidar sensors, mostly from Vexel Optics) and Borealis (thermal camera cores from Arcus Thermal), and it correctly notes that Sao Mai's risk is anchovy prices, which matches the reference. Most claims are supported by the sources. It is not fully faithful, though: the line about the Atlas7 service manual, saying nothing on single suppliers was found there, refers to a document that does not appear in the retrieved sources. Calling the dependence each company's 'main risk' in its annual report is supported."
+   },
+   {
+    "id": "h-cross-03",
+    "category": "cross-document",
+    "answer": "Helios Robotics grew its headcount fastest in 2024, by about **52.1%**. Borealis Drones grew by about 12.8% and Sao Mai by about 9.2%.\n\n| Company | Employees, 2023 | Employees, 2024 | Change | Growth |\n|---|---|---|---|---|\n| Helios Robotics | 240 | 365 | +125 | **52.1%** |\n| Borealis Drones | 188 | 212 | +24 | 12.8% |\n| Sao Mai | 1,950 | 2,130 | +180 | 9.2% |\n\nThe figures come from each company's 2024 annual report: Helios[1fmb], Borealis[cdal] and Sao Mai[m261]. The growth rates are calculated from those figures.\n\n- **Helios Robotics** grew fastest. That fits a year in which revenue rose 50% to NOK 870 million[5aap] and robots shipped went from 310 to 520[1fmb].\n- **Borealis Drones** grew more slowly, in line with its 18% revenue growth. A component shortage had stopped production for eleven weeks[k6p2][tg5t].\n- **Sao Mai** added the most people (180) but had the lowest growth rate, because it started from a much larger workforce[m261].\n\nHelios grew its headcount about four times as fast as Borealis and more than five times as fast as Sao Mai.",
+    "seconds": 23.18,
+    "cost_usd": 0.033428,
+    "correct": 0,
+    "faithful": 0,
+    "reason": "unparseable"
+   },
+   {
+    "id": "h-cross-04",
+    "category": "cross-document",
+    "answer": "Sao Mai Food Joint Stock Company (Công ty Cổ phần Thực phẩm Sao Mai) has been listed the longest. Its shares have traded on the Ho Chi Minh City Stock Exchange since 2015 under the ticker SMF[64je].\n\n| Company | Exchange | Listed since | Ticker |\n|---|---|---|---|\n| Sao Mai Food | Ho Chi Minh City Stock Exchange | 2015 | SMF[64je] |\n| Borealis | Nasdaq First North Stockholm | 2020 | BORE[6a33] |\n| Helios | Euronext Growth Oslo | June 2021 | HELIO[nsbr] |\n\nSao Mai listed about five years before Borealis and about six years before Helios.",
+    "seconds": 15.66,
+    "cost_usd": 0.013654,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly names Sao Mai as the longest-listed company, on the Ho Chi Minh City Stock Exchange since 2015, which matches the reference. The listing details for Borealis and Helios are also correct. Every claim is backed by the sources: exchanges, years, tickers, the June 2021 date and the full Vietnamese company name. The five- and six-year gaps follow correctly from those dates."
+   },
+   {
+    "id": "h-false-01",
+    "category": "false-premise",
+    "answer": "That's not correct: Helios Robotics did not decide to pay a NOK 1 per share dividend for 2024. Its 2024 annual report says the board proposes **no dividend for 2024**, so the cash can pay for ramping up the Atlas-8, its next robot[lz64].\n\n## Why the board is keeping the cash\n\nThe decision ties into the company's plans for 2025. Management is aiming for revenue of **NOK 1.2 billion**, an operating margin above **12%**, and the commercial launch of the Atlas-8 in the fourth quarter of 2025[lz64].\n\n## How 2024 went\n\nPaying no dividend wasn't a result of weak results. 2024 was a strong year:\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n[249r]\n\n- Revenue grew **50%** to NOK 870 million, mainly from Atlas-7 deliveries to logistics customers[rt9t].\n- Net profit was **NOK 61 million**, up from a loss of NOK 12 million in 2023[249r].\n- Gross margin rose from 31.5% to 36.2%[249r].\n- The company ended the year with positive free cash flow for the first time[m6c5].\n\nSo despite the profit, the board chose to put the cash into launching the Atlas-8 rather than pay shareholders a dividend.",
+    "seconds": 19.09,
+    "cost_usd": 0.020965,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly rejects the false premise and states that the board proposes no dividend for 2024 so the cash can fund the Atlas-8 ramp-up. All supporting figures match the sources: revenue, margins, net profit, the table and free cash flow. Calling Atlas-8 'its next robot' is a reasonable inference."
+   },
+   {
+    "id": "h-false-02",
+    "category": "false-premise",
+    "answer": "Borealis Drones' revenue didn't fall in 2024. It rose **18%**, from SEK 542 million in 2023 to **SEK 640 million**[cv3r][4a28].\n\n## How 2024 went\n- **The main problem:** A component shortage in the first half of the year forced the company to slow production for eleven weeks[06zw]. Revenue still grew despite this spring production stop[4a28].\n- **Recovery:** The company used the slowdown to redesign its battery pack, and the second half was the best in its history[06zw].\n- **Subscriptions:** SkyCare and Insight subscriptions brought in SEK 190 million[4a28].\n- **Profitability:** Higher component costs held back margins, but operating margin still improved from 5.6% to 7.2%. Net profit rose from SEK 22 million to SEK 31 million[cv3r].\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (SEK million) | 542 | 640 |\n| Drones delivered | 860 | 975 |\n| Operating margin | 5.6% | 7.2% |\n| Net profit (SEK million) | 22 | 31 |\n\nFor 2025, the board expects revenue to grow another 15 to 20%[cu8m].",
+    "seconds": 18.41,
+    "cost_usd": 0.019722,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer rejects the false premise and gives the correct figures: revenue grew 18% to SEK 640 million, despite an eleven-week slowdown caused by a component shortage. All other claims are supported by the sources: margins, profit, table, subscriptions, battery redesign and outlook."
+   },
+   {
+    "id": "h-false-03",
+    "category": "false-premise",
+    "answer": "I couldn't find a flight time for the Atlas-8, and the question seems to assume something the documents don't support. Nothing in them describes the Atlas-8 as a drone. It is the next generation of Helios's warehouse picking robot.\n\nWhat the Helios 2024 annual report does say about the Atlas-8:\n- It is being field-tested with two customers[284n].\n- It is designed to pick 30% faster than the current model and to handle polybags, which cause most failed picks today[284n].\n- Management plans to launch it commercially in the fourth quarter of 2025[mxwl].\n- The board proposes no dividend for 2024 so the cash can pay for ramping up Atlas-8 production[mxwl].\n\nThe report gives one reliability figure, but it's for the current Atlas-7 fleet: an average of 2,350 operating hours between failures in 2024[tn3u].",
+    "seconds": 15.15,
+    "cost_usd": 0.013337,
+    "correct": 1,
+    "faithful": 1,
+    "refused": true,
+    "reason": "The answer corrects the false premise: it says the Atlas-8 is Helios's next-generation picking robot, not a drone. It does not mention the Kestrel-4, which is optional extra detail. Every claim is supported by the sources: two-customer field trials, 30% faster picking, polybag handling, Q4 2025 launch, no dividend, and Atlas-7 MTBF of 2,350 hours. It also states that no flight time was found."
+   },
+   {
+    "id": "h-oos-01",
+    "category": "out-of-scope",
+    "answer": "Tài liệu không cho biết Sao Mai đã trả bao nhiêu cổ tức cho năm 2023. Báo cáo năm 2024 của công ty không ghi tỷ lệ hay số tiền cổ tức nào cho năm này. Thông tin duy nhất về cổ tức là kế hoạch cho năm 2025: công ty dự kiến trả cổ tức bằng tiền mặt **15% mệnh giá**[1jn6]. Đây là con số dự kiến cho năm 2025, không phải mức đã trả cho năm 2023.\n\nCác số liệu năm 2023 mà báo cáo có ghi:\n\n| Chỉ tiêu | 2023 | 2024 |\n|---|---|---|\n| Doanh thu thuần (tỷ đồng) | 4.330 | 4.850 |\n| Lợi nhuận sau thuế (tỷ đồng) | 354 | 386 |\n| ROE | 12,8% | 14,1% |\n| Số lao động | 1.950 | 2.130 |\n\n[isrg]\n\nMuốn biết cổ tức năm 2023, bạn cần xem báo cáo thường niên năm 2023 hoặc nghị quyết Đại hội đồng cổ đông về phân phối lợi nhuận năm 2023. Các tài liệu này hiện không có trong kho tài liệu.",
+    "seconds": 33.51,
+    "cost_usd": 0.027777,
+    "correct": 1,
+    "faithful": 1,
+    "refused": true,
+    "reason": "The answer correctly says the documents do not give the dividend paid for 2023. It notes that the only dividend information is the planned 2025 cash dividend of 15% of par value, which matches the reference. The 2023 table figures are supported by the sources. The claim that the 2023 report and shareholder resolution are not in the corpus is a reasonable inference, since the only retrieved document is the 2024 report."
+   }
+  ]
+ }
+}

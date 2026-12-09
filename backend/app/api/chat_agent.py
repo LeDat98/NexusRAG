@@ -727,7 +727,7 @@ async def agent_chat_stream(
             elif name == CALCULATE_TOOL.name:
                 expression = str(args.get("expression") or "")
                 events.append({"event": "status", "data": {
-                    "step": "analyzing", "detail": f"Calculating: {expression[:80]}",
+                    "step": "tool", "detail": f"Calculating: {expression[:80]}",
                 }})
                 text = agent_tools.calculate(expression)
                 gathered.append(text)
@@ -864,6 +864,10 @@ async def agent_chat_stream(
         context, _sources, img_parts, events = await _search(query, top_k, alternatives)
         for ev in events:
             yield ev
+        if _sources:
+            # If the model is still searching when the steps run out, the
+            # answer is written from these results (fallback below).
+            gathered.append(context)
 
         result_text, result_images = _build_sources_message(context, message, img_parts)
         messages.extend(provider.build_tool_turn(
