@@ -325,6 +325,72 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 
 </details>
 
+<details>
+<summary><b>File Search Mode (grep / glob / read, Claude-Code style)</b></summary>
+
+Besides semantic search, the agent can search the workspace the way a coding agent searches a repository. Every document's parsed text is mirrored into a read-only sandbox (`docs/<name>.md`, plus folder connectors marked `expose_files`), and the agent gets three tools:
+
+| Tool | Like | What it does |
+|---|---|---|
+| `grep` | `rg` | Regex search; `files_with_matches` / `content` (with `-A/-B/-C` context) / `count`; `glob` and `type` filters; `head_limit` + `offset` paging; `case_insensitive`; **`accent_insensitive`** so `doanh thu` also matches `Doanh Thu` / `doanh thú` |
+| `glob` | `find` | Files by name pattern (`**/*2024*.md`), newest first |
+| `read_file` | `cat -n` | Line-numbered reads with `offset` / `limit` |
+
+Matches and reads are **citable sources** (`docs/report.md:12-18`), like vector hits. The engine is ripgrep (`--json`, size and time limits) with a pure-Python fallback that gives identical results.
+
+**Modes** (chat request `search_mode`, the *Semantic / Hybrid / Files* toggle next to the chat input, or `NEXUSRAG_SEARCH_MODE`):
+- `semantic`: vector + BM25 + rerank tools (default)
+- `files`: grep / glob / read_file only. Exact and exhaustive, with no embedding or rerank step
+- `hybrid`: both; the model chooses per step (grep for codes, ids, numbers and "every mention of"; semantic search for paraphrased or cross-language questions)
+
+**Sandbox rules:** read-only; paths are virtual and confined (`..`, absolute paths and symlinks that leave a root are rejected); hidden files and credential files (`.env`, keys, `credentials.*`, ...) are never listed, searched or read; a chat restricted to some documents only sees those files.
+
+</details>
+
+<details>
+<summary><b>Security & Safety</b></summary>
+
+| Threat | Control |
+|---|---|
+| **Indirect prompt injection** (instructions hidden in documents, web pages, e-mails) | Every tool result is wrapped in an `<untrusted_content>` envelope that documents cannot close early; the system prompt makes the model treat it as data. Heuristics (EN + VI) flag text that addresses the AI (`ignore previous instructions`, fake `system:` / tool markup, tracking-image links); flagged results carry a notice to the model and are reported in the chat's `safety` field. |
+| **Data exfiltration through the answer** | External markdown images are removed from answers (rendering them would send a request), links survive only if their URL appears in the sources or the question, and the frontend renders only images served by the app. |
+| **Credential leakage** | API keys (Anthropic, OpenAI, AWS, GitHub, Slack, Google, Stripe), JWTs, private keys, connection strings with passwords and `password=` style assignments are masked in tool output, in sources shown to users, and in answers. Optional PII masking (`NEXUSRAG_SAFETY_REDACT_PII`: e-mail, phone, Luhn-valid card numbers). |
+| **System prompt extraction, jailbreaks, harmful requests** | Security rules in the system prompt; measured by the safety eval below. |
+| **Sandbox escape** (file tools) | Read-only virtual paths, root confinement, no hidden or credential files, size and time limits on ripgrep. |
+| **SSRF** (web connectors) | http(s) only; each host and every redirect hop must resolve to a public address; robots.txt honoured; size and time caps. |
+| **Path abuse** (folder connectors) | Only folders under `NEXUSRAG_CONNECTOR_ROOTS`; hidden, credential and symlinked files skipped. |
+| **Unauthenticated access, abuse** | Optional API keys (`NEXUSRAG_API_KEYS`, constant-time comparison), per-client rate limit on chat / query / upload, security headers (`nosniff`, `DENY` framing, no referrer, `no-store` on API responses). |
+| **Malicious uploads** | Streamed size cap (413 without buffering the whole file), content signature must match the extension (`%PDF-`, ZIP for Office/EPUB, image magic numbers, no NUL bytes in text), file names stripped of paths and control characters; files are stored under random names. |
+
+Run with `NEXUSRAG_API_KEYS` set whenever the API is reachable from a network.
+
+</details>
+
+<details>
+<summary><b>More Formats & Connectors</b></summary>
+
+**Formats** (`app/services/format_converters.py`), in addition to PDF / DOCX / PPTX / HTML / TXT / MD:
+
+| Format | Handling |
+|---|---|
+| CSV, TSV, XLSX | One Markdown table per sheet; chunks are row groups that repeat the header and sheet name, so every row keeps its column names |
+| JSON, JSONL, YAML, XML | Pretty-printed text |
+| EPUB | Chapters in spine order |
+| EML | Headers, body (HTML converted), attachment names |
+| PNG, JPEG, WebP, GIF | Claude vision transcribes all text (OCR) and describes charts, diagrams and photos |
+| MP3, WAV, M4A, MP4, MOV, ... | Transcript with `[mm:ss]` timestamps in every chunk (optional `pip install faster-whisper`) |
+
+**Connectors** (`/api/v1/connectors`): keep a workspace in sync with a server folder or web pages (URL list, sitemap, optional same-site link following). Syncs are incremental (content hash: new → indexed, changed → re-indexed, gone → deleted) and can run on a schedule (`schedule_minutes`). A folder connector with `expose_files` also appears in the file-search sandbox.
+
+```bash
+curl -X POST localhost:8080/api/v1/connectors/workspace/1 -H 'Content-Type: application/json' \
+  -d '{"kind": "web", "name": "docs-site", "config": {"sitemap": "https://example.com/sitemap.xml", "max_pages": 100}, "schedule_minutes": 1440}'
+curl -X POST localhost:8080/api/v1/connectors/1/sync
+```
+
+</details>
+
+
 ---
 
 ## Evaluation
@@ -606,6 +672,14 @@ cp .env.example .env
 | `NEXUSRAG_INGESTION_WORKER_ENABLED` | `true` | Run the ingestion worker inside the API process (set `false` and run `python -m app.worker` to scale it out) |
 | `NEXUSRAG_INGESTION_CONCURRENCY` | `1` | Documents processed in parallel per worker |
 | `NEXUSRAG_INGESTION_MAX_ATTEMPTS` | `3` | Attempts per job before it is marked failed (backoff 30s, 60s, ...) |
+| `NEXUSRAG_SEARCH_MODE` | `semantic` | Default search mode: `semantic`, `files` (grep / glob / read_file) or `hybrid`; per request `search_mode` |
+| `NEXUSRAG_API_KEYS` | — | Comma-separated API keys; when set every `/api` request must send one (Bearer or `X-API-Key`) |
+| `NEXUSRAG_RATE_LIMIT_PER_MINUTE` | `30` | Chat / query / upload requests per client per minute (`0` = off) |
+| `NEXUSRAG_SAFETY_REDACT_PII` | `false` | Also mask e-mails, phone and card numbers in tool output and answers |
+| `NEXUSRAG_CONNECTOR_ROOTS` | — | Server folders folder connectors may read (empty = disabled) |
+| `NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS` | `false` | Let web connectors fetch private / loopback addresses |
+| `NEXUSRAG_CONNECTOR_MAX_PAGES` | `200` | Page cap per web connector sync |
+| `NEXUSRAG_WHISPER_MODEL` | `small` | faster-whisper model for audio/video (optional dependency) |
 
 </details>
 
