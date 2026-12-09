@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
                     logger.info("Database tables created from schema.sql")
                     
                     # Stamp the alembic version
-                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('5c2d8e1f4a90') ON CONFLICT DO NOTHING;"))
+                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('7d4e2a9b1c55') ON CONFLICT DO NOTHING;"))
                 else:
                     await conn.run_sync(Base.metadata.create_all)
                     logger.info("Database tables created/verified (Base.metadata.create_all)")
@@ -59,8 +59,10 @@ async def lifespan(app: FastAPI):
         # re-initialised from schema.sql). Idempotent.
         from app.models.ingestion_job import IngestionJob
         from app.models.document_chunk import DocumentChunk
+        from app.models.connector import Connector, ConnectorItem
         async with engine.begin() as conn:
-            for table in (IngestionJob.__table__, DocumentChunk.__table__):
+            for table in (IngestionJob.__table__, DocumentChunk.__table__,
+                          Connector.__table__, ConnectorItem.__table__):
                 await conn.run_sync(
                     lambda sync_conn, t=table: t.create(sync_conn, checkfirst=True)
                 )
@@ -109,8 +111,13 @@ async def lifespan(app: FastAPI):
     else:
         logger.info("In-process ingestion worker disabled (run `python -m app.worker`)")
 
+    from app.services import connectors as connector_service
+    if settings.NEXUSRAG_CONNECTOR_SCHEDULER_ENABLED:
+        connector_service.start_scheduler()
+
     yield
     logger.info("Shutting down...")
+    await connector_service.stop_scheduler()
     await ingestion_queue.stop_worker()
     await engine.dispose()
 
@@ -124,6 +131,12 @@ app = FastAPI(
     redoc_url="/redoc",
     redirect_slashes=False,
 )
+
+# Auth, rate limiting, security headers (added first, so it runs inside CORS
+# and CORS preflights/headers still apply to its 401/429 answers).
+from app.core import security as _security  # noqa: E402
+
+_security.install(app)
 
 # CORS
 app.add_middleware(
@@ -162,4 +175,4 @@ _docling_data.mkdir(parents=True, exist_ok=True)
 app.mount("/static/doc-images", StaticFiles(directory=str(_docling_data)), name="static_doc_images")
 
 # Import models so SQLAlchemy registers them
-from app.models import knowledge_base, document, chat_message, ingestion_job, document_chunk  # noqa: E402, F401
+from app.models import knowledge_base, document, chat_message, ingestion_job, document_chunk, connector  # noqa: E402, F401

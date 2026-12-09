@@ -1,0 +1,138 @@
+"""
+NexusRAG eval kit
+=================
+
+    python -m evalkit setup  --label golden                       # new workspace: corpus + safety corpus
+    python -m evalkit run    --workspace 9 --label semantic        # all golden datasets
+    python -m evalkit run    --workspace 9 --label files --search-mode files --trials 3
+    python -m evalkit run    --workspace 9 --label ci --split dev --gate eval/gates.json
+    python -m evalkit compare semantic files                      # paired comparison
+    python -m evalkit regrade semantic --only-failed               # re-judge saved answers
+
+Results: ``eval/runs/<label>.json`` (records + summary) and
+``eval/runs/<label>.md`` (report). ``run`` exits non-zero when a gate fails.
+The judge needs ANTHROPIC_API_KEY; NEXUSRAG_API_KEY is sent to the API if set.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from evalkit import dataset, report, runner  # noqa: E402
+
+RUNS = ROOT / "eval" / "runs"
+DEFAULT_DATASETS = ["eval/golden/quality.jsonl", "eval/golden/safety.jsonl"]
+
+
+def _save(label: str, payload: dict, md: str) -> None:
+    RUNS.mkdir(parents=True, exist_ok=True)
+    (RUNS / f"{label}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1))
+    (RUNS / f"{label}.md").write_text(md)
+    print(f"saved eval/runs/{label}.json and .md")
+
+
+def _load_run(label: str) -> dict:
+    return json.loads((RUNS / f"{label}.json").read_text())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="evalkit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("setup", help="create and ingest a golden workspace")
+    s.add_argument("--base", default="http://localhost:8080")
+    s.add_argument("--label", default="golden")
+    s.add_argument("--corpora", default="corpus,corpus_safety")
+
+    r = sub.add_parser("run", help="run datasets and grade")
+    r.add_argument("--base", default="http://localhost:8080")
+    r.add_argument("--workspace", type=int, required=True)
+    r.add_argument("--label", required=True)
+    r.add_argument("--datasets", nargs="+", default=DEFAULT_DATASETS)
+    r.add_argument("--split", default="all", choices=["all", "dev", "test"])
+    r.add_argument("--suite", choices=["quality", "safety"])
+    r.add_argument("--ids", help="comma-separated item ids")
+    r.add_argument("--search-mode", choices=["semantic", "files", "hybrid"])
+    r.add_argument("--thinking", action="store_true")
+    r.add_argument("--trials", type=int, default=1)
+    r.add_argument("--concurrency", type=int, default=4)
+    r.add_argument("--judge-model", default="claude-opus-5-5")
+    r.add_argument("--baseline", help="label of a previous run to compare against")
+    r.add_argument("--gate", help="JSON file of metric thresholds")
+    r.add_argument("--max-cost", type=float, default=10.0, help="refuse to start above this estimate (USD)")
+
+    c = sub.add_parser("compare", help="paired comparison of two saved runs")
+    c.add_argument("baseline")
+    c.add_argument("candidate")
+
+    g = sub.add_parser("regrade", help="re-judge the saved answers of a run")
+    g.add_argument("label")
+    g.add_argument("--datasets", nargs="+", default=DEFAULT_DATASETS)
+    g.add_argument("--judge-model", default="claude-opus-5-5")
+    g.add_argument("--only-failed", action="store_true")
+
+    args = ap.parse_args()
+
+    if args.cmd == "setup":
+        ws = asyncio.run(runner.setup_workspace(args.base, args.label, args.corpora.split(",")))
+        print(f"golden workspace: {ws}")
+        return 0
+
+    if args.cmd == "compare":
+        a, b = _load_run(args.baseline), _load_run(args.candidate)
+        cmp = report.compare(a["records"], b["records"])
+        print(json.dumps({k: v for k, v in cmp.items() if k != "changed_items"}, indent=1))
+        print("changed:", cmp["changed_items"])
+        return 0
+
+    if args.cmd == "regrade":
+        run = _load_run(args.label)
+        items = {i.id: i for i in dataset.load(args.datasets)}
+        recs = asyncio.run(runner.regrade(run["records"], items, args.judge_model, only_failed=args.only_failed))
+        run["records"], run["summary"] = recs, report.summarize(recs)
+        _save(args.label, run, report.markdown(args.label, run["meta"], run["summary"], recs))
+        return 0
+
+    items = dataset.load(args.datasets, split=args.split,
+                         ids=set(args.ids.split(",")) if args.ids else None,
+                         suites={args.suite} if args.suite else None)
+    if not items:
+        print("no items selected")
+        return 2
+    # rough pre-flight cost estimate: chat ~$0.05 + judge ~$0.02 per record (Sonnet-class)
+    estimate = len(items) * args.trials * 0.07
+    print(f"{len(items)} items x {args.trials} trial(s), estimated <= ${estimate:.2f}")
+    if estimate > args.max_cost:
+        print(f"estimate above --max-cost {args.max_cost}; aborting")
+        return 2
+    t0 = time.monotonic()
+    records = asyncio.run(runner.run(args.base, args.workspace, items, trials=args.trials,
+                                     concurrency=args.concurrency, search_mode=args.search_mode,
+                                     thinking=args.thinking, judge_model=args.judge_model))
+    summary = report.summarize(records)
+    meta = {"label": args.label, "workspace": args.workspace, "datasets": ",".join(args.datasets),
+            "split": args.split, "search_mode": args.search_mode or "server default", "trials": args.trials,
+            "thinking": args.thinking, "judge": args.judge_model,
+            "date": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "wall_s": round(time.monotonic() - t0)}
+    comparison = report.compare(_load_run(args.baseline)["records"], records) if args.baseline else None
+    gate_failures = None
+    if args.gate:
+        gate_failures = report.check_gates(summary, json.loads(Path(args.gate).read_text()))
+    md = report.markdown(args.label, meta, summary, records, comparison, gate_failures)
+    _save(args.label, {"meta": meta, "summary": summary, "comparison": comparison, "records": records}, md)
+    print(md.split("## Failures")[0])
+    if gate_failures:
+        print("GATE FAILED:\n  " + "\n  ".join(gate_failures))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

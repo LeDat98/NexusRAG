@@ -13,6 +13,7 @@ import threading
 from typing import Sequence, Optional
 
 from app.core.config import settings
+from app.core.inference import MODEL_LOCK
 
 logger = logging.getLogger(__name__)
 
@@ -81,11 +82,13 @@ class EmbeddingService:
         """Generate embedding for a single text."""
         if not text.strip():
             raise ValueError("Cannot embed empty text")
-        embedding = self.model.encode(
-            text,
-            convert_to_numpy=True,
-            normalize_embeddings=True,
-        )
+        model = self.model
+        with MODEL_LOCK:
+            embedding = model.encode(
+                text,
+                convert_to_numpy=True,
+                normalize_embeddings=True,
+            )
         return embedding.tolist()
 
     def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
@@ -95,13 +98,19 @@ class EmbeddingService:
         valid_texts = [t for t in texts if t.strip()]
         if not valid_texts:
             raise ValueError("All texts are empty")
-        embeddings = self.model.encode(
-            valid_texts,
-            convert_to_numpy=True,
-            normalize_embeddings=True,
-            batch_size=32,
-        )
-        return embeddings.tolist()
+        model = self.model
+        out: list[list[float]] = []
+        # Lock per batch so a long ingestion does not starve chat queries.
+        for i in range(0, len(valid_texts), 32):
+            with MODEL_LOCK:
+                emb = model.encode(
+                    valid_texts[i : i + 32],
+                    convert_to_numpy=True,
+                    normalize_embeddings=True,
+                    batch_size=32,
+                )
+            out.extend(emb.tolist())
+        return out
 
     def embed_query(self, query: str) -> list[float]:
         """Generate embedding for a search query."""

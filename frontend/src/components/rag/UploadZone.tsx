@@ -3,8 +3,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Upload, FileUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ACCEPTED_TYPES = ".pdf,.txt,.docx,.md,.pptx";
-const ACCEPTED_EXTENSIONS = new Set(["pdf", "txt", "docx", "md", "pptx"]);
+// Keep in sync with ALLOWED_EXTENSIONS in backend/app/api/documents.py
+const ACCEPTED_LIST = [
+  "pdf", "txt", "docx", "md", "pptx",
+  "csv", "tsv", "xlsx", "json", "jsonl", "yaml", "yml", "xml", "html", "htm", "epub", "eml",
+  "png", "jpg", "jpeg", "webp", "gif",
+  "mp3", "wav", "m4a", "ogg", "flac", "mp4", "mov", "mkv", "webm",
+];
+const ACCEPTED_TYPES = ACCEPTED_LIST.map((e) => "." + e).join(",");
+const ACCEPTED_EXTENSIONS = new Set(ACCEPTED_LIST);
 const MAX_SIZE_MB = 50;
 
 interface UploadZoneProps {
@@ -112,7 +119,7 @@ export const UploadZone = memo(function UploadZone({ onUpload, isUploading, comp
                   {isUploading ? "Uploading..." : "Drop files or click to upload"}
                 </p>
                 <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-                  PDF, DOCX, PPTX, TXT, MD (max {MAX_SIZE_MB}MB)
+                  PDF, Office, Excel/CSV, HTML, EPUB, email, images, audio/video (max {MAX_SIZE_MB}MB)
                 </p>
               </motion.div>
             )}
@@ -200,7 +207,7 @@ export const UploadZone = memo(function UploadZone({ onUpload, isUploading, comp
                 {isUploading ? "Uploading..." : "Drop files or click to upload"}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                PDF, DOCX, PPTX, TXT, MD (max {MAX_SIZE_MB}MB)
+                PDF, Office, Excel/CSV, HTML, EPUB, email, images, audio/video (max {MAX_SIZE_MB}MB)
               </p>
             </motion.div>
           )}

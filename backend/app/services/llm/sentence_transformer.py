@@ -15,6 +15,7 @@ import logging
 
 import numpy as np
 
+from app.core.inference import MODEL_LOCK
 from app.services.llm.base import EmbeddingProvider
 
 logger = logging.getLogger(__name__)
@@ -58,12 +59,14 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
         all_embeddings: list[np.ndarray] = []
         for i in range(0, len(texts), self._BATCH_SIZE):
             batch = texts[i : i + self._BATCH_SIZE]
-            emb = self.model.encode(
-                batch,
-                convert_to_numpy=True,
-                normalize_embeddings=True,
-                batch_size=self._BATCH_SIZE,
-            )
+            model = self.model
+            with MODEL_LOCK:
+                emb = model.encode(
+                    batch,
+                    convert_to_numpy=True,
+                    normalize_embeddings=True,
+                    batch_size=self._BATCH_SIZE,
+                )
             all_embeddings.append(emb)
         return np.vstack(all_embeddings).astype(np.float32)
 

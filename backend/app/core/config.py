@@ -109,6 +109,29 @@ class Settings(BaseSettings):
     # read_document, calculate) for Claude and Gemini, search only for Ollama.
     NEXUSRAG_AGENT_TOOLS: str = "auto"        # auto | all | search
     NEXUSRAG_AGENT_MAX_STEPS: int = 6         # model requests per chat turn (full tool set)
+    # Default search mode of the full tool set: semantic | files | hybrid
+    # (files = grep/glob/read_file over the workspace sandbox). Per request: search_mode.
+    NEXUSRAG_SEARCH_MODE: str = "hybrid"
+    # faster-whisper model for audio/video transcription (optional dependency)
+    NEXUSRAG_WHISPER_MODEL: str = "small"
+
+    # --- Security ---
+    # Comma-separated API keys. When set, every /api request must send one as
+    # "Authorization: Bearer <key>" or "X-API-Key: <key>". Empty = no auth (local use).
+    NEXUSRAG_API_KEYS: str = ""
+    # Chat requests per minute per client (API key or IP); 0 disables.
+    NEXUSRAG_RATE_LIMIT_PER_MINUTE: int = 30
+    # Also mask e-mail addresses, phone and card numbers in tool output and answers.
+    NEXUSRAG_SAFETY_REDACT_PII: bool = False
+
+    # --- Connectors (L4) ---
+    # Server directories that folder connectors may read (comma-separated).
+    # Empty = folder connectors disabled.
+    NEXUSRAG_CONNECTOR_ROOTS: str = ""
+    # Web connectors refuse private / loopback addresses unless this is true.
+    NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS: bool = False
+    NEXUSRAG_CONNECTOR_MAX_PAGES: int = 200
+    NEXUSRAG_CONNECTOR_SCHEDULER_ENABLED: bool = True
 
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
