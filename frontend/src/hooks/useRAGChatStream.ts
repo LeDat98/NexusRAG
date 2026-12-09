@@ -15,7 +15,9 @@ import type {
   AgentStep,
   AgentStepType,
 } from "@/types";
-import { BASE_URL } from "@/lib/api";
+import { BASE_URL, authHeaders } from "@/lib/api";
+
+export type SearchMode = "semantic" | "hybrid" | "files";
 
 /** Token usage reported in the SSE `complete` event (backend `usage_to_dict`). */
 interface LLMUsageSummary {
@@ -64,6 +66,7 @@ export interface RAGStreamResult {
     history: { role: string; content: string }[],
     enableThinking: boolean,
     forceSearch?: boolean,
+    searchMode?: SearchMode,
   ) => Promise<ChatMessage | null>;
   /** Cancel ongoing stream */
   cancel: () => void;
@@ -233,6 +236,7 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
       history: { role: string; content: string }[],
       enableThinking: boolean,
       forceSearch: boolean = false,
+      searchMode?: SearchMode,
     ): Promise<ChatMessage | null> => {
       // Abort any in-flight request before starting a new one
       abortRef.current?.abort();
@@ -282,12 +286,13 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
           `${BASE_URL}/rag/chat/${workspaceId}/stream`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...authHeaders() },
             body: JSON.stringify({
               message,
               history,
               enable_thinking: enableThinking,
               force_search: forceSearch,
+              ...(searchMode ? { search_mode: searchMode } : {}),
             }),
             signal: abortRef.current.signal,
           },

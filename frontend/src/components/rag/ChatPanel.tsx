@@ -28,6 +28,8 @@ import {
   ThumbsUp,
   ThumbsDown,
   DatabaseZap,
+  FileSearch,
+  Layers,
 } from "lucide-react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -75,7 +77,7 @@ SyntaxHighlighter.registerLanguage("markdown", markdown);
 SyntaxHighlighter.registerLanguage("md", markdown);
 import { useUpdateWorkspace } from "@/hooks/useWorkspaces";
 import { useChatHistory, useClearChatHistory } from "@/hooks/useChatHistory";
-import { useRAGChatStream } from "@/hooks/useRAGChatStream";
+import { useRAGChatStream, type SearchMode } from "@/hooks/useRAGChatStream";
 import { StreamingMarkdown } from "@/components/rag/MemoizedMarkdown";
 import { ThinkingTimeline } from "@/components/rag/ThinkingTimeline";
 import type {
@@ -495,6 +497,14 @@ function MarkdownWithCitations({
         h6: withCitations("h6"),
         strong: withCitations("strong"),
         em: withCitations("em"),
+        // Only images served by this app are rendered: an external image URL
+        // would be fetched on render and could carry data out.
+        img: ({ src, alt }) =>
+          typeof src === "string" && src.startsWith("/") && !src.startsWith("//") ? (
+            <img src={src} alt={alt || ""} className="max-w-full rounded" loading="lazy" />
+          ) : (
+            <span className="text-muted-foreground text-xs">[image: {alt || "external"}]</span>
+          ),
         a: ({ href, children, ...props }) => (
           <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
             {injectCitations(children, sources, relatedEntities, imageRefs, allSources)}
@@ -1235,6 +1245,27 @@ export const ChatPanel = memo(function ChatPanel({
   const [enableThinking, setEnableThinking] = useState(false);
   const [thinkingDefaultSynced, setThinkingDefaultSynced] = useState(false);
   const [forceSearch, setForceSearch] = useState(false);
+  // Search mode: semantic (vector + keyword), files (grep/glob/read), hybrid (both)
+  const [searchMode, setSearchMode] = useState<SearchMode>(() => {
+    try {
+      const saved = localStorage.getItem("nexusrag_search_mode");
+      if (saved === "semantic" || saved === "hybrid" || saved === "files") return saved;
+    } catch {
+      /* storage unavailable */
+    }
+    return "semantic";
+  });
+  const cycleSearchMode = useCallback(() => {
+    setSearchMode((prev) => {
+      const next: SearchMode = prev === "semantic" ? "hybrid" : prev === "hybrid" ? "files" : "semantic";
+      try {
+        localStorage.setItem("nexusrag_search_mode", next);
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+  }, []);
 
   // Load chat history from PostgreSQL
   const { data: historyData, isLoading: historyLoading } = useChatHistory(workspaceId);
@@ -1570,6 +1601,7 @@ export const ChatPanel = memo(function ChatPanel({
         history,
         thinkingSupported && enableThinking,
         forceSearch,
+        searchMode,
       );
 
       // Finalize the streaming message (prefer finalMsg.agentSteps — directly from SSE loop,
@@ -1714,6 +1746,27 @@ export const ChatPanel = memo(function ChatPanel({
           >
             <DatabaseZap className="w-3 h-3" />
             <span>Search</span>
+          </button>
+          {/* Search mode: semantic → hybrid → files */}
+          <button
+            onClick={cycleSearchMode}
+            disabled={forceSearch}
+            className={cn(
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors disabled:opacity-40",
+              searchMode === "semantic"
+                ? "text-muted-foreground hover:bg-muted"
+                : "text-sky-500 bg-sky-500/10 hover:bg-sky-500/15"
+            )}
+            title={
+              searchMode === "semantic"
+                ? "Semantic search (vector + keyword). Click for Hybrid."
+                : searchMode === "hybrid"
+                  ? "Hybrid: semantic search + grep/glob/read over the document files. Click for Files."
+                  : "Files: grep/glob/read over the document files only (exact matching). Click for Semantic."
+            }
+          >
+            {searchMode === "files" ? <FileSearch className="w-3 h-3" /> : <Layers className="w-3 h-3" />}
+            <span>{searchMode === "semantic" ? "Semantic" : searchMode === "hybrid" ? "Hybrid" : "Files"}</span>
           </button>
           {/* System prompt settings */}
           <button
