@@ -176,6 +176,19 @@ class NexusRAGService:
                         f"near={dedup_stats['near_removed']})"
                     )
 
+            # Phase 1.6: CONTEXTUAL ENRICHMENT (optional, one LLM call per chunk)
+            chunk_contexts: list[str] = [""] * len(parsed.chunks)
+            if settings.NEXUSRAG_CONTEXTUAL_CHUNKS and parsed.chunks and parsed.markdown:
+                from app.services.contextual_chunks import contextualize_chunks
+                try:
+                    chunk_contexts = await contextualize_chunks(
+                        parsed.markdown,
+                        [c.content for c in parsed.chunks],
+                        title=document.original_filename,
+                    )
+                except Exception as e:
+                    logger.warning(f"Contextual enrichment failed for doc {document_id}: {e}")
+
             # Phase 2: INDEXING
             document.status = DocumentStatus.INDEXING
             await self.db.commit()
@@ -183,9 +196,13 @@ class NexusRAGService:
             chunk_count = 0
             if parsed.chunks:
                 def _index_sync():
-                    # Embed and store in ChromaDB
+                    # Embed (with situating context, if any) and store in ChromaDB.
+                    # Stored text stays the original chunk: that is what users see.
                     chunk_texts = [c.content for c in parsed.chunks]
-                    embeddings = self.embedder.embed_texts(chunk_texts)
+                    embeddings = self.embedder.embed_texts([
+                        f"{ctx}\n\n{text}" if ctx else text
+                        for ctx, text in zip(chunk_contexts, chunk_texts)
+                    ])
 
                     ids = [
                         f"doc_{document_id}_chunk_{i}"
@@ -198,7 +215,7 @@ class NexusRAGService:
                     }
 
                     metadatas = []
-                    for c in parsed.chunks:
+                    for c, ctx in zip(parsed.chunks, chunk_contexts):
                         meta = {
                             "document_id": document_id,
                             "chunk_index": c.chunk_index,
@@ -215,6 +232,8 @@ class NexusRAGService:
                                 _img_url_map.get(iid, "") for iid in c.image_refs
                             ) if c.image_refs else "",
                         }
+                        if ctx:
+                            meta["chunk_context"] = ctx
                         if document.custom_metadata:
                             meta.update(document.custom_metadata)
                         metadatas.append(meta)

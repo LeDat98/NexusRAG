@@ -233,7 +233,14 @@ class AnthropicLLMProvider(LLMProvider):
             **self._thinking_params(think),
         }
         if system:
-            params["system"] = system
+            # Explicit breakpoint on the system prompt: it is stable across
+            # requests (chat instructions, or a whole document for contextual
+            # chunking), so later requests reuse it even when the messages
+            # after it differ. The top-level automatic breakpoint still caches
+            # the growing conversation.
+            params["system"] = [
+                {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+            ]
         if tools:
             params["tools"] = to_anthropic_tools(tools)
             # One tool call per step keeps the agent loop simple.

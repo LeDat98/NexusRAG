@@ -15,6 +15,10 @@ class RAGQueryRequest(BaseModel):
         default=None, max_length=5,
         description="Alternative phrasings searched in addition to the question and fused (multi-query)",
     )
+    expand_query: bool = Field(
+        default=False,
+        description="Let the LLM generate alternative phrasings of the question (one extra LLM call)",
+    )
     mode: str = Field(
         default="hybrid",
         description="Search mode: hybrid (default), vector_only, naive, local, global"

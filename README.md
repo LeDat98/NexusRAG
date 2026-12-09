@@ -564,6 +564,11 @@ cp .env.example .env
 | `NEXUSRAG_ENABLE_IMAGE_EXTRACTION` | `true` | Extract images from documents |
 | `NEXUSRAG_ENABLE_IMAGE_CAPTIONING` | `true` | LLM-caption images for search |
 | `NEXUSRAG_KG_LANGUAGE` | `Vietnamese` | KG extraction language |
+| `NEXUSRAG_HYBRID_SEARCH` | `true` | BM25 lexical search (Postgres full-text) fused with vector search (RRF) before reranking |
+| `NEXUSRAG_MAX_QUERY_VARIANTS` | `4` | Question + alternative phrasings searched in parallel (the agent's `alternative_queries`) |
+| `NEXUSRAG_QUERY_REWRITE` | `auto` | Forced search: rewrite follow-ups into standalone queries (`auto`), always expand (`always`) or `off` |
+| `NEXUSRAG_CONTEXTUAL_CHUNKS` | `false` | Contextual retrieval: LLM writes a situating context per chunk at ingestion (document prompt-cached) |
+| `NEXUSRAG_CONTEXTUAL_MODEL` | — | Model for chunk contexts, e.g. `claude-haiku-5-5` (default: chat model) |
 | `NEXUSRAG_INGESTION_WORKER_ENABLED` | `true` | Run the ingestion worker inside the API process (set `false` and run `python -m app.worker` to scale it out) |
 | `NEXUSRAG_INGESTION_CONCURRENCY` | `1` | Documents processed in parallel per worker |
 | `NEXUSRAG_INGESTION_MAX_ATTEMPTS` | `3` | Attempts per job before it is marked failed (backoff 30s, 60s, ...) |

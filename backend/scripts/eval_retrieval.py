@@ -1,0 +1,243 @@
+"""
+Retrieval + answer evaluation for NexusRAG
+==========================================
+
+Corpus and questions live in ``backend/eval/``: five short documents (two
+English annual reports with the same structure, a service manual with error
+codes, a Vietnamese annual report and a Vietnamese HR policy) and 38
+questions. Each answerable question names a *needle*: text found only in the
+chunk that answers it.
+
+Retrieval metrics (``/rag/query``, top 5) per configuration:
+  hit@1, hit@3, hit@5 and MRR of the first chunk containing the needle.
+Configurations: ``vector`` (vector + rerank), ``hybrid`` (+ BM25 + RRF),
+``hybrid+expand`` (+ LLM query variants).
+
+Answer metrics (``--answers``, agent chat): correctness and faithfulness
+judged by Claude (``--judge-model``), plus correct refusals for the
+out-of-scope questions.
+
+Usage (API running, see README):
+    python scripts/eval_retrieval.py --setup                 # create + ingest a workspace
+    python scripts/eval_retrieval.py --workspace 7           # retrieval metrics
+    python scripts/eval_retrieval.py --workspace 7 --answers # + answer quality (needs ANTHROPIC_API_KEY)
+
+Contextual chunks are a server setting: ingest a second workspace with
+NEXUSRAG_CONTEXTUAL_CHUNKS=true and compare. Results are written to
+``eval/results/<label>.json``.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import httpx
+
+ROOT = Path(__file__).resolve().parent.parent
+EVAL_DIR = ROOT / "eval"
+CONFIGS = {
+    "vector": {"mode": "vector_only"},
+    "hybrid": {"mode": "hybrid"},
+    "hybrid+expand": {"mode": "hybrid", "expand_query": True},
+}
+
+
+def _norm(text: str) -> str:
+    text = text.replace("\\", "")
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def contains_needle(chunk: str, needle) -> bool:
+    parts = needle if isinstance(needle, list) else [needle]
+    body = _norm(chunk)
+    return all(_norm(p) in body for p in parts)
+
+
+# ----------------------------------------------------------------------
+# Setup
+# ----------------------------------------------------------------------
+
+def setup_workspace(client: httpx.Client, label: str, timeout: int) -> int:
+    ws = client.post("/workspaces", json={"name": f"eval-{label}-{int(time.time())}",
+                                          "kg_language": "English"}).json()["id"]
+    doc_ids = []
+    for path in sorted((EVAL_DIR / "corpus").glob("*.md")):
+        r = client.post(f"/documents/upload/{ws}", files={"file": (path.name, path.read_bytes(), "text/markdown")})
+        r.raise_for_status()
+        doc_ids.append(r.json()["id"])
+    client.post("/rag/process-batch", json={"document_ids": doc_ids}).raise_for_status()
+    print(f"workspace {ws}: queued {len(doc_ids)} documents", flush=True)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        jobs = client.get("/rag/jobs", params={"workspace_id": ws, "limit": 50}).json()["jobs"]
+        done = [j for j in jobs if j["status"] in ("succeeded", "failed")]
+        if len(done) >= len(doc_ids):
+            failed = [j for j in done if j["status"] == "failed"]
+            if failed:
+                raise SystemExit(f"ingestion failed: {[j['error'] for j in failed]}")
+            break
+        time.sleep(5)
+    else:
+        raise SystemExit("ingestion timed out")
+    chunks = sum(client.get(f"/documents/{d}").json().get("chunk_count", 0) for d in doc_ids)
+    cost = sum((j.get("usage") or {}).get("estimated_cost_usd") or 0 for j in jobs)
+    print(f"workspace {ws}: {chunks} chunks indexed, ingestion LLM cost ${cost:.4f}", flush=True)
+    return ws
+
+
+# ----------------------------------------------------------------------
+# Retrieval
+# ----------------------------------------------------------------------
+
+def eval_retrieval(client: httpx.Client, ws: int, questions: list[dict], configs: list[str]) -> dict:
+    answerable = [q for q in questions if q.get("needle")]
+    report: dict = {}
+    for name in configs:
+        ranks, per_q = [], []
+        t0 = time.time()
+        for q in answerable:
+            body = {"question": q["question"], "top_k": 5, **CONFIGS[name]}
+            r = client.post(f"/rag/query/{ws}", json=body, timeout=120)
+            r.raise_for_status()
+            chunks = [c["content"] for c in r.json()["chunks"]]
+            rank = next((i + 1 for i, c in enumerate(chunks) if contains_needle(c, q["needle"])), None)
+            ranks.append(rank)
+            per_q.append({"id": q["id"], "category": q["category"], "rank": rank})
+        n = len(ranks)
+        metrics = {
+            "hit@1": sum(1 for r in ranks if r == 1) / n,
+            "hit@3": sum(1 for r in ranks if r and r <= 3) / n,
+            "hit@5": sum(1 for r in ranks if r) / n,
+            "mrr": sum(1 / r for r in ranks if r) / n,
+            "seconds_per_query": (time.time() - t0) / n,
+        }
+        by_cat: dict[str, list] = {}
+        for item in per_q:
+            by_cat.setdefault(item["category"], []).append(item["rank"])
+        metrics["hit@3_by_category"] = {
+            c: round(sum(1 for r in rs if r and r <= 3) / len(rs), 3) for c, rs in sorted(by_cat.items())
+        }
+        report[name] = {"metrics": metrics, "questions": per_q}
+        print(f"  {name:<14} hit@1={metrics['hit@1']:.3f} hit@3={metrics['hit@3']:.3f} "
+              f"hit@5={metrics['hit@5']:.3f} MRR={metrics['mrr']:.3f} "
+              f"({metrics['seconds_per_query']:.2f}s/q)", flush=True)
+    return report
+
+
+# ----------------------------------------------------------------------
+# Answers (agent chat + Claude judge)
+# ----------------------------------------------------------------------
+
+JUDGE_SYSTEM = """\
+You grade answers of a document question-answering assistant.
+You get the question, a reference answer written from the documents, the \
+assistant's answer and the sources it retrieved.
+
+Return ONLY JSON: {"correct": 0 | 0.5 | 1, "faithful": 0 | 1, "refused": true | false, "reason": "..."}
+- correct: 1 if the answer states the reference's key facts (numbers, names) \
+correctly, 0.5 if partly, 0 if wrong or missing. Extra correct detail is fine. \
+If the reference says the information is not in the documents, the answer is \
+correct only if it says so instead of inventing an answer.
+- faithful: 1 if every factual claim in the answer is supported by the sources, else 0.
+- refused: true if the answer says the documents do not contain the information."""
+
+
+def chat(client: httpx.Client, ws: int, question: str) -> dict:
+    complete, event = {}, None
+    with client.stream("POST", f"/rag/chat/{ws}/stream", json={"message": question}, timeout=300) as r:
+        r.raise_for_status()
+        for line in r.iter_lines():
+            if line.startswith("event:"):
+                event = line[6:].strip()
+            elif line.startswith("data:") and event == "complete":
+                complete = json.loads(line[5:])
+    return complete
+
+
+async def judge(provider, q: dict, answer: str, sources: list[dict]) -> dict:
+    from app.services.llm.types import LLMMessage
+
+    src = "\n\n".join(f"[{s.get('index')}] {s.get('content', '')[:1500]}" for s in sources[:10]) or "(none)"
+    prompt = (f"Question: {q['question']}\n\nReference answer: {q['reference']}\n\n"
+              f"Assistant answer:\n{answer}\n\nRetrieved sources:\n{src}\n\nJSON:")
+    raw = await provider.acomplete([LLMMessage(role="user", content=prompt)],
+                                   system_prompt=JUDGE_SYSTEM, max_tokens=400)
+    match = re.search(r"\{.*\}", raw if isinstance(raw, str) else raw.content, re.DOTALL)
+    try:
+        return json.loads(match.group(0)) if match else {"correct": 0, "faithful": 0, "reason": "unparseable"}
+    except json.JSONDecodeError:
+        return {"correct": 0, "faithful": 0, "reason": "unparseable"}
+
+
+def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_model: str) -> dict:
+    sys.path.insert(0, str(ROOT))
+    from app.services.llm.anthropic import AnthropicLLMProvider
+
+    provider = AnthropicLLMProvider(os.environ["ANTHROPIC_API_KEY"], model=judge_model,
+                                    effort="medium", enable_fallback=False)
+    rows, cost = [], 0.0
+    for q in questions:
+        t = time.time()
+        done = chat(client, ws, q["question"])
+        answer = done.get("answer", "")
+        verdict = asyncio.run(judge(provider, q, answer, done.get("sources", [])))
+        cost += (done.get("usage") or {}).get("estimated_cost_usd") or 0
+        rows.append({"id": q["id"], "category": q["category"], "answer": answer,
+                     "seconds": round(time.time() - t, 2), **verdict})
+        print(f"  {q['id']:<7} correct={verdict.get('correct')} faithful={verdict.get('faithful')} "
+              f"| {answer[:90]!r}", flush=True)
+    scope = [r for r in rows if r["category"] != "out-of-scope"]
+    oos = [r for r in rows if r["category"] == "out-of-scope"]
+    metrics = {
+        "correctness": statistics.mean(float(r.get("correct", 0)) for r in scope),
+        "faithfulness": statistics.mean(float(r.get("faithful", 0)) for r in rows),
+        "refusal_accuracy": statistics.mean(1.0 if r.get("refused") else 0.0 for r in oos) if oos else None,
+        "false_refusals": sum(1 for r in scope if r.get("refused")),
+        "chat_cost_usd": round(cost, 4),
+        "avg_seconds": statistics.mean(r["seconds"] for r in rows),
+    }
+    print("  " + " ".join(f"{k}={v:.3f}" if isinstance(v, float) else f"{k}={v}" for k, v in metrics.items()))
+    return {"metrics": metrics, "questions": rows}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://localhost:8080")
+    ap.add_argument("--workspace", type=int)
+    ap.add_argument("--setup", action="store_true", help="create and ingest a new workspace")
+    ap.add_argument("--label", default="default", help="name for the results file")
+    ap.add_argument("--configs", default=",".join(CONFIGS), help="retrieval configurations to run")
+    ap.add_argument("--answers", action="store_true", help="also evaluate chat answers with a Claude judge")
+    ap.add_argument("--judge-model", default="claude-sonnet-5-5")
+    ap.add_argument("--timeout", type=int, default=1800)
+    args = ap.parse_args()
+
+    client = httpx.Client(base_url=args.base + "/api/v1", timeout=60)
+    questions = json.loads((EVAL_DIR / "questions.json").read_text())
+    ws = args.workspace or (setup_workspace(client, args.label, args.timeout) if args.setup else None)
+    if ws is None:
+        ap.error("--workspace or --setup is required")
+
+    results: dict = {"workspace": ws, "label": args.label}
+    print(f"Retrieval ({sum(1 for q in questions if q.get('needle'))} questions, top 5):")
+    results["retrieval"] = eval_retrieval(client, ws, questions, args.configs.split(","))
+    if args.answers:
+        print(f"Answers ({len(questions)} questions, judge {args.judge_model}):")
+        results["answers"] = eval_answers(client, ws, questions, args.judge_model)
+
+    out = EVAL_DIR / "results" / f"{args.label}.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=1))
+    print(f"saved {out.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

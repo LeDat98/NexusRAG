@@ -99,6 +99,12 @@ class Settings(BaseSettings):
     NEXUSRAG_MAX_QUERY_VARIANTS: int = 4      # main query + alternative phrasings
     NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
 
+    # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
+    NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False
+    NEXUSRAG_CONTEXTUAL_MODEL: str = ""       # e.g. claude-haiku-5-5; empty = chat model
+    NEXUSRAG_CONTEXTUAL_MAX_DOC_CHARS: int = 120_000
+    NEXUSRAG_CONTEXTUAL_CONCURRENCY: int = 4
+
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
     NEXUSRAG_INGESTION_CONCURRENCY: int = 1          # jobs processed in parallel per worker

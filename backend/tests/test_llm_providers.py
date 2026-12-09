@@ -122,7 +122,7 @@ def test_claude_request_params():
     assert p["fallbacks"] == "default" and p["betas"]
     assert p["tool_choice"] == {"type": "auto", "disable_parallel_tool_use": True}
     assert p["tools"][0]["input_schema"]["additionalProperties"] is False
-    assert p["system"] == "S"
+    assert p["system"] == [{"type": "text", "text": "S", "cache_control": {"type": "ephemeral"}}]
 
 
 def test_claude_invalid_effort_falls_back_to_high():
