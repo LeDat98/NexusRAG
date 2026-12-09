@@ -2,8 +2,12 @@ from sqlalchemy import String, ForeignKey, DateTime, Integer, Text, Enum, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime
 import enum
+from typing import TYPE_CHECKING
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.knowledge_base import KnowledgeBase
 
 
 class DocumentStatus(str, enum.Enum):

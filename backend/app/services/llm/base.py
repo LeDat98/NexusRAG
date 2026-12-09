@@ -11,11 +11,20 @@ from typing import AsyncGenerator, Optional
 
 import numpy as np
 
-from app.services.llm.types import LLMMessage, LLMResult, StreamChunk
+from app.services.llm.types import LLMImagePart, LLMMessage, LLMResult, StreamChunk, ToolSpec
 
 
 class LLMProvider(ABC):
     """Abstract interface for LLM text/multimodal generation."""
+
+    #: Short provider id ("gemini", "ollama", "anthropic", ...).
+    name: str = "base"
+
+    #: When True, the agent keeps the same system prompt for every request of
+    #: a tool loop. Providers that replay thinking blocks (Claude) need this:
+    #: editing the system prompt mid-loop invalidates those blocks and the
+    #: prompt cache.
+    keep_system_prompt_in_tool_loop: bool = False
 
     @abstractmethod
     def complete(
@@ -73,9 +82,14 @@ class LLMProvider(ABC):
         max_tokens: int = 4096,
         system_prompt: Optional[str] = None,
         think: bool = False,
-        tools: list | None = None,
+        tools: list[ToolSpec] | None = None,
     ) -> AsyncGenerator[StreamChunk, None]:
         """Async streaming generation. Yields StreamChunk objects.
+
+        ``tools`` are provider-neutral :class:`ToolSpec` objects; providers
+        with native tool calling convert them. Providers must finish the
+        stream with a ``turn_end`` chunk when they emitted any
+        ``function_call`` chunk.
 
         Default fallback: calls acomplete() and yields a single text chunk.
         Providers with native streaming should override this method.
@@ -93,6 +107,35 @@ class LLMProvider(ABC):
             yield StreamChunk(type="text", text=result.content)
         else:
             yield StreamChunk(type="text", text=result)
+
+    def build_tool_turn(
+        self,
+        assistant_turn: object | None,
+        calls: list[dict],
+        result_text: str,
+        images: list[LLMImagePart] | None = None,
+    ) -> list[LLMMessage]:
+        """Messages to append after executing a tool call.
+
+        Args:
+            assistant_turn: The ``assistant_turn`` from the stream's
+                ``turn_end`` chunk (provider-native), or None.
+            calls: The ``function_call`` dicts of that turn. Only the first
+                one is executed; ``result_text`` is its result.
+            result_text: Tool output to show the model.
+            images: Images that belong to the tool output.
+
+        Default: plain text exchange (an assistant note naming the call, then
+        a user message with the result) — works for any chat model and keeps
+        user/assistant alternation. Native-tool providers override this.
+        """
+        call = calls[0] if calls else {"name": "tool", "args": {}}
+        args = call.get("args") or {}
+        arg_text = ", ".join(f'{k}="{v}"' for k, v in args.items())
+        return [
+            LLMMessage(role="assistant", content=f"[Called {call.get('name')}({arg_text})]"),
+            LLMMessage(role="user", content=result_text, images=list(images or [])),
+        ]
 
     @abstractmethod
     def supports_vision(self) -> bool:

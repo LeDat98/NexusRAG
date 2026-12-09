@@ -8,7 +8,7 @@ import logging
 import uuid
 from pathlib import Path
 from dataclasses import dataclass
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -18,6 +18,9 @@ from app.services.document_loader import load_document, LoadedDocument
 from app.services.chunker import DocumentChunker, TextChunk
 from app.services.embedder import EmbeddingService, get_embedding_service
 from app.services.vector_store import VectorStore, get_vector_store
+
+if TYPE_CHECKING:
+    from app.services.nexus_rag_service import NexusRAGService
 
 logger = logging.getLogger(__name__)
 

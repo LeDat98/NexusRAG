@@ -36,7 +36,53 @@ class LLMMessage:
 
 @dataclass
 class StreamChunk:
-    """A single chunk from streaming LLM output."""
-    type: str  # "text" | "thinking" | "function_call"
+    """A single chunk from streaming LLM output.
+
+    Types:
+      - ``text`` / ``thinking``: incremental output in ``text``.
+      - ``function_call``: a tool call; ``function_call`` is
+        ``{"name": str, "args": dict, "id": str | None}``.
+      - ``turn_end``: emitted once when the stream finishes. ``assistant_turn``
+        holds the provider-native assistant turn (opaque to callers) that must
+        be passed back to :meth:`LLMProvider.build_tool_turn` to continue the
+        conversation after a tool call. Keeping it on the chunk — not on the
+        shared provider instance — makes concurrent requests safe.
+      - ``usage``: token accounting for the request, in ``usage``.
+    """
+    type: str  # "text" | "thinking" | "function_call" | "turn_end" | "usage"
     text: str = ""
-    function_call: dict | None = None  # {"name": str, "args": dict}
+    function_call: dict | None = None  # {"name": str, "args": dict, "id": str | None}
+    assistant_turn: object | None = field(default=None, repr=False)
+    usage: "LLMUsage | None" = None
+
+
+@dataclass
+class ToolSpec:
+    """Provider-neutral tool definition.
+
+    ``parameters`` is a JSON Schema object (lower-case types). Each provider
+    converts it to its native format.
+    """
+    name: str
+    description: str
+    parameters: dict
+
+
+@dataclass
+class LLMUsage:
+    """Token usage and latency of one LLM request."""
+    model: str = ""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+    latency_ms: int = 0
+
+    def add(self, other: "LLMUsage") -> None:
+        self.input_tokens += other.input_tokens
+        self.output_tokens += other.output_tokens
+        self.cache_read_tokens += other.cache_read_tokens
+        self.cache_write_tokens += other.cache_write_tokens
+        self.latency_ms += other.latency_ms
+        if other.model:
+            self.model = other.model

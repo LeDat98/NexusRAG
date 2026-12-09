@@ -1,0 +1,7 @@
+# Lint gate for CI: real errors only (syntax errors, undefined names,
+# invalid comparisons). Style rules can be enabled gradually.
+target-version = "py310"
+extend-exclude = ["alembic"]
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

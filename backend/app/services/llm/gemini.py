@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from typing import AsyncGenerator, Optional
 
 import numpy as np
@@ -17,7 +18,15 @@ from google import genai
 from google.genai import types
 
 from app.services.llm.base import EmbeddingProvider, LLMProvider
-from app.services.llm.types import LLMMessage, LLMResult, StreamChunk
+from app.services.llm.types import (
+    LLMImagePart,
+    LLMMessage,
+    LLMResult,
+    LLMUsage,
+    StreamChunk,
+    ToolSpec,
+)
+from app.services.llm.usage import record_usage
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +34,44 @@ logger = logging.getLogger(__name__)
 _GEMINI_VERSION_RE = re.compile(r"gemini-(\d+)")
 
 
+def _to_gemini_schema(schema: dict) -> dict:
+    """JSON Schema → Gemini ``parameters`` dict (upper-case types, no
+    ``additionalProperties``), recursively."""
+    out: dict = {}
+    for key, value in schema.items():
+        if key == "additionalProperties":
+            continue
+        if key == "type" and isinstance(value, str):
+            out[key] = value.upper()
+        elif key == "properties" and isinstance(value, dict):
+            out[key] = {k: _to_gemini_schema(v) for k, v in value.items()}
+        elif key == "items" and isinstance(value, dict):
+            out[key] = _to_gemini_schema(value)
+        else:
+            out[key] = value
+    return out
+
+
+def to_gemini_tools(tools: list) -> list:
+    """Convert ToolSpecs to a Gemini ``types.Tool`` list (native objects pass through)."""
+    specs = [t for t in tools if isinstance(t, ToolSpec)]
+    native = [t for t in tools if not isinstance(t, ToolSpec)]
+    if specs:
+        native.append(types.Tool(function_declarations=[
+            types.FunctionDeclaration(
+                name=t.name,
+                description=t.description,
+                parameters=_to_gemini_schema(t.parameters),
+            )
+            for t in specs
+        ]))
+    return native
+
+
 class GeminiLLMProvider(LLMProvider):
     """Google Gemini text/multimodal generation."""
+
+    name = "gemini"
 
     def __init__(
         self,
@@ -143,17 +188,32 @@ class GeminiLLMProvider(LLMProvider):
             config.thinking_config = self._build_thinking_config()
 
         try:
+            started = time.monotonic()
             response = self._client.models.generate_content(
                 model=self._model,
                 contents=contents,
                 config=config,
             )
+            self._record_usage(response, started)
             if use_think:
                 return self._extract_with_thinking(response)
             return response.text or ""
         except Exception as e:
             logger.error(f"Gemini LLM call failed: {e}")
             return LLMResult(content="") if use_think else ""
+
+    def _record_usage(self, response, started: float) -> LLMUsage:
+        meta = getattr(response, "usage_metadata", None)
+        usage = LLMUsage(
+            model=self._model,
+            input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
+            output_tokens=(getattr(meta, "candidates_token_count", 0) or 0)
+            + (getattr(meta, "thoughts_token_count", 0) or 0),
+            cache_read_tokens=getattr(meta, "cached_content_token_count", 0) or 0,
+            latency_ms=int((time.monotonic() - started) * 1000),
+        )
+        record_usage(usage)
+        return usage
 
     @staticmethod
     def _extract_with_thinking(response) -> LLMResult:
@@ -180,11 +240,10 @@ class GeminiLLMProvider(LLMProvider):
     ) -> AsyncGenerator[StreamChunk, None]:
         """Streaming generation via Gemini's async stream API.
 
-        After streaming completes, ``self.last_response_content`` holds the
-        accumulated ``types.Content`` with all parts (including opaque
-        ``thought_signature`` fields).  Callers that need to build proper
-        multi-turn history (e.g. after a function call) should read this
-        attribute and pass it back via ``LLMMessage._raw_provider_content``.
+        The stream ends with a ``turn_end`` chunk whose ``assistant_turn`` is
+        the accumulated ``types.Content`` with all parts (including opaque
+        ``thought_signature`` fields). :meth:`build_tool_turn` replays it so
+        Gemini 3 function calling keeps its reasoning across the tool call.
         """
         contents = self._to_contents(messages)
 
@@ -195,7 +254,7 @@ class GeminiLLMProvider(LLMProvider):
         if system_prompt:
             config.system_instruction = system_prompt
         if tools:
-            config.tools = tools
+            config.tools = to_gemini_tools(tools)
 
         use_think = think and self.supports_thinking()
         if use_think:
@@ -204,6 +263,8 @@ class GeminiLLMProvider(LLMProvider):
         # Accumulate raw parts so callers can access the full response
         # including thought_signature for proper multi-turn circulation.
         accumulated_parts: list[types.Part] = []
+        last_chunk = None
+        started = time.monotonic()
 
         try:
             stream = await self._client.aio.models.generate_content_stream(
@@ -212,6 +273,7 @@ class GeminiLLMProvider(LLMProvider):
                 config=config,
             )
             async for chunk in stream:
+                last_chunk = chunk
                 if not chunk.candidates:
                     continue
                 for part in chunk.candidates[0].content.parts:
@@ -234,13 +296,50 @@ class GeminiLLMProvider(LLMProvider):
         except Exception as e:
             logger.error(f"Gemini streaming failed: {e}")
             yield StreamChunk(type="text", text="")
-        finally:
-            # Store the complete response Content for callers that need
-            # thought_signature circulation (Gemini 3 function calling).
-            self.last_response_content = types.Content(
-                role="model",
-                parts=accumulated_parts,
-            ) if accumulated_parts else None
+
+        if last_chunk is not None:
+            yield StreamChunk(type="usage", usage=self._record_usage(last_chunk, started))
+        # Per-request assistant turn (keeps thought_signature) — carried on
+        # the chunk rather than the shared provider instance.
+        yield StreamChunk(
+            type="turn_end",
+            assistant_turn=types.Content(role="model", parts=accumulated_parts)
+            if accumulated_parts else None,
+        )
+
+    def build_tool_turn(
+        self,
+        assistant_turn: object | None,
+        calls: list[dict],
+        result_text: str,
+        images: list[LLMImagePart] | None = None,
+    ) -> list[LLMMessage]:
+        """Replay the raw model Content, answer with a native
+        FunctionResponse, then send images as a separate user message."""
+        call = calls[0] if calls else {"name": "tool", "args": {}}
+        msgs: list[LLMMessage] = []
+        if assistant_turn is not None:
+            msgs.append(LLMMessage(role="assistant", _raw_provider_content=assistant_turn))
+        else:
+            args = ", ".join(f'{k}="{v}"' for k, v in (call.get("args") or {}).items())
+            msgs.append(LLMMessage(role="assistant", content=f"[Called {call.get('name')}({args})]"))
+        msgs.append(LLMMessage(
+            role="user",
+            _raw_provider_content=types.Content(
+                role="user",
+                parts=[types.Part.from_function_response(
+                    name=call.get("name", "tool"),
+                    response={"result": result_text},
+                )],
+            ),
+        ))
+        if images:
+            msgs.append(LLMMessage(
+                role="user",
+                content="Referenced document images:",
+                images=list(images),
+            ))
+        return msgs
 
     def supports_vision(self) -> bool:
         return True

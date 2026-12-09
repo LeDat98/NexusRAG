@@ -1,0 +1,20 @@
+# Lightweight dependencies for the unit test suite (no Docling/Marker/torch).
+# The full runtime stack is in requirements.txt.
+fastapi>=0.104.0
+python-multipart>=0.0.6
+sqlalchemy[asyncio]>=2.0.23
+asyncpg>=0.29.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
+numpy
+httpx>=0.25.0
+aiofiles>=23.2.1
+Pillow>=10.0.0
+anthropic>=2.18.0
+google-genai>=1.0.0
+ollama>=0.4.0
+
+pytest>=8.0
+pytest-asyncio>=0.23
+ruff>=0.6

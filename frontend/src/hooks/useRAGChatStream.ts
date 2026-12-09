@@ -17,6 +17,30 @@ import type {
 } from "@/types";
 import { BASE_URL } from "@/lib/api";
 
+/** Token usage reported in the SSE `complete` event (backend `usage_to_dict`). */
+interface LLMUsageSummary {
+  input_tokens?: number;
+  output_tokens?: number;
+  cache_read_tokens?: number;
+  cache_write_tokens?: number;
+  estimated_cost_usd?: number | null;
+}
+
+/** " · 4.1K tokens · ~$0.0062" (empty when the provider reported nothing). */
+function formatUsage(usage: LLMUsageSummary | undefined): string {
+  if (!usage) return "";
+  const total =
+    (usage.input_tokens ?? 0) +
+    (usage.cache_read_tokens ?? 0) +
+    (usage.cache_write_tokens ?? 0) +
+    (usage.output_tokens ?? 0);
+  if (!total) return "";
+  const tokens = total >= 1000 ? `${(total / 1000).toFixed(1)}K` : `${total}`;
+  const cost =
+    typeof usage.estimated_cost_usd === "number" ? ` · ~$${usage.estimated_cost_usd.toFixed(4)}` : "";
+  return ` · ${tokens} tokens${cost}`;
+}
+
 export interface RAGStreamResult {
   /** Current stream status */
   status: ChatStreamStatus;
@@ -432,9 +456,10 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
 
                     // Complete active step + add done step (sync localSteps too)
                     const totalMs = Date.now() - streamStartRef.current;
+                    const usageText = formatUsage(data.usage as LLMUsageSummary | undefined);
                     syncUpdateSteps((prev) => [
                       ...completeActiveStep(prev),
-                      createStep("done", `Done in ${totalMs >= 1000 ? `${(totalMs / 1000).toFixed(1)}s` : `${totalMs}ms`}`, "completed"),
+                      createStep("done", `Done in ${totalMs >= 1000 ? `${(totalMs / 1000).toFixed(1)}s` : `${totalMs}ms`}${usageText}`, "completed"),
                     ]);
 
                     finalMessage = {

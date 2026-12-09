@@ -27,3 +27,11 @@ async def get_config_status():
         "nexusrag_embedding_model": settings.NEXUSRAG_EMBEDDING_MODEL,
         "nexusrag_reranker_model": settings.NEXUSRAG_RERANKER_MODEL,
     }
+
+
+@router.get("/usage")
+async def get_llm_usage():
+    """Process-wide LLM token usage per model since the backend started."""
+    from app.services.llm.usage import get_totals
+
+    return {"models": get_totals()}

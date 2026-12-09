@@ -14,9 +14,9 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
   summarized thinking display so the UI can stream the reasoning).
   ``{"type": "disabled"}`` is avoided because Sonnet 5.5 / Opus 5.5 reject it.
 - Native tool calling: ``astream`` yields a ``function_call`` chunk per
-  ``tool_use`` block. The chunk carries the tool-use ``id`` and the full
-  assistant content so callers can append it unchanged (thinking blocks must be
-  passed back as-is) followed by a ``tool_result`` user turn.
+  ``tool_use`` block and ends with a ``turn_end`` chunk carrying the assistant
+  content. :meth:`build_tool_turn` appends that content unchanged (thinking
+  blocks must be passed back as-is) and answers every ``tool_use`` id.
 - Refusals (``stop_reason == "refusal"``) are handled explicitly. For models
   that support it, the server-side refusal fallback is enabled
   (``fallbacks="default"``).
@@ -25,12 +25,21 @@ from __future__ import annotations
 
 import base64
 import logging
+import time
 from typing import Any, AsyncGenerator, Optional
 
 import anthropic
 
 from app.services.llm.base import LLMProvider
-from app.services.llm.types import LLMMessage, LLMResult, StreamChunk
+from app.services.llm.types import (
+    LLMImagePart,
+    LLMMessage,
+    LLMResult,
+    LLMUsage,
+    StreamChunk,
+    ToolSpec,
+)
+from app.services.llm.usage import record_usage
 
 logger = logging.getLogger(__name__)
 
@@ -58,8 +67,37 @@ REFUSAL_MESSAGE = (
 _PRE_FALLBACK_DROP = {"thinking", "redacted_thinking", "tool_use"}
 
 
+def _image_block(img: LLMImagePart) -> dict:
+    return {
+        "type": "image",
+        "source": {
+            "type": "base64",
+            "media_type": img.mime_type or "image/png",
+            "data": base64.standard_b64encode(img.data).decode("ascii"),
+        },
+    }
+
+
+def to_anthropic_tools(tools: list[ToolSpec]) -> list[dict]:
+    """Convert provider-neutral ToolSpecs to Messages API tool definitions."""
+    result = []
+    for t in tools:
+        schema = dict(t.parameters)
+        schema.setdefault("additionalProperties", False)
+        result.append({
+            "name": t.name,
+            "description": t.description,
+            "strict": True,
+            "input_schema": schema,
+        })
+    return result
+
+
 class AnthropicLLMProvider(LLMProvider):
     """Anthropic Claude text/multimodal generation with native tool calling."""
+
+    name = "anthropic"
+    keep_system_prompt_in_tool_loop = True
 
     def __init__(
         self,
@@ -82,9 +120,6 @@ class AnthropicLLMProvider(LLMProvider):
             effort = "high"
         self._effort = effort
         self._use_fallback = enable_fallback and model.startswith(_FALLBACK_MODEL_PREFIXES)
-        # Last assistant content (for parity with the other providers; the
-        # chat agent reads it from the function_call chunk instead).
-        self.last_response_content: list | None = None
 
     # ------------------------------------------------------------------
     # Request building
@@ -95,16 +130,7 @@ class AnthropicLLMProvider(LLMProvider):
         """Convert an LLMMessage into Anthropic content (images before text)."""
         if not msg.images:
             return msg.content or ""
-        blocks: list[dict] = []
-        for img in msg.images:
-            blocks.append({
-                "type": "image",
-                "source": {
-                    "type": "base64",
-                    "media_type": img.mime_type or "image/png",
-                    "data": base64.standard_b64encode(img.data).decode("ascii"),
-                },
-            })
+        blocks: list[dict] = [_image_block(img) for img in msg.images]
         if msg.content:
             blocks.append({"type": "text", "text": msg.content})
         return blocks
@@ -165,7 +191,7 @@ class AnthropicLLMProvider(LLMProvider):
         max_tokens: int,
         system_prompt: Optional[str],
         think: bool,
-        tools: list | None = None,
+        tools: list[ToolSpec] | None = None,
     ) -> dict:
         system, api_messages = self._to_messages(messages, system_prompt)
         params: dict[str, Any] = {
@@ -179,8 +205,8 @@ class AnthropicLLMProvider(LLMProvider):
         if system:
             params["system"] = system
         if tools:
-            params["tools"] = tools
-            # One search per step keeps the agent loop simple.
+            params["tools"] = to_anthropic_tools(tools)
+            # One tool call per step keeps the agent loop simple.
             params["tool_choice"] = {"type": "auto", "disable_parallel_tool_use": True}
         if self._use_fallback:
             params["betas"] = [_FALLBACK_BETA]
@@ -230,6 +256,19 @@ class AnthropicLLMProvider(LLMProvider):
                 thinking += block.thinking or ""
         return text, thinking
 
+    def _usage(self, message, started: float) -> LLMUsage:
+        u = getattr(message, "usage", None)
+        usage = LLMUsage(
+            model=getattr(message, "model", None) or self._model,
+            input_tokens=getattr(u, "input_tokens", 0) or 0,
+            output_tokens=getattr(u, "output_tokens", 0) or 0,
+            cache_read_tokens=getattr(u, "cache_read_input_tokens", 0) or 0,
+            cache_write_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
+            latency_ms=int((time.monotonic() - started) * 1000),
+        )
+        record_usage(usage)
+        return usage
+
     def _log_stop(self, message) -> None:
         if message.stop_reason == "refusal":
             details = getattr(message, "stop_details", None)
@@ -260,6 +299,7 @@ class AnthropicLLMProvider(LLMProvider):
         params = self._request_params(
             messages, max_tokens=max_tokens, system_prompt=system_prompt, think=think,
         )
+        started = time.monotonic()
         try:
             with self._stream_ctx(self._client, params) as stream:
                 message = stream.get_final_message()
@@ -267,6 +307,7 @@ class AnthropicLLMProvider(LLMProvider):
             logger.error("Anthropic LLM call failed: %s", e)
             return LLMResult(content="") if think else ""
 
+        self._usage(message, started)
         self._log_stop(message)
         text, thinking = self._extract(message)
         return LLMResult(content=text, thinking=thinking) if think else text
@@ -283,6 +324,7 @@ class AnthropicLLMProvider(LLMProvider):
         params = self._request_params(
             messages, max_tokens=max_tokens, system_prompt=system_prompt, think=think,
         )
+        started = time.monotonic()
         try:
             async with self._stream_ctx(self._aclient, params) as stream:
                 message = await stream.get_final_message()
@@ -290,6 +332,7 @@ class AnthropicLLMProvider(LLMProvider):
             logger.error("Anthropic async LLM call failed: %s", e)
             return LLMResult(content="") if think else ""
 
+        self._usage(message, started)
         self._log_stop(message)
         text, thinking = self._extract(message)
         return LLMResult(content=text, thinking=thinking) if think else text
@@ -302,15 +345,13 @@ class AnthropicLLMProvider(LLMProvider):
         max_tokens: int = 4096,
         system_prompt: Optional[str] = None,
         think: bool = False,
-        tools: list | None = None,
+        tools: list[ToolSpec] | None = None,
     ) -> AsyncGenerator[StreamChunk, None]:
         """Streaming generation with native tool calling.
 
-        Yields ``thinking`` / ``text`` chunks as they arrive. When the turn
-        ends with tool calls, yields one ``function_call`` chunk per
-        ``tool_use`` block, with ``function_call`` =
-        ``{"name", "args", "id", "assistant_content"}`` where
-        ``assistant_content`` is the assistant turn to append to history.
+        Yields ``thinking`` / ``text`` chunks as they arrive, then a
+        ``function_call`` chunk per ``tool_use`` block, a ``usage`` chunk and
+        finally a ``turn_end`` chunk carrying the assistant content.
         """
         params = self._request_params(
             messages,
@@ -319,7 +360,7 @@ class AnthropicLLMProvider(LLMProvider):
             think=think,
             tools=tools,
         )
-        self.last_response_content = None
+        started = time.monotonic()
 
         try:
             async with self._stream_ctx(self._aclient, params) as stream:
@@ -341,6 +382,7 @@ class AnthropicLLMProvider(LLMProvider):
             yield StreamChunk(type="text", text="")
             return
 
+        yield StreamChunk(type="usage", usage=self._usage(message, started))
         self._log_stop(message)
 
         if message.stop_reason == "refusal":
@@ -348,31 +390,46 @@ class AnthropicLLMProvider(LLMProvider):
             return
 
         assistant_content = self._echoable_content(message.content)
-        self.last_response_content = assistant_content
-
         boundary = self._post_fallback_index(message.content)
         tool_uses = [
             b for i, b in enumerate(message.content)
             if i >= boundary and getattr(b, "type", None) == "tool_use"
         ]
-        if not tool_uses:
-            return
-        if message.stop_reason == "max_tokens":
+        if tool_uses and message.stop_reason == "max_tokens":
             # A truncated tool input parses as a partial object — don't run it.
             logger.warning("Tool call truncated by max_tokens — ignoring it")
-            return
+            tool_uses = []
 
         for block in tool_uses:
             args = block.input if isinstance(block.input, dict) else {}
             yield StreamChunk(
                 type="function_call",
-                function_call={
-                    "name": block.name,
-                    "args": args,
-                    "id": block.id,
-                    "assistant_content": assistant_content,
-                },
+                function_call={"name": block.name, "args": args, "id": block.id},
             )
+        yield StreamChunk(
+            type="turn_end",
+            assistant_turn={"role": "assistant", "content": assistant_content},
+        )
+
+    def build_tool_turn(
+        self,
+        assistant_turn: object | None,
+        calls: list[dict],
+        result_text: str,
+        images: list[LLMImagePart] | None = None,
+    ) -> list[LLMMessage]:
+        """Append the assistant turn unchanged, then a ``tool_result`` for
+        every ``tool_use`` id (images go inside the first tool_result)."""
+        tool_ids = [c["id"] for c in calls if c.get("id")]
+        if assistant_turn is None or not tool_ids:
+            return super().build_tool_turn(assistant_turn, calls, result_text, images)
+        return [
+            LLMMessage(role="assistant", _raw_provider_content=assistant_turn),
+            LLMMessage(
+                role="user",
+                _raw_provider_content=build_tool_result_message(tool_ids, result_text, images),
+            ),
+        ]
 
     def supports_vision(self) -> bool:
         return True
@@ -387,7 +444,7 @@ class AnthropicLLMProvider(LLMProvider):
 def build_tool_result_message(
     tool_use_ids: list[str],
     result_text: str,
-    images: list | None = None,
+    images: list[LLMImagePart] | None = None,
 ) -> dict:
     """Build the user turn answering every ``tool_use`` id of an assistant turn.
 
@@ -399,20 +456,12 @@ def build_tool_result_message(
     for i, tool_use_id in enumerate(tool_use_ids):
         if i == 0:
             content: list[dict] = [{"type": "text", "text": result_text}]
-            for img in images or []:
-                content.append({
-                    "type": "image",
-                    "source": {
-                        "type": "base64",
-                        "media_type": img.mime_type or "image/png",
-                        "data": base64.standard_b64encode(img.data).decode("ascii"),
-                    },
-                })
+            content.extend(_image_block(img) for img in images or [])
             blocks.append({"type": "tool_result", "tool_use_id": tool_use_id, "content": content})
         else:
             blocks.append({
                 "type": "tool_result",
                 "tool_use_id": tool_use_id,
-                "content": "Only one search is run per step; see the first result.",
+                "content": "Only one tool call is run per step; see the first result.",
             })
     return {"role": "user", "content": blocks}

@@ -97,8 +97,13 @@ async def process_document_background(document_id: int, file_path: str, workspac
                 kg_language=kg_language,
                 kg_entity_types=kg_entity_types,
             )
-            await rag_service.process_document(document_id, file_path)
-            logger.info(f"Document {document_id} processed successfully")
+            from app.services.llm.usage import track_usage, usage_to_dict
+            with track_usage() as usage:
+                await rag_service.process_document(document_id, file_path)
+            logger.info(
+                "Document %s processed successfully | LLM usage: %s",
+                document_id, usage_to_dict(usage),
+            )
         except Exception as e:
             logger.error(f"Failed to process document {document_id}: {e}")
             # Guarantee FAILED status even if process_document's own handler failed

@@ -39,7 +39,7 @@ from app.schemas.rag import (
     ChatSourceChunk,
     ChatImageRef,
 )
-from app.services.llm.types import LLMMessage, LLMImagePart, StreamChunk
+from app.services.llm.types import LLMMessage, LLMImagePart, ToolSpec
 
 logger = logging.getLogger(__name__)
 
@@ -66,76 +66,36 @@ def _generate_citation_id(existing: set[str]) -> str:
 # Tool definitions
 # ---------------------------------------------------------------------------
 
-# Gemini native function calling
-def _get_gemini_tool():
-    """Lazily create Gemini Tool to avoid import at module level."""
-    from google.genai import types
-    return types.Tool(function_declarations=[
-        types.FunctionDeclaration(
-            name="search_documents",
-            description=(
-                "Search the knowledge base for relevant document sections. "
-                "Use this tool when the user asks about document content, data, or facts. "
-                "IMPORTANT: Rewrite the user's question as a detailed, specific search query "
-                "to get better retrieval results. "
-                "Do NOT use this tool for greetings, chitchat, or non-document questions."
-            ),
-            parameters={
-                "type": "OBJECT",
-                "properties": {
-                    "query": {
-                        "type": "STRING",
-                        "description": (
-                            "A rewritten, detailed search query based on the user's question. "
-                            "Examples: 'revenue?' → 'total revenue figures and financial performance metrics'. "
-                            "'AI là gì?' → 'định nghĩa trí tuệ nhân tạo, lịch sử và ứng dụng'"
-                        ),
-                    },
-                    "top_k": {
-                        "type": "INTEGER",
-                        "description": "Number of relevant chunks to retrieve (default: 5, max: 10)",
-                    },
-                },
-                "required": ["query"],
+# One provider-neutral definition; each provider converts it to its native
+# format (Gemini FunctionDeclaration, Claude tool, Ollama/OpenAI function).
+SEARCH_DOCUMENTS_TOOL = ToolSpec(
+    name="search_documents",
+    description=(
+        "Search the knowledge base for relevant document sections. "
+        "Use this tool when the user asks about document content, data, or facts. "
+        "IMPORTANT: Rewrite the user's question as a detailed, specific search query "
+        "to get better retrieval results. "
+        "Do NOT use this tool for greetings, chitchat, or non-document questions."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": (
+                    "A rewritten, detailed search query based on the user's question. "
+                    "Examples: 'revenue?' → 'total revenue figures and financial performance metrics'. "
+                    "'AI là gì?' → 'định nghĩa trí tuệ nhân tạo, lịch sử và ứng dụng'"
+                ),
             },
-        ),
-    ])
-
-
-
-# Anthropic (Claude) native tool use
-def _get_anthropic_tool() -> list[dict]:
-    """Tool definition in Anthropic Messages API format."""
-    return [{
-        "name": "search_documents",
-        "description": (
-            "Search the knowledge base for relevant document sections. "
-            "Use this tool when the user asks about document content, data, or facts. "
-            "Rewrite the user's question as a detailed, specific search query "
-            "to get better retrieval results. "
-            "Do not use this tool for greetings, chitchat, or non-document questions."
-        ),
-        "strict": True,
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "query": {
-                    "type": "string",
-                    "description": (
-                        "A rewritten, detailed search query based on the user's question. "
-                        "Examples: 'revenue?' -> 'total revenue figures and financial performance metrics'. "
-                        "'AI là gì?' -> 'định nghĩa trí tuệ nhân tạo, lịch sử và ứng dụng'"
-                    ),
-                },
-                "top_k": {
-                    "type": "integer",
-                    "description": "Number of relevant chunks to retrieve (default: 8, max: 10)",
-                },
+            "top_k": {
+                "type": "integer",
+                "description": "Number of relevant chunks to retrieve (default: 8, max: 10)",
             },
-            "required": ["query"],
-            "additionalProperties": False,
         },
-    }]
+        "required": ["query"],
+    },
+)
 
 
 # ---------------------------------------------------------------------------
@@ -196,41 +156,6 @@ OLLAMA_TOOL_REMINDER = (
 # Ollama native tool calling (Gemma 4, Qwen 3.5, Llama 4, etc.)
 # ---------------------------------------------------------------------------
 
-def _get_ollama_native_tool() -> list[dict]:
-    """Tool definition in OpenAI-compatible format for Ollama native tool calling."""
-    return [{
-        "type": "function",
-        "function": {
-            "name": "search_documents",
-            "description": (
-                "Search the knowledge base for relevant document sections. "
-                "Use this tool when the user asks about document content, data, or facts. "
-                "IMPORTANT: Rewrite the user's question as a detailed, specific search query "
-                "to get better retrieval results. "
-                "Do NOT use this tool for greetings, chitchat, or non-document questions."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": (
-                            "A rewritten, detailed search query based on the user's question. "
-                            "Examples: 'revenue?' -> 'total revenue figures and financial performance metrics'. "
-                            "'AI la gi?' -> 'dinh nghia tri tue nhan tao, lich su va ung dung'"
-                        ),
-                    },
-                    "top_k": {
-                        "type": "integer",
-                        "description": "Number of relevant chunks to retrieve (default: 5, max: 10)",
-                    },
-                },
-                "required": ["query"],
-            },
-        },
-    }]
-
-
 OLLAMA_NATIVE_TOOL_SYSTEM = """\
 
 ## Tool Usage (MANDATORY)
@@ -259,7 +184,7 @@ seems sufficient, you MUST search again — previous results may be incomplete.
    Do NOT omit these — they are essential parts of the answer.
 """
 
-GEMINI_TOOL_SYSTEM = """\
+NATIVE_TOOL_SYSTEM = """\
 
 ## Tool Usage (MANDATORY)
 
@@ -504,6 +429,69 @@ async def _execute_search_documents(
 # Agent loop — semi-agentic streaming
 # ---------------------------------------------------------------------------
 
+# Extra system-prompt text that tells the model how to use the tool.
+# Keyed by provider name; providers not listed use NATIVE_TOOL_SYSTEM.
+TOOL_SYSTEM_PROMPTS: dict[str, str] = {
+    "ollama": "\n\n" + OLLAMA_NATIVE_TOOL_SYSTEM,
+}
+
+_SOURCES_GUIDANCE = (
+    "IMPORTANT:\n"
+    "- Read EVERY source above carefully. Answers often require "
+    "combining data from MULTIPLE sources.\n"
+    "- TABLE DATA: Sources may contain table data as 'Key, Year = Value' pairs. "
+    "Example: 'ROE, 2023 = 12,8%' means ROE was 12.8% in 2023.\n"
+)
+_RICH_CONTENT_GUIDANCE = (
+    "- RICH CONTENT: Include ALL relevant images [IMG-xxxx], tables, "
+    "math formulas (LaTeX), diagrams, and code snippets from sources. "
+    "These are essential — do NOT omit them.\n"
+)
+_NO_INFO_GUIDANCE = (
+    "- If no source contains relevant information, say: "
+    "\"Tài liệu không chứa thông tin này.\"\n"
+)
+
+
+def _build_sources_message(
+    context: str,
+    question: str,
+    img_parts: list[dict],
+    *,
+    rich_content_note: bool = True,
+) -> tuple[str, list[LLMImagePart]]:
+    """Text (and images) that hand retrieved sources to the model."""
+    guidance = _SOURCES_GUIDANCE
+    if rich_content_note:
+        guidance += _RICH_CONTENT_GUIDANCE
+    guidance += _NO_INFO_GUIDANCE
+    text = "\n".join([
+        "I have retrieved the following document sources for you.\n",
+        "=== DOCUMENT SOURCES ===",
+        context,
+        "=== END SOURCES ===\n",
+        guidance,
+    ])
+    images: list[LLMImagePart] = []
+    for img_data in img_parts or []:
+        text += f"\n[IMG-{img_data['img_ref_id']}] (page {img_data['page_no']}):"
+        images.append(LLMImagePart(
+            data=img_data["inline_data"]["data"],
+            mime_type=img_data["inline_data"]["mime_type"],
+        ))
+    text += f"\n\nNow answer the question: {question}"
+    return text, images
+
+
+def _parse_search_args(args: dict, default_query: str) -> tuple[str, int]:
+    query = args.get("query") or default_query
+    try:
+        top_k = max(1, min(int(args.get("top_k", 8)), 10))
+    except (TypeError, ValueError):
+        top_k = 8
+    return str(query), top_k
+
+
 async def agent_chat_stream(
     workspace_id: int,
     message: str,
@@ -517,18 +505,21 @@ async def agent_chat_stream(
 
     - force_search=True: pre-search before calling LLM, inject sources as context.
       Guarantees retrieval for every query regardless of model tool-calling ability.
-    - force_search=False (default): agentic tool-calling loop.
-      Gemini uses native function calling; Ollama uses prompt-based tool calling.
+    - force_search=False (default): agentic tool-calling loop. Providers with
+      native tool calling (Gemini, Claude, recent Ollama models) receive the
+      provider-neutral ``SEARCH_DOCUMENTS_TOOL``; other models use
+      prompt-based ``<tool_call>`` tags. Each provider builds its own
+      tool-call history via ``provider.build_tool_turn``.
 
     Yields dicts with 'event' and 'data' keys for SSE formatting.
     """
     from app.services.llm import get_llm_provider
+    from app.services.llm.types import LLMUsage
+    from app.services.llm.usage import usage_to_dict
     from app.core.config import settings
 
     provider = get_llm_provider()
-    provider_name = settings.LLM_PROVIDER.lower()
-    is_gemini = provider_name == "gemini"
-    is_anthropic = provider_name == "anthropic"
+    usage_total = LLMUsage()
 
     existing_ids: set[str] = set()
     all_sources: list[ChatSourceChunk] = []
@@ -540,81 +531,51 @@ async def agent_chat_stream(
     for msg in history[-10:]:
         role = "user" if msg["role"] == "user" else "assistant"
         messages.append(LLMMessage(role=role, content=msg["content"]))
-
-    # Build user message
     messages.append(LLMMessage(role="user", content=message))
 
+    async def _search(query: str, top_k: int):
+        """Run retrieval, record results; returns (context, img_parts, events)."""
+        context, sources, images, img_parts = await _execute_search_documents(
+            workspace_id, query, top_k, db, existing_ids,
+        )
+        all_sources.extend(sources)
+        all_images.extend(images)
+        all_image_parts.extend(img_parts)
+        events = []
+        if sources:
+            events.append({"event": "sources", "data": {
+                "sources": [s.model_dump() for s in sources]
+            }})
+        if images:
+            events.append({"event": "images", "data": {
+                "image_refs": [i.model_dump() for i in images]
+            }})
+        return context, sources, img_parts, events
+
     # Tool / prompt setup
-    tools = None
+    tools: list | None = None
     effective_system_prompt = system_prompt
-    is_ollama_native = False  # track for tool result handling
 
     if force_search:
         # ── Force-search mode: pre-search before LLM call ──────────────────
         # Retrieve sources immediately, inject as context. No tool calling needed.
         yield {"event": "status", "data": {"step": "retrieving", "detail": f"Searching: {message[:80]}..."}}
-
-        context, sources, images, img_parts = await _execute_search_documents(
-            workspace_id, message, 8, db, existing_ids,
-        )
-        all_sources.extend(sources)
-        all_images.extend(images)
-        all_image_parts.extend(img_parts)
-
+        context, sources, img_parts, events = await _search(message, 8)
+        for ev in events:
+            yield ev
         if sources:
-            yield {"event": "sources", "data": {"sources": [s.model_dump() for s in sources]}}
-        if images:
-            yield {"event": "images", "data": {"image_refs": [i.model_dump() for i in images]}}
-
-        if sources:
-            tool_result_parts = [
-                "I have retrieved the following document sources for you.\n",
-                "=== DOCUMENT SOURCES ===",
-                context,
-                "=== END SOURCES ===\n",
-                "IMPORTANT:\n"
-                "- Read EVERY source above carefully. Answers often require "
-                "combining data from MULTIPLE sources.\n"
-                "- TABLE DATA: Sources may contain table data as 'Key, Year = Value' pairs. "
-                "Example: 'ROE, 2023 = 12,8%' means ROE was 12.8% in 2023.\n"
-                "- If no source contains relevant information, say: "
-                "\"Tài liệu không chứa thông tin này.\"\n",
-            ]
-            tool_result_content = "\n".join(tool_result_parts)
-
-            user_images_fs: list[LLMImagePart] = []
-            if img_parts:
-                for img_data in img_parts:
-                    tool_result_content += f"\n[IMG-{img_data['img_ref_id']}] (page {img_data['page_no']}):"
-                    user_images_fs.append(LLMImagePart(
-                        data=img_data["inline_data"]["data"],
-                        mime_type=img_data["inline_data"]["mime_type"],
-                    ))
-
-            tool_result_content += f"\n\nNow answer the question: {message}"
-            messages.append(LLMMessage(
-                role="user",
-                content=tool_result_content,
-                images=user_images_fs,
-            ))
+            text, images = _build_sources_message(
+                context, message, img_parts, rich_content_note=False,
+            )
+            messages.append(LLMMessage(role="user", content=text, images=images))
         # tools remain None — model answers directly with provided context
-    elif is_anthropic:
-        tools = _get_anthropic_tool()
-        # Same tool-usage rules as Gemini. The system prompt stays fixed for
-        # the whole turn: changing it between requests would invalidate the
-        # thinking blocks Claude needs back (and the prompt cache).
-        effective_system_prompt = system_prompt + GEMINI_TOOL_SYSTEM
-    elif is_gemini:
-        tools = [_get_gemini_tool()]
-        # Reinforce tool-calling obligation in system prompt for Gemini
-        effective_system_prompt = system_prompt + GEMINI_TOOL_SYSTEM
     elif provider.supports_native_tools():
-        # Ollama with native tool calling (Gemma 4, Qwen 3.5, Llama 4, etc.)
-        is_ollama_native = True
-        tools = _get_ollama_native_tool()
-        effective_system_prompt = system_prompt + "\n\n" + OLLAMA_NATIVE_TOOL_SYSTEM
+        tools = [SEARCH_DOCUMENTS_TOOL]
+        effective_system_prompt = system_prompt + TOOL_SYSTEM_PROMPTS.get(
+            provider.name, NATIVE_TOOL_SYSTEM,
+        )
     else:
-        # Ollama prompt-based fallback (older models without native tool support)
+        # Prompt-based fallback (older models without native tool support)
         effective_system_prompt = system_prompt + "\n\n" + OLLAMA_TOOL_SYSTEM
         # Also append a reminder directly to the user message so the model
         # sees it right before generating — reinforces the tool requirement
@@ -629,8 +590,8 @@ async def agent_chat_stream(
     thinking_text = ""
 
     for iteration in range(MAX_AGENT_ITERATIONS):
-        iteration_text = ""
         function_calls: list[dict] = []
+        assistant_turn = None
         tokens_yielded = False
 
         async for chunk in provider.astream(
@@ -639,284 +600,79 @@ async def agent_chat_stream(
             max_tokens=settings.LLM_MAX_OUTPUT_TOKENS,
             system_prompt=effective_system_prompt,
             think=enable_thinking,
-            tools=tools if (is_gemini or is_ollama_native or is_anthropic) else None,
+            tools=tools,
         ):
             if chunk.type == "thinking":
                 thinking_text += chunk.text
                 yield {"event": "thinking", "data": {"text": chunk.text}}
             elif chunk.type == "function_call":
                 function_calls.append(chunk.function_call)
+            elif chunk.type == "turn_end":
+                assistant_turn = chunk.assistant_turn
+            elif chunk.type == "usage" and chunk.usage:
+                usage_total.add(chunk.usage)
             elif chunk.type == "text":
-                iteration_text += chunk.text
                 # Speculative streaming — send tokens if no tool call seen yet
                 if not function_calls:
                     accumulated_text += chunk.text
                     tokens_yielded = True
                     yield {"event": "token", "data": {"text": chunk.text}}
 
-        if function_calls:
-            # Rollback speculative tokens
-            if tokens_yielded:
-                accumulated_text = ""
-                yield {"event": "token_rollback", "data": {}}
-
-            fc = function_calls[0]
-            fc_name = fc.get("name", "")
-            fc_args = fc.get("args", {})
-
-            if fc_name == "search_documents":
-                query = fc_args.get("query") or message
-                try:
-                    top_k = max(1, min(int(fc_args.get("top_k", 8)), 10))
-                except (TypeError, ValueError):
-                    top_k = 8
-
-                yield {"event": "status", "data": {
-                    "step": "retrieving",
-                    "detail": f"Searching: {query[:80]}..."
-                }}
-
-                context, sources, images, img_parts = await _execute_search_documents(
-                    workspace_id, query, top_k, db, existing_ids,
-                )
-                all_sources.extend(sources)
-                all_images.extend(images)
-                all_image_parts.extend(img_parts)
-
-                if sources:
-                    yield {"event": "sources", "data": {
-                        "sources": [s.model_dump() for s in sources]
-                    }}
-                if images:
-                    yield {"event": "images", "data": {
-                        "image_refs": [i.model_dump() for i in images]
-                    }}
-
-                # Build tool result as user message with sources
-                tool_result_parts = [
-                    "I have retrieved the following document sources for you.\n",
-                    "=== DOCUMENT SOURCES ===",
-                    context,
-                    "=== END SOURCES ===\n",
-                    "IMPORTANT:\n"
-                    "- Read EVERY source above carefully. Answers often require "
-                    "combining data from MULTIPLE sources.\n"
-                    "- TABLE DATA: Sources may contain table data as 'Key, Year = Value' pairs. "
-                    "Example: 'ROE, 2023 = 12,8%' means ROE was 12.8% in 2023.\n"
-                    "- RICH CONTENT: Include ALL relevant images [IMG-xxxx], tables, "
-                    "math formulas (LaTeX), diagrams, and code snippets from sources. "
-                    "These are essential — do NOT omit them.\n"
-                    "- If no source contains relevant information, say: "
-                    "\"Tài liệu không chứa thông tin này.\"\n",
-                ]
-                tool_result_content = "\n".join(tool_result_parts)
-
-                # Add image inline references for vision models
-                user_images: list[LLMImagePart] = []
-                if img_parts:
-                    for img_data in img_parts:
-                        tool_result_content += f"\n[IMG-{img_data['img_ref_id']}] (page {img_data['page_no']}):"
-                        user_images.append(LLMImagePart(
-                            data=img_data["inline_data"]["data"],
-                            mime_type=img_data["inline_data"]["mime_type"],
-                        ))
-
-                tool_result_content += f"\n\nNow answer the question: {message}"
-
-                if is_anthropic:
-                    # Claude: append the assistant turn unchanged (thinking +
-                    # tool_use blocks), then answer every tool_use id with a
-                    # tool_result. Images go inside the tool_result.
-                    from app.services.llm.anthropic import build_tool_result_message
-
-                    messages.append(LLMMessage(
-                        role="assistant",
-                        _raw_provider_content={
-                            "role": "assistant",
-                            "content": fc["assistant_content"],
-                        },
-                    ))
-                    tool_ids = [f["id"] for f in function_calls if f.get("id")]
-                    messages.append(LLMMessage(
-                        role="user",
-                        _raw_provider_content=build_tool_result_message(
-                            tool_ids, tool_result_content, user_images,
-                        ),
-                    ))
-                    # effective_system_prompt and tools are left unchanged.
-                elif is_gemini:
-                    # Gemini: use native Content with thought_signature
-                    # (required by Gemini 3 for proper multi-turn reasoning)
-                    # and native FunctionResponse for the tool result.
-                    from google.genai import types as _gtypes
-
-                    raw_content = getattr(provider, "last_response_content", None)
-                    if raw_content:
-                        # Preserve the model's raw response (with thought_signature)
-                        messages.append(LLMMessage(
-                            role="assistant",
-                            content="",
-                            _raw_provider_content=raw_content,
-                        ))
-                    else:
-                        messages.append(LLMMessage(
-                            role="assistant",
-                            content=f"[Called search_documents(query=\"{query}\")]",
-                        ))
-
-                    # Build native FunctionResponse with sources context
-                    func_resp_parts = [_gtypes.Part.from_function_response(
-                        name="search_documents",
-                        response={"result": tool_result_content},
-                    )]
-                    func_resp_content = _gtypes.Content(
-                        role="user",
-                        parts=func_resp_parts,
-                    )
-                    messages.append(LLMMessage(
-                        role="user",
-                        content="",
-                        _raw_provider_content=func_resp_content,
-                    ))
-
-                    # Send images as a separate user message for vision
-                    if img_parts:
-                        img_llm_parts: list[LLMImagePart] = []
-                        img_text = "Referenced document images:\n"
-                        for img_data in img_parts:
-                            img_text += f"[IMG-{img_data['img_ref_id']}] (page {img_data['page_no']})\n"
-                            img_llm_parts.append(LLMImagePart(
-                                data=img_data["inline_data"]["data"],
-                                mime_type=img_data["inline_data"]["mime_type"],
-                            ))
-                        messages.append(LLMMessage(
-                            role="user",
-                            content=img_text,
-                            images=img_llm_parts,
-                        ))
-
-                    # Remove tool-calling instructions since search is done;
-                    # keep tools so thinking + tool awareness still works.
-                    effective_system_prompt = system_prompt
-                elif is_ollama_native:
-                    # Ollama native: preserve raw assistant tool_call response
-                    # and send tool result via native "tool" role message.
-                    raw_msg = getattr(provider, "last_response_message", None)
-                    if raw_msg:
-                        messages.append(LLMMessage(
-                            role="assistant",
-                            content="",
-                            _raw_provider_content=raw_msg,
-                        ))
-                    else:
-                        messages.append(LLMMessage(
-                            role="assistant",
-                            content=f"[Called search_documents(query=\"{query}\")]",
-                        ))
-
-                    # Send tool result using Ollama's native tool message format
-                    messages.append(LLMMessage(
-                        role="tool",
-                        content="",
-                        _raw_provider_content={
-                            "role": "tool",
-                            "content": tool_result_content,
-                        },
-                    ))
-
-                    # Send images as a separate user message for vision
-                    if img_parts:
-                        img_llm_parts: list[LLMImagePart] = []
-                        img_text = "Referenced document images:\n"
-                        for img_data in img_parts:
-                            img_text += f"[IMG-{img_data['img_ref_id']}] (page {img_data['page_no']})\n"
-                            img_llm_parts.append(LLMImagePart(
-                                data=img_data["inline_data"]["data"],
-                                mime_type=img_data["inline_data"]["mime_type"],
-                            ))
-                        messages.append(LLMMessage(
-                            role="user",
-                            content=img_text,
-                            images=img_llm_parts,
-                        ))
-
-                    # Remove tool-calling instructions; keep tools for awareness.
-                    effective_system_prompt = system_prompt
-                else:
-                    # Ollama prompt-based: add text-based assistant + user messages
-                    # to maintain proper user/assistant alternation
-                    # (prevents two consecutive user messages which confuses
-                    # small models like qwen3.5).
-                    messages.append(LLMMessage(
-                        role="assistant",
-                        content=f"[Called search_documents(query=\"{query}\")]",
-                    ))
-                    messages.append(LLMMessage(
-                        role="user",
-                        content=tool_result_content,
-                        images=user_images,
-                    ))
-                    # Remove tool prompt from system prompt so the model
-                    # answers with sources instead of calling the tool again.
-                    effective_system_prompt = system_prompt
-
-                yield {"event": "status", "data": {
-                    "step": "generating",
-                    "detail": "Generating answer..."
-                }}
-            else:
-                # Unknown tool — treat accumulated text as answer
-                logger.warning(f"Unknown tool call: {fc_name}")
-                break
-        else:
+        if not function_calls:
             # No tool call from model — answer is in accumulated_text, done.
             break
 
+        # Rollback speculative tokens
+        if tokens_yielded:
+            accumulated_text = ""
+            yield {"event": "token_rollback", "data": {}}
+
+        fc = function_calls[0]
+        if fc.get("name") != SEARCH_DOCUMENTS_TOOL.name:
+            logger.warning(f"Unknown tool call: {fc.get('name')}")
+            break
+
+        query, top_k = _parse_search_args(fc.get("args") or {}, message)
+        yield {"event": "status", "data": {
+            "step": "retrieving",
+            "detail": f"Searching: {query[:80]}..."
+        }}
+        context, _sources, img_parts, events = await _search(query, top_k)
+        for ev in events:
+            yield ev
+
+        result_text, result_images = _build_sources_message(context, message, img_parts)
+        messages.extend(provider.build_tool_turn(
+            assistant_turn, function_calls, result_text, result_images,
+        ))
+        if not provider.keep_system_prompt_in_tool_loop:
+            # Remove tool instructions so the model answers with the sources
+            # instead of calling the tool again (tools stay declared).
+            effective_system_prompt = system_prompt
+
+        yield {"event": "status", "data": {
+            "step": "generating",
+            "detail": "Generating answer..."
+        }}
+
     # ── Fallback: model produced no text and no search was done ──────────
-    # Small Ollama models (e.g. qwen3.5:4b) may output thinking about
-    # needing to search but never produce a <tool_call> tag or any text.
-    # Auto-search and retry once to avoid "Unable to generate a response."
-    if not accumulated_text and not all_sources and not is_gemini:
+    # Small models (e.g. qwen3.5:4b) may output thinking about needing to
+    # search but never produce a tool call or any text. Auto-search and
+    # retry once to avoid "Unable to generate a response."
+    if not accumulated_text and not all_sources:
         logger.warning(
-            "Ollama produced no text and no tool call — fallback to auto-search"
+            "LLM produced no text and no tool call — fallback to auto-search"
         )
         yield {"event": "status", "data": {
             "step": "retrieving",
             "detail": f"Searching: {message[:80]}..."
         }}
-
-        context, sources, images, img_parts = await _execute_search_documents(
-            workspace_id, message, 8, db, existing_ids,
-        )
-        all_sources.extend(sources)
-        all_images.extend(images)
-        all_image_parts.extend(img_parts)
+        context, sources, img_parts, events = await _search(message, 8)
+        for ev in events:
+            yield ev
 
         if sources:
-            yield {"event": "sources", "data": {
-                "sources": [s.model_dump() for s in sources]
-            }}
-        if images:
-            yield {"event": "images", "data": {
-                "image_refs": [i.model_dump() for i in images]
-            }}
-
-        if sources:
-            fallback_parts = [
-                "I have retrieved the following document sources for you.\n",
-                "=== DOCUMENT SOURCES ===",
-                context,
-                "=== END SOURCES ===\n",
-                "IMPORTANT:\n"
-                "- Read EVERY source above carefully.\n"
-                "- Include ALL relevant images [IMG-xxxx], tables, math formulas, "
-                "and code snippets from sources.\n"
-                "- If no source contains relevant information, say: "
-                "\"Tài liệu không chứa thông tin này.\"\n",
-            ]
-            fallback_content = "\n".join(fallback_parts)
-            fallback_content += f"\n\nNow answer the question: {message}"
-
+            fallback_content, _ = _build_sources_message(context, message, [])
             # Build CLEAN messages for retry — only keep recent history
             # and the user question with sources.  Drop the tool-calling
             # prompt that already failed, so the model focuses on answering.
@@ -941,6 +697,8 @@ async def agent_chat_stream(
                 if chunk.type == "thinking":
                     thinking_text += chunk.text
                     yield {"event": "thinking", "data": {"text": chunk.text}}
+                elif chunk.type == "usage" and chunk.usage:
+                    usage_total.add(chunk.usage)
                 elif chunk.type == "text":
                     accumulated_text += chunk.text
                     yield {"event": "token", "data": {"text": chunk.text}}
@@ -963,12 +721,21 @@ async def agent_chat_stream(
     if accumulated_text:
         accumulated_text = re.sub(r'<unused\d+>:?\s*', '', accumulated_text).strip()
 
+    if not usage_total.model:
+        usage_total.model = settings.active_llm_model
+    logger.info(
+        "Chat usage | workspace=%s model=%s in=%d out=%d cache_read=%d latency=%dms",
+        workspace_id, usage_total.model, usage_total.input_tokens,
+        usage_total.output_tokens, usage_total.cache_read_tokens, usage_total.latency_ms,
+    )
+
     yield {"event": "complete", "data": {
         "answer": accumulated_text or "Unable to generate a response.",
         "sources": [s.model_dump() for s in all_sources],
         "image_refs": [i.model_dump() for i in all_images],
         "thinking": thinking_text or None,
         "related_entities": related_entities[:30],
+        "usage": usage_to_dict(usage_total),
     }}
 
 

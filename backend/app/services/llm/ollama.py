@@ -8,12 +8,21 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from typing import AsyncGenerator, Optional
 
 import numpy as np
 
 from app.services.llm.base import EmbeddingProvider, LLMProvider
-from app.services.llm.types import LLMMessage, LLMResult, StreamChunk
+from app.services.llm.types import (
+    LLMImagePart,
+    LLMMessage,
+    LLMResult,
+    LLMUsage,
+    StreamChunk,
+    ToolSpec,
+)
+from app.services.llm.usage import record_usage
 
 logger = logging.getLogger(__name__)
 
@@ -21,15 +30,34 @@ logger = logging.getLogger(__name__)
 _THINK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
 
+def to_ollama_tools(tools: list) -> list[dict]:
+    """Convert ToolSpecs to Ollama/OpenAI function-tool dicts (dicts pass through)."""
+    out: list[dict] = []
+    for t in tools:
+        if isinstance(t, ToolSpec):
+            out.append({
+                "type": "function",
+                "function": {
+                    "name": t.name,
+                    "description": t.description,
+                    "parameters": t.parameters,
+                },
+            })
+        else:
+            out.append(t)
+    return out
+
+
 class OllamaLLMProvider(LLMProvider):
     """Local Ollama text/multimodal generation."""
+
+    name = "ollama"
 
     def __init__(self, host: str = "http://localhost:11434", model: str = "gemma3:12b"):
         self._host = host
         self._model = model
         self._thinking_supported: bool | None = None  # lazy probe
         self._native_tools_supported: bool | None = None  # lazy probe
-        self.last_response_message: dict | None = None  # for native tool call history
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -60,6 +88,16 @@ class OllamaLLMProvider(LLMProvider):
             result.append(entry)
 
         return result
+
+    def _record_usage(self, response, started: float) -> LLMUsage:
+        usage = LLMUsage(
+            model=self._model,
+            input_tokens=getattr(response, "prompt_eval_count", 0) or 0,
+            output_tokens=getattr(response, "eval_count", 0) or 0,
+            latency_ms=int((time.monotonic() - started) * 1000),
+        )
+        record_usage(usage)
+        return usage
 
     @staticmethod
     def _extract_content(response, keep_thinking: bool = False) -> str | LLMResult:
@@ -112,12 +150,14 @@ class OllamaLLMProvider(LLMProvider):
 
         try:
             client = ollama.Client(host=self._host)
+            started = time.monotonic()
             response = client.chat(
                 model=self._model,
                 messages=ollama_msgs,
                 options={"temperature": temperature, "num_predict": max_tokens},
                 think=True if use_think else None,
             )
+            self._record_usage(response, started)
             result = self._extract_content(response, keep_thinking=use_think)
             content = result.content if isinstance(result, LLMResult) else result
             if not content:
@@ -150,12 +190,14 @@ class OllamaLLMProvider(LLMProvider):
 
         try:
             client = ollama.AsyncClient(host=self._host)
+            started = time.monotonic()
             response = await client.chat(
                 model=self._model,
                 messages=ollama_msgs,
                 options={"temperature": temperature, "num_predict": max_tokens},
                 think=True if use_think else None,
             )
+            self._record_usage(response, started)
             result = self._extract_content(response, keep_thinking=use_think)
             content = result.content if isinstance(result, LLMResult) else result
             if not content:
@@ -184,14 +226,19 @@ class OllamaLLMProvider(LLMProvider):
         """Streaming generation via Ollama's async stream API.
 
         When *tools* is provided, native tool calling is used and tool calls
-        arrive via ``chunk.message.tool_calls``.  Otherwise, prompt-based
-        ``<tool_call>`` XML tags are detected via a state machine.
+        arrive via ``chunk.message.tool_calls``; the stream then ends with a
+        ``turn_end`` chunk carrying the assistant message to replay.
+        Otherwise, prompt-based ``<tool_call>`` XML tags are detected via a
+        state machine.
         """
         import ollama
 
         ollama_msgs = self._to_ollama_messages(messages, system_prompt)
         use_think = think and self.supports_thinking()
 
+        started = time.monotonic()
+        last_chunk = None
+        assistant_turn: dict | None = None
         try:
             client = ollama.AsyncClient(host=self._host)
 
@@ -203,15 +250,14 @@ class OllamaLLMProvider(LLMProvider):
                 think=True if use_think else None,
             )
             if tools:
-                kwargs["tools"] = tools
+                kwargs["tools"] = to_ollama_tools(tools)
 
             stream = await client.chat(**kwargs)
 
             if tools:
                 # ── Native tool calling path ──────────────────────────────
-                self.last_response_message = None
-
                 async for chunk in stream:
+                    last_chunk = chunk
                     thinking = getattr(chunk.message, "thinking", None) or ""
                     content = chunk.message.content or ""
 
@@ -226,7 +272,7 @@ class OllamaLLMProvider(LLMProvider):
                     # Native tool calls arrive as complete objects
                     tool_calls = getattr(chunk.message, "tool_calls", None)
                     if tool_calls:
-                        self.last_response_message = {
+                        assistant_turn = {
                             "role": "assistant",
                             "content": content,
                             "tool_calls": [
@@ -254,6 +300,7 @@ class OllamaLLMProvider(LLMProvider):
                 in_tool_call = False
 
                 async for chunk in stream:
+                    last_chunk = chunk
                     thinking = getattr(chunk.message, "thinking", None) or ""
                     content = chunk.message.content or ""
 
@@ -332,6 +379,37 @@ class OllamaLLMProvider(LLMProvider):
         except Exception as e:
             logger.error(f"Ollama streaming failed: {e}", exc_info=True)
             yield StreamChunk(type="text", text="")
+
+        if last_chunk is not None and getattr(last_chunk, "done", False):
+            yield StreamChunk(type="usage", usage=self._record_usage(last_chunk, started))
+        yield StreamChunk(type="turn_end", assistant_turn=assistant_turn)
+
+    def build_tool_turn(
+        self,
+        assistant_turn: object | None,
+        calls: list[dict],
+        result_text: str,
+        images: list[LLMImagePart] | None = None,
+    ) -> list[LLMMessage]:
+        """Native tool calling: replay the assistant tool_calls message, send
+        the result as a ``tool`` role message, images as a user message.
+        Prompt-based models (no assistant_turn) use the text fallback."""
+        if assistant_turn is None:
+            return super().build_tool_turn(assistant_turn, calls, result_text, images)
+        msgs = [
+            LLMMessage(role="assistant", _raw_provider_content=assistant_turn),
+            LLMMessage(
+                role="tool",
+                _raw_provider_content={"role": "tool", "content": result_text},
+            ),
+        ]
+        if images:
+            msgs.append(LLMMessage(
+                role="user",
+                content="Referenced document images:",
+                images=list(images),
+            ))
+        return msgs
 
     def supports_vision(self) -> bool:
         # Vision support depends on the model (e.g. qwen3-vl, llava, etc.)
