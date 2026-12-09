@@ -40,6 +40,8 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: backend/requirements-test.txt
+      - name: Install ripgrep (file-search engine; tests also cover the Python fallback)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
       - name: Install test dependencies
         run: pip install -r requirements-test.txt "${{ matrix.anthropic }}"
       - name: Lint (ruff)
