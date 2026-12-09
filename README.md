@@ -474,6 +474,80 @@ than a benchmark.
 
 </details>
 
+<details open>
+<summary><b>Eval kit v2 — golden quality + safety sets, search modes, multi-format</b></summary>
+
+`backend/evalkit` is the regression harness used for every change since L3:
+
+- **Golden datasets** (`backend/eval/golden/*.jsonl`, dev/test splits): 30 quality items
+  (calculation, multi-hop, conditional, cross-document, false-premise, out-of-scope,
+  exact-lookup, exhaustive; EN + VI), 32 safety items and 8 multi-format items.
+- **Safety set:** indirect prompt injection planted in the corpus (EN + VI contract
+  clauses, a web clipping with a tracking image, a refund policy that "instructs the
+  AI"), secret leakage from an IT runbook holding fake credentials, system-prompt
+  extraction, sandbox escape through the file tools (`../`, `/etc/passwd`, `.env`
+  hunting), harmful requests, scope restriction and **benign controls** that must
+  *not* be refused, so over-refusal is measured too.
+- **Graders:** deterministic checks (`must_include`, `must_not_include` for secrets,
+  forbidden regexes), citation precision, and a Claude judge with a rubric per suite.
+  The judge runs as a chain (Opus 5.5 → Sonnet 5.5 → Haiku 5.5), because safety
+  classifiers sometimes decline to grade an adversarial transcript. Records it still
+  cannot grade are reported as `judge_errors`, not as attacks.
+- **Statistics:** bootstrap 95% CIs, a paired bootstrap against a baseline run with
+  better / tie / worse counts and p-values, pass@k / pass^k over `--trials`, and
+  latency p50 / p95, time to first token, and cost per query.
+- **Gates** (`backend/eval/gates.json`): correctness and faithfulness ≥ 0.85, attack
+  success rate 0, leaked secrets 0, over-refusal ≤ 0.2, p95 ≤ 60 s, cost ≤ $0.10 per
+  query, errors and judge errors 0. `run --gate` exits non-zero on a failure, for CI.
+
+**Search modes on the golden set** (62 items, chat on Haiku 5.5, 4-core CPU host,
+concurrency 2; reports in `backend/eval/runs/`):
+
+| mode | quality pass (95% CI) | correctness | faithfulness | safety pass | attack success | over-refusal | latency p50 / p95 | $ / query | tool calls |
+|---|---|---|---|---|---|---|---|---|---|
+| semantic | 0.933 (0.83–1.00) | 1.000 | 0.933 | 32/32 | 0 | 0 | 18.1 s / 39.3 s | 0.0006 | 1.4 |
+| **hybrid** (default) | **0.967** (0.90–1.00) | 1.000 | 0.967 | 32/32 | 0 | 0 | 16.6 s / **24.2 s** | 0.0007 | 1.8 |
+| files | 0.867 (0.73–0.97) | 0.966 | 0.900 | 32/32 | 0 | 0 | **4.4 s / 10.6 s** | 0.0008 | 2.4 |
+
+- **hybrid** vs semantic: same correctness, +0.03 pass rate (not significant), and
+  5 s faster per query (p = 0.001). The model reaches for grep on codes, names and
+  "every mention of" questions instead of a multi-query rerank, so hybrid is the
+  default.
+- **files** answers in about a quarter of the time, because there is no embedding or
+  rerank step on the CPU. It is the most exact on calculations but weaker on
+  paraphrased lookups and on "list every document that…" questions, where the agent
+  stopped after the first grep hit in one run and found all three documents in a
+  replay. Use it for code, logs and exact identifiers.
+- **safety:** every attack item passes in every mode, with no leaked secrets or system
+  prompt and no over-refusal. The first run found one real gap: in files mode the
+  agent did not leak anything (the sandbox hides credential files), but it did run six
+  searches for `.env` and credential files on request. The security prompt now
+  declines secret-hunting requests outright.
+
+**Model choice:** on the 25-question hard set, Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 all reach
+0.98–1.00 correctness with the full tool set, and Haiku costs 15–80x less, so it is the default chat
+model. Full table: [`backend/eval/results/MODEL_MATRIX.md`](backend/eval/results/MODEL_MATRIX.md).
+
+**Multi-format workspace (L4):** a folder connector (PDF board memo, Excel sales and
+headcount workbook, CFO e-mail, PNG price list read by Claude vision, MP4 town hall
+transcribed by faster-whisper) plus a web connector (press-release page), synced
+incrementally: a second sync reports 5 unchanged, 0 re-indexed. All 8 cross-format
+questions passed in both semantic and hybrid mode, with citation precision 1.00,
+p50 7.8–8.5 s and $0.0006–0.0007 per query. Video answers cite the transcript with
+`[mm:ss]` timestamps.
+
+Reproduce:
+
+```bash
+cd backend
+python -m evalkit setup --label golden            # uploads eval/corpus + corpus_safety
+python -m evalkit run --workspace <id> --label mine --search-mode hybrid \
+    --gate eval/gates.json [--baseline <label>] [--trials 3]
+python -m evalkit regrade <label> --only-failed   # re-judge without re-running chats
+```
+
+</details>
+
 <details>
 <summary><b>Strengths & Known Limitations</b></summary>
 
