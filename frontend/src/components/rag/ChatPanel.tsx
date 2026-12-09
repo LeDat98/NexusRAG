@@ -1253,7 +1253,7 @@ export const ChatPanel = memo(function ChatPanel({
     } catch {
       /* storage unavailable */
     }
-    return "semantic";
+    return "hybrid";
   });
   const cycleSearchMode = useCallback(() => {
     setSearchMode((prev) => {

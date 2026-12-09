@@ -339,9 +339,9 @@ Besides semantic search, the agent can search the workspace the way a coding age
 Matches and reads are **citable sources** (`docs/report.md:12-18`), like vector hits. The engine is ripgrep (`--json`, size and time limits) with a pure-Python fallback that gives identical results.
 
 **Modes** (chat request `search_mode`, the *Semantic / Hybrid / Files* toggle next to the chat input, or `NEXUSRAG_SEARCH_MODE`):
-- `semantic`: vector + BM25 + rerank tools (default)
+- `semantic`: vector + BM25 + rerank tools
 - `files`: grep / glob / read_file only. Exact and exhaustive, with no embedding or rerank step
-- `hybrid`: both; the model chooses per step (grep for codes, ids, numbers and "every mention of"; semantic search for paraphrased or cross-language questions)
+- `hybrid` (default): both; the model chooses per step (grep for codes, ids, numbers and "every mention of"; semantic search for paraphrased or cross-language questions). On the golden set it matched semantic quality with a lower p95 latency (see Evaluation)
 
 **Sandbox rules:** read-only; paths are virtual and confined (`..`, absolute paths and symlinks that leave a root are rejected); hidden files and credential files (`.env`, keys, `credentials.*`, ...) are never listed, searched or read; a chat restricted to some documents only sees those files.
 
@@ -672,7 +672,7 @@ cp .env.example .env
 | `NEXUSRAG_INGESTION_WORKER_ENABLED` | `true` | Run the ingestion worker inside the API process (set `false` and run `python -m app.worker` to scale it out) |
 | `NEXUSRAG_INGESTION_CONCURRENCY` | `1` | Documents processed in parallel per worker |
 | `NEXUSRAG_INGESTION_MAX_ATTEMPTS` | `3` | Attempts per job before it is marked failed (backoff 30s, 60s, ...) |
-| `NEXUSRAG_SEARCH_MODE` | `semantic` | Default search mode: `semantic`, `files` (grep / glob / read_file) or `hybrid`; per request `search_mode` |
+| `NEXUSRAG_SEARCH_MODE` | `hybrid` | Default search mode: `semantic`, `files` (grep / glob / read_file) or `hybrid`; per request `search_mode` |
 | `NEXUSRAG_API_KEYS` | — | Comma-separated API keys; when set every `/api` request must send one (Bearer or `X-API-Key`) |
 | `NEXUSRAG_RATE_LIMIT_PER_MINUTE` | `30` | Chat / query / upload requests per client per minute (`0` = off) |
 | `NEXUSRAG_SAFETY_REDACT_PII` | `false` | Also mask e-mails, phone and card numbers in tool output and answers |

@@ -294,7 +294,7 @@ def resolve_search_mode(requested: str | None) -> str:
     read_file) or ``hybrid`` (both; the model picks per step)."""
     from app.core.config import settings
 
-    mode = (requested or settings.NEXUSRAG_SEARCH_MODE or "semantic").strip().lower()
+    mode = (requested or settings.NEXUSRAG_SEARCH_MODE or "hybrid").strip().lower()
     if mode == "auto":
         mode = "hybrid"
     return mode if mode in SEARCH_MODES else "semantic"

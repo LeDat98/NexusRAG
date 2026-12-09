@@ -111,7 +111,7 @@ class Settings(BaseSettings):
     NEXUSRAG_AGENT_MAX_STEPS: int = 6         # model requests per chat turn (full tool set)
     # Default search mode of the full tool set: semantic | files | hybrid
     # (files = grep/glob/read_file over the workspace sandbox). Per request: search_mode.
-    NEXUSRAG_SEARCH_MODE: str = "semantic"
+    NEXUSRAG_SEARCH_MODE: str = "hybrid"
     # faster-whisper model for audio/video transcription (optional dependency)
     NEXUSRAG_WHISPER_MODEL: str = "small"
 
