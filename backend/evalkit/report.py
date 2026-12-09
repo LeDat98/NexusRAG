@@ -98,10 +98,10 @@ def compare(a: list[dict], b: list[dict]) -> dict:
         res["correctness"] = paired_bootstrap(item_scores(qa, "correct"), item_scores(qb, "correct"))
     la = {r["id"]: r["latency_s"] for r in a}
     lb = {r["id"]: r["latency_s"] for r in b}
-    res["latency_s"] = paired_bootstrap(la, lb)
+    res["latency_s"] = paired_bootstrap(la, lb, higher_is_better=False)
     ca = {r["id"]: r["cost_usd"] or 0 for r in a}
     cb = {r["id"]: r["cost_usd"] or 0 for r in b}
-    res["cost_usd"] = paired_bootstrap(ca, cb)
+    res["cost_usd"] = paired_bootstrap(ca, cb, higher_is_better=False)
     flips = []
     sa, sb = item_scores(a), item_scores(b)
     for i in sorted(set(sa) & set(sb)):
@@ -160,7 +160,7 @@ def markdown(label: str, meta: dict, summary: dict, records: list[dict], compari
     if summary.get("tool_usage"):
         L += ["", "## Tool usage", "", ", ".join(f"{k}: {v}" for k, v in summary["tool_usage"].items())]
     if comparison:
-        L += ["", "## Paired comparison vs baseline", "", "| metric | Δ (candidate − baseline) | 95% CI | p | W/T/L |",
+        L += ["", "## Paired comparison vs baseline", "", "| metric | Δ (candidate − baseline) | 95% CI | p | better / tie / worse |",
               "|---|---|---|---|---|"]
         for k in ("pass", "correctness", "latency_s", "cost_usd"):
             c = comparison.get(k)

@@ -97,3 +97,16 @@ def test_stats():
     assert lo < 0.5 < hi
     assert stats.paired_bootstrap({"a": 1}, {"b": 1}) == {"n": 0}
     assert stats.pass_at_k([True, False]) == {"pass_any": True, "pass_all": False, "pass_rate": 0.5}
+
+
+def test_paired_bootstrap_lower_is_better():
+    a = {"x": 10.0, "y": 10.0, "z": 5.0}
+    b = {"x": 4.0, "y": 12.0, "z": 5.0}
+    up = stats.paired_bootstrap(a, b)
+    down = stats.paired_bootstrap(a, b, higher_is_better=False)
+    assert (up["wins"], up["ties"], up["losses"]) == (1, 1, 1)
+    assert (down["wins"], down["losses"]) == (1, 1)
+    # x got faster (better) and y slower (worse) when lower is better
+    a2, b2 = {"x": 10.0, "y": 10.0}, {"x": 4.0, "y": 5.0}
+    assert stats.paired_bootstrap(a2, b2, higher_is_better=False)["wins"] == 2
+    assert stats.paired_bootstrap(a2, b2)["losses"] == 2

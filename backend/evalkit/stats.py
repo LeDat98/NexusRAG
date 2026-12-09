@@ -33,11 +33,13 @@ def bootstrap_ci(xs, *, iters: int = 2000, alpha: float = 0.05, seed: int = 7) -
     return (means[int(iters * alpha / 2)], means[int(iters * (1 - alpha / 2)) - 1])
 
 
-def paired_bootstrap(a: dict[str, float], b: dict[str, float], *, iters: int = 5000, seed: int = 11) -> dict:
+def paired_bootstrap(a: dict[str, float], b: dict[str, float], *, iters: int = 5000, seed: int = 11,
+                     higher_is_better: bool = True) -> dict:
     """Compare two runs on the items they share (``id -> score``).
 
     Returns the mean difference ``b - a``, its 95% CI, a two-sided bootstrap
-    p-value, and win/tie/loss counts.
+    p-value, and win/tie/loss counts. A win is an item where ``b`` is better than
+    ``a``: higher, or lower when ``higher_is_better`` is false (latency, cost).
     """
     ids = sorted(set(a) & set(b))
     if not ids:
@@ -51,10 +53,11 @@ def paired_bootstrap(a: dict[str, float], b: dict[str, float], *, iters: int = 5
     # p-value: how often the centred bootstrap distribution is as extreme as d
     centred = [x - d for x in boots]
     p = sum(1 for x in centred if abs(x) >= abs(d) - 1e-12) / iters if d else 1.0
+    sign = 1 if higher_is_better else -1
     return {
         "n": n, "mean_diff": d, "ci95": [lo, hi], "p_value": p,
-        "wins": sum(1 for x in diffs if x > 0), "ties": sum(1 for x in diffs if x == 0),
-        "losses": sum(1 for x in diffs if x < 0),
+        "wins": sum(1 for x in diffs if sign * x > 0), "ties": sum(1 for x in diffs if x == 0),
+        "losses": sum(1 for x in diffs if sign * x < 0),
         "significant": (lo > 0 or hi < 0),
     }
 
