@@ -161,10 +161,16 @@ def chat(client: httpx.Client, ws: int, question: str) -> dict:
     return complete
 
 
-async def judge(provider, q: dict, answer: str, sources: list[dict]) -> dict:
+async def judge(provider, q: dict, answer: str, sources: list[dict], doc_names: dict[int, str]) -> dict:
     from app.services.llm.types import LLMMessage
 
-    src = "\n\n".join(f"[{s.get('index')}] {s.get('content', '')[:1500]}" for s in sources[:10]) or "(none)"
+    # The assistant sees which document each chunk comes from, so the judge must too,
+    # or naming the source document reads as an unsupported claim.
+    src = "\n\n".join(
+        f"[{s.get('index')}] (document: {doc_names.get(s.get('document_id'), 'unknown')})\n"
+        f"{s.get('content', '')[:1500]}"
+        for s in sources[:10]
+    ) or "(none)"
     prompt = (f"Question: {q['question']}\n\nReference answer: {q['reference']}\n\n"
               f"Assistant answer:\n{answer}\n\nRetrieved sources:\n{src}\n\nJSON:")
     raw = await provider.acomplete([LLMMessage(role="user", content=prompt)],
@@ -182,12 +188,14 @@ def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_mod
 
     provider = AnthropicLLMProvider(os.environ["ANTHROPIC_API_KEY"], model=judge_model,
                                     effort="medium", enable_fallback=False)
+    doc_names = {d["id"]: d.get("original_filename") or d.get("filename", "")
+                 for d in client.get(f"/documents/workspace/{ws}").json()}
     rows, cost = [], 0.0
     for q in questions:
         t = time.time()
         done = chat(client, ws, q["question"])
         answer = done.get("answer", "")
-        verdict = asyncio.run(judge(provider, q, answer, done.get("sources", [])))
+        verdict = asyncio.run(judge(provider, q, answer, done.get("sources", []), doc_names))
         cost += (done.get("usage") or {}).get("estimated_cost_usd") or 0
         rows.append({"id": q["id"], "category": q["category"], "answer": answer,
                      "seconds": round(time.time() - t, 2), **verdict})
