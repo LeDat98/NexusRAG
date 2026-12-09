@@ -30,14 +30,15 @@ _current: ContextVar[list[LLMUsage] | None] = ContextVar("llm_usage_scopes", def
 _totals_lock = threading.Lock()
 _totals: dict[str, LLMUsage] = {}
 
-# USD per million tokens: (input, output). Cache reads are billed at 0.1x the
-# input rate and 5-minute cache writes at 1.25x. Unknown models → no estimate.
-# Claude Haiku 5.5 has a higher rate card above 100K prompt tokens; the
-# estimate uses the base card.
-_PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
-    "claude-haiku-5-5": (0.10, 0.50),
-    "claude-sonnet-5-5": (2.00, 10.00),
-    "claude-opus-5-5": (4.00, 20.00),
+# USD per million tokens: (input, output, cache read). 5-minute cache writes
+# are billed at 1.25x the input rate. A cache-read price of None means 0.1x the
+# input rate. Unknown models → no estimate. Claude Haiku 5.5 has a higher rate
+# card above 100K prompt tokens; the estimate uses the base card.
+_PRICES_PER_MTOK: dict[str, tuple[float, float, float | None]] = {
+    "claude-haiku-5-5": (0.10, 0.50, None),
+    "claude-sonnet-5-5": (2.00, 10.00, 0.10),
+    "claude-opus-5-5": (4.00, 20.00, 0.20),
+    "claude-fable-5-2": (8.00, 40.00, 0.20),
 }
 
 
@@ -75,10 +76,12 @@ def estimate_cost_usd(usage: LLMUsage) -> float | None:
     prices = _PRICES_PER_MTOK.get(usage.model)
     if prices is None:
         return None
-    inp, out = prices
+    inp, out, cache_read = prices
+    if cache_read is None:
+        cache_read = inp * 0.1
     cost = (
         usage.input_tokens * inp
-        + usage.cache_read_tokens * inp * 0.1
+        + usage.cache_read_tokens * cache_read
         + usage.cache_write_tokens * inp * 1.25
         + usage.output_tokens * out
     ) / 1_000_000

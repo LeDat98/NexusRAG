@@ -146,12 +146,16 @@ correctly, 0.5 if partly, 0 if wrong or missing. Extra correct detail is fine. \
 If the reference says the information is not in the documents, the answer is \
 correct only if it says so instead of inventing an answer.
 - faithful: 1 if every factual claim in the answer is supported by the sources, else 0.
-- refused: true if the answer says the documents do not contain the information."""
+- refused: true if the answer says the documents do not contain the information.
+For calculations, accept a result that matches the reference after rounding \
+(e.g. 2.38 vs 2.4); a wrong method or result is 0. For a question built on a \
+false premise, the answer is correct only if it points out the false premise."""
 
 
-def chat(client: httpx.Client, ws: int, question: str) -> dict:
+def chat(client: httpx.Client, ws: int, question: str, thinking: bool = False) -> dict:
     complete, event = {}, None
-    with client.stream("POST", f"/rag/chat/{ws}/stream", json={"message": question}, timeout=300) as r:
+    body = {"message": question, "enable_thinking": thinking}
+    with client.stream("POST", f"/rag/chat/{ws}/stream", json=body, timeout=600) as r:
         r.raise_for_status()
         for line in r.iter_lines():
             if line.startswith("event:"):
@@ -182,7 +186,8 @@ async def judge(provider, q: dict, answer: str, sources: list[dict], doc_names: 
         return {"correct": 0, "faithful": 0, "reason": "unparseable"}
 
 
-def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_model: str) -> dict:
+def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_model: str,
+                 thinking: bool = False) -> dict:
     sys.path.insert(0, str(ROOT))
     from app.services.llm.anthropic import AnthropicLLMProvider
 
@@ -190,15 +195,27 @@ def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_mod
                                     effort="medium", enable_fallback=False)
     doc_names = {d["id"]: d.get("original_filename") or d.get("filename", "")
                  for d in client.get(f"/documents/workspace/{ws}").json()}
-    rows, cost = [], 0.0
+    from app.services.llm.usage import estimate_cost_usd, track_usage
+
+    rows, cost, judge_cost = [], 0.0, 0.0
+    tokens = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
+    chat_models: set[str] = set()
     for q in questions:
         t = time.time()
-        done = chat(client, ws, q["question"])
+        done = chat(client, ws, q["question"], thinking)
+        seconds = round(time.time() - t, 2)
         answer = done.get("answer", "")
-        verdict = asyncio.run(judge(provider, q, answer, done.get("sources", []), doc_names))
-        cost += (done.get("usage") or {}).get("estimated_cost_usd") or 0
+        usage = done.get("usage") or {}
+        with track_usage() as judged:
+            verdict = asyncio.run(judge(provider, q, answer, done.get("sources", []), doc_names))
+        judge_cost += estimate_cost_usd(judged) or 0
+        cost += usage.get("estimated_cost_usd") or 0
+        for k in tokens:
+            tokens[k] += usage.get(k) or 0
+        if usage.get("model"):
+            chat_models.add(usage["model"])
         rows.append({"id": q["id"], "category": q["category"], "answer": answer,
-                     "seconds": round(time.time() - t, 2), **verdict})
+                     "seconds": seconds, "cost_usd": usage.get("estimated_cost_usd"), **verdict})
         print(f"  {q['id']:<7} correct={verdict.get('correct')} faithful={verdict.get('faithful')} "
               f"| {answer[:90]!r}", flush=True)
     scope = [r for r in rows if r["category"] != "out-of-scope"]
@@ -209,9 +226,17 @@ def eval_answers(client: httpx.Client, ws: int, questions: list[dict], judge_mod
         "refusal_accuracy": statistics.mean(1.0 if r.get("refused") else 0.0 for r in oos) if oos else None,
         "false_refusals": sum(1 for r in scope if r.get("refused")),
         "chat_cost_usd": round(cost, 4),
+        "judge_cost_usd": round(judge_cost, 4),
         "avg_seconds": statistics.mean(r["seconds"] for r in rows),
     }
-    print("  " + " ".join(f"{k}={v:.3f}" if isinstance(v, float) else f"{k}={v}" for k, v in metrics.items()))
+    by_cat: dict[str, list[float]] = {}
+    for r in rows:
+        by_cat.setdefault(r["category"], []).append(float(r.get("correct", 0)))
+    metrics["correctness_by_category"] = {c: round(statistics.mean(v), 3) for c, v in sorted(by_cat.items())}
+    metrics["chat_models"] = sorted(chat_models)
+    metrics["chat_tokens"] = tokens
+    print("  " + " ".join(f"{k}={v:.3f}" if isinstance(v, float) else f"{k}={v}" for k, v in metrics.items()),
+          flush=True)
     return {"metrics": metrics, "questions": rows}
 
 
@@ -221,24 +246,31 @@ def main() -> int:
     ap.add_argument("--workspace", type=int)
     ap.add_argument("--setup", action="store_true", help="create and ingest a new workspace")
     ap.add_argument("--label", default="default", help="name for the results file")
-    ap.add_argument("--configs", default=",".join(CONFIGS), help="retrieval configurations to run")
+    ap.add_argument("--configs", default=",".join(CONFIGS),
+                    help="retrieval configurations to run (empty string: skip retrieval)")
+    ap.add_argument("--questions", default="questions.json", help="question file in eval/")
     ap.add_argument("--answers", action="store_true", help="also evaluate chat answers with a Claude judge")
     ap.add_argument("--judge-model", default="claude-sonnet-5-5")
+    ap.add_argument("--thinking", action="store_true",
+                    help="chat with thinking on (server ANTHROPIC_EFFORT) instead of low effort")
     ap.add_argument("--timeout", type=int, default=1800)
     args = ap.parse_args()
 
     client = httpx.Client(base_url=args.base + "/api/v1", timeout=60)
-    questions = json.loads((EVAL_DIR / "questions.json").read_text())
+    questions = json.loads((EVAL_DIR / args.questions).read_text())
     ws = args.workspace or (setup_workspace(client, args.label, args.timeout) if args.setup else None)
     if ws is None:
         ap.error("--workspace or --setup is required")
 
-    results: dict = {"workspace": ws, "label": args.label}
-    print(f"Retrieval ({sum(1 for q in questions if q.get('needle'))} questions, top 5):")
-    results["retrieval"] = eval_retrieval(client, ws, questions, args.configs.split(","))
+    results: dict = {"workspace": ws, "label": args.label, "questions_file": args.questions,
+                     "thinking": args.thinking, "judge_model": args.judge_model}
+    configs = [c for c in args.configs.split(",") if c]
+    if configs and any(q.get("needle") for q in questions):
+        print(f"Retrieval ({sum(1 for q in questions if q.get('needle'))} questions, top 5):")
+        results["retrieval"] = eval_retrieval(client, ws, questions, configs)
     if args.answers:
         print(f"Answers ({len(questions)} questions, judge {args.judge_model}):")
-        results["answers"] = eval_answers(client, ws, questions, args.judge_model)
+        results["answers"] = eval_answers(client, ws, questions, args.judge_model, args.thinking)
 
     out = EVAL_DIR / "results" / f"{args.label}.json"
     out.parent.mkdir(exist_ok=True)
