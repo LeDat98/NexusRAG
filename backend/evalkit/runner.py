@@ -51,8 +51,8 @@ async def setup_workspace(base: str, label: str, corpora: list[str], timeout: in
                 doc_ids.append(r.json()["id"])
         (await c.post("/rag/process-batch", json={"document_ids": doc_ids})).raise_for_status()
         print(f"workspace {ws}: queued {len(doc_ids)} documents", flush=True)
-        deadline = time.time() + timeout
-        while time.time() < deadline:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
             jobs = (await c.get("/rag/jobs", params={"workspace_id": ws, "limit": 100})).json()["jobs"]
             done = [j for j in jobs if j["status"] in ("succeeded", "failed")]
             if len(done) >= len(doc_ids):

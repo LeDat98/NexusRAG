@@ -112,7 +112,7 @@ def main() -> int:
     if estimate > args.max_cost:
         print(f"estimate above --max-cost {args.max_cost}; aborting")
         return 2
-    t0 = time.time()
+    t0 = time.monotonic()
     records = asyncio.run(runner.run(args.base, args.workspace, items, trials=args.trials,
                                      concurrency=args.concurrency, search_mode=args.search_mode,
                                      thinking=args.thinking, judge_model=args.judge_model))
@@ -120,7 +120,7 @@ def main() -> int:
     meta = {"label": args.label, "workspace": args.workspace, "datasets": ",".join(args.datasets),
             "split": args.split, "search_mode": args.search_mode or "server default", "trials": args.trials,
             "thinking": args.thinking, "judge": args.judge_model,
-            "date": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "wall_s": round(time.time() - t0)}
+            "date": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "wall_s": round(time.monotonic() - t0)}
     comparison = report.compare(_load_run(args.baseline)["records"], records) if args.baseline else None
     gate_failures = None
     if args.gate:
