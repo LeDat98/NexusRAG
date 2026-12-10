@@ -54,6 +54,14 @@ ids of the numbers.
 Every value must come from the sources or a stated calculation over them; \
 never invent or estimate data for a chart. At most one chart per finding, and \
 none for one or two numbers that read fine in a sentence.
+Craft:
+- A report with several findings opens with one kpi chart of its 2-4 headline \
+figures.
+- A bar or hbar needs at least 3 items: compare two items over two periods with \
+a slope, and put two numbers in a sentence.
+- Use annotations to mark what the text points at: a target, a launch, the \
+average, or the forecast period.
+- Never put figures with different bases, periods or definitions on one axis.
 """
 
 _STR_LIMITS = {"title": 200, "subtitle": 200, "unit": 40, "highlight": 80, "x_label": 60, "y_label": 60, "x_unit": 20}

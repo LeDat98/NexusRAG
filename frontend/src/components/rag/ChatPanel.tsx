@@ -207,7 +207,7 @@ function CitationLink({
   const docName = doc?.original_filename
     ? shortenDocName(doc.original_filename)
     : `Source ${index}`;
-  const label = `${docName}-P.${source.page_no || "?"}`;
+  const label = source.page_no ? `${docName}-P.${source.page_no}` : docName;
 
   return (
     <span className="inline-flex gap-0.5 mx-0.5 align-middle">
@@ -252,7 +252,7 @@ function InlineImageRef({
   const docName = doc?.original_filename
     ? shortenDocName(doc.original_filename)
     : `Image ${imgRefId}`;
-  const label = `${docName}-P.${imageRef.page_no || "?"}`;
+  const label = imageRef.page_no ? `${docName}-P.${imageRef.page_no}` : docName;
 
   return (
     <span className="inline-flex flex-col mx-0.5">
@@ -365,6 +365,17 @@ function injectCitations(
 // ---------------------------------------------------------------------------
 // Preprocess markdown: fix common LLM output issues
 // ---------------------------------------------------------------------------
+/** A dollar sign before a digit is money ("$196.2M to $267.5M"), not inline
+ * math: escape it so remark-math leaves the sentence alone. Inline code spans
+ * are kept as they are. */
+function escapeCurrency(line: string): string {
+  if (!line.includes("$")) return line;
+  return line
+    .split(/(`[^`]*`)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/(^|[^\\$])\$(?=\d)/g, "$1\\$")))
+    .join("");
+}
+
 function preprocessMarkdown(text: string): string {
   const lines = text.split("\n");
   const result: string[] = [];
@@ -399,7 +410,7 @@ function preprocessMarkdown(text: string): string {
       result.push(mathContent);
       result.push("$$");
     } else {
-      result.push(line);
+      result.push(inCodeFence || trimmed.startsWith("```") ? line : escapeCurrency(line));
     }
 
     prevWasTable = isTable;
