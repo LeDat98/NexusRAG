@@ -11,6 +11,14 @@ class RAGQueryRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=20, description="Number of chunks to retrieve")
     document_ids: list[int] | None = Field(default=None, description="Filter to specific document IDs")
     metadata_filter: dict | None = Field(default=None, description="Optional metadata filter for vector search")
+    extra_queries: list[str] | None = Field(
+        default=None, max_length=5,
+        description="Alternative phrasings searched in addition to the question and fused (multi-query)",
+    )
+    expand_query: bool = Field(
+        default=False,
+        description="Let the LLM generate alternative phrasings of the question (one extra LLM call)",
+    )
     mode: str = Field(
         default="hybrid",
         description="Search mode: hybrid (default), vector_only, naive, local, global"
@@ -173,8 +181,11 @@ class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=5000)
     history: list[ChatMessageSchema] = []
     document_ids: list[int] | None = None
+    metadata_filter: dict | None = None  # Chroma-style filter, e.g. {"year": {"$gte": 2024}}
     enable_thinking: bool = False
     force_search: bool = False  # Pre-search before LLM call; injects sources as context directly
+    # semantic | files (grep/glob/read_file sandbox) | hybrid; None = server default
+    search_mode: Literal["semantic", "files", "hybrid", "auto"] | None = None
 
 
 class ChatSourceChunk(BaseModel):
@@ -191,7 +202,7 @@ class ChatSourceChunk(BaseModel):
     page_no: int = 0
     heading_path: list[str] = []
     score: float = 0.0
-    source_type: str = "vector"  # "vector" | "kg"
+    source_type: str = "vector"  # "vector" | "kg" | "section" | "file"
 
 
 class ChatImageRef(BaseModel):

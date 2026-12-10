@@ -51,6 +51,8 @@ class EnrichedChunk:
     has_table: bool = False
     has_code: bool = False
     contextualized: str = ""  # heading_path joined for context
+    context: str = ""  # optional LLM-written context situating the chunk (contextual retrieval)
+    chunk_id: str = ""  # vector-store / lexical-index id: doc_{document_id}_chunk_{chunk_index}
 
 
 @dataclass

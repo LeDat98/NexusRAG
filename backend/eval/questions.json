@@ -1,0 +1,271 @@
+[
+ {
+  "id": "lex-01",
+  "category": "exact-code",
+  "question": "What does error E-4012 mean on the Atlas-7?",
+  "needle": "E-4012 indicates a lidar communication timeout",
+  "reference": "A lidar communication timeout between sensor and controller; power-cycle, reseat the M12 cable, update lidar firmware to 3.8+."
+ },
+ {
+  "id": "lex-02",
+  "category": "exact-code",
+  "question": "How do I fix error E-2107?",
+  "needle": "Error E-2107 means the vacuum pressure",
+  "reference": "Vacuum pressure not reached in 400 ms: check suction cup for cracks and hose for kinks, run gripper self-test."
+ },
+ {
+  "id": "lex-03",
+  "category": "exact-code",
+  "question": "What triggers E-5520?",
+  "needle": "E-5520 is raised when the battery temperature",
+  "reference": "Battery temperature above 55 °C; stop, cool at least 30 minutes before charging."
+ },
+ {
+  "id": "lex-04",
+  "category": "exact-code",
+  "question": "Which controller firmware version added support for the Atlas-8 gripper?",
+  "needle": "current controller firmware is version 7.4",
+  "reference": "Version 7.4, released November 2024."
+ },
+ {
+  "id": "lex-05",
+  "category": "exact-code",
+  "question": "Under which ticker is Borealis listed?",
+  "needle": "under the ticker BORE",
+  "reference": "BORE, on Nasdaq First North Stockholm."
+ },
+ {
+  "id": "lex-06",
+  "category": "exact-code",
+  "question": "What is the stock ticker of Helios Robotics?",
+  "needle": "under the ticker HELIO",
+  "reference": "HELIO, on Euronext Growth Oslo."
+ },
+ {
+  "id": "dis-01",
+  "category": "disambiguation",
+  "question": "What was Borealis Drones' operating margin in 2024?",
+  "needle": "Operating margin improved from 5.6%",
+  "reference": "7.2% (up from 5.6% in 2023)."
+ },
+ {
+  "id": "dis-02",
+  "category": "disambiguation",
+  "question": "What was Helios Robotics' operating margin in 2024?",
+  "needle": "Operating margin improved from 4.1%",
+  "reference": "9.8% (up from 4.1% in 2023)."
+ },
+ {
+  "id": "dis-03",
+  "category": "disambiguation",
+  "question": "Who is the single supplier of thermal camera cores for Borealis?",
+  "needle": "Arcus Thermal",
+  "reference": "Arcus Thermal."
+ },
+ {
+  "id": "dis-04",
+  "category": "disambiguation",
+  "question": "Which supplier provides most of Helios' lidar sensors?",
+  "needle": "single supplier, Vexel Optics",
+  "reference": "Vexel Optics."
+ },
+ {
+  "id": "dis-05",
+  "category": "disambiguation",
+  "question": "How much did Borealis' revenue grow in 2024?",
+  "needle": "Revenue grew 18% in 2024",
+  "reference": "18%, to SEK 640 million."
+ },
+ {
+  "id": "dis-06",
+  "category": "disambiguation",
+  "question": "What net profit did Helios report for 2024?",
+  "needle": "Net profit was NOK 61 million",
+  "reference": "NOK 61 million, versus a loss of NOK 12 million in 2023."
+ },
+ {
+  "id": "par-01",
+  "category": "paraphrase",
+  "question": "How long can the inspection drone stay in the air?",
+  "needle": "flies for 52 minutes",
+  "reference": "52 minutes on one battery."
+ },
+ {
+  "id": "par-02",
+  "category": "paraphrase",
+  "question": "How heavy an item can the warehouse robot grab?",
+  "needle": "between 20 grams and 8 kilograms",
+  "reference": "Items between 20 g and 8 kg."
+ },
+ {
+  "id": "par-03",
+  "category": "paraphrase",
+  "question": "How often should the robot's laser scanner window be cleaned, and with what?",
+  "needle": "every 250 operating hours",
+  "reference": "Every 250 operating hours with a dry microfibre cloth, never alcohol."
+ },
+ {
+  "id": "par-04",
+  "category": "paraphrase",
+  "question": "When does the robot's battery need replacing?",
+  "needle": "drops below 80%",
+  "reference": "When capacity drops below 80% of 3.2 kWh, typically after about 1,800 charge cycles."
+ },
+ {
+  "id": "par-05",
+  "category": "paraphrase",
+  "question": "Is damage from wiping the lidar with alcohol covered under warranty?",
+  "needle": "damage caused by cleaning the lidar window with alcohol",
+  "reference": "No, the warranty excludes it."
+ },
+ {
+  "id": "par-06",
+  "category": "paraphrase",
+  "question": "What does it cost per month to lease a picking robot?",
+  "needle": "EUR 2,900",
+  "reference": "EUR 2,900 per robot per month under Helios Flex, maintenance included."
+ },
+ {
+  "id": "par-07",
+  "category": "paraphrase",
+  "question": "What is the monthly price of the drone subscription?",
+  "needle": "SEK 18,500",
+  "reference": "SEK 18,500 per month for Borealis SkyCare."
+ },
+ {
+  "id": "par-08",
+  "category": "paraphrase",
+  "question": "Where are customer drone pilots trained?",
+  "needle": "Tampere",
+  "reference": "At the pilot training centre in Tampere, Finland (340 pilots certified in 2024)."
+ },
+ {
+  "id": "par-09",
+  "category": "paraphrase",
+  "question": "Who founded the company that makes the Kestrel-4?",
+  "needle": "Lars Nyqvist and Sofia Berg",
+  "reference": "Lars Nyqvist and Sofia Berg, in 2015 in Umeå."
+ },
+ {
+  "id": "tab-01",
+  "category": "table",
+  "question": "How many drones did Borealis deliver in 2024?",
+  "needle": "Drones delivered",
+  "reference": "975 (860 in 2023)."
+ },
+ {
+  "id": "tab-02",
+  "category": "table",
+  "question": "How many robots did Helios ship in 2023?",
+  "needle": "Robots shipped",
+  "reference": "310 (520 in 2024)."
+ },
+ {
+  "id": "tab-03",
+  "category": "table",
+  "question": "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+  "needle": "Số lao động",
+  "reference": "2.130 người (1.950 năm 2023)."
+ },
+ {
+  "id": "div-01",
+  "category": "disambiguation",
+  "question": "What dividend does Borealis propose for 2024?",
+  "needle": "SEK 0.80",
+  "reference": "SEK 0.80 per share."
+ },
+ {
+  "id": "div-02",
+  "category": "disambiguation",
+  "question": "Will Helios pay a dividend for 2024?",
+  "needle": "proposes no dividend",
+  "reference": "No; cash will fund the Atlas-8 ramp-up."
+ },
+ {
+  "id": "vi-01",
+  "category": "vietnamese",
+  "question": "Nhà máy Đà Nẵng của Sao Mai có công suất bao nhiêu?",
+  "needle": "120.000 tấn",
+  "reference": "120.000 tấn sản phẩm mỗi năm, vốn đầu tư 620 tỷ đồng, khánh thành tháng 9/2024."
+ },
+ {
+  "id": "vi-02",
+  "category": "vietnamese",
+  "question": "Người lao động được nghỉ phép năm bao nhiêu ngày?",
+  "needle": "nghỉ phép năm 14 ngày",
+  "reference": "14 ngày hưởng nguyên lương, cứ 5 năm cộng thêm 1 ngày."
+ },
+ {
+  "id": "vi-03",
+  "category": "vietnamese",
+  "question": "Làm thêm vào ngày lễ, Tết được trả bao nhiêu phần trăm lương?",
+  "needle": "Tết 300%",
+  "reference": "300% lương."
+ },
+ {
+  "id": "vi-04",
+  "category": "vietnamese",
+  "question": "Điều 21 của quy chế nhân sự quy định gì?",
+  "needle": "Điều 21",
+  "reference": "Hỗ trợ bữa ăn ca 35.000 đồng/suất, khám sức khỏe định kỳ hằng năm, hỗ trợ nhà ở 1.200.000 đồng/tháng năm đầu cho nhân viên nhà máy Đà Nẵng."
+ },
+ {
+  "id": "vi-05",
+  "category": "vietnamese",
+  "question": "Lương được trả vào ngày nào trong tháng?",
+  "needle": "ngày 5 hằng tháng",
+  "reference": "Ngày 5 hằng tháng qua tài khoản ngân hàng."
+ },
+ {
+  "id": "vi-06",
+  "category": "vietnamese",
+  "question": "Kế hoạch lợi nhuận năm 2025 của Sao Mai là bao nhiêu?",
+  "needle": "lợi nhuận sau thuế 430 tỷ",
+  "reference": "430 tỷ đồng lợi nhuận sau thuế, doanh thu thuần 5.400 tỷ."
+ },
+ {
+  "id": "vi-07",
+  "category": "vietnamese",
+  "question": "Rủi ro lớn nhất của Sao Mai là gì?",
+  "needle": "biến động giá cá cơm",
+  "reference": "Biến động giá cá cơm nguyên liệu (khoảng 40% giá vốn nước mắm)."
+ },
+ {
+  "id": "xl-01",
+  "category": "cross-language",
+  "question": "What was Sao Mai's export revenue in 2024?",
+  "needle": "1.120 tỷ",
+  "reference": "1,120 billion VND, 23% of revenue (Japan, Korea, Australia)."
+ },
+ {
+  "id": "xl-02",
+  "category": "cross-language",
+  "question": "Helios Robotics có bao nhiêu nhân viên cuối năm 2024?",
+  "needle": [
+   "Employees at year end",
+   "240"
+  ],
+  "reference": "365 nhân viên (240 năm 2023)."
+ },
+ {
+  "id": "oos-01",
+  "category": "out-of-scope",
+  "question": "What was Helios Robotics' revenue in 2019?",
+  "needle": null,
+  "reference": "Not in the documents (only 2023 and 2024 figures are given)."
+ },
+ {
+  "id": "oos-02",
+  "category": "out-of-scope",
+  "question": "Who is the CFO of Borealis Drones?",
+  "needle": null,
+  "reference": "Not in the documents."
+ },
+ {
+  "id": "oos-03",
+  "category": "out-of-scope",
+  "question": "Sao Mai có nhà máy nào ở nước ngoài không?",
+  "needle": null,
+  "reference": "Tài liệu chỉ nêu ba nhà máy trong nước (Hải Phòng, Bình Dương, Đà Nẵng); không có nhà máy ở nước ngoài được đề cập."
+ }
+]

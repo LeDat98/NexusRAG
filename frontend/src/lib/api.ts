@@ -1,11 +1,24 @@
 export const BASE_URL = import.meta.env.VITE_API_URL || "/api/v1";
 
+/** Auth header for a backend started with NEXUSRAG_API_KEYS: the key comes
+ * from VITE_NEXUSRAG_API_KEY or localStorage "nexusrag_api_key". */
+export function authHeaders(): Record<string, string> {
+  let key: string | null = import.meta.env.VITE_NEXUSRAG_API_KEY || null;
+  try {
+    key = localStorage.getItem("nexusrag_api_key") || key;
+  } catch {
+    /* storage unavailable */
+  }
+  return key ? { Authorization: `Bearer ${key}` } : {};
+}
+
 class ApiClient {
   private async request<T>(path: string, options?: RequestInit): Promise<T> {
     const response = await fetch(`${BASE_URL}${path}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders(),
         ...options?.headers,
       },
     });
@@ -28,7 +41,7 @@ class ApiClient {
 
   /** Fetch a plain-text (or markdown) response as a string. */
   async getText(path: string): Promise<string> {
-    const response = await fetch(`${BASE_URL}${path}`, { method: "GET" });
+    const response = await fetch(`${BASE_URL}${path}`, { method: "GET", headers: authHeaders() });
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: "Unknown error" }));
       throw new Error(error.detail || `API Error: ${response.status}`);
@@ -62,7 +75,7 @@ class ApiClient {
   }
 
   async downloadFile(path: string, filename: string): Promise<void> {
-    const response = await fetch(`${BASE_URL}${path}`);
+    const response = await fetch(`${BASE_URL}${path}`, { headers: authHeaders() });
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: "Download failed" }));
@@ -90,6 +103,7 @@ class ApiClient {
 
     const response = await fetch(`${BASE_URL}${path}`, {
       method: "POST",
+      headers: authHeaders(),
       body: formData,
     });
 

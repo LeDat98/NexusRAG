@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Optional, Sequence
 
 from app.core.config import settings
+from app.core.inference import MODEL_LOCK
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,9 @@ class RerankerService:
         pairs = [(query, doc) for doc in documents]
 
         # Score all pairs in a single batch
-        scores = self.model.predict(pairs, batch_size=32).tolist()
+        model = self.model
+        with MODEL_LOCK:
+            scores = model.predict(pairs, batch_size=32).tolist()
 
         # Build results with original indices
         results = [

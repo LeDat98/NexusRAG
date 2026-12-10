@@ -48,7 +48,9 @@ class DoclingDocumentParser(BaseDocumentParser):
 
     @staticmethod
     def supported_extensions() -> set[str]:
-        return _DOCLING_EXTENSIONS | _LEGACY_EXTENSIONS
+        from app.services.format_converters import CONVERTIBLE_EXTENSIONS
+
+        return _DOCLING_EXTENSIONS | _LEGACY_EXTENSIONS | CONVERTIBLE_EXTENSIONS
 
     # ------------------------------------------------------------------
     # Converter
@@ -93,14 +95,16 @@ class DoclingDocumentParser(BaseDocumentParser):
         suffix = path.suffix.lower()
         start_time = time.time()
 
-        if suffix in _DOCLING_EXTENSIONS:
+        if self.use_converter(suffix, _DOCLING_EXTENSIONS):
+            result = self._parse_converted(path, document_id, original_filename)
+        elif suffix in _DOCLING_EXTENSIONS:
             result = self._parse_with_docling(path, document_id, original_filename)
         elif suffix in _LEGACY_EXTENSIONS:
             result = self._parse_legacy(path, document_id, original_filename)
         else:
             raise ValueError(
                 f"Unsupported file type: {suffix}. "
-                f"Supported: {_DOCLING_EXTENSIONS | _LEGACY_EXTENSIONS}"
+                f"Supported: {sorted(self.supported_extensions())}"
             )
 
         elapsed_ms = int((time.time() - start_time) * 1000)

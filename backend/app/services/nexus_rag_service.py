@@ -176,6 +176,19 @@ class NexusRAGService:
                         f"near={dedup_stats['near_removed']})"
                     )
 
+            # Phase 1.6: CONTEXTUAL ENRICHMENT (optional, one LLM call per chunk)
+            chunk_contexts: list[str] = [""] * len(parsed.chunks)
+            if settings.NEXUSRAG_CONTEXTUAL_CHUNKS and parsed.chunks and parsed.markdown:
+                from app.services.contextual_chunks import contextualize_chunks
+                try:
+                    chunk_contexts = await contextualize_chunks(
+                        parsed.markdown,
+                        [c.content for c in parsed.chunks],
+                        title=document.original_filename,
+                    )
+                except Exception as e:
+                    logger.warning(f"Contextual enrichment failed for doc {document_id}: {e}")
+
             # Phase 2: INDEXING
             document.status = DocumentStatus.INDEXING
             await self.db.commit()
@@ -183,9 +196,13 @@ class NexusRAGService:
             chunk_count = 0
             if parsed.chunks:
                 def _index_sync():
-                    # Embed and store in ChromaDB
+                    # Embed (with situating context, if any) and store in ChromaDB.
+                    # Stored text stays the original chunk: that is what users see.
                     chunk_texts = [c.content for c in parsed.chunks]
-                    embeddings = self.embedder.embed_texts(chunk_texts)
+                    embeddings = self.embedder.embed_texts([
+                        f"{ctx}\n\n{text}" if ctx else text
+                        for ctx, text in zip(chunk_contexts, chunk_texts)
+                    ])
 
                     ids = [
                         f"doc_{document_id}_chunk_{i}"
@@ -198,7 +215,7 @@ class NexusRAGService:
                     }
 
                     metadatas = []
-                    for c in parsed.chunks:
+                    for c, ctx in zip(parsed.chunks, chunk_contexts):
                         meta = {
                             "document_id": document_id,
                             "chunk_index": c.chunk_index,
@@ -215,6 +232,8 @@ class NexusRAGService:
                                 _img_url_map.get(iid, "") for iid in c.image_refs
                             ) if c.image_refs else "",
                         }
+                        if ctx:
+                            meta["chunk_context"] = ctx
                         if document.custom_metadata:
                             meta.update(document.custom_metadata)
                         metadatas.append(meta)
@@ -225,8 +244,26 @@ class NexusRAGService:
                         documents=chunk_texts,
                         metadatas=metadatas,
                     )
-                await asyncio.to_thread(_index_sync)
+                    return ids, chunk_texts, metadatas
+
+                ids, chunk_texts, metadatas = await asyncio.to_thread(_index_sync)
                 chunk_count = len(parsed.chunks)
+
+                # Mirror chunks into Postgres for BM25 lexical search
+                from app.services import lexical_search
+                await lexical_search.delete_document_chunks(self.db, document_id)
+                await lexical_search.upsert_chunks(self.db, self.workspace_id, [
+                    {
+                        "id": cid,
+                        "document_id": document_id,
+                        "chunk_index": meta["chunk_index"],
+                        "content": text,
+                        "context": meta.get("chunk_context"),
+                        "metadata": meta,
+                    }
+                    for cid, text, meta in zip(ids, chunk_texts, metadatas)
+                ])
+                await self.db.commit()
 
             # KG ingest (async, non-blocking failure)
             if self.kg_service and parsed.markdown:
@@ -331,9 +368,10 @@ class NexusRAGService:
         mode: str = "hybrid",
         include_images: bool = True,
         metadata_filter: dict | None = None,
+        extra_queries: Optional[list[str]] = None,
     ) -> DeepRetrievalResult:
         """
-        Full async hybrid retrieval with KG + vector + images + citations.
+        Full async hybrid retrieval with KG + vector + BM25 + images + citations.
         """
         return await self.retriever.query(
             question=question,
@@ -342,6 +380,7 @@ class NexusRAGService:
             document_ids=document_ids,
             include_images=include_images,
             metadata_filter=metadata_filter,
+            extra_queries=extra_queries,
         )
 
     # ------------------------------------------------------------------
@@ -351,6 +390,9 @@ class NexusRAGService:
     async def delete_document(self, document_id: int) -> None:
         """Delete a document's data from vector store and KG."""
         self.vector_store.delete_by_document_id(document_id)
+        from app.services import lexical_search
+        await lexical_search.delete_document_chunks(self.db, document_id)
+        await self.db.commit()
 
         # Delete images from DB (cascade handles it, but clean up files)
         result = await self.db.execute(

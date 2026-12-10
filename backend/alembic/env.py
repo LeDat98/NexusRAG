@@ -32,6 +32,7 @@ from app.models.document import Document, DocumentImage, DocumentTable
 from app.models.knowledge_base import KnowledgeBase
 from app.models.chat_message import ChatMessage
 from app.models.ingestion_job import IngestionJob
+from app.models.document_chunk import DocumentChunk
 
 target_metadata = Base.metadata
 

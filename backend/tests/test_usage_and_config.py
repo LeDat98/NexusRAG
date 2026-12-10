@@ -45,8 +45,14 @@ async def test_track_usage_is_isolated_between_tasks():
 def test_cost_estimate():
     u = LLMUsage(model="claude-sonnet-5-5", input_tokens=1_000_000, output_tokens=100_000,
                  cache_read_tokens=1_000_000)
-    # 1M in * $2 + 1M cache read * $0.2 + 100K out * $10
-    assert estimate_cost_usd(u) == pytest.approx(2.0 + 0.2 + 1.0)
+    # 1M in * $2 + 1M cache read * $0.10 + 100K out * $10
+    assert estimate_cost_usd(u) == pytest.approx(2.0 + 0.1 + 1.0)
+    fable = LLMUsage(model="claude-fable-5-2", input_tokens=1_000_000, output_tokens=100_000,
+                     cache_read_tokens=1_000_000, cache_write_tokens=1_000_000)
+    # $8 in + $0.20 cache read + $10 cache write (1.25x) + 100K out * $40
+    assert estimate_cost_usd(fable) == pytest.approx(8.0 + 0.2 + 10.0 + 4.0)
+    haiku = LLMUsage(model="claude-haiku-5-5", cache_read_tokens=1_000_000)
+    assert estimate_cost_usd(haiku) == pytest.approx(0.01)  # default 0.1x input
     assert estimate_cost_usd(LLMUsage(model="gemma3:12b", input_tokens=10)) is None
 
 

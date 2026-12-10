@@ -92,6 +92,47 @@ class Settings(BaseSettings):
     # Processing timeout (minutes) — stale documents auto-recover to FAILED
     NEXUSRAG_PROCESSING_TIMEOUT_MINUTES: int = 10
 
+    # Hybrid retrieval: BM25 over Postgres full-text + vector, fused with RRF
+    NEXUSRAG_HYBRID_SEARCH: bool = True
+    NEXUSRAG_LEXICAL_PREFETCH: int = 20       # lexical candidates per query
+    NEXUSRAG_RRF_K: int = 60                  # reciprocal-rank-fusion constant
+    NEXUSRAG_MAX_QUERY_VARIANTS: int = 4      # main query + alternative phrasings
+    NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
+
+    # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
+    NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False
+    NEXUSRAG_CONTEXTUAL_MODEL: str = ""       # e.g. claude-haiku-5-5; empty = chat model
+    NEXUSRAG_CONTEXTUAL_MAX_DOC_CHARS: int = 120_000
+    NEXUSRAG_CONTEXTUAL_CONCURRENCY: int = 4
+
+    # Chat agent tools (L3). auto: full tool set (search, list_documents,
+    # read_document, calculate) for Claude and Gemini, search only for Ollama.
+    NEXUSRAG_AGENT_TOOLS: str = "auto"        # auto | all | search
+    NEXUSRAG_AGENT_MAX_STEPS: int = 6         # model requests per chat turn (full tool set)
+    # Default search mode of the full tool set: semantic | files | hybrid
+    # (files = grep/glob/read_file over the workspace sandbox). Per request: search_mode.
+    NEXUSRAG_SEARCH_MODE: str = "hybrid"
+    # faster-whisper model for audio/video transcription (optional dependency)
+    NEXUSRAG_WHISPER_MODEL: str = "small"
+
+    # --- Security ---
+    # Comma-separated API keys. When set, every /api request must send one as
+    # "Authorization: Bearer <key>" or "X-API-Key: <key>". Empty = no auth (local use).
+    NEXUSRAG_API_KEYS: str = ""
+    # Chat requests per minute per client (API key or IP); 0 disables.
+    NEXUSRAG_RATE_LIMIT_PER_MINUTE: int = 30
+    # Also mask e-mail addresses, phone and card numbers in tool output and answers.
+    NEXUSRAG_SAFETY_REDACT_PII: bool = False
+
+    # --- Connectors (L4) ---
+    # Server directories that folder connectors may read (comma-separated).
+    # Empty = folder connectors disabled.
+    NEXUSRAG_CONNECTOR_ROOTS: str = ""
+    # Web connectors refuse private / loopback addresses unless this is true.
+    NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS: bool = False
+    NEXUSRAG_CONNECTOR_MAX_PAGES: int = 200
+    NEXUSRAG_CONNECTOR_SCHEDULER_ENABLED: bool = True
+
     # Durable ingestion queue (Postgres-backed; see services/ingestion_queue.py)
     NEXUSRAG_INGESTION_WORKER_ENABLED: bool = True   # run a worker inside the API process
     NEXUSRAG_INGESTION_CONCURRENCY: int = 1          # jobs processed in parallel per worker

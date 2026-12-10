@@ -18,6 +18,7 @@ import {
   AlertCircle,
   Loader2,
   ChevronDown,
+  Calculator,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ const STEP_CONFIG: Record<AgentStepType, StepConfig> = {
   understood: { icon: Lightbulb, label: "Understood" },
   retrieving: { icon: Search, label: "Searching" },
   sources_found: { icon: Database, label: "Sources found" },
+  tool: { icon: Calculator, label: "Calculating" },
   generating: { icon: PenLine, label: "Generating" },
   done: { icon: CheckCircle2, label: "Done" },
   error: { icon: AlertCircle, label: "Error" },

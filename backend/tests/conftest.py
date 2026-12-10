@@ -21,6 +21,30 @@ sys.path.insert(0, str(BACKEND_DIR))
 os.environ.setdefault("LLM_PROVIDER", "gemini")
 os.environ.setdefault("GOOGLE_AI_API_KEY", "test-key")
 
+# The vector store imports chromadb, which the light test environment does not
+# install; tests never talk to Chroma, so a stub module is enough.
+try:  # pragma: no cover - depends on environment
+    import chromadb  # noqa: F401
+except ImportError:  # pragma: no cover
+    import types
+    from unittest.mock import MagicMock
+
+    class _Stub(types.ModuleType):
+        def __getattr__(self, name):
+            if name.startswith("__"):
+                raise AttributeError(name)
+            return MagicMock(name=f"{self.__name__}.{name}")
+
+    for _name in ("chromadb", "chromadb.config"):
+        _mod = _Stub(_name)
+        _mod.__path__ = []
+        sys.modules[_name] = _mod
+
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/nexusrag_test",
+)
+
 from app.schemas.rag import ChatImageRef, ChatSourceChunk  # noqa: E402
 from app.services.llm.base import LLMProvider  # noqa: E402
 from app.services.llm.types import (  # noqa: E402
@@ -103,11 +127,13 @@ class FakeSearch:
         self.n_sources = n_sources
         self.with_image = with_image
         self.queries: list[tuple[str, int]] = []
+        self.opts: list[dict] = []
 
-    async def __call__(self, workspace_id, query, top_k, db, existing_ids):
+    async def __call__(self, workspace_id, query, top_k, db, existing_ids, **opts):
         from app.api.chat_agent import _generate_citation_id
 
         self.queries.append((query, top_k))
+        self.opts.append(opts)
         sources, parts = [], []
         for i in range(self.n_sources):
             cid = _generate_citation_id(existing_ids)
@@ -158,16 +184,39 @@ async def collect(agen) -> dict[str, list]:
 
 
 def run_agent(message: str, *, history=None, thinking=False, force_search=False,
-              system_prompt: str = "SYS"):
+              system_prompt: str = "SYS", **kwargs):
     from app.api.chat_agent import agent_chat_stream
 
     return collect(agent_chat_stream(
         workspace_id=1, message=message, history=history or [],
         enable_thinking=thinking, db=None, system_prompt=system_prompt,
-        force_search=force_search,
+        force_search=force_search, **kwargs,
     ))
 
 
 __all__ = [
     "FakeProvider", "FakeSearch", "text_turn", "tool_turn", "run_agent", "LLMMessage",
 ]
+
+
+@pytest.fixture
+async def pg_sessionmaker():
+    """Fresh schema on a real Postgres; skipped when none is reachable
+    (unless REQUIRE_TEST_DATABASE=1, as in CI)."""
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    import app.models  # noqa: F401  (register every table)
+    from app.core.database import Base
+
+    engine = create_async_engine(TEST_DATABASE_URL)
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.run_sync(Base.metadata.create_all)
+    except Exception as e:  # pragma: no cover - environment dependent
+        await engine.dispose()
+        if os.environ.get("REQUIRE_TEST_DATABASE"):
+            raise
+        pytest.skip(f"Postgres not available at {TEST_DATABASE_URL}: {e}")
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()

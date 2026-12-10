@@ -86,8 +86,10 @@ SEARCH_CALLS: list[str] = []
 WITH_IMAGE = {"on": False}
 
 
-async def fake_search(workspace_id, query, top_k, db, existing_ids, metadata_filter=None):
+async def fake_search(workspace_id, query, top_k, db, existing_ids, **opts):
     SEARCH_CALLS.append(query)
+    if opts.get("extra_queries"):
+        SEARCH_CALLS.extend(f"(alt) {q}" for q in opts["extra_queries"])
     sources, parts = [], []
     for content, page in FAKE_CHUNKS:
         cid = chat_agent._generate_citation_id(existing_ids)

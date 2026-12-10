@@ -56,7 +56,9 @@ class MarkerDocumentParser(BaseDocumentParser):
 
     @staticmethod
     def supported_extensions() -> set[str]:
-        return _MARKER_EXTENSIONS | _LEGACY_EXTENSIONS
+        from app.services.format_converters import CONVERTIBLE_EXTENSIONS
+
+        return _MARKER_EXTENSIONS | _LEGACY_EXTENSIONS | CONVERTIBLE_EXTENSIONS
 
     # ------------------------------------------------------------------
     # Lazy initialization
@@ -118,14 +120,16 @@ class MarkerDocumentParser(BaseDocumentParser):
         suffix = path.suffix.lower()
         start_time = time.time()
 
-        if suffix in _MARKER_EXTENSIONS:
+        if self.use_converter(suffix, _MARKER_EXTENSIONS):
+            result = self._parse_converted(path, document_id, original_filename)
+        elif suffix in _MARKER_EXTENSIONS:
             result = self._parse_with_marker(path, document_id, original_filename)
         elif suffix in _LEGACY_EXTENSIONS:
             result = self._parse_legacy(path, document_id, original_filename)
         else:
             raise ValueError(
                 f"Unsupported file type: {suffix}. "
-                f"Supported: {_MARKER_EXTENSIONS | _LEGACY_EXTENSIONS}"
+                f"Supported: {sorted(self.supported_extensions())}"
             )
 
         elapsed_ms = int((time.time() - start_time) * 1000)

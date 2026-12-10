@@ -97,13 +97,19 @@ async def query_documents(
 
     # Try deep query if available
     from app.services.nexus_rag_service import NexusRAGService
-    if isinstance(rag_service, NexusRAGService) and request.mode != "vector_only":
+    if isinstance(rag_service, NexusRAGService):
+        extra_queries = list(request.extra_queries or [])
+        if request.expand_query:
+            from app.services.query_rewrite import rewrite_search_queries
+            variants = await rewrite_search_queries(request.question, mode="always")
+            extra_queries += [v for v in variants if v != request.question]
         result = await rag_service.query_deep(
             question=request.question,
             top_k=request.top_k,
             document_ids=request.document_ids,
             mode=request.mode,
             metadata_filter=request.metadata_filter,
+            extra_queries=extra_queries,
         )
 
         chunks_response = []
@@ -126,6 +132,7 @@ async def query_documents(
                     "source": chunk.source_file,
                     "page_no": chunk.page_no,
                     "heading_path": " > ".join(chunk.heading_path),
+                    **({"chunk_context": chunk.context} if chunk.context else {}),
                 },
                 citation=citation_resp,
             ))
@@ -861,6 +868,7 @@ async def chat_with_documents(
             question=request.message,
             top_k=8,
             document_ids=request.document_ids,
+            metadata_filter=request.metadata_filter,
             mode="hybrid",
             include_images=False,  # No longer need separate image lookup
         )

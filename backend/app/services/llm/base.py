@@ -11,7 +11,14 @@ from typing import AsyncGenerator, Optional
 
 import numpy as np
 
-from app.services.llm.types import LLMImagePart, LLMMessage, LLMResult, StreamChunk, ToolSpec
+from app.services.llm.types import (
+    LLMImagePart,
+    LLMMessage,
+    LLMResult,
+    StreamChunk,
+    ToolCallResult,
+    ToolSpec,
+)
 
 
 class LLMProvider(ABC):
@@ -135,6 +142,32 @@ class LLMProvider(ABC):
         return [
             LLMMessage(role="assistant", content=f"[Called {call.get('name')}({arg_text})]"),
             LLMMessage(role="user", content=result_text, images=list(images or [])),
+        ]
+
+    def build_tool_results(
+        self,
+        assistant_turn: object | None,
+        results: list[ToolCallResult],
+    ) -> list[LLMMessage]:
+        """Messages to append after executing *every* tool call of a turn.
+
+        Default: one result goes through :meth:`build_tool_turn`; several are
+        combined into one plain-text exchange. Native-tool providers override
+        this to answer each call natively.
+        """
+        if len(results) == 1:
+            r = results[0]
+            return self.build_tool_turn(assistant_turn, [r.call], r.text, r.images)
+        calls_text, parts, images = [], [], []
+        for r in results:
+            args = ", ".join(f'{k}="{v}"' for k, v in (r.call.get("args") or {}).items())
+            label = f"{r.call.get('name')}({args})"
+            calls_text.append(f"[Called {label}]")
+            parts.append(f"Result of {label}{' (error)' if r.is_error else ''}:\n{r.text}")
+            images.extend(r.images)
+        return [
+            LLMMessage(role="assistant", content="\n".join(calls_text)),
+            LLMMessage(role="user", content="\n\n".join(parts), images=images),
         ]
 
     @abstractmethod

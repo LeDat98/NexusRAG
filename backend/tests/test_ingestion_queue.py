@@ -8,40 +8,14 @@ database is unreachable (unless REQUIRE_TEST_DATABASE=1, as in CI). The database
 from __future__ import annotations
 
 import asyncio
-import os
-import sys
-import types
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock
 
 import pytest
 
-TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5432/nexusrag_test",
-)
-
-# rag.py imports the vector store, which imports chromadb. The queue never
-# touches it, so a stub keeps the suite free of the heavy dependency.
-try:  # pragma: no cover - depends on environment
-    import chromadb  # noqa: F401
-except ImportError:  # pragma: no cover
-    class _Stub(types.ModuleType):
-        def __getattr__(self, name):
-            if name.startswith("__"):
-                raise AttributeError(name)
-            return MagicMock(name=f"{self.__name__}.{name}")
-
-    for _name in ("chromadb", "chromadb.config"):
-        _mod = _Stub(_name)
-        _mod.__path__ = []
-        sys.modules[_name] = _mod
-
 from sqlalchemy import select  # noqa: E402
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
-from app.core.database import Base  # noqa: E402
 from app.models import ChatMessage, Document, KnowledgeBase  # noqa: E402, F401
 from app.models.document import DocumentStatus  # noqa: E402
 from app.models.ingestion_job import IngestionJob, JobKind, JobStatus  # noqa: E402
@@ -53,19 +27,8 @@ from app.services import ingestion_queue as iq  # noqa: E402
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-async def sf():
-    engine = create_async_engine(TEST_DATABASE_URL)
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.drop_all)
-            await conn.run_sync(Base.metadata.create_all)
-    except Exception as e:  # pragma: no cover - environment dependent
-        await engine.dispose()
-        if os.environ.get("REQUIRE_TEST_DATABASE"):
-            raise
-        pytest.skip(f"Postgres not available at {TEST_DATABASE_URL}: {e}")
-    yield async_sessionmaker(engine, expire_on_commit=False)
-    await engine.dispose()
+def sf(pg_sessionmaker):
+    return pg_sessionmaker
 
 
 @pytest.fixture

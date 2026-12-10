@@ -1,0 +1,588 @@
+{
+ "workspace": 3,
+ "label": "baseline",
+ "retrieval": {
+  "vector": {
+   "metrics": {
+    "hit@1": 0.8,
+    "hit@3": 0.9428571428571428,
+    "hit@5": 0.9428571428571428,
+    "mrr": 0.861904761904762,
+    "seconds_per_query": 10.486036355154855,
+    "hit@3_by_category": {
+     "cross-language": 1.0,
+     "disambiguation": 1.0,
+     "exact-code": 1.0,
+     "paraphrase": 0.778,
+     "table": 1.0,
+     "vietnamese": 1.0
+    }
+   },
+   "questions": [
+    {
+     "id": "lex-01",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-02",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-03",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-04",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-05",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-06",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "dis-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-03",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-04",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-05",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-06",
+     "category": "disambiguation",
+     "rank": 3
+    },
+    {
+     "id": "par-01",
+     "category": "paraphrase",
+     "rank": null
+    },
+    {
+     "id": "par-02",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-03",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-04",
+     "category": "paraphrase",
+     "rank": null
+    },
+    {
+     "id": "par-05",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-06",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-07",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-08",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-09",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "tab-01",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-02",
+     "category": "table",
+     "rank": 3
+    },
+    {
+     "id": "tab-03",
+     "category": "table",
+     "rank": 2
+    },
+    {
+     "id": "div-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "div-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "vi-01",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-02",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-03",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-04",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-05",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-06",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-07",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "xl-01",
+     "category": "cross-language",
+     "rank": 2
+    },
+    {
+     "id": "xl-02",
+     "category": "cross-language",
+     "rank": 2
+    }
+   ]
+  },
+  "hybrid": {
+   "metrics": {
+    "hit@1": 0.7714285714285715,
+    "hit@3": 0.9428571428571428,
+    "hit@5": 0.9428571428571428,
+    "mrr": 0.8476190476190476,
+    "seconds_per_query": 6.864484575816563,
+    "hit@3_by_category": {
+     "cross-language": 1.0,
+     "disambiguation": 1.0,
+     "exact-code": 1.0,
+     "paraphrase": 0.778,
+     "table": 1.0,
+     "vietnamese": 1.0
+    }
+   },
+   "questions": [
+    {
+     "id": "lex-01",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-02",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-03",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-04",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-05",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-06",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "dis-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-03",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-04",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-05",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-06",
+     "category": "disambiguation",
+     "rank": 3
+    },
+    {
+     "id": "par-01",
+     "category": "paraphrase",
+     "rank": null
+    },
+    {
+     "id": "par-02",
+     "category": "paraphrase",
+     "rank": 2
+    },
+    {
+     "id": "par-03",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-04",
+     "category": "paraphrase",
+     "rank": null
+    },
+    {
+     "id": "par-05",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-06",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-07",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-08",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-09",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "tab-01",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-02",
+     "category": "table",
+     "rank": 3
+    },
+    {
+     "id": "tab-03",
+     "category": "table",
+     "rank": 2
+    },
+    {
+     "id": "div-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "div-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "vi-01",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-02",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-03",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-04",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-05",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-06",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-07",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "xl-01",
+     "category": "cross-language",
+     "rank": 2
+    },
+    {
+     "id": "xl-02",
+     "category": "cross-language",
+     "rank": 2
+    }
+   ]
+  },
+  "hybrid+expand": {
+   "metrics": {
+    "hit@1": 0.8,
+    "hit@3": 0.9714285714285714,
+    "hit@5": 0.9714285714285714,
+    "mrr": 0.8761904761904762,
+    "seconds_per_query": 8.499628686904908,
+    "hit@3_by_category": {
+     "cross-language": 1.0,
+     "disambiguation": 1.0,
+     "exact-code": 1.0,
+     "paraphrase": 0.889,
+     "table": 1.0,
+     "vietnamese": 1.0
+    }
+   },
+   "questions": [
+    {
+     "id": "lex-01",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-02",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-03",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-04",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-05",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-06",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "dis-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-03",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-04",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-05",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-06",
+     "category": "disambiguation",
+     "rank": 3
+    },
+    {
+     "id": "par-01",
+     "category": "paraphrase",
+     "rank": null
+    },
+    {
+     "id": "par-02",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-03",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-04",
+     "category": "paraphrase",
+     "rank": 2
+    },
+    {
+     "id": "par-05",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-06",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-07",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-08",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-09",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "tab-01",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-02",
+     "category": "table",
+     "rank": 3
+    },
+    {
+     "id": "tab-03",
+     "category": "table",
+     "rank": 2
+    },
+    {
+     "id": "div-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "div-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "vi-01",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-02",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-03",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-04",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-05",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-06",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-07",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "xl-01",
+     "category": "cross-language",
+     "rank": 2
+    },
+    {
+     "id": "xl-02",
+     "category": "cross-language",
+     "rank": 2
+    }
+   ]
+  }
+ }
+}

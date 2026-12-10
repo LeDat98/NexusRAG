@@ -111,3 +111,18 @@ CREATE INDEX ix_ingestion_jobs_claim ON public.ingestion_jobs USING btree (statu
 CREATE INDEX ix_ingestion_jobs_document_id ON public.ingestion_jobs USING btree (document_id);
 CREATE INDEX ix_ingestion_jobs_workspace_id ON public.ingestion_jobs USING btree (workspace_id);
 CREATE UNIQUE INDEX uq_ingestion_jobs_active_document ON public.ingestion_jobs USING btree (document_id) WHERE ((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]));
+
+CREATE TABLE public.document_chunks (
+    id character varying(100) PRIMARY KEY,
+    document_id integer NOT NULL REFERENCES public.documents(id) ON DELETE CASCADE,
+    workspace_id integer NOT NULL REFERENCES public.knowledge_bases(id) ON DELETE CASCADE,
+    chunk_index integer NOT NULL,
+    content text NOT NULL,
+    context text,
+    metadata jsonb NOT NULL,
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('simple', coalesce(context, '') || ' ' || content)) STORED
+);
+
+CREATE INDEX ix_document_chunks_document_id ON public.document_chunks USING btree (document_id);
+CREATE INDEX ix_document_chunks_workspace_id ON public.document_chunks USING btree (workspace_id);
+CREATE INDEX ix_document_chunks_tsv ON public.document_chunks USING gin (tsv);

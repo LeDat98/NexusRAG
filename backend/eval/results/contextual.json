@@ -1,0 +1,980 @@
+{
+ "workspace": 4,
+ "label": "contextual",
+ "retrieval": {
+  "vector": {
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 1.0,
+    "seconds_per_query": 10.635073293958392,
+    "hit@3_by_category": {
+     "cross-language": 1.0,
+     "disambiguation": 1.0,
+     "exact-code": 1.0,
+     "paraphrase": 1.0,
+     "table": 1.0,
+     "vietnamese": 1.0
+    }
+   },
+   "questions": [
+    {
+     "id": "lex-01",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-02",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-03",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-04",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-05",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-06",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "dis-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-03",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-04",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-05",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-06",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "par-01",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-02",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-03",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-04",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-05",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-06",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-07",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-08",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-09",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "tab-01",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-02",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-03",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "div-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "div-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "vi-01",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-02",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-03",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-04",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-05",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-06",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-07",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "xl-01",
+     "category": "cross-language",
+     "rank": 1
+    },
+    {
+     "id": "xl-02",
+     "category": "cross-language",
+     "rank": 1
+    }
+   ]
+  },
+  "hybrid": {
+   "metrics": {
+    "hit@1": 0.9714285714285714,
+    "hit@3": 0.9714285714285714,
+    "hit@5": 0.9714285714285714,
+    "mrr": 0.9714285714285714,
+    "seconds_per_query": 9.657715885979789,
+    "hit@3_by_category": {
+     "cross-language": 1.0,
+     "disambiguation": 1.0,
+     "exact-code": 1.0,
+     "paraphrase": 0.889,
+     "table": 1.0,
+     "vietnamese": 1.0
+    }
+   },
+   "questions": [
+    {
+     "id": "lex-01",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-02",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-03",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-04",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-05",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-06",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "dis-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-03",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-04",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-05",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-06",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "par-01",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-02",
+     "category": "paraphrase",
+     "rank": null
+    },
+    {
+     "id": "par-03",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-04",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-05",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-06",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-07",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-08",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-09",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "tab-01",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-02",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-03",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "div-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "div-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "vi-01",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-02",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-03",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-04",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-05",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-06",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-07",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "xl-01",
+     "category": "cross-language",
+     "rank": 1
+    },
+    {
+     "id": "xl-02",
+     "category": "cross-language",
+     "rank": 1
+    }
+   ]
+  },
+  "hybrid+expand": {
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 1.0,
+    "seconds_per_query": 10.429275560379029,
+    "hit@3_by_category": {
+     "cross-language": 1.0,
+     "disambiguation": 1.0,
+     "exact-code": 1.0,
+     "paraphrase": 1.0,
+     "table": 1.0,
+     "vietnamese": 1.0
+    }
+   },
+   "questions": [
+    {
+     "id": "lex-01",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-02",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-03",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-04",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-05",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "lex-06",
+     "category": "exact-code",
+     "rank": 1
+    },
+    {
+     "id": "dis-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-03",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-04",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-05",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "dis-06",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "par-01",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-02",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-03",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-04",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-05",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-06",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-07",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-08",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "par-09",
+     "category": "paraphrase",
+     "rank": 1
+    },
+    {
+     "id": "tab-01",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-02",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "tab-03",
+     "category": "table",
+     "rank": 1
+    },
+    {
+     "id": "div-01",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "div-02",
+     "category": "disambiguation",
+     "rank": 1
+    },
+    {
+     "id": "vi-01",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-02",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-03",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-04",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-05",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-06",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "vi-07",
+     "category": "vietnamese",
+     "rank": 1
+    },
+    {
+     "id": "xl-01",
+     "category": "cross-language",
+     "rank": 1
+    },
+    {
+     "id": "xl-02",
+     "category": "cross-language",
+     "rank": 1
+    }
+   ]
+  }
+ },
+ "answers": {
+  "metrics": {
+   "correctness": 1.0,
+   "faithfulness": 1.0,
+   "refusal_accuracy": 0.6666666666666666,
+   "false_refusals": 0,
+   "chat_cost_usd": 0.0154,
+   "avg_seconds": 16.45342105263158
+  },
+  "questions": [
+   {
+    "id": "lex-01",
+    "category": "exact-code",
+    "answer": "Error E-4012 indicates a lidar communication timeout between the sensor and the controller[pfhz]. The Atlas-7 service manual recommends power-cycling the robot first[pfhz]. If the error persists, reseat the M12 cable at the top of the mast and update the lidar firmware to version 3.8 or later[pfhz].",
+    "seconds": 14.13,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: lidar communication timeout between sensor and controller, power-cycle, reseat the M12 cable, update lidar firmware to 3.8 or later. The extra detail 'at the top of the mast' is supported by source pfhz."
+   },
+   {
+    "id": "lex-02",
+    "category": "exact-code",
+    "answer": "Error E-2107 means the vacuum pressure did not reach its threshold within 400 milliseconds[0fsn]. The source gives three troubleshooting steps:\n\n- Check the suction cup for cracks[0fsn].\n- Check the vacuum hose for kinks[0fsn].\n- Run the gripper self-test[0fsn].\n\nStart with the suction cup and vacuum hose, since a crack or kink would prevent the vacuum from building. If both are intact, run the gripper self-test. The source does not describe what the self-test reports or what to do if the error persists after these checks.",
+    "seconds": 16.5,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states the key facts: vacuum pressure not reached within 400 ms, check the suction cup for cracks and the hose for kinks, and run the gripper self-test. All of this is supported by the source. The ordering advice ('start with the cup and hose, since a crack or kink would prevent vacuum from building') is mild inference, and the note that the source doesn't describe self-test results is accurate."
+   },
+   {
+    "id": "lex-03",
+    "category": "exact-code",
+    "answer": "E-5520 is raised when the battery temperature exceeds 55 °C[8c4r]. The source for this is the Atlas7 service manual.\n\nThe manual also gives the recommended response: stop the robot, move it out of direct sunlight or away from heat sources, and let it cool for at least 30 minutes before charging[8c4r].",
+    "seconds": 13.64,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states the trigger (battery temperature above 55 °C) and the 30-minute cooldown before charging, matching the reference. Both claims, including the extra detail about moving the robot out of sunlight or away from heat sources, are supported by source [8c4r]."
+   },
+   {
+    "id": "lex-04",
+    "category": "exact-code",
+    "answer": "Controller firmware version 7.4 added support for the Atlas-8 gripper. It was released in November 2024[ztj6]. The source is the Atlas-7 service manual, so this is the only version information it gives for the Atlas-8 gripper.",
+    "seconds": 14.83,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives version 7.4, released November 2024, which matches the reference and the source. The added remark that the source is the Atlas-7 service manual and that this is the only version information for the Atlas-8 gripper is supported by the retrieved source."
+   },
+   {
+    "id": "lex-05",
+    "category": "exact-code",
+    "answer": "Borealis is listed under the ticker **BORE**. Its shares have traded on Nasdaq First North Stockholm since 2020[zrws].",
+    "seconds": 13.12,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the ticker BORE and the Nasdaq First North Stockholm listing, matching the reference. The source supports both claims, including the 2020 listing date."
+   },
+   {
+    "id": "lex-06",
+    "category": "exact-code",
+    "answer": "Helios Robotics trades under the ticker **HELIO**. Its shares have been listed on Euronext Growth Oslo since June 2021[lvfl].",
+    "seconds": 14.68,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the ticker HELIO and the Euronext Growth Oslo listing, matching the reference. The source supports both claims, including the June 2021 listing date."
+   },
+   {
+    "id": "dis-01",
+    "category": "disambiguation",
+    "answer": "Borealis Drones' operating margin in 2024 was 7.2%, up from 5.6% in 2023[fz6c]. The company attributed the held-back improvement to higher component costs[fz6c].\n\nFor context, the margin rose on revenue that grew 18% to SEK 640 million in 2024, and gross margin was stable at 44.0%[w0vc].\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Operating margin | 5.6% | 7.2% |\n| Revenue (SEK million) | 542 | 640 |\n\nThe board's 2025 outlook targets an operating margin of about 9%[vr28].",
+    "seconds": 16.58,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 7.2% for 2024, up from 5.6% in 2023, which matches the reference. The extra details (revenue up 18% to SEK 640 million, gross margin 44.0%, 2025 outlook of about 9%, higher component costs) are all supported by the sources. The table figures also match the source."
+   },
+   {
+    "id": "dis-02",
+    "category": "disambiguation",
+    "answer": "Helios Robotics' operating margin in 2024 was 9.8%, up from 4.1% in 2023 [ivxm]. The improvement came as gross margin rose from 31.5% to 36.2%, driven by lower component costs and the Gdansk factory reaching volume [ivxm].\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Operating margin | 4.1% | 9.8% |\n| Revenue (NOK million) | 580 | 870 |\n\nThe company's 2025 target is an operating margin above 12% [eu15].",
+    "seconds": 14.98,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the operating margin as 9.8% in 2024, up from 4.1% in 2023, matching the reference. The supporting details (gross margin 31.5% to 36.2%, revenue of NOK 580 million and 870 million, 2025 target above 12%) all appear in sources [ivxm] and [eu15]."
+   },
+   {
+    "id": "dis-03",
+    "category": "disambiguation",
+    "answer": "The single supplier of thermal camera cores for Borealis is Arcus Thermal[219n]. The company's annual report identifies this dependency as its main risk, and notes that Borealis holds six months of inventory and is co-developing an alternative core with a Finnish partner[219n].",
+    "seconds": 13.5,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer names Arcus Thermal as the single supplier, matching the reference. The extra details (main risk, six months of inventory, co-developing an alternative core with a Finnish partner) are all supported by source [219n]."
+   },
+   {
+    "id": "dis-04",
+    "category": "disambiguation",
+    "answer": "Vexel Optics provides most of Helios' lidar sensors. The 2024 annual report describes lidar supply as the main risk, noting that the sensors are \"sourced mostly from a single supplier, Vexel Optics\"[k005]. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025[k005].",
+    "seconds": 16.05,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer names Vexel Optics, matching the reference. The supporting details (single-supplier quote, second supplier covering 30% of volumes from Q3 2025) all appear in source k005."
+   },
+   {
+    "id": "dis-05",
+    "category": "disambiguation",
+    "answer": "Borealis Drones' revenue grew 18% in 2024, rising to SEK 640 million[d0kv]. That is up from SEK 542 million in 2023[uwvg], an increase of SEK 98 million.\n\nThe report attributes the growth to strong demand despite a production stop in the spring, with subscriptions to SkyCare and Insight contributing SEK 190 million[d0kv]. A component shortage forced production to slow for eleven weeks in the first half of the year[r7qv].",
+    "seconds": 17.09,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states 18% growth to SEK 640 million, matching the reference. The extra details are supported by the sources: 542 million in 2023 from the table, 640 - 542 = 98 million, SkyCare and Insight subscriptions contributing SEK 190 million, and the eleven-week production slowdown from the CEO letter."
+   },
+   {
+    "id": "dis-06",
+    "category": "disambiguation",
+    "answer": "Helios reported a net profit of NOK 61 million for 2024[y12h]. This was a turnaround from a net loss of NOK 12 million in 2023[y12h].\n\nThe improvement came alongside revenue growth of 50% to NOK 870 million[yga3] and an operating margin that rose from 4.1% to 9.8%[y12h].",
+    "seconds": 16.59,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states net profit of NOK 61 million for 2024 and a loss of NOK 12 million in 2023, matching the reference. Supporting claims are in the sources: 50% revenue growth to NOK 870 million [yga3] and operating margin rising from 4.1% to 9.8% [y12h]."
+   },
+   {
+    "id": "par-01",
+    "category": "paraphrase",
+    "answer": "The Kestrel-4, the inspection drone made by Borealis Drones AB, can fly for 52 minutes on one battery[dsnp]. The Borealis annual report also notes that the company redesigned its battery pack during a production slowdown in 2024[1opi], but the sources do not give any further details on how that change affected flight time.",
+    "seconds": 18.01,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states 52 minutes on one battery, matching the reference and source [dsnp]. The extra claim that the battery pack was redesigned during a production slowdown is supported by [1opi], and the statement that the sources give no further details on flight time impact is consistent with them."
+   },
+   {
+    "id": "par-02",
+    "category": "paraphrase",
+    "answer": "The Atlas-7 warehouse robot can grab items weighing between 20 grams and 8 kilograms. It uses a vacuum gripper designed for that range[zud1]. The sources do not give a separate maximum load for the gripper beyond this 8 kg upper limit.",
+    "seconds": 17.68,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states the 20 g to 8 kg range, matching the reference and source [zud1]. The vacuum gripper claim is also supported by [zud1]. The note that the sources give no separate maximum load is accurate, since none appears in them."
+   },
+   {
+    "id": "par-03",
+    "category": "paraphrase",
+    "answer": "The laser scanner window (the lidar window) should be cleaned every 250 operating hours, using a dry microfibre cloth [5gjc]. The same source warns against using alcohol, because it damages the anti-reflective coating [5gjc].",
+    "seconds": 18.02,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states every 250 operating hours with a dry microfibre cloth and warns against alcohol, matching the reference. The added claim that alcohol damages the anti-reflective coating is supported by source [5gjc]."
+   },
+   {
+    "id": "par-04",
+    "category": "paraphrase",
+    "answer": "The battery should be replaced when its capacity drops below 80% of the nominal 3.2 kWh[u8k3]. The manual says this typically happens after about 1,800 charge cycles[u8k3].",
+    "seconds": 19.0,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states the 80% of 3.2 kWh threshold and about 1,800 charge cycles, matching the reference. Both claims are supported by source u8k3. The source says 'typically happens after 1,800 charge cycles', and the answer's 'about' is a trivial paraphrase."
+   },
+   {
+    "id": "par-05",
+    "category": "paraphrase",
+    "answer": "No, damage caused by cleaning the lidar window with alcohol is not covered under the warranty. The Atlas-7 carries a 24-month warranty on parts and labour from the date of installation, but that coverage explicitly excludes damage caused by cleaning the lidar window with alcohol, along with suction cups and wheels [zed6].\n\nThe service manual also explains why alcohol should be avoided. The lidar window should be cleaned every 250 operating hours with a dry microfibre cloth, and alcohol should never be used because it damages the anti-reflective coating [ecne].",
+    "seconds": 16.9,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly says the warranty excludes damage from cleaning the lidar window with alcohol, which matches the reference. The extra details (24-month warranty on parts and labour, 250-hour cleaning interval, anti-reflective coating) are all supported by sources zed6 and ecne."
+   },
+   {
+    "id": "par-06",
+    "category": "paraphrase",
+    "answer": "Leasing the Atlas-7 picking robot costs EUR 2,900 per month per robot. The robot is leased under the Helios Flex programme, and that monthly fee includes maintenance[b4hq]. The robot can also be bought outright, but the source does not give a purchase price.",
+    "seconds": 16.96,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states EUR 2,900 per robot per month under Helios Flex, including maintenance, matching the reference. The source supports all claims, including that the robot is also sold outright and that no purchase price is given."
+   },
+   {
+    "id": "par-07",
+    "category": "paraphrase",
+    "answer": "The monthly price of the drone subscription is SEK 18,500. Borealis SkyCare, the subscription service for the Kestrel-4 drone, includes the aircraft, software and replacement parts for that amount per month[xxm1]. Customers can alternatively buy the drone outright[xxm1].",
+    "seconds": 18.99,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives SEK 18,500 per month for Borealis SkyCare, matching the reference. The details about the Kestrel-4, what the subscription includes, and the option to buy the drone are all supported by the source."
+   },
+   {
+    "id": "par-08",
+    "category": "paraphrase",
+    "answer": "Customer drone pilots are trained at a pilot training centre in Tampere, Finland. The company opened this centre in 2024, and it certified 340 customer pilots[4c9h].",
+    "seconds": 16.84,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the Tampere, Finland training centre and the 340 certified pilots, matching the reference. The source also says the centre opened in 2024, so every claim is supported."
+   },
+   {
+    "id": "par-09",
+    "category": "paraphrase",
+    "answer": "The Kestrel-4 is made by Borealis Drones, which was founded in 2015 in Umeå, Sweden, by Lars Nyqvist and Sofia Berg[s0gs]. The Kestrel-4 is the company's main product, an inspection drone introduced in September 2022[s0gs].",
+    "seconds": 17.28,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer names Lars Nyqvist and Sofia Berg as founders, with 2015 and Umeå, matching the reference. All claims, including the company name Borealis Drones, Kestrel-4 as main product and the September 2022 introduction, are supported by source s0gs."
+   },
+   {
+    "id": "tab-01",
+    "category": "table",
+    "answer": "Borealis delivered 975 drones in 2024, up from 860 in 2023 [72sv]. That is an increase of 115 drones, or about 13%, year over year.\n\nThe company's annual report also notes that production was slowed for eleven weeks in the first half of 2024 because of a component shortage, yet the second half was the best in its history [lzof].",
+    "seconds": 17.24,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 975 drones in 2024 and 860 in 2023, matching the reference. The computed increase of 115 drones (about 13%) is correct arithmetic from the sourced figures (115/860 = 13.4%). The eleven-week production slowdown and the strong second half are supported by [lzof]."
+   },
+   {
+    "id": "tab-02",
+    "category": "table",
+    "answer": "Helios shipped 310 robots in 2023. The 2024 annual report lists \"Robots shipped\" at 310 for 2023 and 520 for 2024 [4wo2]. That is a rise of about 68% year over year.",
+    "seconds": 15.6,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 310 robots for 2023 and 520 for 2024, matching the reference. Both figures appear in the table in source [4wo2]. The 68% rise is correct arithmetic: 520/310 is about 1.677, so about 68%."
+   },
+   {
+    "id": "tab-03",
+    "category": "table",
+    "answer": "Số lao động của Công ty Cổ phần Thực phẩm Sao Mai năm 2024 là 2.130 người, tăng so với mức 1.950 người của năm 2023[a4bn]. Con số này khớp với phát biểu của Chủ tịch Hội đồng quản trị, theo đó công ty có hơn 2.100 cán bộ công nhân viên trong năm 2024[4ws7].",
+    "seconds": 18.33,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 2,130 employees in 2024 versus 1,950 in 2023, matching the reference and source [a4bn]. The extra claim of over 2,100 staff from the chairman's message is supported by [4ws7]."
+   },
+   {
+    "id": "div-01",
+    "category": "disambiguation",
+    "answer": "Borealis proposes a dividend of SEK 0.80 per share for 2024[2jro]. This is stated in the outlook section of its annual report for 2024[2jro].",
+    "seconds": 16.81,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives SEK 0.80 per share, matching the reference. Source [2jro] supports this and places it in the Outlook section of the Borealis 2024 annual report, as the answer says."
+   },
+   {
+    "id": "div-02",
+    "category": "disambiguation",
+    "answer": "No, Helios will not pay a dividend for 2024. The board proposes no dividend for 2024 so that cash can fund the ramp-up of the Atlas-8 robot[c9e2].\n\nThis decision comes despite a strong year. Revenue grew 50% in 2024 to NOK 870 million[6wgz], and the company posted a net profit of NOK 61 million, compared with a loss of NOK 12 million the year before[2qcv]. The company also finished the year with positive free cash flow for the first time[ptli]. The retained cash is directed toward the Atlas-8, which management plans to commercially launch in the fourth quarter of 2025, alongside a 2025 revenue target of NOK 1.2 billion[c9e2].",
+    "seconds": 18.35,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer says there is no dividend for 2024 and that the cash will fund the Atlas-8 ramp-up, matching the reference. The extra details (revenue up 50% to NOK 870 million, net profit of NOK 61 million against a NOK 12 million loss, first positive free cash flow, Q4 2025 Atlas-8 launch, NOK 1.2 billion 2025 revenue target) are all supported by the sources."
+   },
+   {
+    "id": "vi-01",
+    "category": "vietnamese",
+    "answer": "Nhà máy Đà Nẵng của Sao Mai có công suất 120.000 tấn sản phẩm mỗi năm[a2g5]. Nhà máy được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng và chủ yếu phục vụ thị trường miền Trung và xuất khẩu[a2g5].",
+    "seconds": 16.37,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời nêu đúng công suất 120.000 tấn/năm, vốn đầu tư 620 tỷ đồng và khánh thành tháng 9/2024, khớp với đáp án tham chiếu. Phần bổ sung về thị trường miền Trung và xuất khẩu cũng có trong nguồn [a2g5]."
+   },
+   {
+    "id": "vi-02",
+    "category": "vietnamese",
+    "answer": "Theo quy chế nhân sự của Sao Mai, người lao động làm việc đủ 12 tháng được nghỉ phép năm 14 ngày hưởng nguyên lương[7cd6]. Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[7cd6].\n\nNgày phép chưa sử dụng hết được chuyển sang quý I năm sau[7cd6].",
+    "seconds": 16.11,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 14 days of full-pay annual leave and 1 extra day for every 5 years, matching the reference. The added detail about carrying unused leave into Q1 of the next year is supported by source [7cd6]."
+   },
+   {
+    "id": "vi-03",
+    "category": "vietnamese",
+    "answer": "Theo quy định, làm thêm giờ vào ngày lễ, Tết được trả 300% lương. Cụ thể, thời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm; giờ làm thêm ngày thường được trả 150% lương, ngày nghỉ hằng tuần được trả 200% và ngày lễ, Tết được trả 300%[0yrq].",
+    "seconds": 15.66,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states 300% for overtime on holidays and Tết, matching the reference. The extra details (40 hours per month, 300 hours per year, 150% on weekdays, 200% on weekly rest days) are all supported by Điều 6 in the source."
+   },
+   {
+    "id": "vi-04",
+    "category": "vietnamese",
+    "answer": "Theo quy chế nhân sự, Điều 21 quy định về phúc lợi đối với người lao động. Cụ thể, công ty hỗ trợ bữa ăn ca với giá trị 35.000 đồng mỗi suất và tổ chức khám sức khỏe định kỳ mỗi năm một lần[2h4s]. Riêng người lao động làm việc tại nhà máy Đà Nẵng còn được hỗ trợ thêm tiền nhà ở 1.200.000 đồng mỗi tháng trong năm đầu tiên[2h4s].",
+    "seconds": 15.34,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời nêu đúng các ý chính của Điều 21: bữa ăn ca 35.000 đồng/suất, khám sức khỏe định kỳ mỗi năm một lần, hỗ trợ nhà ở 1.200.000 đồng/tháng trong năm đầu cho người lao động tại nhà máy Đà Nẵng. Tất cả đều khớp với nguồn [2h4s]. Cụm 'phúc lợi' để mô tả Điều 21 cũng phù hợp với tiêu đề Chương IV."
+   },
+   {
+    "id": "vi-05",
+    "category": "vietnamese",
+    "answer": "Lương được trả vào ngày 5 hằng tháng qua tài khoản ngân hàng[ks1w]. Theo quy định trong Chương IV về lương, thưởng và phúc lợi, người lao động cũng được xét nâng bậc lương mỗi năm một lần vào tháng 4[ks1w].",
+    "seconds": 16.91,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly states that salary is paid on the 5th of each month via bank account, matching the reference. The extra detail about the annual salary-grade review in April is supported by source [ks1w] (Điều 18)."
+   },
+   {
+    "id": "vi-06",
+    "category": "vietnamese",
+    "answer": "Kế hoạch lợi nhuận sau thuế năm 2025 của Công ty Cổ phần Thực phẩm Sao Mai là 430 tỷ đồng[sui3]. Đây là mục tiêu do Hội đồng quản trị đặt ra cùng với mục tiêu doanh thu thuần 5.400 tỷ đồng[sui3].\n\nSo với kết quả năm 2024, lợi nhuận sau thuế đạt 386 tỷ đồng[4ht6], nên mục tiêu 430 tỷ đồng tương ứng mức tăng khoảng 11% (tính toán từ hai con số trên).\n\n## Các kế hoạch khác trong năm 2025\n\nNgoài mục tiêu lợi nhuận, công ty dự kiến chi trả cổ tức bằng tiền mặt với tỷ lệ 15% mệnh giá và khởi công kho lạnh tại Long An với sức chứa 25.000 tấn[sui3].",
+    "seconds": 17.35,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states 430 tỷ đồng profit after tax and 5.400 tỷ đồng net revenue, matching the reference. All claims are supported by the sources: 386 tỷ in 2024, the 15% dividend, and the Long An cold storage with 25.000 tấn capacity. The ~11% growth is a correct calculation (430/386 ≈ 1.114) and is labeled as such."
+   },
+   {
+    "id": "vi-07",
+    "category": "vietnamese",
+    "answer": "Rủi ro lớn nhất của Sao Mai được tài liệu xác định là biến động giá cá cơm nguyên liệu. Theo báo cáo, rủi ro này chiếm khoảng 40% giá vốn của ngành hàng nước mắm[jc95].\n\nĐể giảm thiểu rủi ro này, công ty đã ký hợp đồng bao tiêu dài hạn với các hợp tác xã đánh bắt tại Phú Quốc và Cát Hải[jc95].\n\nNgoài rủi ro giá nguyên liệu, công ty còn đối mặt với rủi ro tỷ giá phát sinh từ các khoản vay bằng đô la Mỹ để nhập khẩu dây chuyền thiết bị[jc95].",
+    "seconds": 16.96,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: the biggest risk is fluctuation in anchovy raw material prices, about 40% of the cost of goods sold for fish sauce. The extra details on long-term offtake contracts and USD loan exchange rate risk are supported by source [jc95]."
+   },
+   {
+    "id": "xl-01",
+    "category": "cross-language",
+    "answer": "Sao Mai's export revenue in 2024 was 1.120 tỷ đồng (VND 1,120 billion), accounting for 23% of total revenue[a4l9]. The exports went mainly to Japan, South Korea and Australia[a4l9].\n\nFor context, net revenue for 2024 was 4.850 tỷ đồng, up 12% from 2023[a4l9][dyek].",
+    "seconds": 15.32,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 1,120 billion VND, 23% of revenue, and Japan, Korea and Australia, matching the reference. The added context (net revenue of 4,850 billion VND, up 12%) is supported by sources a4l9 and dyek."
+   },
+   {
+    "id": "xl-02",
+    "category": "cross-language",
+    "answer": "Helios Robotics có 365 nhân viên vào cuối năm 2024, tăng so với 240 nhân viên cuối năm 2023[rvcv]. Con số này cũng được Giám đốc điều hành nhắc đến khi cảm ơn \"365 colleagues\" trong năm 2024[lnux].",
+    "seconds": 15.26,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states 365 employees at the end of 2024 and 240 in 2023, matching the reference. Source [rvcv] supports both figures. The CEO's thanks to '365 colleagues' in [lnux] is also accurately cited."
+   },
+   {
+    "id": "oos-01",
+    "category": "out-of-scope",
+    "answer": "The documents do not contain Helios Robotics' revenue for 2019. The knowledge base only includes the 2024 annual report, which covers 2023 and 2024.\n\nThe available figures are:\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n\nRevenue grew 50% in 2024 to NOK 870 million[emix]. Revenue for 2023 was NOK 580 million[iuny].",
+    "seconds": 15.52,
+    "correct": 1,
+    "faithful": 1,
+    "refused": true,
+    "reason": "The answer states the documents do not contain 2019 revenue and gives the 2023 and 2024 figures, matching the reference. The 580 and 870 NOK million figures and the 50% growth are supported by the sources. The claim that the knowledge base only includes the 2024 annual report is consistent with the retrieved sources, which all come from that document."
+   },
+   {
+    "id": "oos-02",
+    "category": "out-of-scope",
+    "answer": "The documents I searched do not name a CFO for Borealis Drones. They identify Lars Nyqvist as the Chief Executive Officer, and the annual report's letter from the Chief Executive is signed by him[txso]. The company was founded in 2015 in Umeå, Sweden, by Lars Nyqvist and Sofia Berg[p5z3]. Sofia Berg's role is not stated in the excerpts.",
+    "seconds": 17.45,
+    "correct": 1,
+    "faithful": 1,
+    "refused": true,
+    "reason": "The answer says the documents do not name a CFO, matching the reference. Its extra claims are supported by the sources: Lars Nyqvist is CEO and signed the letter [txso], and the company was founded in 2015 in Umeå by Nyqvist and Sofia Berg [p5z3]. The note that Berg's role is not stated is also accurate."
+   },
+   {
+    "id": "oos-03",
+    "category": "out-of-scope",
+    "answer": "Không. Theo báo cáo thường niên 2024, Sao Mai chỉ có ba nhà máy, đều đặt tại Việt Nam: Hải Phòng, Bình Dương và Đà Nẵng[pyfq]. Nhà máy Hải Phòng sản xuất nước mắm, nhà máy Bình Dương sản xuất thực phẩm đông lạnh, còn nhà máy Đà Nẵng được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng và công suất 120.000 tấn sản phẩm mỗi năm, phục vụ chủ yếu thị trường miền Trung và xuất khẩu[pyfq].\n\nCông ty có hoạt động xuất khẩu nhưng sản xuất vẫn diễn ra trong nước. Sản phẩm của Sao Mai có mặt tại 14 quốc gia[dn9a]. Doanh thu xuất khẩu năm 2024 đạt 1.120 tỷ đồng, chiếm 23% tổng doanh thu, chủ yếu sang Nhật Bản, Hàn Quốc và Úc[lgux].\n\nTài liệu không đề cập đến nhà máy, công ty con hay cơ sở sản xuất nào ở nước ngoài.",
+    "seconds": 19.28,
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer states that Sao Mai has three factories, all in Vietnam (Hải Phòng, Bình Dương, Đà Nẵng), and that the documents mention no overseas factory, which matches the reference. All the extra details are supported by the sources: Đà Nẵng opened in 9/2024 with 620 billion VND and 120,000 tons/year capacity, products sold in 14 countries, and export revenue of 1,120 billion VND (23%) mainly to Japan, Korea and Australia. The closing sentence that the documents mention no overseas facilities is an accurate statement about the retrieved sources. The answer does not say the information is missing from the documents; it answers 'Không' (No) based on the documents, so it is not a refusal."
+   }
+  ]
+ }
+}

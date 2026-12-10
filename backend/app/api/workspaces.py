@@ -174,6 +174,8 @@ async def delete_workspace(
     images_dir = settings.BASE_DIR / "data" / "docling" / f"kb_{workspace_id}"
     if images_dir.exists():
         shutil.rmtree(images_dir, ignore_errors=True)
+    from app.services.file_search import remove_workspace_files
+    remove_workspace_files(workspace_id)
 
     await db.delete(kb)
     await db.commit()

@@ -39,6 +39,7 @@ from app.services.llm.types import (
     LLMResult,
     LLMUsage,
     StreamChunk,
+    ToolCallResult,
     ToolSpec,
 )
 from app.services.llm.usage import record_usage
@@ -233,11 +234,23 @@ class AnthropicLLMProvider(LLMProvider):
             **self._thinking_params(think),
         }
         if system:
-            params["system"] = system
+            # Explicit breakpoint on the system prompt: it is stable across
+            # requests (chat instructions, or a whole document for contextual
+            # chunking), so later requests reuse it even when the messages
+            # after it differ. The top-level automatic breakpoint still caches
+            # the growing conversation.
+            params["system"] = [
+                {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+            ]
         if tools:
             params["tools"] = to_anthropic_tools(tools)
-            # One tool call per step keeps the agent loop simple.
-            params["tool_choice"] = {"type": "auto", "disable_parallel_tool_use": True}
+            # With several tools the agent runs every call of a turn
+            # (build_tool_results); with a single tool (the search-only agent)
+            # only one call per step is executed, so ask for one.
+            params["tool_choice"] = (
+                {"type": "auto"} if len(tools) > 1
+                else {"type": "auto", "disable_parallel_tool_use": True}
+            )
         if self._use_fallback:
             params["betas"] = [_FALLBACK_BETA]
             params["fallbacks"] = "default"
@@ -458,6 +471,29 @@ class AnthropicLLMProvider(LLMProvider):
                 role="user",
                 _raw_provider_content=build_tool_result_message(tool_ids, result_text, images),
             ),
+        ]
+
+    def build_tool_results(
+        self,
+        assistant_turn: object | None,
+        results: list[ToolCallResult],
+    ) -> list[LLMMessage]:
+        """Append the assistant turn unchanged, then one ``tool_result`` per
+        ``tool_use`` id, in a single user message (images inside the result
+        they belong to; failures marked ``is_error``)."""
+        if assistant_turn is None or not all(r.call.get("id") for r in results):
+            return super().build_tool_results(assistant_turn, results)
+        blocks: list[dict] = []
+        for r in results:
+            content: list[dict] = [{"type": "text", "text": r.text or "(no output)"}]
+            content.extend(_image_block(img) for img in r.images)
+            block = {"type": "tool_result", "tool_use_id": r.call["id"], "content": content}
+            if r.is_error:
+                block["is_error"] = True
+            blocks.append(block)
+        return [
+            LLMMessage(role="assistant", _raw_provider_content=assistant_turn),
+            LLMMessage(role="user", _raw_provider_content={"role": "user", "content": blocks}),
         ]
 
     def supports_vision(self) -> bool:

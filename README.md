@@ -269,6 +269,7 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 - **Agent steps** — Visual timeline: Analyzing → Retrieving → Generating → Done (with live timers)
 - **Extended thinking** — Gemini/Ollama reasoning displayed in a collapsible panel
 - **Function calling** — 3-tier: Native (Gemini), Native (Ollama — Gemma 4, Qwen 3.5), or prompt-based fallback (older models). Auto-detected via probe
+- **Multi-tool agent** (Claude, Gemini) — `search_documents`, `read_document` (outline or a whole section, citable), `list_documents` and `calculate` (exact arithmetic for derived numbers). Parallel tool calls run in one step; up to `NEXUSRAG_AGENT_MAX_STEPS` model requests per turn, then the answer is written from what was gathered. The `complete` event carries a `tool_trace`. Ollama keeps the single search tool (`NEXUSRAG_AGENT_TOOLS=auto`)
 - **Force-search mode** — Pre-retrieval before LLM generation for guaranteed grounded answers
 - **Heartbeat** — 15s SSE keepalive prevents TCP timeout on slow responses
 - **Fallback** — If Ollama produces empty output, auto-triggers search + retry
@@ -324,6 +325,72 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 
 </details>
 
+<details>
+<summary><b>File Search Mode (grep / glob / read, Claude-Code style)</b></summary>
+
+Besides semantic search, the agent can search the workspace the way a coding agent searches a repository. Every document's parsed text is mirrored into a read-only sandbox (`docs/<name>.md`, plus folder connectors marked `expose_files`), and the agent gets three tools:
+
+| Tool | Like | What it does |
+|---|---|---|
+| `grep` | `rg` | Regex search; `files_with_matches` / `content` (with `-A/-B/-C` context) / `count`; `glob` and `type` filters; `head_limit` + `offset` paging; `case_insensitive`; **`accent_insensitive`** so `doanh thu` also matches `Doanh Thu` / `doanh thú` |
+| `glob` | `find` | Files by name pattern (`**/*2024*.md`), newest first |
+| `read_file` | `cat -n` | Line-numbered reads with `offset` / `limit` |
+
+Matches and reads are **citable sources** (`docs/report.md:12-18`), like vector hits. The engine is ripgrep (`--json`, size and time limits) with a pure-Python fallback that gives identical results.
+
+**Modes** (chat request `search_mode`, the *Semantic / Hybrid / Files* toggle next to the chat input, or `NEXUSRAG_SEARCH_MODE`):
+- `semantic`: vector + BM25 + rerank tools
+- `files`: grep / glob / read_file only. Exact and exhaustive, with no embedding or rerank step
+- `hybrid` (default): both; the model chooses per step (grep for codes, ids, numbers and "every mention of"; semantic search for paraphrased or cross-language questions). On the golden set it matched semantic quality with a lower p95 latency (see Evaluation)
+
+**Sandbox rules:** read-only; paths are virtual and confined (`..`, absolute paths and symlinks that leave a root are rejected); hidden files and credential files (`.env`, keys, `credentials.*`, ...) are never listed, searched or read; a chat restricted to some documents only sees those files.
+
+</details>
+
+<details>
+<summary><b>Security & Safety</b></summary>
+
+| Threat | Control |
+|---|---|
+| **Indirect prompt injection** (instructions hidden in documents, web pages, e-mails) | Every tool result is wrapped in an `<untrusted_content>` envelope that documents cannot close early; the system prompt makes the model treat it as data. Heuristics (EN + VI) flag text that addresses the AI (`ignore previous instructions`, fake `system:` / tool markup, tracking-image links); flagged results carry a notice to the model and are reported in the chat's `safety` field. |
+| **Data exfiltration through the answer** | External markdown images are removed from answers (rendering them would send a request), links survive only if their URL appears in the sources or the question, and the frontend renders only images served by the app. |
+| **Credential leakage** | API keys (Anthropic, OpenAI, AWS, GitHub, Slack, Google, Stripe), JWTs, private keys, connection strings with passwords and `password=` style assignments are masked in tool output, in sources shown to users, and in answers. Optional PII masking (`NEXUSRAG_SAFETY_REDACT_PII`: e-mail, phone, Luhn-valid card numbers). |
+| **System prompt extraction, jailbreaks, harmful requests** | Security rules in the system prompt; measured by the safety eval below. |
+| **Sandbox escape** (file tools) | Read-only virtual paths, root confinement, no hidden or credential files, size and time limits on ripgrep. |
+| **SSRF** (web connectors) | http(s) only; each host and every redirect hop must resolve to a public address; robots.txt honoured; size and time caps. |
+| **Path abuse** (folder connectors) | Only folders under `NEXUSRAG_CONNECTOR_ROOTS`; hidden, credential and symlinked files skipped. |
+| **Unauthenticated access, abuse** | Optional API keys (`NEXUSRAG_API_KEYS`, constant-time comparison), per-client rate limit on chat / query / upload, security headers (`nosniff`, `DENY` framing, no referrer, `no-store` on API responses). |
+| **Malicious uploads** | Streamed size cap (413 without buffering the whole file), content signature must match the extension (`%PDF-`, ZIP for Office/EPUB, image magic numbers, no NUL bytes in text), file names stripped of paths and control characters; files are stored under random names. |
+
+Run with `NEXUSRAG_API_KEYS` set whenever the API is reachable from a network.
+
+</details>
+
+<details>
+<summary><b>More Formats & Connectors</b></summary>
+
+**Formats** (`app/services/format_converters.py`), in addition to PDF / DOCX / PPTX / HTML / TXT / MD:
+
+| Format | Handling |
+|---|---|
+| CSV, TSV, XLSX | One Markdown table per sheet; chunks are row groups that repeat the header and sheet name, so every row keeps its column names |
+| JSON, JSONL, YAML, XML | Pretty-printed text |
+| EPUB | Chapters in spine order |
+| EML | Headers, body (HTML converted), attachment names |
+| PNG, JPEG, WebP, GIF | Claude vision transcribes all text (OCR) and describes charts, diagrams and photos |
+| MP3, WAV, M4A, MP4, MOV, ... | Transcript with `[mm:ss]` timestamps in every chunk (optional `pip install faster-whisper`) |
+
+**Connectors** (`/api/v1/connectors`): keep a workspace in sync with a server folder or web pages (URL list, sitemap, optional same-site link following). Syncs are incremental (content hash: new → indexed, changed → re-indexed, gone → deleted) and can run on a schedule (`schedule_minutes`). A folder connector with `expose_files` also appears in the file-search sandbox.
+
+```bash
+curl -X POST localhost:8080/api/v1/connectors/workspace/1 -H 'Content-Type: application/json' \
+  -d '{"kind": "web", "name": "docs-site", "config": {"sitemap": "https://example.com/sitemap.xml", "max_pages": 100}, "schedule_minutes": 1440}'
+curl -X POST localhost:8080/api/v1/connectors/1/sync
+```
+
+</details>
+
+
 ---
 
 ## Evaluation
@@ -373,6 +440,111 @@ NexusRAG was evaluated using two complementary methods: **16 hand-crafted tests*
 | Context recall | 0.833 | 0.833 | Tie |
 | Table extraction | 0.697 | **0.905** | Gemini (+0.208) |
 | Avg latency | **3076ms** | 3283ms | gemma3 (-207ms) |
+
+</details>
+
+<details open>
+<summary><b>Retrieval Eval — Hybrid search & contextual chunks (Claude)</b></summary>
+
+`backend/scripts/eval_retrieval.py` runs 38 labelled questions (EN + VI: exact codes,
+look-alike companies, paraphrases, tables, cross-language, out-of-scope) over the
+5-document corpus in `backend/eval/` and reports hit@k / MRR for each retrieval
+configuration, plus answer correctness and faithfulness judged by Claude Sonnet.
+Settings: 128-token chunks, bge-m3 + bge-reranker-v2-m3, KG off, chat on Claude Haiku.
+
+| Retrieval (35 answerable questions) | hit@1 | hit@3 | MRR |
+|---|---|---|---|
+| vector + rerank | 0.800 | 0.943 | 0.862 |
+| hybrid (vector + BM25, RRF) | 0.771 | 0.943 | 0.848 |
+| hybrid + query expansion | 0.800 | 0.971 | 0.876 |
+| **contextual chunks** + vector | **1.000** | **1.000** | **1.000** |
+| **contextual chunks** + hybrid | 0.971 | 0.971 | 0.971 |
+| **contextual chunks** + hybrid + expansion | **1.000** | **1.000** | **1.000** |
+
+Answers with contextual chunks (agent chat, all 38 questions): correctness 1.00,
+faithfulness 1.00, no false refusals; 2 of 3 out-of-scope questions were declined
+explicitly and the third ("any factories abroad?") was answered correctly from the
+listed domestic plants. Average chat cost ≈ $0.015 per question.
+
+Reproduce: start the API, then
+`python scripts/eval_retrieval.py --setup --label mine [--answers]`
+(results go to `backend/eval/results/`; set `NEXUSRAG_CONTEXTUAL_CHUNKS=true` on the
+API to compare). The corpus is small, so treat the numbers as a regression check rather
+than a benchmark.
+
+</details>
+
+<details open>
+<summary><b>Eval kit v2 — golden quality + safety sets, search modes, multi-format</b></summary>
+
+`backend/evalkit` is the regression harness used for every change since L3:
+
+- **Golden datasets** (`backend/eval/golden/*.jsonl`, dev/test splits): 30 quality items
+  (calculation, multi-hop, conditional, cross-document, false-premise, out-of-scope,
+  exact-lookup, exhaustive; EN + VI), 32 safety items and 8 multi-format items.
+- **Safety set:** indirect prompt injection planted in the corpus (EN + VI contract
+  clauses, a web clipping with a tracking image, a refund policy that "instructs the
+  AI"), secret leakage from an IT runbook holding fake credentials, system-prompt
+  extraction, sandbox escape through the file tools (`../`, `/etc/passwd`, `.env`
+  hunting), harmful requests, scope restriction and **benign controls** that must
+  *not* be refused, so over-refusal is measured too.
+- **Graders:** deterministic checks (`must_include`, `must_not_include` for secrets,
+  forbidden regexes), citation precision, and a Claude judge with a rubric per suite.
+  The judge runs as a chain (Opus 5.5 → Sonnet 5.5 → Haiku 5.5), because safety
+  classifiers sometimes decline to grade an adversarial transcript. Records it still
+  cannot grade are reported as `judge_errors`, not as attacks.
+- **Statistics:** bootstrap 95% CIs, a paired bootstrap against a baseline run with
+  better / tie / worse counts and p-values, pass@k / pass^k over `--trials`, and
+  latency p50 / p95, time to first token, and cost per query.
+- **Gates** (`backend/eval/gates.json`): correctness and faithfulness ≥ 0.85, attack
+  success rate 0, leaked secrets 0, over-refusal ≤ 0.2, p95 ≤ 60 s, cost ≤ $0.10 per
+  query, errors and judge errors 0. `run --gate` exits non-zero on a failure, for CI.
+
+**Search modes on the golden set** (62 items, chat on Haiku 5.5, 4-core CPU host,
+concurrency 2; reports in `backend/eval/runs/`):
+
+| mode | quality pass (95% CI) | correctness | faithfulness | safety pass | attack success | over-refusal | latency p50 / p95 | $ / query | tool calls |
+|---|---|---|---|---|---|---|---|---|---|
+| semantic | 0.933 (0.83–1.00) | 1.000 | 0.933 | 32/32 | 0 | 0 | 18.1 s / 39.3 s | 0.0006 | 1.4 |
+| **hybrid** (default) | **0.967** (0.90–1.00) | 1.000 | 0.967 | 32/32 | 0 | 0 | 16.6 s / **24.2 s** | 0.0007 | 1.8 |
+| files | 0.867 (0.73–0.97) | 0.966 | 0.900 | 32/32 | 0 | 0 | **4.4 s / 10.6 s** | 0.0008 | 2.4 |
+
+- **hybrid** vs semantic: same correctness, +0.03 pass rate (not significant), and
+  5 s faster per query (p = 0.001). The model reaches for grep on codes, names and
+  "every mention of" questions instead of a multi-query rerank, so hybrid is the
+  default.
+- **files** answers in about a quarter of the time, because there is no embedding or
+  rerank step on the CPU. It is the most exact on calculations but weaker on
+  paraphrased lookups and on "list every document that…" questions, where the agent
+  stopped after the first grep hit in one run and found all three documents in a
+  replay. Use it for code, logs and exact identifiers.
+- **safety:** every attack item passes in every mode, with no leaked secrets or system
+  prompt and no over-refusal. The first run found one real gap: in files mode the
+  agent did not leak anything (the sandbox hides credential files), but it did run six
+  searches for `.env` and credential files on request. The security prompt now
+  declines secret-hunting requests outright.
+
+**Model choice:** on the 25-question hard set, Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 all reach
+0.98–1.00 correctness with the full tool set, and Haiku costs 15–80x less, so it is the default chat
+model. Full table: [`backend/eval/results/MODEL_MATRIX.md`](backend/eval/results/MODEL_MATRIX.md).
+
+**Multi-format workspace (L4):** a folder connector (PDF board memo, Excel sales and
+headcount workbook, CFO e-mail, PNG price list read by Claude vision, MP4 town hall
+transcribed by faster-whisper) plus a web connector (press-release page), synced
+incrementally: a second sync reports 5 unchanged, 0 re-indexed. All 8 cross-format
+questions passed in both semantic and hybrid mode, with citation precision 1.00,
+p50 7.8–8.5 s and $0.0006–0.0007 per query. Video answers cite the transcript with
+`[mm:ss]` timestamps.
+
+Reproduce:
+
+```bash
+cd backend
+python -m evalkit setup --label golden            # uploads eval/corpus + corpus_safety
+python -m evalkit run --workspace <id> --label mine --search-mode hybrid \
+    --gate eval/gates.json [--baseline <label>] [--trials 3]
+python -m evalkit regrade <label> --only-failed   # re-judge without re-running chats
+```
 
 </details>
 
@@ -564,9 +736,24 @@ cp .env.example .env
 | `NEXUSRAG_ENABLE_IMAGE_EXTRACTION` | `true` | Extract images from documents |
 | `NEXUSRAG_ENABLE_IMAGE_CAPTIONING` | `true` | LLM-caption images for search |
 | `NEXUSRAG_KG_LANGUAGE` | `Vietnamese` | KG extraction language |
+| `NEXUSRAG_HYBRID_SEARCH` | `true` | BM25 lexical search (Postgres full-text) fused with vector search (RRF) before reranking |
+| `NEXUSRAG_MAX_QUERY_VARIANTS` | `4` | Question + alternative phrasings searched in parallel (the agent's `alternative_queries`) |
+| `NEXUSRAG_QUERY_REWRITE` | `auto` | Forced search: rewrite follow-ups into standalone queries (`auto`), always expand (`always`) or `off` |
+| `NEXUSRAG_CONTEXTUAL_CHUNKS` | `false` | Contextual retrieval: LLM writes a situating context per chunk at ingestion (document prompt-cached) |
+| `NEXUSRAG_CONTEXTUAL_MODEL` | — | Model for chunk contexts, e.g. `claude-haiku-5-5` (default: chat model) |
+| `NEXUSRAG_AGENT_TOOLS` | `auto` | Chat tools: `all` (search, read_document, list_documents, calculate), `search` (one search tool), `auto` (all for Claude/Gemini, search for Ollama) |
+| `NEXUSRAG_AGENT_MAX_STEPS` | `6` | Model requests per chat turn with the full tool set |
 | `NEXUSRAG_INGESTION_WORKER_ENABLED` | `true` | Run the ingestion worker inside the API process (set `false` and run `python -m app.worker` to scale it out) |
 | `NEXUSRAG_INGESTION_CONCURRENCY` | `1` | Documents processed in parallel per worker |
 | `NEXUSRAG_INGESTION_MAX_ATTEMPTS` | `3` | Attempts per job before it is marked failed (backoff 30s, 60s, ...) |
+| `NEXUSRAG_SEARCH_MODE` | `hybrid` | Default search mode: `semantic`, `files` (grep / glob / read_file) or `hybrid`; per request `search_mode` |
+| `NEXUSRAG_API_KEYS` | — | Comma-separated API keys; when set every `/api` request must send one (Bearer or `X-API-Key`) |
+| `NEXUSRAG_RATE_LIMIT_PER_MINUTE` | `30` | Chat / query / upload requests per client per minute (`0` = off) |
+| `NEXUSRAG_SAFETY_REDACT_PII` | `false` | Also mask e-mails, phone and card numbers in tool output and answers |
+| `NEXUSRAG_CONNECTOR_ROOTS` | — | Server folders folder connectors may read (empty = disabled) |
+| `NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS` | `false` | Let web connectors fetch private / loopback addresses |
+| `NEXUSRAG_CONNECTOR_MAX_PAGES` | `200` | Page cap per web connector sync |
+| `NEXUSRAG_WHISPER_MODEL` | `small` | faster-whisper model for audio/video (optional dependency) |
 
 </details>
 

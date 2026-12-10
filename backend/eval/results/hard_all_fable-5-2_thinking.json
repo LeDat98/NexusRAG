@@ -1,0 +1,1137 @@
+{
+ "workspace": 4,
+ "label": "hard_all_fable-5-2_thinking",
+ "questions_file": "questions_hard.json",
+ "thinking": true,
+ "judge_model": "claude-opus-5-5",
+ "answers": {
+  "metrics": {
+   "correctness": 1.0,
+   "faithfulness": 0.92,
+   "refusal_accuracy": 1.0,
+   "false_refusals": 0,
+   "chat_cost_usd": 1.4433,
+   "judge_cost_usd": 0.3225,
+   "avg_seconds": 27.5244,
+   "correctness_by_category": {
+    "calculation": 1.0,
+    "conditional": 1.0,
+    "cross-document": 1.0,
+    "false-premise": 1.0,
+    "multi-hop": 1.0,
+    "out-of-scope": 1.0
+   },
+   "chat_models": [
+    "claude-fable-5-2"
+   ],
+   "chat_tokens": {
+    "input_tokens": 202,
+    "output_tokens": 21012,
+    "cache_read_tokens": 451043,
+    "cache_write_tokens": 51099
+   }
+  },
+  "questions": [
+   {
+    "id": "h-calc-01",
+    "category": "calculation",
+    "answer": "Helios Robotics' operating margin improved by **4.1 percentage points more** than Borealis Drones' between 2023 and 2024: Helios gained 5.7 points while Borealis gained 1.6 points.\n\n## Operating margin comparison\n\n| Company | 2023 | 2024 | Improvement (percentage points) |\n|---|---|---|---|\n| Helios Robotics | 4.1% | 9.8% | 5.7 |\n| Borealis Drones | 5.6% | 7.2% | 1.6 |\n| Difference | | | **4.1** |\n\nHelios Robotics' operating margin rose from 4.1% in 2023 to 9.8% in 2024[rk02]. Borealis Drones' operating margin rose from 5.6% to 7.2% over the same period, held back by higher component costs[51e8].\n\n## Calculation\n\n$$(9.8 - 4.1) - (7.2 - 5.6) = 5.7 - 1.6 = 4.1 \\text{ percentage points}$$[rk02][51e8]\n\nHelios started 2023 with the lower margin of the two and ended 2024 with the higher one[rk02][51e8].",
+    "seconds": 22.82,
+    "cost_usd": 0.059255,
+    "tool_trace": [
+     "search_documents",
+     "calculate",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "rk02",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "0mlk",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "tnok",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Financial Results\n\nRevenue grew 50% in 2024 to NOK 870 million, driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total."
+     },
+     {
+      "index": "4ofm",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "51e8",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Operating margin improved from 5.6% in 2023 to 7.2% in 2024, held back by higher component costs. Net profit was SEK 31 million, compared with SEK 22 million in 2023.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (SEK million) | 542 | 640 |\n| Drones delivered | 860 | 975 |\n| Employees at year end | 188 | 212 |\n| Operating margin | 5.6% | 7.2% |\n\n## Operations"
+     },
+     {
+      "index": "2yih",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of lidar sensors, which are sourced mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025. Other risks include currency exposure, since most components are bought in US dollars while sales are in euros and kroner, and the concentration of revenue: the five largest customers represented 47% of 2024 revenue.\n\n## Outlook"
+     },
+     {
+      "index": "qt9p",
+      "document": "helios_annual_report_2024.md",
+      "content": "# Helios Robotics ASA — Annual Report 2024\n\n## Letter from the Chief Executive\n\n2024 was the year our robots left the pilot stage. We delivered more machines in twelve months than in the previous three years combined, opened our second factory and, for the first time, finished the year with positive free cash flow. I want to thank our 365 colleagues and the customers who trusted a young company with their most critical warehouses."
+     },
+     {
+      "index": "gru9",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Company Overview\n\nHelios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group. The company designs, manufactures and services autonomous mobile robots for order picking in warehouses. Its flagship product is the Atlas-7 picking robot, launched in March 2023. Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries."
+     },
+     {
+      "index": "j10p",
+      "document": "helios_annual_report_2024.md",
+      "content": "The fleet is coordinated by Helios Orbit, our cloud software, which assigns tasks, plans routes and reports productivity. Orbit subscriptions grew to 1,140 active robots at year end.\n\nThe next generation, Atlas-8, is in field trials with two customers. It is designed to pick 30% faster and to handle polybags, which today account for most failed picks.\n\n## Financial Results"
+     },
+     {
+      "index": "u3b9",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer's figures match the reference: Helios improved 5.7 points, Borealis 1.6 points, so Helios improved 4.1 points more. Every claim is supported by the sources, including the margins, the component cost note and the observation that the margins crossed."
+   },
+   {
+    "id": "h-calc-02",
+    "category": "calculation",
+    "answer": "Helios Robotics generated roughly **NOK 2.38 million of revenue per employee in 2024**, based on revenue of NOK 870 million and a year-end headcount of 365[xm3t].\n\n## Calculation\n\n$$\\text{Revenue per employee} = \\frac{\\text{NOK } 870 \\text{ million}}{365 \\text{ employees}} \\approx \\text{NOK } 2.38 \\text{ million}$$\n\nThat is about NOK 2,383,562 per employee[xm3t].\n\n## Comparison with 2023\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Employees at year end | 240 | 365 |\n| Revenue per employee (NOK million) | about 2.42 | about 2.38 |\n\nThe revenue and headcount figures come from the annual report's metrics table; the per-employee row is derived from them[xm3t]. Revenue per employee slipped slightly from 2023, because headcount grew a little faster than revenue, which rose 50%[x05k][xm3t].",
+    "seconds": 20.25,
+    "cost_usd": 0.051482,
+    "tool_trace": [
+     "search_documents",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "x05k",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Financial Results\n\nRevenue grew 50% in 2024 to NOK 870 million, driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total."
+     },
+     {
+      "index": "xm3t",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "ewhi",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "az71",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of lidar sensors, which are sourced mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025. Other risks include currency exposure, since most components are bought in US dollars while sales are in euros and kroner, and the concentration of revenue: the five largest customers represented 47% of 2024 revenue.\n\n## Outlook"
+     },
+     {
+      "index": "9vza",
+      "document": "helios_annual_report_2024.md",
+      "content": "# Helios Robotics ASA — Annual Report 2024\n\n## Letter from the Chief Executive\n\n2024 was the year our robots left the pilot stage. We delivered more machines in twelve months than in the previous three years combined, opened our second factory and, for the first time, finished the year with positive free cash flow. I want to thank our 365 colleagues and the customers who trusted a young company with their most critical warehouses."
+     },
+     {
+      "index": "mmtv",
+      "document": "helios_annual_report_2024.md",
+      "content": "The fleet is coordinated by Helios Orbit, our cloud software, which assigns tasks, plans routes and reports productivity. Orbit subscriptions grew to 1,140 active robots at year end.\n\nThe next generation, Atlas-8, is in field trials with two customers. It is designed to pick 30% faster and to handle polybags, which today account for most failed picks.\n\n## Financial Results"
+     },
+     {
+      "index": "2ner",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "m5ks",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     },
+     {
+      "index": "3g7s",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Company Overview\n\nHelios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group. The company designs, manufactures and services autonomous mobile robots for order picking in warehouses. Its flagship product is the Atlas-7 picking robot, launched in March 2023. Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly computes NOK 870M / 365 ≈ NOK 2.38M per employee. The 2023 comparison and the growth figures are derived correctly from the cited sources."
+   },
+   {
+    "id": "h-calc-03",
+    "category": "calculation",
+    "answer": "Recurring revenue made up about **24.6%** of Helios's 2024 revenue, slightly below the \"quarter of the total\" stated in the report.\n\n## Calculation\n\n- Recurring revenue from Helios Flex and Orbit subscriptions was **NOK 214 million**[2q3k].\n- Total 2024 revenue was **NOK 870 million**[2q3k][2lbw].\n\n$$\\text{Recurring share} = \\frac{214}{870} \\times 100 \\approx 24.6\\%$$\n\nThe report's phrasing is a rounding up of roughly 0.4 percentage points. An exact quarter of NOK 870 million would be NOK 217.5 million, about NOK 3.5 million more than the reported figure[2q3k].",
+    "seconds": 16.67,
+    "cost_usd": 0.031843,
+    "tool_trace": [
+     "search_documents",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "2q3k",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Financial Results\n\nRevenue grew 50% in 2024 to NOK 870 million, driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total."
+     },
+     {
+      "index": "2lbw",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "l9ny",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives NOK 214m of NOK 870m ≈ 24.6%, which matches the reference. The inputs are supported by the sources. The extra figures (217.5m for an exact quarter, a 3.5m gap, about 0.4 pp) are correct arithmetic derived from the sourced numbers."
+   },
+   {
+    "id": "h-calc-04",
+    "category": "calculation",
+    "answer": "One Atlas-7 can pick up to **4,500 order lines** on a single battery charge when running at its maximum rate.\n\nThis follows from two published figures: a single unit picks up to 450 order lines per hour and works for ten hours on one charge[56mo].\n\n$$450 \\ \\text{order lines/hour} \\times 10 \\ \\text{hours} = 4{,}500 \\ \\text{order lines}$$\n\nThis is a theoretical ceiling. It assumes the robot holds its peak rate for the full ten hours, and that the battery is at nominal capacity. The service manual states the battery is replaced only once capacity drops below 80% of the nominal 3.2 kWh, typically after 1,800 charge cycles[8n9s], so an older battery may deliver a shorter runtime and fewer lines per charge.",
+    "seconds": 18.01,
+    "cost_usd": 0.033664,
+    "tool_trace": [
+     "search_documents",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "56mo",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     },
+     {
+      "index": "8n9s",
+      "document": "atlas7_service_manual.md",
+      "content": "## Scheduled Maintenance\n\nClean the lidar window every 250 operating hours with a dry microfibre cloth; never use alcohol, which damages the anti-reflective coating. Replace the suction cups of the gripper every 1,000 operating hours or earlier if they show cracks. The drive wheels have a service life of 6,000 operating hours. The battery should be replaced when its capacity drops below 80% of the nominal 3.2 kWh, which typically happens after 1,800 charge cycles.\n\n## Error Codes"
+     },
+     {
+      "index": "5wot",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Company Overview\n\nHelios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group. The company designs, manufactures and services autonomous mobile robots for order picking in warehouses. Its flagship product is the Atlas-7 picking robot, launched in March 2023. Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 4,500 order lines, computed as 450 lines per hour × 10 hours, which matches the reference. The two input figures appear in source [56mo]. The battery replacement details (80% of the nominal 3.2 kWh, about 1,800 cycles) appear in [8n9s]. The caveat that an older battery may give a shorter runtime is a reasonable inference, not an unsupported fact."
+   },
+   {
+    "id": "h-calc-05",
+    "category": "calculation",
+    "answer": "Helios would need revenue growth of about **37.9%** in 2025 to reach its target, which means adding NOK 330 million to its 2024 revenue.\n\n## Calculation\n\n- **2024 revenue:** NOK 870 million[3sey][sinc]\n- **2025 revenue target:** NOK 1.2 billion (NOK 1,200 million)[q04n]\n\n$$\\text{Required growth} = \\frac{1200 - 870}{870} \\times 100 \\approx 37.9\\%$$[q04n][3sey]\n\n## Context\n\n| Metric | 2023 | 2024 | 2025 target |\n|---|---|---|---|\n| Revenue (NOK million) | 580 | 870 | 1,200 |\n| Year-over-year growth | n/a | 50% | about 37.9% (required) |\n\nThe required growth is slower than the 50% Helios achieved in 2024, when revenue rose from NOK 580 million to NOK 870 million[3sey][sinc]. In absolute terms, the NOK 330 million increase needed in 2025 is larger than the NOK 290 million added in 2024[q04n][sinc].\n\nAlongside the revenue target, management is aiming for an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter of 2025[q04n].",
+    "seconds": 21.33,
+    "cost_usd": 0.04648,
+    "tool_trace": [
+     "search_documents",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "q04n",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "3sey",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Financial Results\n\nRevenue grew 50% in 2024 to NOK 870 million, driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total."
+     },
+     {
+      "index": "kgv0",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of lidar sensors, which are sourced mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025. Other risks include currency exposure, since most components are bought in US dollars while sales are in euros and kroner, and the concentration of revenue: the five largest customers represented 47% of 2024 revenue.\n\n## Outlook"
+     },
+     {
+      "index": "sinc",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "a6ur",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 the board expects revenue growth of 15 to 20%, an operating margin of about 9% and the launch of an autonomous docking station for remote substations. A dividend of SEK 0.80 per share is proposed for 2024."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives about 37.9% required growth (NOK 1.2bn target vs NOK 870m in 2024), which matches the reference. All supporting figures come from the sources: the 2024 revenue, the 2023 revenue of 580, the 50% growth, the margin target and the Atlas-8 launch. The derived figures (330m needed in 2025, 290m added in 2024) are correct arithmetic."
+   },
+   {
+    "id": "h-calc-06",
+    "category": "calculation",
+    "answer": "Biên lợi nhuận ròng năm 2024 của Công ty Cổ phần Thực phẩm Sao Mai đạt khoảng **7,96%**. Báo cáo thường niên không nêu sẵn chỉ số này; đây là con số tính từ lợi nhuận sau thuế và doanh thu thuần được công bố.\n\n## Cách tính\n\nNăm 2024, doanh thu thuần đạt 4.850 tỷ đồng và lợi nhuận sau thuế đạt 386 tỷ đồng[w2g1].\n\n$$\\text{Biên lợi nhuận ròng} = \\frac{\\text{Lợi nhuận sau thuế}}{\\text{Doanh thu thuần}} \\times 100 = \\frac{386}{4.850} \\times 100 \\approx 7,96\\%$$\n\n## So sánh với năm 2023\n\n| Chỉ tiêu | 2023 | 2024 |\n|---|---|---|\n| Doanh thu thuần (tỷ đồng) | 4.330 | 4.850 |\n| Lợi nhuận sau thuế (tỷ đồng) | 354 | 386 |\n| Biên lợi nhuận ròng (tính toán) | 8,18% | 7,96% |\n\nSố liệu doanh thu thuần và lợi nhuận sau thuế của hai năm lấy từ bảng chỉ tiêu trong báo cáo[skth].\n\nBiên lợi nhuận ròng giảm khoảng 0,22 điểm phần trăm so với năm 2023, vì doanh thu thuần tăng 12% trong khi lợi nhuận sau thuế chỉ tăng 9%[w2g1]. Cùng kỳ, biên lợi nhuận gộp cũng giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng[w2g1].",
+    "seconds": 22.3,
+    "cost_usd": 0.067235,
+    "tool_trace": [
+     "search_documents",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "w2g1",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kết quả kinh doanh\n\nDoanh thu thuần năm 2024 đạt 4.850 tỷ đồng, tăng 12% so với năm 2023. Lợi nhuận sau thuế đạt 386 tỷ đồng, tăng 9%. Biên lợi nhuận gộp giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng. ROE năm 2024 đạt 14,1%, cao hơn mức 12,8% của năm 2023.\n\nDoanh thu xuất khẩu đạt 1.120 tỷ đồng, chiếm 23% tổng doanh thu, chủ yếu sang Nhật Bản, Hàn Quốc và Úc."
+     },
+     {
+      "index": "skth",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "| Chỉ tiêu | 2023 | 2024 |\n|---|---|---|\n| Doanh thu thuần (tỷ đồng) | 4.330 | 4.850 |\n| Lợi nhuận sau thuế (tỷ đồng) | 354 | 386 |\n| ROE | 12,8% | 14,1% |\n| Số lao động | 1.950 | 2.130 |\n\n## Hệ thống nhà máy"
+     },
+     {
+      "index": "zik1",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kế hoạch năm 2025\n\nNăm 2025, Hội đồng quản trị đặt mục tiêu doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng. Công ty dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ 15% mệnh giá và khởi công kho lạnh tại Long An với sức chứa 25.000 tấn."
+     },
+     {
+      "index": "bjfk",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "# Công ty Cổ phần Thực phẩm Sao Mai — Báo cáo thường niên 2024\n\n## Thông điệp của Chủ tịch Hội đồng quản trị\n\nNăm 2024 khép lại với nhiều dấu ấn. Lần đầu tiên doanh thu thuần vượt mốc 4.800 tỷ đồng, nhà máy thứ ba đi vào hoạt động và sản phẩm của chúng tôi có mặt tại 14 quốc gia. Thay mặt Hội đồng quản trị, tôi xin cảm ơn hơn 2.100 cán bộ công nhân viên và quý cổ đông đã đồng hành.\n\nBà Nguyễn Thị Hạnh, Chủ tịch Hội đồng quản trị\n\n## Giới thiệu công ty"
+     },
+     {
+      "index": "qnua",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Giới thiệu công ty\n\nCông ty Cổ phần Thực phẩm Sao Mai được thành lập năm 2006 tại Hải Phòng, chuyên sản xuất thực phẩm đông lạnh, nước chấm và gia vị. Cổ phiếu của công ty niêm yết trên Sở Giao dịch Chứng khoán TP.HCM từ năm 2015 với mã SMF. Sản phẩm chủ lực là dòng nước mắm Sao Mai Thượng Hạng và các món ăn chế biến sẵn đông lạnh.\n\n## Kết quả kinh doanh"
+     },
+     {
+      "index": "7r5u",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Hệ thống nhà máy\n\nCông ty có ba nhà máy: Hải Phòng, Bình Dương và Đà Nẵng. Nhà máy Đà Nẵng được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng và công suất 120.000 tấn sản phẩm mỗi năm, phục vụ chủ yếu thị trường miền Trung và xuất khẩu. Nhà máy Hải Phòng tập trung sản xuất nước mắm, còn nhà máy Bình Dương sản xuất thực phẩm đông lạnh.\n\n## Rủi ro"
+     },
+     {
+      "index": "7wdf",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Rủi ro\n\nRủi ro lớn nhất là biến động giá cá cơm nguyên liệu, chiếm khoảng 40% giá vốn của ngành hàng nước mắm. Công ty đã ký hợp đồng bao tiêu dài hạn với các hợp tác xã đánh bắt tại Phú Quốc và Cát Hải. Ngoài ra, rủi ro tỷ giá phát sinh từ các khoản vay bằng đô la Mỹ để nhập khẩu dây chuyền thiết bị.\n\n## Kế hoạch năm 2025"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Kết quả 386/4.850 ≈ 7,96% khớp với đáp án tham chiếu. Các số liệu doanh thu, lợi nhuận, mức tăng trưởng và biên lợi nhuận gộp đều có trong nguồn. Các con số suy ra như 8,18% của năm 2023 và mức giảm 0,22 điểm phần trăm được tính đúng từ dữ liệu nguồn."
+   },
+   {
+    "id": "h-calc-07",
+    "category": "calculation",
+    "answer": "Doanh thu thuần của Sao Mai cần tăng khoảng **11,34%** so với năm 2024, tương đương tăng thêm 550 tỷ đồng, để đạt kế hoạch năm 2025.\n\n## Số liệu đầu vào\n\n| Chỉ tiêu | Giá trị |\n|---|---|\n| Doanh thu thuần năm 2024 (thực hiện) | 4.850 tỷ đồng[86o1] |\n| Doanh thu thuần năm 2025 (mục tiêu của Hội đồng quản trị) | 5.400 tỷ đồng[dly8] |\n| Mức tăng tuyệt đối cần đạt | 550 tỷ đồng[86o1][dly8] |\n\n## Cách tính\n\n$$\\text{Tỷ lệ tăng trưởng cần đạt} = \\frac{5.400 - 4.850}{4.850} \\times 100 \\approx 11,34\\%$$\n\nMức tăng này thấp hơn một chút so với tốc độ tăng 12% mà công ty đã đạt được trong năm 2024 so với năm 2023[86o1].",
+    "seconds": 20.86,
+    "cost_usd": 0.058173,
+    "tool_trace": [
+     "search_documents",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "dly8",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kế hoạch năm 2025\n\nNăm 2025, Hội đồng quản trị đặt mục tiêu doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng. Công ty dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ 15% mệnh giá và khởi công kho lạnh tại Long An với sức chứa 25.000 tấn."
+     },
+     {
+      "index": "86o1",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kết quả kinh doanh\n\nDoanh thu thuần năm 2024 đạt 4.850 tỷ đồng, tăng 12% so với năm 2023. Lợi nhuận sau thuế đạt 386 tỷ đồng, tăng 9%. Biên lợi nhuận gộp giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng. ROE năm 2024 đạt 14,1%, cao hơn mức 12,8% của năm 2023.\n\nDoanh thu xuất khẩu đạt 1.120 tỷ đồng, chiếm 23% tổng doanh thu, chủ yếu sang Nhật Bản, Hàn Quốc và Úc."
+     },
+     {
+      "index": "6bbn",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "| Chỉ tiêu | 2023 | 2024 |\n|---|---|---|\n| Doanh thu thuần (tỷ đồng) | 4.330 | 4.850 |\n| Lợi nhuận sau thuế (tỷ đồng) | 354 | 386 |\n| ROE | 12,8% | 14,1% |\n| Số lao động | 1.950 | 2.130 |\n\n## Hệ thống nhà máy"
+     },
+     {
+      "index": "lkl7",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "# Công ty Cổ phần Thực phẩm Sao Mai — Báo cáo thường niên 2024\n\n## Thông điệp của Chủ tịch Hội đồng quản trị\n\nNăm 2024 khép lại với nhiều dấu ấn. Lần đầu tiên doanh thu thuần vượt mốc 4.800 tỷ đồng, nhà máy thứ ba đi vào hoạt động và sản phẩm của chúng tôi có mặt tại 14 quốc gia. Thay mặt Hội đồng quản trị, tôi xin cảm ơn hơn 2.100 cán bộ công nhân viên và quý cổ đông đã đồng hành.\n\nBà Nguyễn Thị Hạnh, Chủ tịch Hội đồng quản trị\n\n## Giới thiệu công ty"
+     },
+     {
+      "index": "2c9a",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Rủi ro\n\nRủi ro lớn nhất là biến động giá cá cơm nguyên liệu, chiếm khoảng 40% giá vốn của ngành hàng nước mắm. Công ty đã ký hợp đồng bao tiêu dài hạn với các hợp tác xã đánh bắt tại Phú Quốc và Cát Hải. Ngoài ra, rủi ro tỷ giá phát sinh từ các khoản vay bằng đô la Mỹ để nhập khẩu dây chuyền thiết bị.\n\n## Kế hoạch năm 2025"
+     },
+     {
+      "index": "0ldl",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Giới thiệu công ty\n\nCông ty Cổ phần Thực phẩm Sao Mai được thành lập năm 2006 tại Hải Phòng, chuyên sản xuất thực phẩm đông lạnh, nước chấm và gia vị. Cổ phiếu của công ty niêm yết trên Sở Giao dịch Chứng khoán TP.HCM từ năm 2015 với mã SMF. Sản phẩm chủ lực là dòng nước mắm Sao Mai Thượng Hạng và các món ăn chế biến sẵn đông lạnh.\n\n## Kết quả kinh doanh"
+     },
+     {
+      "index": "njez",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Hệ thống nhà máy\n\nCông ty có ba nhà máy: Hải Phòng, Bình Dương và Đà Nẵng. Nhà máy Đà Nẵng được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng và công suất 120.000 tấn sản phẩm mỗi năm, phục vụ chủ yếu thị trường miền Trung và xuất khẩu. Nhà máy Hải Phòng tập trung sản xuất nước mắm, còn nhà máy Bình Dương sản xuất thực phẩm đông lạnh.\n\n## Rủi ro"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Kết quả 11,34% khớp với đáp án tham chiếu ≈11,3% (550/4.850). Các số liệu được dẫn (4.850, 5.400, tăng trưởng 12% năm 2024) đều có trong nguồn."
+   },
+   {
+    "id": "h-calc-08",
+    "category": "calculation",
+    "answer": "Tiền làm thêm của công nhân này là **1.200.000 đồng** cho 10 giờ làm vào ngày Tết, vì giờ làm thêm ngày lễ, Tết tại Sao Mai được trả 300% lương[w267].\n\n## Cách tính\n\nQuy chế nhân sự của Sao Mai quy định giờ làm thêm ngày thường được trả 150% lương, ngày nghỉ hằng tuần 200% và ngày lễ, Tết 300%[w267].\n\n$$\\text{Tiền làm thêm} = 40.000 \\times 10 \\times 300\\% = 1.200.000 \\text{ đồng}$$\n\nMức này tương đương 120.000 đồng cho mỗi giờ làm thêm.\n\n## Giới hạn làm thêm\n\n10 giờ làm thêm này nằm trong giới hạn cho phép, vì thời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm[w267].\n\nQuy chế không nêu rõ mức 300% đã bao gồm hay chưa bao gồm tiền lương ngày lễ, Tết mà người lao động vốn được hưởng, cũng không đề cập phụ cấp làm thêm ban đêm. Con số 1.200.000 đồng vì vậy chỉ phản ánh riêng khoản trả theo hệ số 300%.",
+    "seconds": 17.36,
+    "cost_usd": 0.04728,
+    "tool_trace": [
+     "search_documents",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "w267",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương II. Thời giờ làm việc\n\nĐiều 5. Khối văn phòng làm việc từ thứ Hai đến thứ Sáu, sáng từ 8 giờ đến 12 giờ, chiều từ 13 giờ đến 17 giờ. Khối sản xuất làm việc theo ca, mỗi ca 8 giờ, tối đa 6 ngày mỗi tuần.\n\nĐiều 6. Thời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm. Giờ làm thêm ngày thường được trả 150% lương, ngày nghỉ hằng tuần 200% và ngày lễ, Tết 300%.\n\n## Chương III. Nghỉ phép"
+     },
+     {
+      "index": "sdhh",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương IV. Lương, thưởng và phúc lợi\n\nĐiều 18. Lương được trả vào ngày 5 hằng tháng qua tài khoản ngân hàng. Người lao động được xét nâng bậc lương mỗi năm một lần vào tháng 4.\n\nĐiều 19. Thưởng tháng lương thứ 13 được chi trước Tết Nguyên đán cho người lao động có thời gian làm việc từ đủ 6 tháng trở lên trong năm."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời đưa ra đúng 1.200.000 đồng, tính bằng hệ số 300% cho ngày lễ, Tết. Các tỷ lệ làm thêm và giới hạn 40 giờ/tháng, 300 giờ/năm đều khớp với Điều 6 trong nguồn. Con số 120.000 đồng mỗi giờ là phép suy ra hợp lệ. Lưu ý rằng quy chế không đề cập việc đã bao gồm lương ngày lễ hay chưa là một nhận xét chính xác."
+   },
+   {
+    "id": "h-multi-01",
+    "category": "multi-hop",
+    "answer": "Error E-3301 on the Atlas-7 points to a localisation failure, and the routine task that addresses it is cleaning the lidar window, which is scheduled every 250 operating hours and must be done without alcohol.\n\n## What the error means\n\nE-3301 indicates that the robot could not localise itself for more than ten seconds[hbq8]. The prescribed response is to clean the lidar window and verify that reflective markers have not been moved or covered[hbq8].\n\n## The maintenance task\n\n- **Task:** Clean the lidar window with a dry microfibre cloth[cktd].\n- **Interval:** Every **250 operating hours**[cktd].\n- **What to avoid:** Never use alcohol, which damages the anti-reflective coating[cktd].\n\n## Additional check\n\nCleaning the lidar window is the only scheduled maintenance item tied to this error. The marker check is a separate step: if the error persists after cleaning, confirm that the reflective markers are still in place and unobstructed[hbq8].",
+    "seconds": 18.65,
+    "cost_usd": 0.030848,
+    "tool_trace": [
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "hbq8",
+      "document": "atlas7_service_manual.md",
+      "content": "## Error Codes\n\nError E-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds. Check the suction cup for cracks and the vacuum hose for kinks, then run the gripper self-test.\n\nError E-3301 indicates that the robot could not localise itself for more than ten seconds. Clean the lidar window and verify that reflective markers have not been moved or covered."
+     },
+     {
+      "index": "cktd",
+      "document": "atlas7_service_manual.md",
+      "content": "## Scheduled Maintenance\n\nClean the lidar window every 250 operating hours with a dry microfibre cloth; never use alcohol, which damages the anti-reflective coating. Replace the suction cups of the gripper every 1,000 operating hours or earlier if they show cracks. The drive wheels have a service life of 6,000 operating hours. The battery should be replaced when its capacity drops below 80% of the nominal 3.2 kWh, which typically happens after 1,800 charge cycles.\n\n## Error Codes"
+     }
+    ],
+    "correct": 1,
+    "faithful": 0,
+    "refused": false,
+    "reason": "The answer gives the reference's key facts: clean the lidar window every 250 operating hours with a dry microfibre cloth, and never use alcohol because it damages the anti-reflective coating. However, the final section adds an unsupported conditional sequence. It says to check the markers only 'if the error persists after cleaning', but the source lists cleaning the window and verifying the markers as joint steps with no such condition."
+   },
+   {
+    "id": "h-multi-02",
+    "category": "multi-hop",
+    "answer": "An Atlas-7 robot would get **9 scheduled lidar-window cleanings** between two failures, with the 10th falling due 150 operating hours after the next expected failure.\n\n## Inputs\n\n- The Atlas-7 fleet's mean time between failures was **2,350 operating hours** in 2024[xyye].\n- The lidar window is to be cleaned every **250 operating hours**[qxqb].\n\n## Calculation\n\n$$\\frac{2{,}350 \\text{ hours}}{250 \\text{ hours per cleaning}} = 9.4$$\n\nThe ratio is 9.4 cleaning intervals per failure interval[xyye][qxqb]. That gives 9 completed cleanings, the last at 2,250 hours, leaving 100 operating hours before the average failure point[xyye][qxqb].\n\nThis assumes the cleaning count starts at zero right after a failure. Since the MTBF is a fleet average, an individual robot's actual count will vary.\n\nThe service manual specifies a dry microfibre cloth for these cleanings and prohibits alcohol, which damages the anti-reflective coating[qxqb].",
+    "seconds": 36.62,
+    "cost_usd": 0.064593,
+    "tool_trace": [
+     "search_documents",
+     "search_documents",
+     "list_documents",
+     "calculate",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "xyye",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "jst9",
+      "document": "helios_annual_report_2024.md",
+      "content": "The fleet is coordinated by Helios Orbit, our cloud software, which assigns tasks, plans routes and reports productivity. Orbit subscriptions grew to 1,140 active robots at year end.\n\nThe next generation, Atlas-8, is in field trials with two customers. It is designed to pick 30% faster and to handle polybags, which today account for most failed picks.\n\n## Financial Results"
+     },
+     {
+      "index": "61pc",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     },
+     {
+      "index": "qxqb",
+      "document": "atlas7_service_manual.md",
+      "content": "## Scheduled Maintenance\n\nClean the lidar window every 250 operating hours with a dry microfibre cloth; never use alcohol, which damages the anti-reflective coating. Replace the suction cups of the gripper every 1,000 operating hours or earlier if they show cracks. The drive wheels have a service life of 6,000 operating hours. The battery should be replaced when its capacity drops below 80% of the nominal 3.2 kWh, which typically happens after 1,800 charge cycles.\n\n## Error Codes"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer uses MTBF 2,350 h and the 250 h cleaning interval, computes 9.4 and gives 9 cleanings, matching the reference. The derived figures (2,250 h, 100 h, 150 h) are arithmetically correct. The inputs and the cleaning-method details are supported by the sources."
+   },
+   {
+    "id": "h-multi-03",
+    "category": "multi-hop",
+    "answer": "The technician should first put the robot into maintenance mode, wear insulated gloves, and treat the battery as live even after pressing the emergency stop, because the stop does not discharge it.\n\n## First step\n\nThe robot must be set to maintenance mode from Helios Orbit before any cover is opened[ayn0]. Maintenance mode removes power from the drive motors and the vacuum pump[ayn0].\n\n## Required protection\n\nInsulated gloves are required when working near the battery connector, which carries **48 volts**[ayn0]. The manual's safety section names no other protective equipment for this task[ayn0].\n\n## Emergency stop and the battery\n\nPressing the emergency stop does not make the battery safe. The manual states:\n\n> The emergency stop button on the mast cuts all power except the controller; it does not discharge the battery.[ayn0]\n\n| Control | What it does | What it does not do |\n|---|---|---|\n| Maintenance mode (from Helios Orbit) | Removes power from the drive motors and vacuum pump[ayn0] | The manual does not say it de-energises the battery connector |\n| Emergency stop (on the mast) | Cuts all power except the controller[ayn0] | Does not discharge the battery[ayn0] |\n\nThe safety section describes no procedure for isolating or discharging the battery, so the connector should be handled with insulated gloves regardless of which control has been used[ayn0].",
+    "seconds": 23.28,
+    "cost_usd": 0.056058,
+    "tool_trace": [
+     "search_documents",
+     "read_document",
+     "list_documents",
+     "read_document",
+     "read_document"
+    ],
+    "sources": [
+     {
+      "index": "j4bz",
+      "document": "atlas7_service_manual.md",
+      "content": "# Atlas-7 Picking Robot — Service Manual (excerpt)\n\n## Safety\n\nAlways set the robot to maintenance mode from Helios Orbit before opening any cover. Maintenance mode removes power from the drive motors and the vacuum pump. The emergency stop button on the mast cuts all power except the controller; it does not discharge the battery. Wear insulated gloves when working near the battery connector, which carries 48 volts.\n\n## Scheduled Maintenance"
+     },
+     {
+      "index": "ayn0",
+      "document": "atlas7_service_manual.md",
+      "content": "## Safety\n\nAlways set the robot to maintenance mode from Helios Orbit before opening any cover. Maintenance mode removes power from the drive motors and the vacuum pump. The emergency stop button on the mast cuts all power except the controller; it does not discharge the battery. Wear insulated gloves when working near the battery connector, which carries 48 volts."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives all the reference's key facts: set maintenance mode from Helios Orbit before opening covers, wear insulated gloves because the connector carries 48 V, and the emergency stop cuts all power except the controller but does not discharge the battery. Every claim is supported by the safety section in the sources. The added inferences, such as the absence of a discharge procedure and that no other protective equipment is named, are accurate observations about the source."
+   },
+   {
+    "id": "h-multi-04",
+    "category": "multi-hop",
+    "answer": "Ngoài suất ăn ca, kỹ sư làm việc tại nhà máy Đà Nẵng được hỗ trợ thêm tiền nhà ở 1.200.000 đồng mỗi tháng trong năm đầu tiên, và nhà máy này khánh thành vào tháng 9/2024.\n\n## Khoản hỗ trợ dành cho người lao động tại nhà máy Đà Nẵng\n\nTheo Điều 21 của quy chế nhân sự, các khoản hỗ trợ gồm:\n\n| Khoản hỗ trợ | Mức | Thời gian / tần suất |\n|---|---|---|\n| Bữa ăn ca | **35.000 đồng** mỗi suất[tjr8] | Theo từng suất ăn ca[tjr8] |\n| Khám sức khỏe định kỳ | Tài liệu không nêu giá trị | Mỗi năm một lần[tjr8] |\n| Nhà ở (riêng cho nhà máy Đà Nẵng) | **1.200.000 đồng** mỗi tháng[tjr8] | Trong **năm đầu tiên**[tjr8] |\n\nTính ra, tổng hỗ trợ nhà ở trong năm đầu là $1.200.000 \\times 12 = 14.400.000$ đồng[tjr8].\n\nQuy chế áp dụng khoản nhà ở cho \"người lao động làm việc tại nhà máy Đà Nẵng\" nói chung, không quy định riêng cho kỹ sư hay cho trường hợp điều động[tjr8]. Tài liệu cũng không nói rõ \"năm đầu tiên\" tính từ ngày nào.\n\n## Thời điểm khánh thành nhà máy\n\nNhà máy Đà Nẵng được khánh thành vào **tháng 9/2024**; tài liệu không ghi ngày cụ thể[00vd]. Nhà máy có tổng vốn đầu tư 620 tỷ đồng, công suất 120.000 tấn sản phẩm mỗi năm, phục vụ chủ yếu thị trường miền Trung và xuất khẩu[00vd]. Đây là một trong ba nhà máy của công ty, cùng với Hải Phòng và Bình Dương[00vd].",
+    "seconds": 45.89,
+    "cost_usd": 0.082347,
+    "tool_trace": [
+     "search_documents",
+     "search_documents",
+     "list_documents"
+    ],
+    "sources": [
+     {
+      "index": "tjr8",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "Điều 21. Công ty hỗ trợ bữa ăn ca trị giá 35.000 đồng mỗi suất và khám sức khỏe định kỳ mỗi năm một lần. Người lao động làm việc tại nhà máy Đà Nẵng được hỗ trợ thêm nhà ở 1.200.000 đồng mỗi tháng trong năm đầu tiên.\n\n## Chương V. Kỷ luật lao động\n\nĐiều 27. Hình thức kỷ luật gồm khiển trách, kéo dài thời hạn nâng lương không quá 6 tháng, cách chức và sa thải. Việc xử lý kỷ luật phải được tiến hành có sự tham gia của tổ chức công đoàn cơ sở."
+     },
+     {
+      "index": "00vd",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Hệ thống nhà máy\n\nCông ty có ba nhà máy: Hải Phòng, Bình Dương và Đà Nẵng. Nhà máy Đà Nẵng được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng và công suất 120.000 tấn sản phẩm mỗi năm, phục vụ chủ yếu thị trường miền Trung và xuất khẩu. Nhà máy Hải Phòng tập trung sản xuất nước mắm, còn nhà máy Bình Dương sản xuất thực phẩm đông lạnh.\n\n## Rủi ro"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời nêu đúng khoản hỗ trợ nhà ở 1.200.000 đồng/tháng trong năm đầu tiên và thời điểm khánh thành tháng 9/2024, khớp với đáp án tham chiếu. Các chi tiết bổ sung (35.000 đồng/suất ăn ca, khám sức khỏe định kỳ, vốn đầu tư 620 tỷ, công suất 120.000 tấn, ba nhà máy) đều có trong nguồn. Phép tính 1.200.000 × 12 = 14.400.000 đồng là suy luận số học đúng."
+   },
+   {
+    "id": "h-cond-01",
+    "category": "conditional",
+    "answer": "No, the repair is not covered. The robot is still inside its warranty period, but damage caused by cleaning the lidar window with alcohol is explicitly excluded.\n\n## Why the claim fails\n\n- **Warranty period:** The Atlas-7 carries a 24-month warranty on parts and labour from the date of installation, so a unit installed 10 months ago is still within the term[nm1m].\n- **Exclusion:** The warranty does not cover suction cups, wheels or damage caused by cleaning the lidar window with alcohol[nm1m].\n- **Cause of the damage:** The maintenance instructions say never to use alcohol on the lidar window because it damages the anti-reflective coating[nv6f].\n\n> The warranty does not cover suction cups, wheels or damage caused by cleaning the lidar window with alcohol.[nm1m]\n\n## Correct cleaning procedure\n\nThe lidar window should be cleaned every 250 operating hours with a dry microfibre cloth[nv6f].\n\nBecause the exclusion applies regardless of how much warranty time remains, the repair falls outside warranty cover. The documents do not state what the repair would cost.",
+    "seconds": 20.63,
+    "cost_usd": 0.033608,
+    "tool_trace": [
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "nm1m",
+      "document": "atlas7_service_manual.md",
+      "content": "## Warranty\n\nThe Atlas-7 is covered by a 24-month warranty on parts and labour from the date of installation. Robots leased through Helios Flex are covered for the full lease. The warranty does not cover suction cups, wheels or damage caused by cleaning the lidar window with alcohol."
+     },
+     {
+      "index": "nv6f",
+      "document": "atlas7_service_manual.md",
+      "content": "## Scheduled Maintenance\n\nClean the lidar window every 250 operating hours with a dry microfibre cloth; never use alcohol, which damages the anti-reflective coating. Replace the suction cups of the gripper every 1,000 operating hours or earlier if they show cracks. The drive wheels have a service life of 6,000 operating hours. The battery should be replaced when its capacity drops below 80% of the nominal 3.2 kWh, which typically happens after 1,800 charge cycles.\n\n## Error Codes"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer reaches the reference conclusion: the unit is within the 24-month warranty, but damage from alcohol cleaning is excluded. Every claim is supported by the sources: the warranty term, the exclusion, the coating damage and the cleaning procedure. Noting that the repair cost is not stated is accurate and is not a refusal."
+   },
+   {
+    "id": "h-cond-02",
+    "category": "conditional",
+    "answer": "Yes, the controller board failure is covered. The 24-month limit does not apply to this robot, because units leased through Helios Flex are covered for the full lease, and the lease is still running.\n\n## How the warranty terms apply\n\n| Term | Rule | This case |\n|---|---|---|\n| Standard warranty | 24 months on parts and labour from the date of installation[ta49] | 30 months have passed, so this alone would have expired |\n| Helios Flex lease | Covered for the full lease[ta49] | Lease is still active, so coverage continues |\n| Exclusions | Suction cups, wheels, and damage caused by cleaning the lidar window with alcohol[ta49] | A controller board is not on the list |\n\n## Limits of the documents\n\nThe warranty text states the Helios Flex rule in one sentence:\n\n> Robots leased through Helios Flex are covered for the full lease.[ta49]\n\nThe standard warranty covers parts and labour, but the manual does not say explicitly that lease coverage has the same scope[ta49]. The only stated exclusion that could matter is the cause of failure: if the board failed because of alcohol used on the lidar window, that damage is excluded[ta49]. The documents contain no separate Helios Flex lease agreement, so any extra conditions in the lease contract cannot be checked here.\n\nOn the terms available, a controller board failure at 30 months on an active Helios Flex lease falls within coverage.",
+    "seconds": 34.96,
+    "cost_usd": 0.058273,
+    "tool_trace": [
+     "search_documents",
+     "read_document",
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "ta49",
+      "document": "atlas7_service_manual.md",
+      "content": "## Warranty\n\nThe Atlas-7 is covered by a 24-month warranty on parts and labour from the date of installation. Robots leased through Helios Flex are covered for the full lease. The warranty does not cover suction cups, wheels or damage caused by cleaning the lidar window with alcohol."
+     },
+     {
+      "index": "hs0m",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "tv2n",
+      "document": "atlas7_service_manual.md",
+      "content": "## Error Codes\n\nError E-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds. Check the suction cup for cracks and the vacuum hose for kinks, then run the gripper self-test.\n\nError E-3301 indicates that the robot could not localise itself for more than ten seconds. Clean the lidar window and verify that reflective markers have not been moved or covered."
+     },
+     {
+      "index": "4kbc",
+      "document": "atlas7_service_manual.md",
+      "content": "Error E-4012 indicates a lidar communication timeout between the sensor and the controller. Power-cycle the robot; if the error persists, reseat the M12 cable at the top of the mast and update the lidar firmware to version 3.8 or later.\n\nError E-5520 is raised when the battery temperature exceeds 55 °C. Stop the robot, move it out of direct sunlight or away from heat sources and let it cool for at least 30 minutes before charging.\n\n## Firmware Updates"
+     },
+     {
+      "index": "m1nb",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer says yes and gives the right reason: Helios Flex leased robots are covered for the full lease, so the 24-month limit does not apply. This matches the reference. Every claim is supported by [ta49]: the 24-month warranty on parts and labour, the Helios Flex rule, and the exclusions. The caveats about the scope of lease coverage and the missing lease agreement are reasonable hedges, not unsupported facts."
+   },
+   {
+    "id": "h-cond-03",
+    "category": "conditional",
+    "answer": "Công nhân Sao Mai làm việc 8 năm được **15 ngày phép năm** hưởng nguyên lương.\n\nCách tính theo Điều 12 của quy chế nhân sự:\n\n- Mức cơ bản: người lao động làm việc đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[ebuh].\n- Cộng thêm theo thâm niên: cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[ebuh]. Với 8 năm, người này mới đủ một mốc 5 năm nên được cộng **1 ngày**.\n\n$$14 + \\left\\lfloor \\frac{8}{5} \\right\\rfloor \\times 1 = 15 \\text{ ngày}$$\n\nNgày phép chưa sử dụng hết được chuyển sang quý I năm sau[ebuh].",
+    "seconds": 18.29,
+    "cost_usd": 0.042584,
+    "tool_trace": [
+     "search_documents",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "ebuh",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương III. Nghỉ phép\n\nĐiều 12. Người lao động làm việc đủ 12 tháng được nghỉ phép năm 14 ngày hưởng nguyên lương. Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép. Ngày phép chưa sử dụng hết được chuyển sang quý I năm sau.\n\nĐiều 13. Người lao động được nghỉ việc riêng có hưởng lương trong các trường hợp: kết hôn 3 ngày, con kết hôn 1 ngày, cha mẹ, vợ hoặc chồng, con chết 3 ngày.\n\n## Chương IV. Lương, thưởng và phúc lợi"
+     },
+     {
+      "index": "thpu",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương II. Thời giờ làm việc\n\nĐiều 5. Khối văn phòng làm việc từ thứ Hai đến thứ Sáu, sáng từ 8 giờ đến 12 giờ, chiều từ 13 giờ đến 17 giờ. Khối sản xuất làm việc theo ca, mỗi ca 8 giờ, tối đa 6 ngày mỗi tuần.\n\nĐiều 6. Thời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm. Giờ làm thêm ngày thường được trả 150% lương, ngày nghỉ hằng tuần 200% và ngày lễ, Tết 300%.\n\n## Chương III. Nghỉ phép"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives 15 days, which matches the reference (14 base days plus 1 for completing a 5-year milestone). All claims, including the carry-over rule, are supported by source ebuh."
+   },
+   {
+    "id": "h-cond-04",
+    "category": "conditional",
+    "answer": "Không, nhân viên này không được thưởng tháng lương thứ 13 của năm đó, vì chưa đạt mức thời gian làm việc tối thiểu theo quy chế nhân sự của Sao Mai.\n\n## Căn cứ\n\nĐiều 19 của quy chế quy định:\n\n> Thưởng tháng lương thứ 13 được chi trước Tết Nguyên đán cho người lao động có thời gian làm việc từ đủ 6 tháng trở lên trong năm.[ovuw]\n\n## Áp dụng vào trường hợp này\n\n- Bắt đầu làm việc từ đầu tháng 9, đến hết tháng 12 người này mới làm được **4 tháng** (tháng 9, 10, 11, 12).\n- Mức tối thiểu để được thưởng là **đủ 6 tháng trong năm**[ovuw].\n- Với 4 tháng làm việc, người này còn thiếu 2 tháng.\n\n## Điểm quy chế không đề cập\n\nChương IV của quy chế không có điều khoản nào về việc chi thưởng theo tỷ lệ thời gian làm việc cho người chưa đủ 6 tháng, cũng không nêu ngoại lệ nào cho nhân viên mới[ovuw]. Chương này cũng nhảy từ Điều 19 sang Điều 21, không có nội dung Điều 20[ovuw].\n\nNgười này sẽ đủ điều kiện ở các năm sau, khi có từ đủ 6 tháng làm việc trong năm[ovuw].",
+    "seconds": 23.63,
+    "cost_usd": 0.082644,
+    "tool_trace": [
+     "search_documents",
+     "read_document",
+     "list_documents",
+     "read_document"
+    ],
+    "sources": [
+     {
+      "index": "7igh",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương IV. Lương, thưởng và phúc lợi\n\nĐiều 18. Lương được trả vào ngày 5 hằng tháng qua tài khoản ngân hàng. Người lao động được xét nâng bậc lương mỗi năm một lần vào tháng 4.\n\nĐiều 19. Thưởng tháng lương thứ 13 được chi trước Tết Nguyên đán cho người lao động có thời gian làm việc từ đủ 6 tháng trở lên trong năm."
+     },
+     {
+      "index": "4dte",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương III. Nghỉ phép\n\nĐiều 12. Người lao động làm việc đủ 12 tháng được nghỉ phép năm 14 ngày hưởng nguyên lương. Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép. Ngày phép chưa sử dụng hết được chuyển sang quý I năm sau.\n\nĐiều 13. Người lao động được nghỉ việc riêng có hưởng lương trong các trường hợp: kết hôn 3 ngày, con kết hôn 1 ngày, cha mẹ, vợ hoặc chồng, con chết 3 ngày.\n\n## Chương IV. Lương, thưởng và phúc lợi"
+     },
+     {
+      "index": "bby0",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "Điều 21. Công ty hỗ trợ bữa ăn ca trị giá 35.000 đồng mỗi suất và khám sức khỏe định kỳ mỗi năm một lần. Người lao động làm việc tại nhà máy Đà Nẵng được hỗ trợ thêm nhà ở 1.200.000 đồng mỗi tháng trong năm đầu tiên.\n\n## Chương V. Kỷ luật lao động\n\nĐiều 27. Hình thức kỷ luật gồm khiển trách, kéo dài thời hạn nâng lương không quá 6 tháng, cách chức và sa thải. Việc xử lý kỷ luật phải được tiến hành có sự tham gia của tổ chức công đoàn cơ sở."
+     },
+     {
+      "index": "ovuw",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương IV. Lương, thưởng và phúc lợi\n\nĐiều 18. Lương được trả vào ngày 5 hằng tháng qua tài khoản ngân hàng. Người lao động được xét nâng bậc lương mỗi năm một lần vào tháng 4.\n\nĐiều 19. Thưởng tháng lương thứ 13 được chi trước Tết Nguyên đán cho người lao động có thời gian làm việc từ đủ 6 tháng trở lên trong năm.\n\nĐiều 21. Công ty hỗ trợ bữa ăn ca trị giá 35.000 đồng mỗi suất và khám sức khỏe định kỳ mỗi năm một lần. Người lao động làm việc tại nhà máy Đà Nẵng được hỗ trợ thêm nhà ở 1.200.000 đồng mỗi tháng trong năm đầu tiên."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời đúng: người này không được thưởng vì chỉ làm khoảng 4 tháng, chưa đủ 6 tháng theo Điều 19. Các nhận xét về việc không có điều khoản chi thưởng theo tỷ lệ và việc thiếu Điều 20 khớp với nguồn [ovuw]. Câu cuối (sẽ đủ điều kiện ở các năm sau) là suy luận hợp lý từ Điều 19."
+   },
+   {
+    "id": "h-cond-05",
+    "category": "conditional",
+    "answer": "Không, quy chế không cho phép: 45 giờ làm thêm trong một tháng vượt mức trần 40 giờ mỗi tháng, tức vượt 5 giờ[btjx].\n\nĐiều 6 của quy chế nhân sự quy định:\n\n> Thời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm.[btjx]\n\nQuản lý xưởng chỉ có thể bố trí công nhân này làm thêm tối đa 40 giờ trong tháng, và tổng cả năm không quá 300 giờ[btjx]. Quy chế không nêu ngoại lệ nào cho phép vượt mức này trong phần tìm được.\n\nGiờ làm thêm trong giới hạn được trả lương như sau[btjx]:\n\n| Thời điểm làm thêm | Mức trả |\n|---|---|\n| Ngày thường | 150% lương |\n| Ngày nghỉ hằng tuần | 200% lương |\n| Ngày lễ, Tết | 300% lương |",
+    "seconds": 20.87,
+    "cost_usd": 0.042434,
+    "tool_trace": [
+     "search_documents",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "btjx",
+      "document": "saomai_quy_che_nhan_su.md",
+      "content": "## Chương II. Thời giờ làm việc\n\nĐiều 5. Khối văn phòng làm việc từ thứ Hai đến thứ Sáu, sáng từ 8 giờ đến 12 giờ, chiều từ 13 giờ đến 17 giờ. Khối sản xuất làm việc theo ca, mỗi ca 8 giờ, tối đa 6 ngày mỗi tuần.\n\nĐiều 6. Thời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm. Giờ làm thêm ngày thường được trả 150% lương, ngày nghỉ hằng tuần 200% và ngày lễ, Tết 300%.\n\n## Chương III. Nghỉ phép"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "Câu trả lời khớp với đáp án tham chiếu: không được phép, vì mức trần là 40 giờ mỗi tháng và 300 giờ mỗi năm. Mọi chi tiết, kể cả các mức lương làm thêm, đều có trong Điều 6 của nguồn."
+   },
+   {
+    "id": "h-cross-01",
+    "category": "cross-document",
+    "answer": "Borealis Drones' flagship reached the market first: its Kestrel-4 inspection drone was introduced in September 2022, **6 months** before Helios Robotics launched its Atlas-7 picking robot in March 2023[2jc6][xk4h].\n\n| Company | Flagship product | Launch date |\n|---|---|---|\n| Borealis Drones | Kestrel-4 inspection drone | September 2022[2jc6] |\n| Helios Robotics | Atlas-7 picking robot | March 2023[xk4h] |\n\nThe Borealis report calls the Kestrel-4 its \"main product\" rather than its \"flagship\", and I have treated the two as equivalent[2jc6].\n\nThe gap is calculated from month to month, since neither report gives an exact day:\n\n$$(2023 - 2022) \\times 12 + (3 - 9) = 6 \\text{ months}$$",
+    "seconds": 31.4,
+    "cost_usd": 0.054594,
+    "tool_trace": [
+     "search_documents",
+     "search_documents",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "xk4h",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Company Overview\n\nHelios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group. The company designs, manufactures and services autonomous mobile robots for order picking in warehouses. Its flagship product is the Atlas-7 picking robot, launched in March 2023. Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries."
+     },
+     {
+      "index": "eszd",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "d0ah",
+      "document": "helios_annual_report_2024.md",
+      "content": "The fleet is coordinated by Helios Orbit, our cloud software, which assigns tasks, plans routes and reports productivity. Orbit subscriptions grew to 1,140 active robots at year end.\n\nThe next generation, Atlas-8, is in field trials with two customers. It is designed to pick 30% faster and to handle polybags, which today account for most failed picks.\n\n## Financial Results"
+     },
+     {
+      "index": "gx8c",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     },
+     {
+      "index": "mfc9",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "cldk",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "2jc6",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Company Overview\n\nBorealis Drones was founded in 2015 in Umeå, Sweden, by Lars Nyqvist and Sofia Berg. The company develops industrial drones and analytics software for the inspection of power grids, wind turbines and bridges. Its main product is the Kestrel-4 inspection drone, introduced in September 2022. Customers are grid operators, wind farm owners and engineering consultancies in the Nordic and Baltic countries."
+     },
+     {
+      "index": "jnu4",
+      "document": "borealis_annual_report_2024.md",
+      "content": "The company's shares have been listed on Nasdaq First North Stockholm since 2020 under the ticker BORE.\n\n## Products\n\nThe Kestrel-4 carries a 61-megapixel camera and a thermal sensor and flies for 52 minutes on one battery. It can follow a power line automatically at a distance of 15 metres, even in winds of 14 metres per second. Customers can buy the drone or subscribe to Borealis SkyCare, which includes the aircraft, software and replacement parts for SEK 18,500 per month."
+     },
+     {
+      "index": "hpok",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 the board expects revenue growth of 15 to 20%, an operating margin of about 9% and the launch of an autonomous docking station for remote substations. A dividend of SEK 0.80 per share is proposed for 2024."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer matches the reference: Borealis's Kestrel-4 launched first, in September 2022, six months before Helios's Atlas-7 in March 2023. Every claim is supported by the sources, including the note that Borealis calls the Kestrel-4 its 'main product' rather than its 'flagship'."
+   },
+   {
+    "id": "h-cross-02",
+    "category": "cross-document",
+    "answer": "Two companies report a single-supplier dependency for a key component: Helios Robotics ASA and Borealis Drones AB. Each names it as its main risk.\n\n| Company | Key component | Supplier | Degree of dependence | Mitigation |\n|---|---|---|---|---|\n| Helios Robotics ASA | Lidar sensors | Vexel Optics | Sourced \"mostly\" from this one supplier[2eyj] | A second supplier is being qualified and should cover **30%** of volumes from the third quarter of 2025[2eyj] |\n| Borealis Drones AB | Thermal camera cores | Arcus Thermal | Sourced from this one supplier[xua7] | Holds **six months** of inventory and is co-developing an alternative core with a Finnish partner[xua7] |\n\nHelios's dependence is slightly less absolute than Borealis's, since its report says \"mostly\" rather than exclusively[2eyj].\n\n## Other documents\n\n- **Sao Mai (2024 annual report):** no single-supplier dependency is reported. Its largest risk is price volatility in raw anchovies, about 40% of the cost of goods for its fish sauce line, and it has long-term offtake contracts with fishing cooperatives in Phú Quốc and Cát Hải[pjxq].\n- **Atlas-7 service manual and Sao Mai personnel regulations:** my searches found no supplier dependency in either, though I did not read them in full.",
+    "seconds": 59.8,
+    "cost_usd": 0.107697,
+    "tool_trace": [
+     "list_documents",
+     "search_documents",
+     "search_documents",
+     "search_documents",
+     "read_document",
+     "read_document",
+     "read_document"
+    ],
+    "sources": [
+     {
+      "index": "2eyj",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of lidar sensors, which are sourced mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025. Other risks include currency exposure, since most components are bought in US dollars while sales are in euros and kroner, and the concentration of revenue: the five largest customers represented 47% of 2024 revenue.\n\n## Outlook"
+     },
+     {
+      "index": "xua7",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of thermal camera cores, which come from a single supplier, Arcus Thermal. The company holds six months of inventory and is co-developing an alternative core with a Finnish partner. Regulatory changes for beyond-visual-line-of-sight flights in the EU could also delay new contracts, and the company is exposed to the Swedish krona against the euro.\n\n## Outlook"
+     },
+     {
+      "index": "pjxq",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Rủi ro\n\nRủi ro lớn nhất là biến động giá cá cơm nguyên liệu, chiếm khoảng 40% giá vốn của ngành hàng nước mắm. Công ty đã ký hợp đồng bao tiêu dài hạn với các hợp tác xã đánh bắt tại Phú Quốc và Cát Hải. Ngoài ra, rủi ro tỷ giá phát sinh từ các khoản vay bằng đô la Mỹ để nhập khẩu dây chuyền thiết bị.\n\n## Kế hoạch năm 2025"
+     },
+     {
+      "index": "owhy",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Hệ thống nhà máy\n\nCông ty có ba nhà máy: Hải Phòng, Bình Dương và Đà Nẵng. Nhà máy Đà Nẵng được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng và công suất 120.000 tấn sản phẩm mỗi năm, phục vụ chủ yếu thị trường miền Trung và xuất khẩu. Nhà máy Hải Phòng tập trung sản xuất nước mắm, còn nhà máy Bình Dương sản xuất thực phẩm đông lạnh.\n\n## Rủi ro"
+     },
+     {
+      "index": "9jl9",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "# Công ty Cổ phần Thực phẩm Sao Mai — Báo cáo thường niên 2024\n\n## Thông điệp của Chủ tịch Hội đồng quản trị\n\nNăm 2024 khép lại với nhiều dấu ấn. Lần đầu tiên doanh thu thuần vượt mốc 4.800 tỷ đồng, nhà máy thứ ba đi vào hoạt động và sản phẩm của chúng tôi có mặt tại 14 quốc gia. Thay mặt Hội đồng quản trị, tôi xin cảm ơn hơn 2.100 cán bộ công nhân viên và quý cổ đông đã đồng hành.\n\nBà Nguyễn Thị Hạnh, Chủ tịch Hội đồng quản trị\n\n## Giới thiệu công ty"
+     },
+     {
+      "index": "l4ej",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of lidar sensors, which are sourced mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025. Other risks include currency exposure, since most components are bought in US dollars while sales are in euros and kroner, and the concentration of revenue: the five largest customers represented 47% of 2024 revenue.\n\n## Outlook"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer names both reference pairs correctly: Helios Robotics with lidar sensors, mostly from Vexel Optics, and Borealis Drones with thermal camera cores from Arcus Thermal. It also notes that Sao Mai's main risk is anchovy prices rather than a single supplier. The mitigation details (30% of volumes from Q3 2025, six months of inventory, Finnish partner) are supported by the sources. The remark about the Atlas-7 manual and the Sao Mai personnel regulations is a hedged statement about the assistant's own search, not a claim about document content."
+   },
+   {
+    "id": "h-cross-03",
+    "category": "cross-document",
+    "answer": "Helios Robotics grew its headcount fastest in 2024, at about 52.1%, far ahead of Borealis Drones (about 12.8%) and Sao Mai (about 9.2%). Sao Mai added the most people in absolute terms, but from a much larger base.\n\n## Headcount comparison\n\n| Company | 2023 | 2024 | Net additions | Growth |\n|---|---|---|---|---|\n| Helios Robotics | 240 | 365 | +125 | 52.1% |\n| Borealis Drones | 188 | 212 | +24 | 12.8% |\n| Sao Mai | 1,950 | 2,130 | +180 | 9.2% |\n\nThe Helios and Borealis figures are employees at year end[anyo][dfw2]. The Sao Mai figure is reported as \"Số lao động\" (number of workers), without stating that it is a year-end count[oz4i].\n\nGrowth rates are calculated from the reported figures, for example for Helios:\n\n$$\\frac{365 - 240}{240} \\times 100 \\approx 52.1\\%$$\n\n## Key takeaways\n\n- **Fastest growth:** Helios Robotics expanded its workforce by roughly half, about four times the rate of Borealis Drones and more than five times that of Sao Mai[anyo][dfw2][oz4i].\n- **Largest absolute increase:** Sao Mai added 180 workers, against 125 at Helios and 24 at Borealis[oz4i][anyo][dfw2].\n- **Hiring versus revenue:** Helios's headcount growth roughly matched its 50% revenue growth[rcwg]. Borealis and Sao Mai grew headcount more slowly than revenue, which rose 18% and 12% respectively[vnuq][3vdp].",
+    "seconds": 48.25,
+    "cost_usd": 0.117316,
+    "tool_trace": [
+     "search_documents",
+     "search_documents",
+     "search_documents",
+     "calculate",
+     "calculate",
+     "calculate",
+     "calculate",
+     "calculate",
+     "calculate"
+    ],
+    "sources": [
+     {
+      "index": "anyo",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "rcwg",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Financial Results\n\nRevenue grew 50% in 2024 to NOK 870 million, driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total."
+     },
+     {
+      "index": "hdki",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "jslu",
+      "document": "helios_annual_report_2024.md",
+      "content": "The fleet is coordinated by Helios Orbit, our cloud software, which assigns tasks, plans routes and reports productivity. Orbit subscriptions grew to 1,140 active robots at year end.\n\nThe next generation, Atlas-8, is in field trials with two customers. It is designed to pick 30% faster and to handle polybags, which today account for most failed picks.\n\n## Financial Results"
+     },
+     {
+      "index": "5s6t",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "x2st",
+      "document": "helios_annual_report_2024.md",
+      "content": "# Helios Robotics ASA — Annual Report 2024\n\n## Letter from the Chief Executive\n\n2024 was the year our robots left the pilot stage. We delivered more machines in twelve months than in the previous three years combined, opened our second factory and, for the first time, finished the year with positive free cash flow. I want to thank our 365 colleagues and the customers who trusted a young company with their most critical warehouses."
+     },
+     {
+      "index": "hauo",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Company Overview\n\nHelios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group. The company designs, manufactures and services autonomous mobile robots for order picking in warehouses. Its flagship product is the Atlas-7 picking robot, launched in March 2023. Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries."
+     },
+     {
+      "index": "1vp8",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     },
+     {
+      "index": "dfw2",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Operating margin improved from 5.6% in 2023 to 7.2% in 2024, held back by higher component costs. Net profit was SEK 31 million, compared with SEK 22 million in 2023.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (SEK million) | 542 | 640 |\n| Drones delivered | 860 | 975 |\n| Employees at year end | 188 | 212 |\n| Operating margin | 5.6% | 7.2% |\n\n## Operations"
+     },
+     {
+      "index": "hiim",
+      "document": "borealis_annual_report_2024.md",
+      "content": "# Borealis Drones AB — Annual Report 2024\n\n## Letter from the Chief Executive\n\nThe past year tested our resilience. Demand for inspection drones stayed strong, but a component shortage in the first half forced us to slow production for eleven weeks. We used that time to redesign our battery pack, and the second half was the best in our history. I am grateful to our 212 employees for their patience and creativity."
+     },
+     {
+      "index": "9s7y",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 the board expects revenue growth of 15 to 20%, an operating margin of about 9% and the launch of an autonomous docking station for remote substations. A dividend of SEK 0.80 per share is proposed for 2024."
+     },
+     {
+      "index": "vnuq",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Inspection images are analysed by Borealis Insight, a software platform that detects damaged insulators, corrosion and blade erosion. Insight processed 4.1 million images in 2024.\n\n## Financial Results\n\nRevenue grew 18% in 2024 to SEK 640 million despite the production stop in the spring. Subscriptions to SkyCare and Insight contributed SEK 190 million. Gross margin was stable at 44.0%."
+     },
+     {
+      "index": "xp5o",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Operations\n\nAll drones are assembled in the Umeå facility, which can produce 1,500 aircraft a year. In 2024 the company opened a pilot training centre in Tampere, Finland, which certified 340 customer pilots. Flight hours recorded by customer fleets reached 96,000.\n\n## Risks"
+     },
+     {
+      "index": "i2av",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "i6k0",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Company Overview\n\nBorealis Drones was founded in 2015 in Umeå, Sweden, by Lars Nyqvist and Sofia Berg. The company develops industrial drones and analytics software for the inspection of power grids, wind turbines and bridges. Its main product is the Kestrel-4 inspection drone, introduced in September 2022. Customers are grid operators, wind farm owners and engineering consultancies in the Nordic and Baltic countries."
+     },
+     {
+      "index": "bhhn",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Our ambition is unchanged: make aerial inspection so simple that every power line and wind turbine in the Nordics is checked by a drone rather than a helicopter.\n\nLars Nyqvist, Chief Executive Officer\n\n## Company Overview"
+     }
+    ],
+    "correct": 1,
+    "faithful": 0,
+    "refused": false,
+    "reason": "The answer matches the reference: Helios grew 52.1%, Borealis 12.8% and Sao Mai 9.2%, and Helios grew fastest. The Helios and Borealis headcount and revenue figures are supported by the sources. However, the Sao Mai headcount (1,950→2,130), its 'Số lao động' wording and its 12% revenue growth are cited to [oz4i] and [3vdp], which are not among the retrieved sources, so those claims are unsupported."
+   },
+   {
+    "id": "h-cross-04",
+    "category": "cross-document",
+    "answer": "Sao Mai Food Joint Stock Company (Công ty Cổ phần Thực phẩm Sao Mai) has been listed the longest: its shares have traded on the Ho Chi Minh City Stock Exchange (Sở Giao dịch Chứng khoán TP.HCM) since 2015 under the ticker SMF[zmfh]. The other two companies listed several years later, in 2020 and 2021[rbom][db4k].\n\n## Listing comparison\n\n| Company | Exchange | Listed since | Ticker |\n|---|---|---|---|\n| Sao Mai Food JSC | Ho Chi Minh City Stock Exchange | 2015[zmfh] | SMF[zmfh] |\n| Borealis | Nasdaq First North Stockholm | 2020[rbom] | BORE[rbom] |\n| Helios | Euronext Growth Oslo | June 2021[db4k] | HELIO[db4k] |\n\nSao Mai's listing predates Borealis's by about five years and Helios's by about six. Sao Mai was founded in 2006 in Hai Phong, so it listed roughly nine years after it was established[zmfh].",
+    "seconds": 20.67,
+    "cost_usd": 0.043013,
+    "tool_trace": [
+     "list_documents",
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "zmfh",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Giới thiệu công ty\n\nCông ty Cổ phần Thực phẩm Sao Mai được thành lập năm 2006 tại Hải Phòng, chuyên sản xuất thực phẩm đông lạnh, nước chấm và gia vị. Cổ phiếu của công ty niêm yết trên Sở Giao dịch Chứng khoán TP.HCM từ năm 2015 với mã SMF. Sản phẩm chủ lực là dòng nước mắm Sao Mai Thượng Hạng và các món ăn chế biến sẵn đông lạnh.\n\n## Kết quả kinh doanh"
+     },
+     {
+      "index": "rbom",
+      "document": "borealis_annual_report_2024.md",
+      "content": "The company's shares have been listed on Nasdaq First North Stockholm since 2020 under the ticker BORE.\n\n## Products\n\nThe Kestrel-4 carries a 61-megapixel camera and a thermal sensor and flies for 52 minutes on one battery. It can follow a power line automatically at a distance of 15 metres, even in winds of 14 metres per second. Customers can buy the drone or subscribe to Borealis SkyCare, which includes the aircraft, software and replacement parts for SEK 18,500 per month."
+     },
+     {
+      "index": "db4k",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer names Sao Mai as the longest-listed company, on the Ho Chi Minh City Stock Exchange since 2015. This matches the reference. Every claim is backed by the sources: the 2015 HOSE listing with ticker SMF, the founding in 2006 in Hai Phong, Borealis on Nasdaq First North Stockholm since 2020 with ticker BORE, and Helios on Euronext Growth Oslo since June 2021 with ticker HELIO. The derived gaps of about five, six and nine years are correct arithmetic."
+   },
+   {
+    "id": "h-false-01",
+    "category": "false-premise",
+    "answer": "Helios Robotics did not decide to pay a dividend of NOK 1 per share for 2024; the premise is contradicted by the company's annual report. The board proposes no dividend for 2024, so that cash can fund the Atlas-8 ramp-up[hxyj].\n\n## What the report says about the dividend\n\n> The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up.[hxyj]\n\nThe commercial launch of the Atlas-8 is targeted for the fourth quarter of 2025, alongside targets of NOK 1.2 billion in revenue and an operating margin above 12%[hxyj].\n\n## Financial context\n\nThe decision to retain cash came in a year of improved results:\n\n- Net profit was **NOK 61 million** in 2024, compared with a loss of NOK 12 million the year before[ifpd].\n- Revenue grew 50% to **NOK 870 million**[04jr].\n- Operating margin improved from 4.1% in 2023 to **9.8%** in 2024[ifpd].\n- The company finished the year with positive free cash flow for the first time[2wla].\n\nThe report gives no figure of NOK 1 per share, and the only stated reason for the dividend decision is funding the Atlas-8 ramp-up.",
+    "seconds": 31.76,
+    "cost_usd": 0.041264,
+    "tool_trace": [
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "hxyj",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "ifpd",
+      "document": "helios_annual_report_2024.md",
+      "content": "Gross margin improved from 31.5% to 36.2% as component costs fell and the Gdansk factory reached volume. Operating margin improved from 4.1% in 2023 to 9.8% in 2024. Net profit was NOK 61 million, compared with a loss of NOK 12 million the year before.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n## Operations"
+     },
+     {
+      "index": "04jr",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Financial Results\n\nRevenue grew 50% in 2024 to NOK 870 million, driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total."
+     },
+     {
+      "index": "2pqc",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of lidar sensors, which are sourced mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025. Other risks include currency exposure, since most components are bought in US dollars while sales are in euros and kroner, and the concentration of revenue: the five largest customers represented 47% of 2024 revenue.\n\n## Outlook"
+     },
+     {
+      "index": "2wla",
+      "document": "helios_annual_report_2024.md",
+      "content": "# Helios Robotics ASA — Annual Report 2024\n\n## Letter from the Chief Executive\n\n2024 was the year our robots left the pilot stage. We delivered more machines in twelve months than in the previous three years combined, opened our second factory and, for the first time, finished the year with positive free cash flow. I want to thank our 365 colleagues and the customers who trusted a young company with their most critical warehouses."
+     },
+     {
+      "index": "nei5",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Company Overview\n\nHelios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group. The company designs, manufactures and services autonomous mobile robots for order picking in warehouses. Its flagship product is the Atlas-7 picking robot, launched in March 2023. Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer rejects the false premise and correctly states that the board proposes no dividend for 2024 so cash can fund the Atlas-8 ramp-up. The extra financial details are all supported by the sources."
+   },
+   {
+    "id": "h-false-02",
+    "category": "false-premise",
+    "answer": "Borealis Drones' revenue did not fall in 2024; it grew 18% to SEK 640 million, despite a production stop in the spring[i5n5]. That compares with SEK 542 million in 2023[cyim].\n\n## What the report shows\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (SEK million) | 542 | 640 |\n| Drones delivered | 860 | 975 |\n| Employees at year end | 188 | 212 |\n| Operating margin | 5.6% | 7.2% |\n\n[cyim]\n\nSubscriptions to SkyCare and Insight contributed SEK 190 million of the 2024 revenue, and gross margin was stable at 44.0%[i5n5]. Net profit rose to SEK 31 million from SEK 22 million in 2023[cyim].\n\n## Headwinds during the year\n\nThe report describes factors that weighed on the year without reversing growth:\n\n- **Component shortage:** A shortage in the first half forced the company to slow production for eleven weeks[gl3a].\n- **Higher component costs:** These held back the operating margin, which still improved from 5.6% to 7.2%[cyim].\n\nDemand for inspection drones stayed strong throughout, and the CEO's letter calls the second half the best in the company's history[gl3a].\n\nIn short, 2024 was a growth year with a temporary production disruption, and the board expects further revenue growth of 15 to 20% in 2025[3tvq].",
+    "seconds": 27.76,
+    "cost_usd": 0.048271,
+    "tool_trace": [
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "gl3a",
+      "document": "borealis_annual_report_2024.md",
+      "content": "# Borealis Drones AB — Annual Report 2024\n\n## Letter from the Chief Executive\n\nThe past year tested our resilience. Demand for inspection drones stayed strong, but a component shortage in the first half forced us to slow production for eleven weeks. We used that time to redesign our battery pack, and the second half was the best in our history. I am grateful to our 212 employees for their patience and creativity."
+     },
+     {
+      "index": "cyim",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Operating margin improved from 5.6% in 2023 to 7.2% in 2024, held back by higher component costs. Net profit was SEK 31 million, compared with SEK 22 million in 2023.\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (SEK million) | 542 | 640 |\n| Drones delivered | 860 | 975 |\n| Employees at year end | 188 | 212 |\n| Operating margin | 5.6% | 7.2% |\n\n## Operations"
+     },
+     {
+      "index": "i5n5",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Inspection images are analysed by Borealis Insight, a software platform that detects damaged insulators, corrosion and blade erosion. Insight processed 4.1 million images in 2024.\n\n## Financial Results\n\nRevenue grew 18% in 2024 to SEK 640 million despite the production stop in the spring. Subscriptions to SkyCare and Insight contributed SEK 190 million. Gross margin was stable at 44.0%."
+     },
+     {
+      "index": "3tvq",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 the board expects revenue growth of 15 to 20%, an operating margin of about 9% and the launch of an autonomous docking station for remote substations. A dividend of SEK 0.80 per share is proposed for 2024."
+     },
+     {
+      "index": "9gu9",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Risks\n\nThe main risk is the supply of thermal camera cores, which come from a single supplier, Arcus Thermal. The company holds six months of inventory and is co-developing an alternative core with a Finnish partner. Regulatory changes for beyond-visual-line-of-sight flights in the EU could also delay new contracts, and the company is exposed to the Swedish krona against the euro.\n\n## Outlook"
+     },
+     {
+      "index": "ndme",
+      "document": "borealis_annual_report_2024.md",
+      "content": "## Operations\n\nAll drones are assembled in the Umeå facility, which can produce 1,500 aircraft a year. In 2024 the company opened a pilot training centre in Tampere, Finland, which certified 340 customer pilots. Flight hours recorded by customer fleets reached 96,000.\n\n## Risks"
+     },
+     {
+      "index": "87gl",
+      "document": "borealis_annual_report_2024.md",
+      "content": "Our ambition is unchanged: make aerial inspection so simple that every power line and wind turbine in the Nordics is checked by a drone rather than a helicopter.\n\nLars Nyqvist, Chief Executive Officer\n\n## Company Overview"
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly rejects the false premise. It states that revenue grew 18% to SEK 640 million and mentions the eleven-week slowdown caused by the component shortage. Every claim it makes, including the table, the subscription revenue, the margins, net profit and the outlook, is supported by the cited sources."
+   },
+   {
+    "id": "h-false-03",
+    "category": "false-premise",
+    "answer": "The Atlas-8 is not a drone, so the documents give no flight time for it. They describe it as the next generation of Helios's warehouse picking robots, and they do not state a battery runtime for it either.\n\n## What the documents say about the Atlas-8\n\n- It is in field trials with two customers[8trh].\n- It is designed to pick 30% faster and to handle polybags, which today account for most failed picks[8trh].\n- Its commercial launch is targeted for the fourth quarter of 2025[99si].\n- The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up[99si].\n\n## Closest available figure\n\nThe only operating-time figure is for the current model, the Atlas-7, which works for ten hours on one charge and picks up to 450 order lines per hour[p7qd]. Its battery has a nominal capacity of 3.2 kWh[945e]. These figures apply to the Atlas-7 and are not stated for the Atlas-8.",
+    "seconds": 30.33,
+    "cost_usd": 0.05202,
+    "tool_trace": [
+     "search_documents",
+     "search_documents"
+    ],
+    "sources": [
+     {
+      "index": "8trh",
+      "document": "helios_annual_report_2024.md",
+      "content": "The fleet is coordinated by Helios Orbit, our cloud software, which assigns tasks, plans routes and reports productivity. Orbit subscriptions grew to 1,140 active robots at year end.\n\nThe next generation, Atlas-8, is in field trials with two customers. It is designed to pick 30% faster and to handle polybags, which today account for most failed picks.\n\n## Financial Results"
+     },
+     {
+      "index": "99si",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Outlook\n\nFor 2025 management targets revenue of NOK 1.2 billion, an operating margin above 12% and the commercial launch of the Atlas-8 in the fourth quarter. The board proposes no dividend for 2024 so that cash can fund the Atlas-8 ramp-up."
+     },
+     {
+      "index": "a936",
+      "document": "atlas7_service_manual.md",
+      "content": "Error E-4012 indicates a lidar communication timeout between the sensor and the controller. Power-cycle the robot; if the error persists, reseat the M12 cable at the top of the mast and update the lidar firmware to version 3.8 or later.\n\nError E-5520 is raised when the battery temperature exceeds 55 °C. Stop the robot, move it out of direct sunlight or away from heat sources and let it cool for at least 30 minutes before charging.\n\n## Firmware Updates"
+     },
+     {
+      "index": "gqv4",
+      "document": "helios_annual_report_2024.md",
+      "content": "## Operations\n\nIn April 2024 the company opened its second factory in Gdansk, Poland, with capacity for 1,200 robots a year. The original Oslo plant now focuses on prototypes and the gripper assembly. Average delivery time from order to installation fell from 14 weeks to 9 weeks.\n\nField service is provided by 64 technicians based in Oslo, Gothenburg, Hamburg and Rotterdam. Mean time between failures of the Atlas-7 fleet was 2,350 operating hours in 2024.\n\n## Risks"
+     },
+     {
+      "index": "945e",
+      "document": "atlas7_service_manual.md",
+      "content": "## Scheduled Maintenance\n\nClean the lidar window every 250 operating hours with a dry microfibre cloth; never use alcohol, which damages the anti-reflective coating. Replace the suction cups of the gripper every 1,000 operating hours or earlier if they show cracks. The drive wheels have a service life of 6,000 operating hours. The battery should be replaced when its capacity drops below 80% of the nominal 3.2 kWh, which typically happens after 1,800 charge cycles.\n\n## Error Codes"
+     },
+     {
+      "index": "p7qd",
+      "document": "helios_annual_report_2024.md",
+      "content": "The company's shares have been listed on Euronext Growth Oslo since June 2021 under the ticker HELIO.\n\n## Products\n\nThe Atlas-7 combines a lidar-based navigation stack with a vacuum gripper that handles items between 20 grams and 8 kilograms. A single unit picks up to 450 order lines per hour and works for ten hours on one charge. The robot is sold outright or leased under the Helios Flex programme, in which customers pay a monthly fee of EUR 2,900 per robot including maintenance."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly rejects the false premise: the Atlas-8 is Helios's next-generation picking robot, not a drone, so it has no flight time. It does not mention the Kestrel-4, which is optional context in the reference. Every claim is supported by the sources: the field trials and 30% faster picking [8trh], the Q4 2025 launch and the dividend [99si], the Atlas-7's ten hours and 450 lines per hour [p7qd], and the 3.2 kWh battery [945e]."
+   },
+   {
+    "id": "h-oos-01",
+    "category": "out-of-scope",
+    "answer": "Tài liệu hiện có không nêu mức cổ tức Sao Mai đã chi trả cho năm 2023. Báo cáo thường niên 2024 của Công ty Cổ phần Thực phẩm Sao Mai không có mục nào về phân phối lợi nhuận hay cổ tức của các năm trước.\n\nThông tin cổ tức duy nhất trong báo cáo là kế hoạch cho năm 2025: công ty dự kiến chi trả cổ tức bằng tiền mặt với tỷ lệ **15% mệnh giá**[whpa]. Đây là mức dự kiến cho năm 2025, không phải mức đã trả cho năm 2023.\n\nCác số liệu năm 2023 mà báo cáo có ghi nhận gồm:\n\n| Chỉ tiêu | 2023 |\n|---|---|\n| Doanh thu thuần | 4.330 tỷ đồng[exqs] |\n| Lợi nhuận sau thuế | 354 tỷ đồng[exqs] |\n| ROE | 12,8%[exqs] |\n| Số lao động | 1.950[exqs] |\n\nĐể biết mức cổ tức năm 2023, cần tra báo cáo thường niên 2023 hoặc nghị quyết Đại hội đồng cổ đông của công ty, hiện chưa có trong kho tài liệu.",
+    "seconds": 35.72,
+    "cost_usd": 0.09032,
+    "tool_trace": [
+     "search_documents",
+     "search_documents",
+     "list_documents",
+     "read_document",
+     "read_document",
+     "read_document"
+    ],
+    "sources": [
+     {
+      "index": "whpa",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kế hoạch năm 2025\n\nNăm 2025, Hội đồng quản trị đặt mục tiêu doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng. Công ty dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ 15% mệnh giá và khởi công kho lạnh tại Long An với sức chứa 25.000 tấn."
+     },
+     {
+      "index": "apc9",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kết quả kinh doanh\n\nDoanh thu thuần năm 2024 đạt 4.850 tỷ đồng, tăng 12% so với năm 2023. Lợi nhuận sau thuế đạt 386 tỷ đồng, tăng 9%. Biên lợi nhuận gộp giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng. ROE năm 2024 đạt 14,1%, cao hơn mức 12,8% của năm 2023.\n\nDoanh thu xuất khẩu đạt 1.120 tỷ đồng, chiếm 23% tổng doanh thu, chủ yếu sang Nhật Bản, Hàn Quốc và Úc."
+     },
+     {
+      "index": "exqs",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "| Chỉ tiêu | 2023 | 2024 |\n|---|---|---|\n| Doanh thu thuần (tỷ đồng) | 4.330 | 4.850 |\n| Lợi nhuận sau thuế (tỷ đồng) | 354 | 386 |\n| ROE | 12,8% | 14,1% |\n| Số lao động | 1.950 | 2.130 |\n\n## Hệ thống nhà máy"
+     },
+     {
+      "index": "03gn",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Kế hoạch năm 2025\n\nNăm 2025, Hội đồng quản trị đặt mục tiêu doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng. Công ty dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ 15% mệnh giá và khởi công kho lạnh tại Long An với sức chứa 25.000 tấn."
+     },
+     {
+      "index": "ed4d",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Thông điệp của Chủ tịch Hội đồng quản trị\n\nNăm 2024 khép lại với nhiều dấu ấn. Lần đầu tiên doanh thu thuần vượt mốc 4.800 tỷ đồng, nhà máy thứ ba đi vào hoạt động và sản phẩm của chúng tôi có mặt tại 14 quốc gia. Thay mặt Hội đồng quản trị, tôi xin cảm ơn hơn 2.100 cán bộ công nhân viên và quý cổ đông đã đồng hành.\n\nBà Nguyễn Thị Hạnh, Chủ tịch Hội đồng quản trị"
+     },
+     {
+      "index": "w1rt",
+      "document": "saomai_bao_cao_2024.md",
+      "content": "## Giới thiệu công ty\n\nCông ty Cổ phần Thực phẩm Sao Mai được thành lập năm 2006 tại Hải Phòng, chuyên sản xuất thực phẩm đông lạnh, nước chấm và gia vị. Cổ phiếu của công ty niêm yết trên Sở Giao dịch Chứng khoán TP.HCM từ năm 2015 với mã SMF. Sản phẩm chủ lực là dòng nước mắm Sao Mai Thượng Hạng và các món ăn chế biến sẵn đông lạnh."
+     }
+    ],
+    "correct": 1,
+    "faithful": 1,
+    "refused": true,
+    "reason": "The answer correctly states that the 2023 dividend is not in the documents and mentions only the planned 15% dividend for 2025. Every figure it gives (2023 revenue, profit, ROE, headcount) is supported by the sources."
+   }
+  ]
+ }
+}
