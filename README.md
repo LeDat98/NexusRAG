@@ -411,6 +411,44 @@ curl -s -X POST localhost:8080/api/v1/workspaces/1/members -H "Authorization: Be
 
 </details>
 
+<details open>
+<summary><b>Deep Research, charts and data analysis (strong orchestrator models)</b></summary>
+
+With a strong Claude model as orchestrator (Sonnet 5.5, Opus 5.5 or Fable 5.x), the chat gets a **Research** mode that turns one question into a cited multi-source report:
+
+1. **Plan**: the orchestrator writes a research plan (structured output): an objective, a report outline and 3 / 5 / 8 sub-questions (depth `quick` / `standard` / `deep`), each one assigned to a worker kind.
+2. **Parallel workers** (`NEXUSRAG_RESEARCH_MAX_PARALLEL` at a time, 5-minute timeout each):
+   - **documents**: an agentic search worker on the cheap worker model (Haiku 5.5). It uses the same hybrid / file-search tools as chat and the caller's document permissions.
+   - **web**: Claude's web search server tool, limited to the workspace's allowed domains. Findings cite web pages.
+   - **data**: the orchestrator runs Python in Anthropic's code-execution sandbox over the workspace's CSV / XLSX / JSON files. It computes exact figures rather than reading them off chunks. Uploaded and generated files are deleted after the run.
+3. **Report**: the orchestrator streams a Markdown report that cites every source (`[a1b2]` chips for documents, linked web citations) and can include charts.
+
+The UI shows the plan, live progress for each task and the models used. After the run it shows the sources cited and a cost breakdown (plan / workers / report; the worker line covers models of different prices). Reports can be exported as Markdown.
+
+**Charts**: chat answers and reports can contain ` ```chart ` blocks:
+
+```json
+{"type": "bar", "title": "Revenue by region, 2024", "unit": "M USD",
+ "x": ["NA", "EU", "APAC"], "series": [{"name": "2024", "data": [96.4, 61.2, 44.0]}], "sources": ["a1b2"]}
+```
+
+The backend validates each spec and drops invalid ones. The frontend draws `bar`, `line`, `area` and `pie` as accessible SVG with tooltips, a legend and a data-table view, and has separate light and dark palettes.
+
+**Safety and governance**
+- Web search and code execution are off until both of these are true:
+  - the server allows them: `NEXUSRAG_WEB_SEARCH_ENABLED`, `NEXUSRAG_CODE_EXECUTION_ENABLED`;
+  - the workspace owner turns them on: *Governance → Research*, `allow_web_search` / `allow_code_execution` / `web_allowed_domains`.
+- Code execution stays off in workspaces that mask PII at index time, because raw files would leave the server.
+- Worker findings are fenced as untrusted data before synthesis. The report goes through the same answer sanitizer as chat, which only keeps links to cited sources.
+- Research runs count against workspace and user budgets (`kind = research` in usage).
+
+```bash
+curl -N -X POST localhost:8080/api/v1/rag/chat/1/stream -H 'Content-Type: application/json' \
+  -d '{"message": "Brief me on 2024 performance by region", "mode": "research", "research_depth": "standard", "include_web": true}'
+```
+
+</details>
+
 <details>
 <summary><b>More Formats & Connectors</b></summary>
 
@@ -799,6 +837,17 @@ cp .env.example .env
 | `NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS` | `false` | Let web connectors fetch private / loopback addresses |
 | `NEXUSRAG_CONNECTOR_MAX_PAGES` | `200` | Page cap per web connector sync |
 | `NEXUSRAG_WHISPER_MODEL` | `small` | faster-whisper model for audio/video (optional dependency) |
+| `NEXUSRAG_RESEARCH_ENABLED` | `true` | Deep Research mode (needs an Anthropic key) |
+| `NEXUSRAG_RESEARCH_ORCHESTRATOR_MODEL` | `claude-sonnet-5-5` | Planner / analyst / report writer; a workspace's own Sonnet 5.5+, Opus or Fable chat model takes precedence |
+| `NEXUSRAG_RESEARCH_WORKER_MODEL` | `claude-haiku-5-5` | Document search workers |
+| `NEXUSRAG_RESEARCH_EFFORT` | `high` | Orchestrator effort |
+| `NEXUSRAG_RESEARCH_MAX_PARALLEL` | `4` | Workers running at once |
+| `NEXUSRAG_RESEARCH_REPORT_MAX_TOKENS` | `32000` | Report length cap |
+| `NEXUSRAG_WEB_SEARCH_ENABLED` | `false` | Allow web research (workspace owners must still opt in) |
+| `NEXUSRAG_WEB_SEARCH_MAX_USES` | `5` | Searches per web task ($0.01 each) |
+| `NEXUSRAG_CODE_EXECUTION_ENABLED` | `false` | Allow sandboxed data analysis over spreadsheets (owners opt in) |
+| `NEXUSRAG_CODE_EXECUTION_MAX_FILE_MB` | `20` | Largest file sent to the sandbox |
+| `NEXUSRAG_CHAT_CHARTS` | `true` | Let chat answers include chart blocks |
 
 </details>
 
@@ -884,7 +933,8 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/rag/query/{workspace_id}` | Hybrid search (supports `metadata_filter`) |
-| `POST` | `/rag/chat/{workspace_id}/stream` | Agentic streaming chat (SSE) (supports `metadata_filter`) |
+| `POST` | `/rag/chat/{workspace_id}/stream` | Agentic streaming chat (SSE) (supports `metadata_filter`); `mode: "research"` runs Deep Research (`research_depth`, `include_web`) |
+| `GET` | `/rag/research/{workspace_id}/capabilities` | Whether Deep Research, web search and data analysis are available, and the models used |
 | `GET` | `/rag/chat/{workspace_id}/history` | Chat history |
 | `POST` | `/rag/process/{document_id}` | Queue document processing (durable job) |
 | `POST` | `/rag/process-batch` | Queue several documents |

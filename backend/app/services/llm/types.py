@@ -90,8 +90,15 @@ class LLMUsage:
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
     latency_ms: int = 0
+    # Server tools billed per use (web search), counted per request.
+    web_search_requests: int = 0
+    # Cost summed request by request, so a total over several models (an
+    # orchestrator and its workers) is priced correctly. 0 = not priced.
+    cost_usd: float = 0.0
 
     def add(self, other: "LLMUsage") -> None:
+        self.web_search_requests += other.web_search_requests
+        self.cost_usd += other.cost_usd
         self.input_tokens += other.input_tokens
         self.output_tokens += other.output_tokens
         self.cache_read_tokens += other.cache_read_tokens

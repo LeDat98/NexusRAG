@@ -154,6 +154,23 @@ class Settings(BaseSettings):
     # Background purge of expired chat history / audit / usage rows
     NEXUSRAG_RETENTION_ENABLED: bool = True
     NEXUSRAG_RETENTION_INTERVAL_MINUTES: int = 60
+
+    # Deep Research (L6) — Claude only. A strong orchestrator (Sonnet 5.5 or
+    # above) plans the research and writes the report; cheaper workers run the
+    # sub-questions in parallel.
+    NEXUSRAG_RESEARCH_ENABLED: bool = True
+    NEXUSRAG_RESEARCH_ORCHESTRATOR_MODEL: str = "claude-sonnet-5-5"
+    NEXUSRAG_RESEARCH_WORKER_MODEL: str = "claude-haiku-5-5"
+    NEXUSRAG_RESEARCH_EFFORT: str = "high"          # orchestrator effort
+    NEXUSRAG_RESEARCH_MAX_PARALLEL: int = 4         # workers running at once
+    NEXUSRAG_RESEARCH_REPORT_MAX_TOKENS: int = 32000
+    # Server-wide switches; each workspace owner must also opt in.
+    NEXUSRAG_WEB_SEARCH_ENABLED: bool = False
+    NEXUSRAG_WEB_SEARCH_MAX_USES: int = 5           # searches per web worker
+    NEXUSRAG_CODE_EXECUTION_ENABLED: bool = False
+    NEXUSRAG_CODE_EXECUTION_MAX_FILE_MB: int = 20
+    # ```chart blocks in chat answers (rendered by the web UI)
+    NEXUSRAG_CHAT_CHARTS: bool = True
     # Monthly LLM spend limit per user in USD (0 = unlimited); per-user and
     # per-workspace overrides are stored in the database.
     NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD: float = 0.0

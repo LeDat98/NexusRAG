@@ -30,6 +30,10 @@ import {
   DatabaseZap,
   FileSearch,
   Layers,
+  Globe,
+  BarChart3,
+  Download,
+  Telescope,
 } from "lucide-react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -52,6 +56,7 @@ import { cn, generateId } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useThemeStore } from "@/stores/useThemeStore";
+import { ChartBlock, parseChartSpec } from "./ChartBlock";
 
 SyntaxHighlighter.registerLanguage("python", python);
 SyntaxHighlighter.registerLanguage("javascript", javascript);
@@ -89,6 +94,8 @@ import type {
   KnowledgeBase,
   LLMCapabilities,
   AgentStep,
+  ResearchCapabilities,
+  ResearchDepth,
 } from "@/types";
 
 // Context to provide workspaceId and debugMode to nested components
@@ -145,6 +152,42 @@ function CitationLink({
   const handleKGClick = () => {
     activateCitationKG(source, relatedEntities, doc);
   };
+
+  if (source.source_type === "web" && source.url) {
+    // Web source (Deep Research) — opens the page
+    let host = source.url;
+    try {
+      host = new URL(source.url).hostname.replace(/^www\./, "");
+    } catch {
+      /* keep the raw URL */
+    }
+    return (
+      <a
+        href={source.url}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="inline-flex items-center gap-0.5 h-[18px] px-1.5 mx-0.5 text-[10px] font-medium rounded-full bg-sky-500/12 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 transition-colors align-middle whitespace-nowrap no-underline"
+        title={`${source.title || source.url}\n${source.url}`}
+      >
+        <Globe className="w-2.5 h-2.5 flex-shrink-0" />
+        <span>{host.length > 24 ? host.slice(0, 23) + "…" : host}</span>
+      </a>
+    );
+  }
+
+  if (source.source_type === "data") {
+    // Computed with code over a spreadsheet (Deep Research)
+    return (
+      <button
+        onClick={handleContentClick}
+        className="inline-flex items-center gap-0.5 h-[18px] px-1.5 mx-0.5 text-[10px] font-medium rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors align-middle whitespace-nowrap"
+        title={source.content.slice(0, 400)}
+      >
+        <BarChart3 className="w-2.5 h-2.5 flex-shrink-0" />
+        <span>{shortenDocName(source.title || doc?.original_filename || "data")}</span>
+      </button>
+    );
+  }
 
   if (isKG) {
     // KG source — purple chip with Brain icon
@@ -518,6 +561,12 @@ function MarkdownWithCitations({
           if (!langMatch) {
             return <code className={className} {...props}>{children}</code>;
           }
+          // ```chart blocks (charts from cited numbers) → drawn chart
+          if (langMatch[1] === "chart") {
+            const spec = parseChartSpec(extractText(children));
+            if (spec) return <ChartBlock spec={spec} />;
+            return <CodeBlock language="json">{children}</CodeBlock>;
+          }
           // Fenced code block → syntax highlighted
           return <CodeBlock language={langMatch[1]}>{children}</CodeBlock>;
         },
@@ -650,8 +699,12 @@ function SourcesPanel({
                     <span className="inline-flex items-center justify-center w-4 h-4 text-[9px] font-bold rounded-full bg-primary/15 text-primary">
                       {source.index}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      p.{source.page_no}
+                    <span className="text-[10px] text-muted-foreground truncate">
+                      {source.source_type === "web"
+                        ? source.title || source.url
+                        : source.source_type === "data"
+                          ? `data: ${source.title || ""}`
+                          : `p.${source.page_no}`}
                     </span>
                     {source.heading_path.length > 0 && (
                       <span className="text-[10px] text-muted-foreground/60 truncate">
@@ -861,7 +914,32 @@ function markdownToPlainText(md: string): string {
   return text.trim();
 }
 
-function CopyMessageActions({ content }: { content: string }) {
+/** Markdown export of a Deep Research report with its source list. */
+function buildReportMarkdown(message: ChatMessage): string {
+  const cited = (message.sources || []).filter((s) => message.content.includes(`[${s.index}]`));
+  const lines = cited.map((s) => {
+    if (s.source_type === "web") return `- [${s.index}] ${s.title || s.url} — ${s.url}`;
+    if (s.source_type === "data") return `- [${s.index}] Data analysis of ${s.title || `document ${s.document_id}`}`;
+    const where = [`document ${s.document_id}`, s.page_no ? `page ${s.page_no}` : "", s.heading_path?.join(" > ")]
+      .filter(Boolean)
+      .join(", ");
+    return `- [${s.index}] ${where}`;
+  });
+  return message.content + (lines.length ? `\n\n## Sources\n\n${lines.join("\n")}\n` : "\n");
+}
+
+function downloadMarkdown(text: string, name: string) {
+  const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function CopyMessageActions({ content, message }: { content: string; message?: ChatMessage }) {
+  const isResearch = !!message?.agentSteps?.some((s) => s.step === "research");
   const [copiedMode, setCopiedMode] = useState<"text" | "markdown" | null>(null);
 
   const handleCopy = useCallback(
@@ -902,6 +980,20 @@ function CopyMessageActions({ content }: { content: string }) {
         )}
         <span>{copiedMode === "markdown" ? "Copied!" : "Copy markdown"}</span>
       </button>
+      {isResearch && message && (
+        <button
+          onClick={() => {
+            const title = (message.content.match(/^#\s+(.+)$/m)?.[1] || "research-report")
+              .replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60);
+            downloadMarkdown(buildReportMarkdown(message), `${title}.md`);
+          }}
+          className="flex items-center gap-1 px-1.5 py-0.5 rounded-md text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/60 transition-all text-[10px]"
+          title="Download the report with its sources (Markdown)"
+        >
+          <Download className="w-3 h-3" />
+          <span>Export report</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -1015,7 +1107,7 @@ const MessageBubble = memo(function MessageBubble({
 
         {/* Copy actions for assistant messages */}
         {!isUser && message.content && (
-          <CopyMessageActions content={message.content} />
+          <CopyMessageActions content={message.content} message={message} />
         )}
 
         {/* ThinkingPanel — only when no ThinkingTimeline with thinking log (avoid duplication) */}
@@ -1245,6 +1337,10 @@ export const ChatPanel = memo(function ChatPanel({
   const [enableThinking, setEnableThinking] = useState(false);
   const [thinkingDefaultSynced, setThinkingDefaultSynced] = useState(false);
   const [forceSearch, setForceSearch] = useState(false);
+  // Deep Research (L6): planner + parallel workers + cited report
+  const [researchMode, setResearchMode] = useState(false);
+  const [researchDepth, setResearchDepth] = useState<ResearchDepth>("standard");
+  const [researchWeb, setResearchWeb] = useState(false);
   // Search mode: semantic (vector + keyword), files (grep/glob/read), hybrid (both)
   const [searchMode, setSearchMode] = useState<SearchMode>(() => {
     try {
@@ -1338,6 +1434,15 @@ export const ChatPanel = memo(function ChatPanel({
     retry: 1,
   });
   const thinkingSupported = capabilities?.supports_thinking ?? false;
+
+  const { data: researchCaps } = useQuery<ResearchCapabilities>({
+    queryKey: ["research-capabilities", workspaceId],
+    queryFn: () => api.get<ResearchCapabilities>(`/rag/research/${workspaceId}/capabilities`),
+    staleTime: 60 * 1000,
+    retry: 0,
+  });
+  const researchAvailable = !!researchCaps?.available;
+  const researchOn = researchMode && researchAvailable;
 
   // Sync thinking toggle default from server (once per mount)
   useEffect(() => {
@@ -1602,6 +1707,7 @@ export const ChatPanel = memo(function ChatPanel({
         thinkingSupported && enableThinking,
         forceSearch,
         searchMode,
+        researchOn ? { depth: researchDepth, includeWeb: researchWeb && !!researchCaps?.web_search } : undefined,
       );
 
       // Finalize the streaming message (prefer finalMsg.agentSteps — directly from SSE loop,
@@ -1646,7 +1752,8 @@ export const ChatPanel = memo(function ChatPanel({
       }
       streamingMsgIdRef.current = null;
     },
-    [input, messages, stream, thinkingSupported, enableThinking],
+    [input, messages, stream, thinkingSupported, enableThinking, forceSearch, searchMode,
+     researchOn, researchDepth, researchWeb, researchCaps],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -1717,6 +1824,50 @@ export const ChatPanel = memo(function ChatPanel({
           <span className="text-sm font-semibold">AI Assistant</span>
         </div>
         <div className="flex items-center gap-1.5">
+          {/* Deep Research toggle — Claude orchestrator + parallel workers */}
+          {researchAvailable && (
+            <button
+              onClick={() => setResearchMode((prev) => !prev)}
+              className={cn(
+                "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors",
+                researchOn
+                  ? "text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/15"
+                  : "text-muted-foreground hover:bg-muted"
+              )}
+              title={
+                researchOn
+                  ? `Deep Research ON — ${researchCaps?.orchestrator_model} plans and writes a cited report; ${researchCaps?.worker_model} workers investigate in parallel`
+                  : "Deep Research OFF — click for multi-agent research with a cited report"
+              }
+            >
+              <Telescope className="w-3 h-3" />
+              <span>Research</span>
+            </button>
+          )}
+          {researchOn && (
+            <button
+              onClick={() =>
+                setResearchDepth((d) => (d === "quick" ? "standard" : d === "standard" ? "deep" : "quick"))
+              }
+              className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+              title="Research depth: quick (≤3 sub-questions), standard (≤5), deep (≤8). Click to change."
+            >
+              <span className="capitalize">{researchDepth}</span>
+            </button>
+          )}
+          {researchOn && researchCaps?.web_search && (
+            <button
+              onClick={() => setResearchWeb((prev) => !prev)}
+              className={cn(
+                "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors",
+                researchWeb ? "text-sky-500 bg-sky-500/10 hover:bg-sky-500/15" : "text-muted-foreground hover:bg-muted"
+              )}
+              title={researchWeb ? "Web search ON for this research" : "Web search OFF — documents only"}
+            >
+              <Globe className="w-3 h-3" />
+              <span>Web</span>
+            </button>
+          )}
           {/* Thinking toggle — only visible when model supports thinking */}
           {thinkingSupported && (
             <button
@@ -1923,7 +2074,7 @@ export const ChatPanel = memo(function ChatPanel({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about your documents..."
+            placeholder={researchOn ? "Ask a research question — Deep Research writes a cited report..." : "Ask about your documents..."}
             rows={1}
             className={cn(
               "flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm",

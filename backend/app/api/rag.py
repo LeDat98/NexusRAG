@@ -896,6 +896,20 @@ async def chat_stream(
     return await chat_stream_endpoint(workspace_id, request, db, principal)
 
 
+@router.get("/research/{workspace_id}/capabilities")
+async def research_capabilities_endpoint(
+    workspace_id: int,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Whether Deep Research can run here, with which models and tools."""
+    from app.services.research import research_capabilities
+
+    kb = await require_workspace(db, principal, workspace_id, "viewer")
+    caps = await research_capabilities(db, kb, await visible_document_ids(db, principal, workspace_id))
+    return caps.as_dict()
+
+
 # ---------------------------------------------------------------------------
 
 @router.post("/chat/{workspace_id}", response_model=ChatResponse)
@@ -912,6 +926,8 @@ async def chat_with_documents(
     # Retrieval sees only the documents this caller may read.
     document_ids = scope_document_ids(request.document_ids, await _visible(db, principal, workspace_id))
 
+    if request.mode == "research":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Deep Research is streaming-only: use /chat/{id}/stream")
     rag_service = get_rag_service(db, workspace_id)
 
     # -- 1. Retrieve relevant chunks via NexusRAG --

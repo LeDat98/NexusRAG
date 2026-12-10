@@ -28,6 +28,11 @@ class KnowledgeBase(Base):
     redact_pii_at_index: Mapped[bool] = mapped_column(Boolean, default=False)
     # Delete chat messages older than this many days (None = keep).
     retention_days: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+    # Deep Research tools (L6), off by default: web search sends queries to the
+    # web; code execution uploads the workspace's raw spreadsheets to Anthropic.
+    allow_web_search: Mapped[bool] = mapped_column(Boolean, default=False)
+    allow_code_execution: Mapped[bool] = mapped_column(Boolean, default=False)
+    web_allowed_domains: Mapped[list | None] = mapped_column(JSON, nullable=True, default=None)
     created_by: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(

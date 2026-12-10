@@ -41,6 +41,9 @@ _PRICES_PER_MTOK: dict[str, tuple[float, float, float | None]] = {
     "claude-fable-5-2": (8.00, 40.00, 0.20),
 }
 
+# Web search: $10 per 1,000 searches.
+WEB_SEARCH_USD = 0.01
+
 
 def record_usage(usage: LLMUsage) -> None:
     """Add one request's usage to every active scope and to process totals."""
@@ -71,8 +74,21 @@ def track_usage() -> Iterator[LLMUsage]:
         _current.reset(token)
 
 
-def estimate_cost_usd(usage: LLMUsage) -> float | None:
-    """Rough USD cost of ``usage`` for known (Claude) models, else None."""
+def price_request(usage: LLMUsage) -> LLMUsage:
+    """Set ``usage.cost_usd`` for one request (tokens plus server tools)."""
+    cost = estimate_cost_usd(usage, allow_summed=False)
+    if cost is not None:
+        usage.cost_usd = round(cost + usage.web_search_requests * WEB_SEARCH_USD, 6)
+    return usage
+
+
+def estimate_cost_usd(usage: LLMUsage, allow_summed: bool = True) -> float | None:
+    """Rough USD cost of ``usage`` for known (Claude) models, else None.
+
+    A total built from priced requests (``cost_usd``) is returned as is, so
+    mixed-model totals stay right."""
+    if allow_summed and usage.cost_usd:
+        return round(usage.cost_usd, 6)
     prices = _PRICES_PER_MTOK.get(usage.model)
     if prices is None:
         return None
@@ -97,6 +113,7 @@ def usage_to_dict(usage: LLMUsage) -> dict:
         "cache_read_tokens": usage.cache_read_tokens,
         "cache_write_tokens": usage.cache_write_tokens,
         "latency_ms": usage.latency_ms,
+        **({"web_search_requests": usage.web_search_requests} if usage.web_search_requests else {}),
         "estimated_cost_usd": estimate_cost_usd(usage),
     }
 

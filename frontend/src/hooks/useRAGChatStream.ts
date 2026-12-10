@@ -14,11 +14,20 @@ import type {
   ChatMessage,
   AgentStep,
   AgentStepType,
+  ResearchDepth,
+  ResearchInfo,
+  ResearchTask,
 } from "@/types";
 import { toast } from "sonner";
 import { BASE_URL, authHeaders, toApiError } from "@/lib/api";
 
 export type SearchMode = "semantic" | "hybrid" | "files";
+
+/** Deep Research options for one message (mode "research"). */
+export interface ResearchOptions {
+  depth: ResearchDepth;
+  includeWeb: boolean;
+}
 
 /** Token usage reported in the SSE `complete` event (backend `usage_to_dict`). */
 interface LLMUsageSummary {
@@ -68,6 +77,7 @@ export interface RAGStreamResult {
     enableThinking: boolean,
     forceSearch?: boolean,
     searchMode?: SearchMode,
+    research?: ResearchOptions,
   ) => Promise<ChatMessage | null>;
   /** Cancel ongoing stream */
   cancel: () => void;
@@ -238,6 +248,7 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
       enableThinking: boolean,
       forceSearch: boolean = false,
       searchMode?: SearchMode,
+      research?: ResearchOptions,
     ): Promise<ChatMessage | null> => {
       // Abort any in-flight request before starting a new one
       abortRef.current?.abort();
@@ -294,6 +305,9 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
               enable_thinking: enableThinking,
               force_search: forceSearch,
               ...(searchMode ? { search_mode: searchMode } : {}),
+              ...(research
+                ? { mode: "research", research_depth: research.depth, include_web: research.includeWeb }
+                : {}),
             }),
             signal: abortRef.current.signal,
           },
@@ -371,6 +385,43 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
                         createStep("generating", detail || "Generating answer..."),
                       ]);
                     }
+                    break;
+                  }
+
+                  case "research_plan": {
+                    // The plan arrives first: show it as a live research step.
+                    const info: ResearchInfo = {
+                      objective: data.objective || "",
+                      outline: data.outline || [],
+                      tasks: data.tasks || [],
+                      orchestrator_model: data.orchestrator_model || "",
+                      worker_model: data.worker_model || "",
+                    };
+                    syncUpdateSteps((prev) => [
+                      ...completeActiveStep(prev),
+                      {
+                        ...createStep("research", `Research plan: ${info.tasks.length} sub-question${info.tasks.length === 1 ? "" : "s"}`, "completed"),
+                        research: info,
+                      },
+                    ]);
+                    break;
+                  }
+
+                  case "research_task": {
+                    const task = data as ResearchTask;
+                    syncUpdateSteps((prev) =>
+                      prev.map((s) =>
+                        s.step === "research" && s.research
+                          ? {
+                              ...s,
+                              research: {
+                                ...s.research,
+                                tasks: s.research.tasks.map((t) => (t.id === task.id ? task : t)),
+                              },
+                            }
+                          : s,
+                      ),
+                    );
                     break;
                   }
 
@@ -467,6 +518,12 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
                       }
                     }
 
+                    // Deep Research: the final plan, task results and costs
+                    if (data.research) {
+                      syncUpdateSteps((prev) =>
+                        prev.map((s) => (s.step === "research" ? { ...s, research: data.research as ResearchInfo } : s)),
+                      );
+                    }
                     // Complete active step + add done step (sync localSteps too)
                     const totalMs = Date.now() - streamStartRef.current;
                     const usageText = formatUsage(data.usage as LLMUsageSummary | undefined);

@@ -654,6 +654,8 @@ async def agent_chat_stream(
     metadata_filter: dict | None = None,
     search_mode: str | None = None,
     provider=None,
+    existing_ids: set[str] | None = None,
+    include_related: bool = True,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
 
@@ -662,6 +664,9 @@ async def agent_chat_stream(
 
     ``document_ids`` / ``metadata_filter`` restrict every search of the turn.
     ``provider`` overrides the global chat provider (per-workspace model).
+    ``existing_ids`` shares citation ids with concurrent runs (Deep Research
+    workers), so ids stay unique across them; ``include_related=False``
+    skips the knowledge-graph entity lookup.
 
     - force_search=True: pre-search before calling LLM, inject sources as context.
       Guarantees retrieval for every query regardless of model tool-calling ability.
@@ -682,7 +687,7 @@ async def agent_chat_stream(
     usage_total = LLMUsage()
     system_prompt = system_prompt + safety.SECURITY_PROMPT
 
-    existing_ids: set[str] = set()
+    existing_ids = existing_ids if existing_ids is not None else set()
     all_sources: list[ChatSourceChunk] = []
     all_images: list[ChatImageRef] = []
     all_image_parts: list[dict] = []
@@ -857,6 +862,9 @@ async def agent_chat_stream(
     elif provider.supports_native_tools() and tool_mode == "all":
         tools = list(agent_tools_list)
         effective_system_prompt = system_prompt + (FILES_TOOL_SYSTEM if mode == "files" else AGENT_TOOL_SYSTEM)
+        if settings.NEXUSRAG_CHAT_CHARTS:
+            from app.services.research import CHART_GUIDANCE
+            effective_system_prompt += CHART_GUIDANCE
         if file_runner is not None:
             try:
                 overview = await file_runner.overview()
@@ -1040,7 +1048,7 @@ async def agent_chat_stream(
     # The knowledge graph spans every document of the workspace and cannot be
     # filtered per document, so a scoped turn never consults it.
     try:
-        if document_ids:
+        if document_ids or not include_related:
             raise LookupError("scoped turn")
         from app.api.rag import _get_kg_service
         kg = await _get_kg_service(workspace_id)
@@ -1064,6 +1072,9 @@ async def agent_chat_stream(
             logger.warning("Answer sanitised | workspace=%s removed=%s", workspace_id, cleaned.kinds)
             safety_log["answer"].extend(cleaned.kinds)
             accumulated_text = cleaned.text
+        if settings.NEXUSRAG_CHAT_CHARTS and "```chart" in accumulated_text:
+            from app.services.research import normalize_chart_blocks
+            accumulated_text, _ = normalize_chart_blocks(accumulated_text)
 
     if not usage_total.model:
         usage_total.model = settings.active_llm_model
@@ -1112,7 +1123,15 @@ async def chat_stream_endpoint(
     # sees only the documents this caller may read.
     document_ids = scope_document_ids(
         request.document_ids, await visible_document_ids(db, principal, workspace_id))
-    provider = get_chat_provider(kb)
+    research_mode = request.mode == "research"
+    if research_mode:
+        from app.services.research import research_capabilities
+        caps = await research_capabilities(db, kb, document_ids)
+        if not caps.available:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, caps.reason)
+        provider = None
+    else:
+        provider = get_chat_provider(kb)
 
     # Build system prompt
     from app.api.chat_prompt import DEFAULT_SYSTEM_PROMPT, HARD_SYSTEM_PROMPT
@@ -1155,19 +1174,28 @@ async def chat_stream_endpoint(
         try:
             if budget.warnings:
                 yield format_sse_event("budget", {"warning": budget.message(), "kinds": budget.warnings})
-            async for event in agent_chat_stream(
-                workspace_id=workspace_id,
-                message=request.message,
-                history=history,
-                enable_thinking=request.enable_thinking,
-                db=db,
-                system_prompt=system_prompt,
-                force_search=request.force_search,
-                document_ids=document_ids,
-                metadata_filter=request.metadata_filter,
-                search_mode=request.search_mode,
-                provider=provider,
-            ):
+            if research_mode:
+                from app.services.research import run_research
+                events = run_research(
+                    db=db, kb=kb, question=request.message, history=history,
+                    document_ids=document_ids, depth=request.research_depth,
+                    include_web=request.include_web, search_mode=request.search_mode,
+                )
+            else:
+                events = agent_chat_stream(
+                    workspace_id=workspace_id,
+                    message=request.message,
+                    history=history,
+                    enable_thinking=request.enable_thinking,
+                    db=db,
+                    system_prompt=system_prompt,
+                    force_search=request.force_search,
+                    document_ids=document_ids,
+                    metadata_filter=request.metadata_filter,
+                    search_mode=request.search_mode,
+                    provider=provider,
+                )
+            async for event in events:
                 event_type = event["event"]
                 event_data = event["data"]
 
@@ -1225,6 +1253,16 @@ async def chat_stream_endpoint(
                     final_thinking = event_data.get("thinking")
                     final_entities = event_data.get("related_entities", [])
                     final_usage = event_data.get("usage")
+                    if event_data.get("research"):
+                        step_counter += 1
+                        collected_steps.append({
+                            "id": f"step-{step_counter}",
+                            "step": "research",
+                            "detail": f"Deep Research: {len(event_data['research'].get('tasks', []))} sub-questions",
+                            "status": "completed",
+                            "timestamp": 0,
+                            "research": event_data["research"],
+                        })
 
                     # Fallback: if sources arrived but generating step was never emitted
                     if streaming_sources and not any(s["step"] == "sources_found" for s in collected_steps):
@@ -1282,7 +1320,8 @@ async def chat_stream_endpoint(
                     await db.rollback()
             if final_usage:
                 try:
-                    await record_usage(db, principal, workspace_id, "chat", final_usage)
+                    await record_usage(db, principal, workspace_id,
+                                       "research" if research_mode else "chat", final_usage)
                 except Exception as e:
                     logger.warning(f"Failed to record usage: {e}")
                     await db.rollback()

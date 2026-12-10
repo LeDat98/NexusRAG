@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Bot, KeyRound, Loader2, ShieldCheck, Trash2, UserPlus, Users, Wallet } from "lucide-react";
+import { Bot, Database, Globe, KeyRound, Loader2, ShieldCheck, Trash2, UserPlus, Users, Wallet } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,9 @@ export function WorkspaceGovernance({
   const [budget, setBudget] = useState(workspace.monthly_budget_usd?.toString() ?? "");
   const [redact, setRedact] = useState(!!workspace.redact_pii_at_index);
   const [retention, setRetention] = useState(workspace.retention_days?.toString() ?? "");
+  const [allowWeb, setAllowWeb] = useState(!!workspace.allow_web_search);
+  const [allowCode, setAllowCode] = useState(!!workspace.allow_code_execution);
+  const [webDomains, setWebDomains] = useState((workspace.web_allowed_domains ?? []).join(", "));
   const [saving, setSaving] = useState(false);
 
   const base = `/workspaces/${workspace.id}`;
@@ -80,6 +83,9 @@ export function WorkspaceGovernance({
         chat_model: model,
         redact_pii_at_index: redact,
         retention_days: retention ? Number(retention) : 0,
+        allow_web_search: allowWeb,
+        allow_code_execution: allowCode,
+        web_allowed_domains: webDomains.split(/[\s,]+/).map((d) => d.trim()).filter(Boolean),
       };
       if (apiKey) data.chat_api_key = apiKey;
       if (budget) data.monthly_budget_usd = Number(budget);
@@ -211,6 +217,27 @@ export function WorkspaceGovernance({
             <input type="checkbox" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
             <ShieldCheck className="w-3.5 h-3.5 text-muted-foreground" />
             Mask personal data (e-mails, phones, IDs, keys) when indexing new documents
+          </label>
+          <div className="pt-1 text-[11px] font-medium text-muted-foreground">Deep Research tools</div>
+          <label className="flex items-start gap-2 text-xs">
+            <input type="checkbox" className="mt-0.5" checked={allowWeb} onChange={(e) => setAllowWeb(e.target.checked)} />
+            <Globe className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" />
+            <span>
+              Allow web search — research questions may be sent to a search engine
+              (sub-questions are written to hold public context only)
+            </span>
+          </label>
+          {allowWeb && (
+            <Input value={webDomains} onChange={(e) => setWebDomains(e.target.value)}
+                   placeholder="Allowed domains, comma separated (any domain when empty)" className="h-7 text-xs" />
+          )}
+          <label className="flex items-start gap-2 text-xs">
+            <input type="checkbox" className="mt-0.5" checked={allowCode} onChange={(e) => setAllowCode(e.target.checked)} />
+            <Database className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" />
+            <span>
+              Allow data analysis — spreadsheets (CSV, Excel) are uploaded to Anthropic's code sandbox and
+              deleted after each run. Off while personal data masking is on.
+            </span>
           </label>
           <Button size="sm" className="h-7 text-xs" onClick={savePolicies} disabled={saving}>
             {saving && <Loader2 className="w-3 h-3 mr-1 animate-spin" />} Save policies

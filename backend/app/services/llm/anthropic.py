@@ -24,6 +24,7 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
 from __future__ import annotations
 
 import base64
+import json
 import functools
 import inspect
 import logging
@@ -42,9 +43,24 @@ from app.services.llm.types import (
     ToolCallResult,
     ToolSpec,
 )
-from app.services.llm.usage import record_usage
+from app.services.llm.usage import price_request, record_usage
 
 logger = logging.getLogger(__name__)
+
+
+class ServerToolRun:
+    """Result of :meth:`AnthropicLLMProvider.arun_server_tools`."""
+
+    def __init__(self) -> None:
+        self.content: list = []
+        self.usage = LLMUsage()
+        self.stop_reason: Optional[str] = None
+        self.container_id: Optional[str] = None
+        self.error: Optional[str] = None
+
+    @property
+    def model(self) -> str:
+        return self.usage.model
 
 # Beta flag for the server-side refusal fallback.
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -307,7 +323,9 @@ class AnthropicLLMProvider(LLMProvider):
             cache_read_tokens=getattr(u, "cache_read_input_tokens", 0) or 0,
             cache_write_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
             latency_ms=int((time.monotonic() - started) * 1000),
+            web_search_requests=getattr(getattr(u, "server_tool_use", None), "web_search_requests", 0) or 0,
         )
+        price_request(usage)
         record_usage(usage)
         return usage
 
@@ -452,6 +470,100 @@ class AnthropicLLMProvider(LLMProvider):
             type="turn_end",
             assistant_turn={"role": "assistant", "content": assistant_content},
         )
+
+    async def acomplete_json(
+        self,
+        messages: list[LLMMessage],
+        *,
+        schema: dict,
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 8000,
+        effort: Optional[str] = None,
+    ) -> tuple[dict | None, LLMUsage | None]:
+        """One request constrained to ``schema`` (structured outputs).
+
+        Returns ``(parsed JSON, usage)``; ``(None, usage)`` on refusal,
+        truncation or an API error (logged)."""
+        params = self._request_params(
+            messages, max_tokens=max_tokens, system_prompt=system_prompt, think=False,
+        )
+        params["output_config"] = {
+            "effort": effort if effort in _VALID_EFFORTS else self._effort,
+            "format": {"type": "json_schema", "schema": schema},
+        }
+        started = time.monotonic()
+        try:
+            async with self._stream_ctx(self._aclient, params) as stream:
+                message = await stream.get_final_message()
+        except anthropic.APIError as e:
+            logger.error("Anthropic structured call failed: %s", e)
+            return None, None
+        usage = self._usage(message, started)
+        self._log_stop(message)
+        if message.stop_reason in ("refusal", "max_tokens"):
+            return None, usage
+        text, _ = self._extract(message)
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            logger.warning("Structured output was not valid JSON | model=%s", self._model)
+            return None, usage
+        return (data if isinstance(data, dict) else None), usage
+
+    async def arun_server_tools(
+        self,
+        messages: list[dict],
+        *,
+        tools: list[dict],
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 16000,
+        effort: Optional[str] = None,
+        max_continuations: int = 4,
+    ) -> "ServerToolRun":
+        """Run a request that uses Anthropic-hosted tools only (web search,
+        code execution) to the end, resuming ``pause_turn`` responses.
+
+        ``messages`` are Messages API dicts (they may hold ``container_upload``
+        blocks). Every response's content is kept, in order, in the result.
+        The server-side refusal fallback is not used here: the turn is resumed
+        by echoing content, which the fallback echo rule would complicate."""
+        history = list(messages)
+        run = ServerToolRun()
+        container_id: Optional[str] = None
+        for _ in range(max_continuations + 1):
+            params: dict[str, Any] = {
+                "model": self._model,
+                "max_tokens": max_tokens,
+                "messages": history,
+                "tools": tools,
+                "thinking": {"type": "adaptive"},
+                "output_config": {"effort": effort if effort in _VALID_EFFORTS else self._effort},
+            }
+            if system_prompt:
+                params["system"] = system_prompt
+            if container_id:
+                params["container"] = container_id
+            started = time.monotonic()
+            try:
+                async with self._stream_ctx(self._aclient, params) as stream:
+                    message = await stream.get_final_message()
+            except anthropic.APIError as e:
+                logger.error("Anthropic server-tool call failed: %s", e)
+                run.error = type(e).__name__
+                break
+            run.usage.add(self._usage(message, started))
+            self._log_stop(message)
+            run.content.extend(message.content)
+            run.stop_reason = message.stop_reason
+            container = getattr(message, "container", None)
+            if container is not None and getattr(container, "id", None):
+                container_id = container.id
+            if message.stop_reason != "pause_turn":
+                break
+            # Resume: echo the paused turn unchanged, no extra user message.
+            history.append({"role": "assistant", "content": message.content})
+        run.container_id = container_id
+        return run
 
     def build_tool_turn(
         self,

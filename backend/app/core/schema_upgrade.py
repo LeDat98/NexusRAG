@@ -20,13 +20,16 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("knowledge_bases", "redact_pii_at_index BOOLEAN NOT NULL DEFAULT FALSE"),
     ("knowledge_bases", "retention_days INTEGER"),
     ("knowledge_bases", "created_by INTEGER"),
+    ("knowledge_bases", "allow_web_search BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("knowledge_bases", "allow_code_execution BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("knowledge_bases", "web_allowed_domains JSON"),
 ]
 
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_chat_messages_user_id ON chat_messages (user_id)",
 ]
 
-ALEMBIC_HEAD = "9b3f1c7d2e40"
+ALEMBIC_HEAD = "c4e8a1f2b9d3"
 
 
 async def upgrade(conn) -> None:

@@ -28,10 +28,14 @@ class WorkspaceUpdate(BaseModel):
     clear_budget: bool = False
     redact_pii_at_index: bool | None = None
     retention_days: int | None = Field(default=None, ge=0, le=36500)  # 0 = keep forever
+    # Deep Research tools (L6)
+    allow_web_search: bool | None = None
+    allow_code_execution: bool | None = None
+    web_allowed_domains: list[str] | None = Field(default=None, max_length=64)  # [] = any domain
 
     OWNER_FIELDS: ClassVar[tuple[str, ...]] = (
         "chat_provider", "chat_model", "chat_api_key", "monthly_budget_usd", "redact_pii_at_index",
-        "retention_days")
+        "retention_days", "allow_web_search", "allow_code_execution", "web_allowed_domains")
 
 
 class WorkspaceResponse(BaseModel):
@@ -53,6 +57,9 @@ class WorkspaceResponse(BaseModel):
     monthly_budget_usd: float | None = None
     redact_pii_at_index: bool = False
     retention_days: int | None = None
+    allow_web_search: bool = False
+    allow_code_execution: bool = False
+    web_allowed_domains: list[str] | None = None
 
     model_config = {"from_attributes": True}
 

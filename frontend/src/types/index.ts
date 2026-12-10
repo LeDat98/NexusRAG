@@ -18,6 +18,9 @@ export interface KnowledgeBase {
   monthly_budget_usd?: number | null;
   redact_pii_at_index?: boolean;
   retention_days?: number | null;
+  allow_web_search?: boolean;
+  allow_code_execution?: boolean;
+  web_allowed_domains?: string[] | null;
 }
 
 export type WorkspaceRole = "viewer" | "editor" | "owner";
@@ -51,6 +54,9 @@ export interface UpdateWorkspace {
   clear_budget?: boolean;
   redact_pii_at_index?: boolean;
   retention_days?: number;
+  allow_web_search?: boolean;
+  allow_code_execution?: boolean;
+  web_allowed_domains?: string[];
 }
 
 export interface WorkspaceSummary {
@@ -230,7 +236,9 @@ export interface ChatSourceChunk {
   page_no: number;
   heading_path: string[];
   score: number;
-  source_type?: "vector" | "kg" | "section" | "file";
+  source_type?: "vector" | "kg" | "section" | "file" | "web" | "data";
+  url?: string | null;
+  title?: string | null;
 }
 
 export interface ChatResponseData {
@@ -281,7 +289,8 @@ export type AgentStepType =
   | "tool"
   | "generating"
   | "done"
-  | "error";
+  | "error"
+  | "research";
 
 export type AgentStepStatus = "active" | "completed" | "error";
 
@@ -296,4 +305,63 @@ export interface AgentStep {
   sourceBadges?: string[];
   sourceCount?: number;
   imageCount?: number;
+  /** Deep Research plan and progress (step === "research") */
+  research?: ResearchInfo;
+}
+
+// ---------------------------------------------------------------------------
+// Deep Research (L6)
+// ---------------------------------------------------------------------------
+
+export type ResearchTaskKind = "documents" | "web" | "data";
+export type ResearchTaskStatus = "pending" | "running" | "done" | "failed";
+
+export interface ResearchTask {
+  id: string;
+  question: string;
+  kind: ResearchTaskKind;
+  document_ids: number[];
+  rationale: string;
+  status: ResearchTaskStatus;
+  detail: string;
+  source_count: number;
+  error: string | null;
+  ms: number;
+  cost_usd?: number | null;
+}
+
+export interface ResearchUsage {
+  model?: string;
+  input_tokens?: number;
+  output_tokens?: number;
+  estimated_cost_usd?: number | null;
+  web_search_requests?: number;
+}
+
+export interface ResearchInfo {
+  objective: string;
+  outline: string[];
+  tasks: ResearchTask[];
+  orchestrator_model: string;
+  worker_model: string;
+  depth?: ResearchDepth;
+  web_search?: boolean;
+  code_execution?: boolean;
+  charts?: number;
+  sources_found?: number;
+  sources_cited?: number;
+  duration_ms?: number;
+  cost_breakdown?: Record<string, ResearchUsage>;
+}
+
+export type ResearchDepth = "quick" | "standard" | "deep";
+
+export interface ResearchCapabilities {
+  available: boolean;
+  reason: string | null;
+  orchestrator_model: string;
+  worker_model: string;
+  web_search: boolean;
+  code_execution: boolean;
+  data_files: number;
 }

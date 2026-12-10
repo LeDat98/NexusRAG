@@ -68,6 +68,9 @@ async def _enrich_response(db: AsyncSession, kb: KnowledgeBase, principal: Princ
         monthly_budget_usd=kb.monthly_budget_usd if owner else None,
         redact_pii_at_index=bool(kb.redact_pii_at_index),
         retention_days=kb.retention_days,
+        allow_web_search=bool(kb.allow_web_search),
+        allow_code_execution=bool(kb.allow_code_execution),
+        web_allowed_domains=kb.web_allowed_domains,
     )
 
 
@@ -174,6 +177,16 @@ async def update_workspace(
         kb.redact_pii_at_index = body.redact_pii_at_index
     if body.retention_days is not None:
         kb.retention_days = body.retention_days or None
+    if body.allow_web_search is not None:
+        kb.allow_web_search = body.allow_web_search
+    if body.allow_code_execution is not None:
+        kb.allow_code_execution = body.allow_code_execution
+    if body.web_allowed_domains is not None:
+        from app.services.research import normalize_domains
+        try:
+            kb.web_allowed_domains = normalize_domains(body.web_allowed_domains) or None
+        except ValueError as e:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from None
     if kb.chat_model and not kb.chat_provider:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Set chat_provider together with chat_model")
 

@@ -186,6 +186,10 @@ class ChatRequest(BaseModel):
     force_search: bool = False  # Pre-search before LLM call; injects sources as context directly
     # semantic | files (grep/glob/read_file sandbox) | hybrid; None = server default
     search_mode: Literal["semantic", "files", "hybrid", "auto"] | None = None
+    # Deep Research (L6): a planner, parallel workers and a cited report.
+    mode: Literal["chat", "research"] = "chat"
+    research_depth: Literal["quick", "standard", "deep"] = "standard"
+    include_web: bool = False  # web workers, when the workspace allows web search
 
 
 class ChatSourceChunk(BaseModel):
@@ -202,7 +206,9 @@ class ChatSourceChunk(BaseModel):
     page_no: int = 0
     heading_path: list[str] = []
     score: float = 0.0
-    source_type: str = "vector"  # "vector" | "kg" | "section" | "file"
+    source_type: str = "vector"  # "vector" | "kg" | "section" | "file" | "web" | "data"
+    url: str | None = None  # web sources (Deep Research)
+    title: str | None = None
 
 
 class ChatImageRef(BaseModel):
