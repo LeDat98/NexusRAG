@@ -564,7 +564,22 @@ function MarkdownWithCitations({
           // ```chart blocks (charts from cited numbers) → drawn chart
           if (langMatch[1] === "chart") {
             const spec = parseChartSpec(extractText(children));
-            if (spec) return <ChartBlock spec={spec} />;
+            if (spec) {
+              const find = (id: string) =>
+                sources.find((s) => String(s.index) === id) ?? allSources.find((s) => String(s.index) === id);
+              return (
+                <ChartBlock
+                  spec={spec}
+                  resolveSource={find}
+                  renderSource={(id) => {
+                    const s = find(id);
+                    return s
+                      ? <CitationLink index={id} source={s} relatedEntities={relatedEntities} />
+                      : <code className="text-[10px]">[{id}]</code>;
+                  }}
+                />
+              );
+            }
             return <CodeBlock language="json">{children}</CodeBlock>;
           }
           // Fenced code block → syntax highlighted

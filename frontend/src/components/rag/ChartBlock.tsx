@@ -1,259 +1,96 @@
 /**
- * ChartBlock — draws a ```chart block from an answer (bar / line / area / pie).
+ * ChartBlock — an "evidence chart" drawn from a ```chart block in an answer.
  *
- * The spec is produced by the model from cited source numbers and validated by
- * the backend (research.validate_chart); it is validated again here, and an
- * invalid or still-streaming block falls back to its raw text.
- *
- * Colors: the validated reference categorical palette, fixed order, with
- * separate light and dark steps. Hover shows the values; a table view is one
- * click away.
+ * Every chart is an evidence object: a headline that states the takeaway, a
+ * provenance line (computed with code, from N documents, from the web), the
+ * cited sources as clickable chips, and the numbers one click away (table,
+ * CSV, PNG). Analyst forms — bridge, slope, ranking, scatter, heatmap, KPI —
+ * sit beside the usual columns and lines, with emphasis, projections and
+ * annotations written by the model.
  */
-import { memo, useMemo, useState } from "react";
-import { BarChart3, Table2 } from "lucide-react";
+import { memo, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  BarChart3, Check, ClipboardCopy, Cpu, Download, FileText, Globe, Maximize2, Table2, X,
+} from "lucide-react";
 import { useThemeStore } from "@/stores/useThemeStore";
-import { cn } from "@/lib/utils";
+import type { ChatSourceChunk } from "@/types";
+import {
+  type ChartSpec, type ChartTheme, THEMES, dataDecimals, fmtValue, tableOf, toCsv,
+} from "./charts/model";
+import { CartesianChart } from "./charts/cartesian";
+import {
+  DonutChart, HBarChart, HeatmapChart, KpiTiles, ScatterChart, SlopeChart, WaterfallChart,
+} from "./charts/analytic";
+import { FONT } from "./charts/shared";
 
-export interface ChartSpec {
-  type: "bar" | "line" | "area" | "pie";
-  title?: string;
-  unit?: string;
-  x: string[];
-  series: { name: string; data: (number | null)[] }[];
-  sources?: string[];
-}
+export { parseChartSpec } from "./charts/model";
+export type { ChartSpec } from "./charts/model";
 
-const PALETTE = {
-  light: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
-  dark: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+const KIND: Record<ChartSpec["type"], string> = {
+  bar: "Comparison", hbar: "Ranking", stacked: "Composition", line: "Trend", area: "Trend",
+  pie: "Share", donut: "Share", waterfall: "Bridge", slope: "Change", scatter: "Relationship",
+  heatmap: "Matrix", kpi: "Key figures",
 };
 
-export function parseChartSpec(raw: string): ChartSpec | null {
-  let spec: unknown;
-  try {
-    spec = JSON.parse(raw);
-  } catch {
-    return null;
+const LEGEND_TYPES = new Set(["bar", "stacked", "line", "area", "hbar"]);
+
+function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(560);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setWidth(Math.max(240, Math.floor(el.clientWidth)));
+    const ro = new ResizeObserver((entries) => {
+      const w = Math.floor(entries[0].contentRect.width);
+      if (w > 0) setWidth(Math.max(240, w));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+function ChartBody({ spec, theme, width, large, hidden }: {
+  spec: ChartSpec; theme: ChartTheme; width: number; large?: boolean; hidden: Set<number>;
+}) {
+  const props = { spec, theme, width, large, hidden };
+  switch (spec.type) {
+    case "hbar": return <HBarChart {...props} />;
+    case "waterfall": return <WaterfallChart {...props} />;
+    case "slope": return <SlopeChart {...props} />;
+    case "scatter": return <ScatterChart {...props} />;
+    case "heatmap": return <HeatmapChart {...props} />;
+    case "pie":
+    case "donut": return <DonutChart {...props} />;
+    case "kpi": return <KpiTiles {...props} />;
+    default: return <CartesianChart {...props} />;
   }
-  const s = spec as ChartSpec;
-  if (!s || !["bar", "line", "area", "pie"].includes(s.type)) return null;
-  if (!Array.isArray(s.x) || s.x.length < 1 || s.x.length > 60) return null;
-  if (!Array.isArray(s.series) || s.series.length < 1 || s.series.length > 8) return null;
-  for (const ser of s.series) {
-    if (!ser || !Array.isArray(ser.data) || ser.data.length !== s.x.length) return null;
-    if (!ser.data.every((v) => v === null || (typeof v === "number" && Number.isFinite(v)))) return null;
-  }
-  if (s.type === "pie" && s.series.length !== 1) return null;
-  return s;
 }
 
-const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const fmtCompact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-
-function niceTicks(min: number, max: number, count = 4): number[] {
-  if (min === max) max = min + 1;
-  const raw = (max - min) / count;
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw;
-  const ticks: number[] = [];
-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) ticks.push(+v.toFixed(10));
-  if (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + step);
-  return ticks;
-}
-
-// Geometry (viewBox units)
-const W = 560;
-const H = 240;
-const M = { top: 12, right: 12, bottom: 34, left: 48 };
-const PW = W - M.left - M.right;
-const PH = H - M.top - M.bottom;
-
-function CartesianChart({ spec, colors }: { spec: ChartSpec; colors: string[] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const values = spec.series.flatMap((s) => s.data.filter((v): v is number => v !== null));
-  const lo = Math.min(0, ...values);
-  const hi = Math.max(0, ...values);
-  const ticks = niceTicks(lo, hi);
-  const y0 = ticks[0];
-  const y1 = ticks[ticks.length - 1];
-  const y = (v: number) => M.top + PH - ((v - y0) / (y1 - y0)) * PH;
-  const n = spec.x.length;
-  const band = PW / n;
-  const cx = (i: number) => M.left + band * (i + 0.5);
-  const labelEvery = Math.ceil(n / 10);
-
-  return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={spec.title || "chart"}>
-        {/* grid + y axis */}
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)}
-              className={t === 0 ? "stroke-muted-foreground/50" : "stroke-border/60"} strokeWidth={1} />
-            <text x={M.left - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[10px]">
-              {fmtCompact.format(t)}
-            </text>
-          </g>
-        ))}
-        {/* x labels */}
-        {spec.x.map((label, i) =>
-          i % labelEvery === 0 ? (
-            <text key={i} x={cx(i)} y={H - M.bottom + 16} textAnchor="middle" className="fill-muted-foreground text-[10px]">
-              {label.length > 14 ? label.slice(0, 13) + "…" : label}
-            </text>
-          ) : null,
-        )}
-        {/* hover band */}
-        {hover !== null && (
-          <rect x={M.left + band * hover} y={M.top} width={band} height={PH} className="fill-foreground/5" />
-        )}
-        {spec.type === "bar"
-          ? spec.series.map((s, si) => {
-              const groupW = Math.min(band * 0.72, 28 * spec.series.length);
-              const barW = groupW / spec.series.length;
-              return s.data.map((v, i) => {
-                if (v === null) return null;
-                const x = cx(i) - groupW / 2 + barW * si + 1; // 2px gap between adjacent bars
-                const w = Math.max(barW - 2, 1);
-                const top = y(Math.max(v, 0));
-                const h = Math.max(Math.abs(y(v) - y(0)), 1);
-                const r = Math.min(4, w / 2, h);
-                // rounded at the data end, square at the baseline
-                const d = v >= 0
-                  ? `M${x},${top + h} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${top + h} Z`
-                  : `M${x},${top} V${top + h - r} Q${x},${top + h} ${x + r},${top + h} H${x + w - r} Q${x + w},${top + h} ${x + w},${top + h - r} V${top} Z`;
-                return <path key={`${si}-${i}`} d={d} fill={colors[si]} />;
-              });
-            })
-          : spec.series.map((s, si) => {
-              const pts = s.data.map((v, i) => (v === null ? null : [cx(i), y(v)] as const));
-              const segs: string[] = [];
-              let cur = "";
-              pts.forEach((p) => {
-                if (!p) {
-                  if (cur) segs.push(cur);
-                  cur = "";
-                } else cur += `${cur ? "L" : "M"}${p[0]},${p[1]}`;
-              });
-              if (cur) segs.push(cur);
-              return (
-                <g key={si}>
-                  {spec.type === "area" && spec.series.length === 1 &&
-                    segs.map((seg, k) => {
-                      const xs = [...seg.matchAll(/[ML]([\d.]+),/g)].map((m) => +m[1]);
-                      return (
-                        <path key={k} d={`${seg}L${xs[xs.length - 1]},${y(Math.max(y0, 0))}L${xs[0]},${y(Math.max(y0, 0))}Z`}
-                          fill={colors[si]} fillOpacity={0.18} />
-                      );
-                    })}
-                  {segs.map((seg, k) => (
-                    <path key={k} d={seg} fill="none" stroke={colors[si]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-                  ))}
-                  {hover !== null && pts[hover] && (
-                    <circle cx={pts[hover]![0]} cy={pts[hover]![1]} r={4} fill={colors[si]}
-                      className="stroke-card" strokeWidth={2} />
-                  )}
-                </g>
-              );
-            })}
-        {/* hit targets: one per category, full height */}
-        {spec.x.map((_, i) => (
-          <rect key={i} x={M.left + band * i} y={M.top} width={band} height={PH} fill="transparent"
-            onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />
-        ))}
-      </svg>
-      {hover !== null && (
-        <div
-          className="pointer-events-none absolute top-1 z-10 rounded-md border border-border bg-card px-2 py-1.5 text-[11px] shadow-lg"
-          style={{ left: `${((cx(hover) / W) * 100).toFixed(1)}%`, transform: `translateX(${hover > n / 2 ? "-105%" : "5%"})` }}
-        >
-          <div className="font-medium text-foreground mb-0.5">{spec.x[hover]}</div>
-          {spec.series.map((s, si) => (
-            <div key={si} className="flex items-center gap-1.5 text-muted-foreground whitespace-nowrap">
-              <span className="inline-block w-2 h-2 rounded-sm" style={{ background: colors[si] }} />
-              {s.name && <span>{s.name}:</span>}
-              <span className="text-foreground tabular-nums">
-                {s.data[hover] === null ? "—" : fmt.format(s.data[hover] as number)}
-                {spec.unit ? ` ${spec.unit}` : ""}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function PieChart({ spec, colors }: { spec: ChartSpec; colors: string[] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const data = spec.series[0].data.map((v) => Math.max(v ?? 0, 0));
-  const total = data.reduce((a, b) => a + b, 0) || 1;
-  // Past eight slices the hues would repeat: fold the rest into "Other".
-  const items = data.map((v, i) => ({ label: spec.x[i], v })).sort((a, b) => b.v - a.v);
-  const shown = items.length > 8 ? [...items.slice(0, 7), { label: "Other", v: items.slice(7).reduce((a, b) => a + b.v, 0) }] : items;
-  const R = 90;
-  const r = 52;
-  let angle = -Math.PI / 2;
-  const arcs = shown.map((it) => {
-    const a0 = angle;
-    const a1 = angle + (it.v / total) * Math.PI * 2;
-    angle = a1;
-    const large = a1 - a0 > Math.PI ? 1 : 0;
-    const p = (rad: number, a: number) => `${100 + rad * Math.cos(a)},${100 + rad * Math.sin(a)}`;
-    const d = shown.length === 1
-      ? `M${p(R, 0)} A${R},${R} 0 1 1 ${p(R, Math.PI)} A${R},${R} 0 1 1 ${p(R, 0)} M${p(r, 0)} A${r},${r} 0 1 0 ${p(r, Math.PI)} A${r},${r} 0 1 0 ${p(r, 0)}Z`
-      : `M${p(R, a0)} A${R},${R} 0 ${large} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${large} 0 ${p(r, a0)}Z`;
-    return { ...it, d };
-  });
-  return (
-    <div className="flex items-center gap-4 flex-wrap">
-      <svg viewBox="0 0 200 200" className="w-40 h-40 shrink-0" role="img" aria-label={spec.title || "chart"}>
-        {arcs.map((a, i) => (
-          <path key={i} d={a.d} fill={colors[i]} fillRule="evenodd" className="stroke-card" strokeWidth={2}
-            opacity={hover === null || hover === i ? 1 : 0.45}
-            onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />
-        ))}
-        {hover !== null && (
-          <text x={100} y={100} textAnchor="middle" dy="0.32em" className="fill-foreground text-[14px] font-semibold">
-            {((arcs[hover].v / total) * 100).toFixed(1)}%
-          </text>
-        )}
-      </svg>
-      <ul className="text-[11px] space-y-1 min-w-0">
-        {arcs.map((a, i) => (
-          <li key={i} className="flex items-center gap-1.5 text-muted-foreground"
-            onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-            <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: colors[i] }} />
-            <span className="truncate">{a.label}</span>
-            <span className="text-foreground tabular-nums ml-auto pl-2">
-              {fmt.format(a.v)}{spec.unit ? ` ${spec.unit}` : ""} · {((a.v / total) * 100).toFixed(1)}%
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function DataTable({ spec }: { spec: ChartSpec }) {
+function DataTable({ spec, theme }: { spec: ChartSpec; theme: ChartTheme }) {
+  const { head, rows } = tableOf(spec);
+  const nums = rows.flatMap((r) => r.filter((v): v is number => typeof v === "number"));
+  const dec = dataDecimals(nums);
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[11px]">
+      <table className="w-full text-[11.5px]" style={{ fontFamily: FONT }}>
         <thead>
-          <tr className="text-muted-foreground">
-            <th className="text-left font-medium py-1 pr-3"></th>
-            {spec.series.map((s, i) => (
-              <th key={i} className="text-right font-medium py-1 px-2">{s.name || spec.unit || "value"}</th>
+          <tr style={{ color: theme.ink2 }}>
+            {head.map((h, i) => (
+              <th key={i} className={`font-semibold py-1.5 px-2 ${i === 0 ? "text-left" : "text-right"}`}
+                style={{ borderBottom: `1px solid ${theme.axis}` }}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {spec.x.map((label, r) => (
-            <tr key={r} className="border-t border-border/50">
-              <td className="py-1 pr-3 text-muted-foreground">{label}</td>
-              {spec.series.map((s, i) => (
-                <td key={i} className="py-1 px-2 text-right tabular-nums text-foreground">
-                  {s.data[r] === null ? "—" : fmt.format(s.data[r] as number)}
+          {rows.map((r, ri) => (
+            <tr key={ri} style={{ background: r[0] === spec.highlight ? `${theme.series[0]}14` : undefined }}>
+              {r.map((v, ci) => (
+                <td key={ci} className={`py-1 px-2 ${ci === 0 ? "text-left" : "text-right tabular-nums"}`}
+                  style={{ color: ci === 0 ? theme.ink2 : theme.ink, borderBottom: `1px solid ${theme.grid}` }}>
+                  {typeof v === "number" ? fmtValue(v, undefined, dec) : v === null ? "—" : v}
                 </td>
               ))}
             </tr>
@@ -264,50 +101,252 @@ function DataTable({ spec }: { spec: ChartSpec }) {
   );
 }
 
-export const ChartBlock = memo(function ChartBlock({ spec }: { spec: ChartSpec }) {
-  const theme = useThemeStore((s) => s.theme);
-  const colors = theme === "dark" ? PALETTE.dark : PALETTE.light;
-  const [showTable, setShowTable] = useState(false);
-  const legend = useMemo(() => (spec.type !== "pie" && spec.series.length > 1 ? spec.series : []), [spec]);
+// ---------------------------------------------------------------------------
+// Export
+// ---------------------------------------------------------------------------
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+async function exportPng(root: HTMLElement, spec: ChartSpec, theme: ChartTheme,
+  legend: { label: string; color: string }[], sourceLabel: string) {
+  const svg = root.querySelector("svg[data-nx-chart]") as SVGSVGElement | null;
+  if (!svg) return;
+  const w = svg.width.baseVal.value;
+  const h = svg.height.baseVal.value;
+  const pad = 22;
+  let yy = pad;
+  const head: string[] = [];
+  if (spec.title) {
+    head.push(`<text x="${pad}" y="${yy + 14}" font-size="16" font-weight="700" fill="${theme.ink}">${esc(spec.title)}</text>`);
+    yy += 24;
+  }
+  const sub = spec.subtitle || spec.unit;
+  if (sub) {
+    head.push(`<text x="${pad}" y="${yy + 10}" font-size="12" fill="${theme.ink2}">${esc(sub)}</text>`);
+    yy += 20;
+  }
+  if (legend.length) {
+    let lx = pad;
+    for (const it of legend) {
+      head.push(`<rect x="${lx}" y="${yy + 2}" width="10" height="10" rx="2" fill="${it.color}"/>` +
+        `<text x="${lx + 15}" y="${yy + 11}" font-size="11" fill="${theme.ink2}">${esc(it.label)}</text>`);
+      lx += it.label.length * 6.2 + 34;
+    }
+    yy += 20;
+  }
+  yy += 6;
+  const inner = new XMLSerializer().serializeToString(svg);
+  const W = w + pad * 2;
+  const H = yy + h + 34;
+  const foot = `<text x="${pad}" y="${H - 14}" font-size="10.5" fill="${theme.ink2}">${esc(sourceLabel)}</text>` +
+    `<text x="${W - pad}" y="${H - 14}" font-size="10.5" text-anchor="end" font-weight="700" fill="${theme.series[0]}">NexusRAG</text>`;
+  const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FONT}'>` +
+    `<rect width="${W}" height="${H}" rx="14" fill="${theme.surface}"/>` +
+    `<rect x="0" y="0" width="${W}" height="3" fill="${theme.series[0]}"/>` +
+    head.join("") + `<g transform="translate(${pad},${yy})">${inner}</g>` + foot + `</svg>`;
+  const url = URL.createObjectURL(new Blob([doc], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("render failed"));
+      img.src = url;
+    });
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(spec.title || "chart").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60) || "chart"}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Frame
+// ---------------------------------------------------------------------------
+export interface ChartBlockProps {
+  spec: ChartSpec;
+  /** look up a citation id among the answer's sources */
+  resolveSource?: (id: string) => ChatSourceChunk | undefined;
+  /** render a citation chip (clickable, opens the source) */
+  renderSource?: (id: string) => ReactNode;
+}
+
+function Provenance({ spec, resolveSource, theme }: Pick<ChartBlockProps, "spec" | "resolveSource"> & { theme: ChartTheme }) {
+  const ids = spec.sources ?? [];
+  const resolved = ids.map((id) => resolveSource?.(id)).filter((s): s is ChatSourceChunk => !!s);
+  const computed = resolved.some((s) => s.source_type === "data");
+  const web = resolved.filter((s) => s.source_type === "web").length;
+  const docs = new Set(resolved.filter((s) => !["data", "web"].includes(s.source_type || "")).map((s) => s.document_id)).size;
+  const chip = (icon: ReactNode, text: string, color: string, title: string) => (
+    <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-[1px] text-[10px] font-semibold tracking-wide"
+      style={{ color, background: `${color}1f` }} title={title}>
+      {icon}{text}
+    </span>
+  );
   return (
-    <figure className="my-3 rounded-lg border border-border bg-card/60 p-3 not-prose whitespace-normal font-sans">
-      <div className="flex items-start gap-2 mb-2">
-        <figcaption className="flex-1 min-w-0">
-          {spec.title && <div className="text-[12px] font-semibold text-foreground">{spec.title}</div>}
-          {spec.unit && <div className="text-[10px] text-muted-foreground">{spec.unit}</div>}
-        </figcaption>
-        <button
-          onClick={() => setShowTable((v) => !v)}
-          className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          title={showTable ? "Show chart" : "Show data table"}
-        >
-          {showTable ? <BarChart3 className="w-3.5 h-3.5" /> : <Table2 className="w-3.5 h-3.5" />}
-        </button>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: theme.series[0] }}>{KIND[spec.type]}</span>
+      {computed && chip(<Cpu className="w-2.5 h-2.5" />, "Computed with Python", theme.series[1],
+        "The numbers were calculated by code over the source spreadsheet, not read off the text")}
+      {docs > 0 && chip(<FileText className="w-2.5 h-2.5" />, `${docs} document${docs > 1 ? "s" : ""}`, theme.series[0], "Cited documents")}
+      {web > 0 && chip(<Globe className="w-2.5 h-2.5" />, `${web} web source${web > 1 ? "s" : ""}`, theme.series[2], "Cited web pages")}
+      {ids.length > 0 && resolved.length === 0 && (
+        <span className="text-[10px]" style={{ color: theme.ink2 }}>{ids.length} source{ids.length > 1 ? "s" : ""}</span>
+      )}
+      {ids.length === 0 && (
+        <span className="text-[10px] italic" style={{ color: theme.ink2 }}>No source cited</span>
+      )}
+    </div>
+  );
+}
+
+function ChartFrame({ spec, resolveSource, renderSource, large, onExpand }: ChartBlockProps & {
+  large?: boolean; onExpand?: () => void;
+}) {
+  const mode = useThemeStore((s) => s.theme);
+  const theme = THEMES[mode === "dark" ? "dark" : "light"];
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const figRef = useRef<HTMLElement>(null);
+  const [showTable, setShowTable] = useState(false);
+  const [hidden, setHidden] = useState<Set<number>>(() => new Set());
+  const [copied, setCopied] = useState(false);
+  const legend = useMemo(() => (LEGEND_TYPES.has(spec.type) && spec.series.length > 1 ? spec.series : []), [spec]);
+  const hl = spec.highlight ? spec.series.findIndex((s) => s.name === spec.highlight) : -1;
+  const legendColor = (i: number) => (hl >= 0 && i !== hl ? theme.muted : theme.series[i % theme.series.length]);
+  const isLine = spec.type === "line" || spec.type === "area";
+
+  const toggle = (i: number) => setHidden((prev) => {
+    const next = new Set(prev);
+    if (next.has(i)) next.delete(i);
+    else if (next.size < spec.series.length - 1) next.add(i);
+    return next;
+  });
+  const copyCsv = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(toCsv(spec));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    } catch {
+      /* clipboard unavailable */
+    }
+  }, [spec]);
+  const png = () => {
+    if (!figRef.current) return;
+    const src = (spec.sources ?? []).map((id) => {
+      const s = resolveSource?.(id);
+      if (!s) return `[${id}]`;
+      if (s.source_type === "web" && s.url) {
+        try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return s.url; }
+      }
+      return s.title || `[${id}]`;
+    });
+    void exportPng(figRef.current, spec, theme,
+      legend.map((s, i) => ({ label: s.name, color: legendColor(i) })).filter((_, i) => !hidden.has(i)),
+      src.length ? `Sources: ${[...new Set(src)].join(" · ")}` : "");
+  };
+
+  const btn = "p-1.5 rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/10";
+  return (
+    <figure ref={figRef} className="relative my-4 rounded-xl border not-prose whitespace-normal overflow-hidden"
+      style={{ background: theme.surface, borderColor: theme.mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(11,11,11,0.09)", fontFamily: FONT }}>
+      <div className="h-[3px]" style={{ background: `linear-gradient(90deg, ${theme.series[0]}, ${theme.series[0]}00 70%)` }} />
+      <div className={large ? "px-6 pt-5 pb-4" : "px-4 pt-3 pb-3"}>
+        <div className="flex items-start gap-3">
+          <figcaption className="flex-1 min-w-0">
+            <Provenance spec={spec} resolveSource={resolveSource} theme={theme} />
+            {spec.title && (
+              <div className={`${large ? "text-[19px]" : "text-[14.5px]"} font-bold leading-snug mt-1`} style={{ color: theme.ink }}>
+                {spec.title}
+              </div>
+            )}
+            {(spec.subtitle || spec.unit) && (
+              <div className="text-[11.5px] mt-0.5" style={{ color: theme.ink2 }}>{spec.subtitle || spec.unit}</div>
+            )}
+          </figcaption>
+          <div className="flex items-center gap-0.5 shrink-0 -mr-1" style={{ color: theme.ink2 }}>
+            {spec.type !== "kpi" && (
+              <button className={btn} onClick={() => setShowTable((v) => !v)} title={showTable ? "Show chart" : "Show the numbers"}>
+                {showTable ? <BarChart3 className="w-3.5 h-3.5" /> : <Table2 className="w-3.5 h-3.5" />}
+              </button>
+            )}
+            <button className={btn} onClick={copyCsv} title="Copy data as CSV">
+              {copied ? <Check className="w-3.5 h-3.5" style={{ color: theme.good }} /> : <ClipboardCopy className="w-3.5 h-3.5" />}
+            </button>
+            {spec.type !== "kpi" && !showTable && (
+              <button className={btn} onClick={png} title="Download as image (PNG)"><Download className="w-3.5 h-3.5" /></button>
+            )}
+            {onExpand && (
+              <button className={btn} onClick={onExpand} title="Expand"><Maximize2 className="w-3.5 h-3.5" /></button>
+            )}
+          </div>
+        </div>
+        {legend.length > 0 && !showTable && (
+          <div className="flex flex-wrap gap-x-3.5 gap-y-1 mt-2.5">
+            {legend.map((s, i) => (
+              <button key={i} onClick={() => toggle(i)} className="flex items-center gap-1.5 text-[11px] transition-opacity"
+                style={{ color: theme.ink2, opacity: hidden.has(i) ? 0.4 : 1 }}
+                title={hidden.has(i) ? `Show ${s.name}` : `Hide ${s.name}`}>
+                {isLine
+                  ? <svg width="14" height="8" aria-hidden><line x1="0" x2="14" y1="4" y2="4" stroke={legendColor(i)} strokeWidth="2.5" strokeLinecap="round" /></svg>
+                  : <span className="inline-block w-2.5 h-2.5 rounded-[3px]" style={{ background: legendColor(i) }} />}
+                <span style={{ textDecoration: hidden.has(i) ? "line-through" : undefined, fontWeight: hl === i ? 700 : 500 }}>{s.name}</span>
+                {s.projected_from && <span className="text-[10px] italic">(proj. from {s.projected_from})</span>}
+              </button>
+            ))}
+          </div>
+        )}
+        <div ref={ref} className="mt-2.5">
+          {showTable ? <DataTable spec={spec} theme={theme} /> : <ChartBody spec={spec} theme={theme} width={width} large={large} hidden={hidden} />}
+        </div>
+        {(spec.sources?.length ?? 0) > 0 && (
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1 mt-2.5 pt-2 text-[10.5px]"
+            style={{ borderTop: `1px solid ${theme.grid}`, color: theme.ink2 }}>
+            <span className="font-semibold mr-1">Sources</span>
+            {spec.sources!.map((id) => (
+              <span key={id}>{renderSource ? renderSource(id) : <code className="text-[10px]">[{id}]</code>}</span>
+            ))}
+          </div>
+        )}
       </div>
-      {legend.length > 0 && !showTable && (
-        <div className="flex flex-wrap gap-x-3 gap-y-1 mb-1.5">
-          {legend.map((s, i) => (
-            <span key={i} className="flex items-center gap-1 text-[10px] text-muted-foreground">
-              <span className={cn("inline-block w-2.5 rounded-sm", spec.type === "bar" ? "h-2.5" : "h-0.5")}
-                style={{ background: colors[i] }} />
-              {s.name}
-            </span>
-          ))}
-        </div>
-      )}
-      {showTable ? (
-        <DataTable spec={spec} />
-      ) : spec.type === "pie" ? (
-        <PieChart spec={spec} colors={colors} />
-      ) : (
-        <CartesianChart spec={spec} colors={colors} />
-      )}
-      {spec.sources && spec.sources.length > 0 && (
-        <div className="mt-1.5 text-[10px] text-muted-foreground">
-          Source: {spec.sources.map((s) => `[${s}]`).join(" ")}
-        </div>
-      )}
     </figure>
+  );
+}
+
+export const ChartBlock = memo(function ChartBlock(props: ChartBlockProps) {
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
+  return (
+    <>
+      <ChartFrame {...props} onExpand={() => setExpanded(true)} />
+      {expanded && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+          onClick={() => setExpanded(false)}>
+          <div className="relative w-[min(1100px,94vw)] max-h-[92vh] overflow-visible" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setExpanded(false)} title="Close (Esc)"
+              className="absolute -right-3 -top-3 z-10 p-1.5 rounded-full bg-neutral-900/80 hover:bg-neutral-900 text-white shadow-lg">
+              <X className="w-4 h-4" />
+            </button>
+            <div className="max-h-[92vh] overflow-auto rounded-xl"><ChartFrame {...props} large /></div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 });

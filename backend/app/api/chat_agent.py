@@ -863,7 +863,7 @@ async def agent_chat_stream(
         tools = list(agent_tools_list)
         effective_system_prompt = system_prompt + (FILES_TOOL_SYSTEM if mode == "files" else AGENT_TOOL_SYSTEM)
         if settings.NEXUSRAG_CHAT_CHARTS:
-            from app.services.research import CHART_GUIDANCE
+            from app.services.charts import CHART_GUIDANCE
             effective_system_prompt += CHART_GUIDANCE
         if file_runner is not None:
             try:
@@ -1073,7 +1073,7 @@ async def agent_chat_stream(
             safety_log["answer"].extend(cleaned.kinds)
             accumulated_text = cleaned.text
         if settings.NEXUSRAG_CHAT_CHARTS and "```chart" in accumulated_text:
-            from app.services.research import normalize_chart_blocks
+            from app.services.charts import normalize_chart_blocks
             accumulated_text, _ = normalize_chart_blocks(accumulated_text)
 
     if not usage_total.model:

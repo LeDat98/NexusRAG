@@ -428,11 +428,31 @@ The UI shows the plan, live progress for each task and the models used. After th
 **Charts**: chat answers and reports can contain ` ```chart ` blocks:
 
 ```json
-{"type": "bar", "title": "Revenue by region, 2024", "unit": "M USD",
- "x": ["NA", "EU", "APAC"], "series": [{"name": "2024", "data": [96.4, 61.2, 44.0]}], "sources": ["a1b2"]}
+{"type": "waterfall", "title": "North America added the most revenue in 2024",
+ "subtitle": "Revenue bridge 2023 → 2024, M USD", "unit": "M USD",
+ "x": ["2023", "NA", "EU", "APAC", "2024"],
+ "series": [{"name": "Revenue", "data": [226.3, 40.2, -3.1, 28.6, 291.9]}],
+ "totals": ["2023", "2024"], "sources": ["a1b2"]}
 ```
 
-The backend validates each spec and drops invalid ones. The frontend draws `bar`, `line`, `area` and `pie` as accessible SVG with tooltips, a legend and a data-table view, and has separate light and dark palettes.
+These are *evidence charts*:
+- **Forms**, chosen by what the chart has to show:
+  - `kpi` tiles for headline numbers, with delta and sparkline;
+  - `bar`, `hbar` (ranking), `stacked` and `line` / `area`, with an optional dashed projection;
+  - `waterfall` (bridge) and `slope` (before → after);
+  - `scatter` (two measures, with optional bubble size);
+  - `heatmap` (matrix) and `pie` / `donut`.
+- **Storytelling**:
+  - the title states the takeaway;
+  - `highlight` keeps one category or series in colour and greys the rest;
+  - `annotations` add a target `line`, an `event`, a shaded `range` or a `point` callout.
+- **Provenance**:
+  - each chart carries badges ("Computed with Python", "N documents", "N web sources", or "No source cited");
+  - clickable source chips.
+- **Tools**: a data-table view, copy as CSV, a branded PNG export and an expanded view.
+- **Style**: one validated colour-blind-safe palette ("Sage"), with separate light and dark steps.
+
+The backend (`app/services/charts.py`) validates every spec, drops invalid parts and turns undrawable specs into plain JSON.
 
 **Safety and governance**
 - Web search and code execution are off until both of these are true:
