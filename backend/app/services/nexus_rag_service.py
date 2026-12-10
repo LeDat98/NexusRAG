@@ -84,6 +84,36 @@ class NexusRAGService:
     # Document Processing
     # ------------------------------------------------------------------
 
+    async def _apply_index_redaction(self, document: Document, parsed) -> None:
+        """Mask PII and credentials in the parsed document when the workspace
+        asks for it (``redact_pii_at_index``). Masked text is what gets stored,
+        embedded, mirrored to the file sandbox and fed to the knowledge graph."""
+        from app.models.knowledge_base import KnowledgeBase
+        from app.services.safety import redact_secrets
+
+        kb = await self.db.get(KnowledgeBase, document.workspace_id)
+        if kb is None or not getattr(kb, "redact_pii_at_index", False):
+            return
+        kinds: list[str] = []
+
+        def _mask(text: str | None) -> str | None:
+            if not text:
+                return text
+            r = redact_secrets(text, pii=True)
+            kinds.extend(r.kinds)
+            return r.text
+
+        parsed.markdown = _mask(parsed.markdown)
+        for chunk in parsed.chunks or []:
+            chunk.content = _mask(chunk.content)
+        for tbl in getattr(parsed, "tables", None) or []:
+            tbl.content_markdown = _mask(tbl.content_markdown)
+            tbl.caption = _mask(tbl.caption)
+        for img in getattr(parsed, "images", None) or []:
+            img.caption = _mask(img.caption)
+        if kinds:
+            logger.info("Index-time redaction | doc=%s masked=%s", document.id, sorted(set(kinds)))
+
     async def process_document(self, document_id: int, file_path: str) -> int:
         """
         Process a document through the full NexusRAG pipeline.
@@ -112,6 +142,10 @@ class NexusRAGService:
                 document_id=document_id,
                 original_filename=document.original_filename,
             )
+
+            # Phase 1.1: PII MASKING (workspace policy) — before anything is
+            # stored, embedded or sent to the knowledge graph.
+            await self._apply_index_redaction(document, parsed)
 
             # Save markdown + images to DB
             document.markdown_content = parsed.markdown

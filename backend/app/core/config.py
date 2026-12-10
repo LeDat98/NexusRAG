@@ -124,6 +124,42 @@ class Settings(BaseSettings):
     # Also mask e-mail addresses, phone and card numbers in tool output and answers.
     NEXUSRAG_SAFETY_REDACT_PII: bool = False
 
+    # --- Multi-user (L5) ---
+    # "none": single-user, no login (every request acts as a local admin).
+    # "required": every /api request needs a session (JWT), a personal API
+    # token or a service key from NEXUSRAG_API_KEYS; workspace roles and
+    # document access rules apply.
+    NEXUSRAG_AUTH_MODE: str = "none"
+    # Master secret: session signing, stored API-key encryption and OIDC state
+    # are derived from it (HKDF). Required in "required" mode; 32+ random bytes.
+    NEXUSRAG_SECRET_KEY: str = ""
+    NEXUSRAG_SESSION_TTL_MINUTES: int = 720
+    # Self-registration with e-mail + password. The first account can always
+    # register and becomes admin; later accounts need this or an admin invite.
+    NEXUSRAG_ALLOW_SIGNUP: bool = False
+    # OpenID Connect single sign-on (Google, Microsoft Entra ID, Keycloak, ...).
+    NEXUSRAG_OIDC_ISSUER: str = ""
+    NEXUSRAG_OIDC_CLIENT_ID: str = ""
+    NEXUSRAG_OIDC_CLIENT_SECRET: str = ""
+    NEXUSRAG_OIDC_REDIRECT_URI: str = ""      # https://<api>/api/v1/auth/oidc/callback
+    NEXUSRAG_OIDC_DISPLAY_NAME: str = "SSO"
+    # Comma-separated e-mail domains allowed to sign in with OIDC; empty = any.
+    NEXUSRAG_OIDC_ALLOWED_DOMAINS: str = ""
+    # New OIDC users are created on first sign-in (otherwise an admin must add them).
+    NEXUSRAG_OIDC_AUTO_CREATE_USERS: bool = True
+    # Where the browser lands after an OIDC sign-in.
+    NEXUSRAG_FRONTEND_URL: str = "http://localhost:5174"
+    # Audit-log retention; chat-history retention is set per workspace.
+    NEXUSRAG_AUDIT_RETENTION_DAYS: int = 365
+    # Background purge of expired chat history / audit / usage rows
+    NEXUSRAG_RETENTION_ENABLED: bool = True
+    NEXUSRAG_RETENTION_INTERVAL_MINUTES: int = 60
+    # Monthly LLM spend limit per user in USD (0 = unlimited); per-user and
+    # per-workspace overrides are stored in the database.
+    NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD: float = 0.0
+    # Share of a budget at which chats carry a warning.
+    NEXUSRAG_BUDGET_WARN_RATIO: float = 0.8
+
     # --- Connectors (L4) ---
     # Server directories that folder connectors may read (comma-separated).
     # Empty = folder connectors disabled.

@@ -46,6 +46,10 @@ class Document(Base):
     parser_version: Mapped[str | None] = mapped_column(String(50), nullable=True)  # "docling" | "legacy"
     processing_time_ms: Mapped[int] = mapped_column(Integer, default=0)
     custom_metadata: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Access control (L5): "workspace" = every member; "restricted" = workspace
+    # owners, the uploader and users with a DocumentGrant.
+    access: Mapped[str] = mapped_column(String(20), default="workspace")
+    uploaded_by: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
 
     # Relationships
     workspace: Mapped["KnowledgeBase"] = relationship(back_populates="documents")

@@ -12,12 +12,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import json
 from sqlalchemy import select
 
+from app.core.auth import Principal, get_principal
+from app.core.authz import (can_manage_document_access, require_document, require_workspace,
+                            visible_document_ids)
 from app.core.config import settings
 from app.core.deps import get_db
-from app.core.exceptions import NotFoundError
-from app.models.knowledge_base import KnowledgeBase
+from app.models.auth import DocumentGrant, WorkspaceMember
 from app.models.document import Document, DocumentImage, DocumentStatus
-from app.schemas.document import DocumentResponse, DocumentUploadResponse
+from app.schemas.document import (DocumentAccessResponse, DocumentAccessUpdate, DocumentResponse,
+                                  DocumentUploadResponse)
 from app.schemas.rag import DocumentImageResponse
 
 logger = logging.getLogger(__name__)
@@ -98,18 +101,15 @@ def content_mismatch(ext: str, content: bytes) -> str | None:
 async def list_documents(
     workspace_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
-    """List all documents in a knowledge base."""
-    result = await db.execute(select(KnowledgeBase).where(KnowledgeBase.id == workspace_id))
-    kb = result.scalar_one_or_none()
-
-    if kb is None:
-        raise NotFoundError("KnowledgeBase", workspace_id)
-
-    result = await db.execute(
-        select(Document).where(Document.workspace_id == workspace_id).order_by(Document.created_at.desc())
-    )
-    return result.scalars().all()
+    """Documents of a workspace that the caller may read."""
+    await require_workspace(db, principal, workspace_id)
+    q = select(Document).where(Document.workspace_id == workspace_id).order_by(Document.created_at.desc())
+    visible = await visible_document_ids(db, principal, workspace_id)
+    if visible is not None:
+        q = q.where(Document.id.in_(visible))
+    return (await db.execute(q)).scalars().all()
 
 
 @router.post("/upload/{workspace_id}", response_model=DocumentUploadResponse)
@@ -117,9 +117,16 @@ async def upload_document(
     workspace_id: int,
     file: UploadFile = File(...),
     custom_metadata: str | None = Form(None),
+    access: str = Form("workspace"),
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
-    """Upload a document to a knowledge base. Processing must be triggered separately."""
+    """Upload a document to a knowledge base (editor). Processing must be
+    triggered separately. ``access=restricted`` hides it from members other
+    than the owners and the uploader until it is shared."""
+    await require_workspace(db, principal, workspace_id, "editor")
+    if access not in ("workspace", "restricted"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="access must be workspace or restricted")
     
     parsed_metadata = None
     if custom_metadata:
@@ -139,12 +146,6 @@ async def upload_document(
                 detail=f"Invalid custom_metadata format: {e}"
             )
             
-    result = await db.execute(select(KnowledgeBase).where(KnowledgeBase.id == workspace_id))
-    kb = result.scalar_one_or_none()
-
-    if kb is None:
-        raise NotFoundError("KnowledgeBase", workspace_id)
-
     original_name = safe_filename(file.filename or "")
     ext = Path(original_name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
@@ -182,6 +183,8 @@ async def upload_document(
         file_size=len(content),
         status=DocumentStatus.PENDING,
         custom_metadata=parsed_metadata,
+        access=access,
+        uploaded_by=principal.user_id,
     )
     db.add(document)
     await db.commit()
@@ -199,13 +202,10 @@ async def upload_document(
 async def get_document(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Get document by ID"""
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id)
 
     return document
 
@@ -214,13 +214,10 @@ async def get_document(
 async def get_document_markdown(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Get the full structured markdown content of a document (NexusRAG parsed)."""
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id)
 
     if not document.markdown_content:
         raise HTTPException(
@@ -251,13 +248,10 @@ async def get_document_markdown(
 async def get_document_images(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """List all extracted images for a document."""
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id)
 
     result = await db.execute(
         select(DocumentImage)
@@ -284,13 +278,10 @@ async def get_document_images(
 async def delete_document(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Delete a document and its chunks from vector store"""
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id, "editor")
 
     if document.status == DocumentStatus.INDEXED:
         try:
@@ -309,3 +300,44 @@ async def delete_document(
 
     await db.delete(document)
     await db.commit()
+
+
+@router.get("/{document_id}/access", response_model=DocumentAccessResponse)
+async def get_document_access(document_id: int, db: AsyncSession = Depends(get_db),
+                              principal: Principal = Depends(get_principal)):
+    document = await require_document(db, principal, document_id)
+    rows = await db.execute(select(DocumentGrant.user_id).where(DocumentGrant.document_id == document_id))
+    return DocumentAccessResponse(document_id=document_id, access=document.access or "workspace",
+                                  user_ids=sorted(r[0] for r in rows))
+
+
+@router.put("/{document_id}/access", response_model=DocumentAccessResponse)
+async def set_document_access(document_id: int, body: DocumentAccessUpdate,
+                              db: AsyncSession = Depends(get_db), principal: Principal = Depends(get_principal)):
+    """Make a document visible to the whole workspace, or restrict it to the
+    owners, its uploader and ``user_ids`` (workspace owners, or editors for
+    their own uploads). Grants only go to members of the workspace."""
+    from sqlalchemy import delete as sa_delete
+
+    document = await require_document(db, principal, document_id)
+    if not await can_manage_document_access(db, principal, document):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="Only workspace owners, or the editor who uploaded it, can change access")
+    user_ids = sorted(set(body.user_ids))
+    if user_ids:
+        members = {r[0] for r in await db.execute(select(WorkspaceMember.user_id).where(
+            WorkspaceMember.workspace_id == document.workspace_id, WorkspaceMember.user_id.in_(user_ids)))}
+        outsiders = [u for u in user_ids if u not in members]
+        if outsiders:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail=f"Not members of this workspace: {outsiders}")
+    document.access = body.access
+    await db.execute(sa_delete(DocumentGrant).where(DocumentGrant.document_id == document_id))
+    if body.access == "restricted":
+        for uid in user_ids:
+            db.add(DocumentGrant(document_id=document_id, user_id=uid))
+    await db.commit()
+    # Cached retrieval artefacts (file-search mirror) are rebuilt per request
+    # from visible documents, so nothing else to invalidate.
+    return DocumentAccessResponse(document_id=document_id, access=document.access,
+                                  user_ids=user_ids if body.access == "restricted" else [])

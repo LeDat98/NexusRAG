@@ -98,7 +98,10 @@ class DeepRetriever:
 
         # Run KG and vector search in parallel
         kg_task = None
-        if self.kg_service and mode != "vector_only":
+        # The knowledge graph merges entities across every document of the
+        # workspace and cannot be filtered per document, so a document-scoped
+        # query (a user's selection or an access-control scope) skips it.
+        if self.kg_service and mode != "vector_only" and not document_ids:
             kg_task = asyncio.create_task(
                 self._kg_query(question, mode)
             )

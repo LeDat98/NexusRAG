@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 from datetime import datetime
 from app.models.document import DocumentStatus
 
@@ -29,8 +31,23 @@ class DocumentResponse(DocumentBase):
     parser_version: str | None = None
     processing_time_ms: int = 0
     custom_metadata: dict | None = None
+    access: str = "workspace"
+    uploaded_by: int | None = None
 
     model_config = {"from_attributes": True}
+
+
+class DocumentAccessUpdate(BaseModel):
+    """``restricted`` documents are visible to workspace owners, the uploader
+    and the listed users only."""
+    access: Literal["workspace", "restricted"]
+    user_ids: list[int] = Field(default_factory=list, max_length=500)
+
+
+class DocumentAccessResponse(BaseModel):
+    document_id: int
+    access: str
+    user_ids: list[int]
 
 
 class DocumentUploadResponse(BaseModel):

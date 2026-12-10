@@ -653,6 +653,7 @@ async def agent_chat_stream(
     document_ids: list[int] | None = None,
     metadata_filter: dict | None = None,
     search_mode: str | None = None,
+    provider=None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
 
@@ -660,6 +661,7 @@ async def agent_chat_stream(
     / read_file over the workspace sandbox) or ``hybrid``.
 
     ``document_ids`` / ``metadata_filter`` restrict every search of the turn.
+    ``provider`` overrides the global chat provider (per-workspace model).
 
     - force_search=True: pre-search before calling LLM, inject sources as context.
       Guarantees retrieval for every query regardless of model tool-calling ability.
@@ -676,7 +678,7 @@ async def agent_chat_stream(
     from app.services.llm.usage import usage_to_dict
     from app.core.config import settings
 
-    provider = get_llm_provider()
+    provider = provider or get_llm_provider()
     usage_total = LLMUsage()
     system_prompt = system_prompt + safety.SECURITY_PROMPT
 
@@ -1035,7 +1037,11 @@ async def agent_chat_stream(
 
     # Extract related entities from KG (best-effort)
     related_entities: list[str] = []
+    # The knowledge graph spans every document of the workspace and cannot be
+    # filtered per document, so a scoped turn never consults it.
     try:
+        if document_ids:
+            raise LookupError("scoped turn")
         from app.api.rag import _get_kg_service
         kg = await _get_kg_service(workspace_id)
         entities = await kg.get_entities(limit=200)
@@ -1088,21 +1094,25 @@ async def chat_stream_endpoint(
     workspace_id: int,
     request: ChatRequest,
     db: AsyncSession,
+    principal=None,
 ):
     """SSE streaming chat endpoint.
 
     Called from rag.py router — not a standalone router to avoid circular imports.
     """
-    # Verify workspace
-    result = await db.execute(
-        select(KnowledgeBase).where(KnowledgeBase.id == workspace_id)
-    )
-    kb = result.scalar_one_or_none()
-    if not kb:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Knowledge base not found",
-        )
+    from app.core.auth import LOCAL_ADMIN
+    from app.core.authz import require_workspace, scope_document_ids, visible_document_ids
+    from app.services.budget import enforce_budget, record_usage
+    from app.services.llm import get_chat_provider
+
+    principal = principal or LOCAL_ADMIN
+    kb = await require_workspace(db, principal, workspace_id, "viewer")
+    budget = await enforce_budget(db, principal, kb)
+    # Every search of the turn (vector, files sandbox, list/read document)
+    # sees only the documents this caller may read.
+    document_ids = scope_document_ids(
+        request.document_ids, await visible_document_ids(db, principal, workspace_id))
+    provider = get_chat_provider(kb)
 
     # Build system prompt
     from app.api.chat_prompt import DEFAULT_SYSTEM_PROMPT, HARD_SYSTEM_PROMPT
@@ -1119,6 +1129,7 @@ async def chat_stream_endpoint(
             message_id=str(uuid.uuid4()),
             role="user",
             content=request.message,
+            user_id=principal.user_id,
         )
         db.add(user_row)
         await db.commit()
@@ -1132,6 +1143,7 @@ async def chat_stream_endpoint(
         final_images = []
         final_thinking = None
         final_entities = []
+        final_usage = None
 
         # Collect agent steps for persistence (ThinkingTimeline survives reload)
         collected_steps: list[dict] = []
@@ -1141,6 +1153,8 @@ async def chat_stream_endpoint(
         streaming_images: list[dict] = []
 
         try:
+            if budget.warnings:
+                yield format_sse_event("budget", {"warning": budget.message(), "kinds": budget.warnings})
             async for event in agent_chat_stream(
                 workspace_id=workspace_id,
                 message=request.message,
@@ -1149,9 +1163,10 @@ async def chat_stream_endpoint(
                 db=db,
                 system_prompt=system_prompt,
                 force_search=request.force_search,
-                document_ids=request.document_ids,
+                document_ids=document_ids,
                 metadata_filter=request.metadata_filter,
                 search_mode=request.search_mode,
+                provider=provider,
             ):
                 event_type = event["event"]
                 event_data = event["data"]
@@ -1209,6 +1224,7 @@ async def chat_stream_endpoint(
                     final_images = event_data.get("image_refs", [])
                     final_thinking = event_data.get("thinking")
                     final_entities = event_data.get("related_entities", [])
+                    final_usage = event_data.get("usage")
 
                     # Fallback: if sources arrived but generating step was never emitted
                     if streaming_sources and not any(s["step"] == "sources_found" for s in collected_steps):
@@ -1241,7 +1257,7 @@ async def chat_stream_endpoint(
 
         except Exception as e:
             logger.error(f"Stream error: {e}", exc_info=True)
-            yield format_sse_event("error", {"message": str(e)})
+            yield format_sse_event("error", {"message": "The assistant failed to answer; see server logs"})
         finally:
             # Persist assistant message
             if final_answer:
@@ -1257,11 +1273,18 @@ async def chat_stream_endpoint(
                         image_refs=final_images if final_images else None,
                         thinking=final_thinking,
                         agent_steps=collected_steps if collected_steps else None,
+                        user_id=principal.user_id,
                     )
                     db.add(assistant_row)
                     await db.commit()
                 except Exception as e:
                     logger.warning(f"Failed to persist assistant message: {e}")
+                    await db.rollback()
+            if final_usage:
+                try:
+                    await record_usage(db, principal, workspace_id, "chat", final_usage)
+                except Exception as e:
+                    logger.warning(f"Failed to record usage: {e}")
                     await db.rollback()
 
     return StreamingResponse(

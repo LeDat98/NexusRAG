@@ -12,6 +12,9 @@ python-dotenv>=1.0.0
 numpy
 httpx>=0.25.0
 aiofiles>=23.2.1
+# Multi-user auth: session JWTs, OIDC ID-token verification, secret encryption
+PyJWT[crypto]>=2.8.0
+cryptography>=42.0.0
 Pillow>=10.0.0
 anthropic>=0.69.0
 google-genai>=1.0.0

@@ -1,6 +1,8 @@
 """
 Knowledge Base (Workspace) schemas for request/response validation.
 """
+from typing import ClassVar, Literal
+
 from pydantic import BaseModel, Field
 from datetime import datetime
 
@@ -18,6 +20,18 @@ class WorkspaceUpdate(BaseModel):
     system_prompt: str | None = None
     kg_language: str | None = None
     kg_entity_types: list[str] | None = None
+    # Owner-only settings (L5). "" resets provider / model / key to the server default.
+    chat_provider: str | None = Field(default=None, max_length=20)
+    chat_model: str | None = Field(default=None, max_length=100)
+    chat_api_key: str | None = Field(default=None, max_length=500)  # write-only, stored encrypted
+    monthly_budget_usd: float | None = Field(default=None, ge=0)
+    clear_budget: bool = False
+    redact_pii_at_index: bool | None = None
+    retention_days: int | None = Field(default=None, ge=0, le=36500)  # 0 = keep forever
+
+    OWNER_FIELDS: ClassVar[tuple[str, ...]] = (
+        "chat_provider", "chat_model", "chat_api_key", "monthly_budget_usd", "redact_pii_at_index",
+        "retention_days")
 
 
 class WorkspaceResponse(BaseModel):
@@ -31,8 +45,33 @@ class WorkspaceResponse(BaseModel):
     indexed_count: int = 0
     created_at: datetime
     updated_at: datetime
+    # The caller's role and the owner-visible settings (L5)
+    role: str | None = None
+    chat_provider: str | None = None
+    chat_model: str | None = None
+    has_api_key: bool = False
+    monthly_budget_usd: float | None = None
+    redact_pii_at_index: bool = False
+    retention_days: int | None = None
 
     model_config = {"from_attributes": True}
+
+
+class MemberAdd(BaseModel):
+    email: str = Field(..., min_length=3, max_length=320)
+    role: Literal["viewer", "editor", "owner"] = "viewer"
+
+
+class MemberUpdate(BaseModel):
+    role: Literal["viewer", "editor", "owner"]
+
+
+class MemberResponse(BaseModel):
+    user_id: int
+    email: str
+    name: str = ""
+    role: str
+    created_at: datetime
 
 
 class WorkspaceSummary(BaseModel):
