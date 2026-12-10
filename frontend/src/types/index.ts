@@ -10,7 +10,27 @@ export interface KnowledgeBase {
   indexed_count: number;
   created_at: string;
   updated_at: string;
+  // Multi-user mode: the caller's role and owner-visible settings
+  role?: WorkspaceRole | null;
+  chat_provider?: string | null;
+  chat_model?: string | null;
+  has_api_key?: boolean;
+  monthly_budget_usd?: number | null;
+  redact_pii_at_index?: boolean;
+  retention_days?: number | null;
 }
+
+export type WorkspaceRole = "viewer" | "editor" | "owner";
+
+export interface WorkspaceMember {
+  user_id: number;
+  email: string;
+  name: string;
+  role: WorkspaceRole;
+  created_at: string;
+}
+
+export type DocumentAccess = "workspace" | "restricted";
 
 export interface CreateWorkspace {
   name: string;
@@ -23,6 +43,14 @@ export interface UpdateWorkspace {
   system_prompt?: string | null;
   kg_language?: string | null;
   kg_entity_types?: string[] | null;
+  // owner-only
+  chat_provider?: string;
+  chat_model?: string;
+  chat_api_key?: string;
+  monthly_budget_usd?: number;
+  clear_budget?: boolean;
+  redact_pii_at_index?: boolean;
+  retention_days?: number;
 }
 
 export interface WorkspaceSummary {
@@ -48,6 +76,8 @@ export interface Document {
   table_count?: number;
   parser_version?: string;
   processing_time_ms?: number;
+  access?: DocumentAccess;
+  uploaded_by?: number | null;
 }
 
 // RAG Types

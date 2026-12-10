@@ -15,7 +15,8 @@ import type {
   AgentStep,
   AgentStepType,
 } from "@/types";
-import { BASE_URL, authHeaders } from "@/lib/api";
+import { toast } from "sonner";
+import { BASE_URL, authHeaders, toApiError } from "@/lib/api";
 
 export type SearchMode = "semantic" | "hybrid" | "files";
 
@@ -299,10 +300,7 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
         );
 
         if (!response.ok) {
-          const err = await response
-            .json()
-            .catch(() => ({ detail: "Stream request failed" }));
-          throw new Error(err.detail || `Error: ${response.status}`);
+          throw await toApiError(response, "Stream request failed");
         }
 
         const reader = response.body?.getReader();
@@ -490,6 +488,11 @@ export function useRAGChatStream(workspaceId: string): RAGStreamResult {
                     };
                     break;
                   }
+
+                  case "budget":
+                    // Spending is close to a monthly limit: tell the user, keep going.
+                    toast.warning(`Budget warning: ${data.warning}`);
+                    break;
 
                   case "error":
                     setError(data.message || "Unknown error");

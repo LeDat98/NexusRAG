@@ -362,7 +362,52 @@ Matches and reads are **citable sources** (`docs/report.md:12-18`), like vector 
 | **Unauthenticated access, abuse** | Optional API keys (`NEXUSRAG_API_KEYS`, constant-time comparison), per-client rate limit on chat / query / upload, security headers (`nosniff`, `DENY` framing, no referrer, `no-store` on API responses). |
 | **Malicious uploads** | Streamed size cap (413 without buffering the whole file), content signature must match the extension (`%PDF-`, ZIP for Office/EPUB, image magic numbers, no NUL bytes in text), file names stripped of paths and control characters; files are stored under random names. |
 
-Run with `NEXUSRAG_API_KEYS` set whenever the API is reachable from a network.
+Run with `NEXUSRAG_API_KEYS` set (or multi-user mode, below) whenever the API is reachable from a network.
+
+</details>
+
+<details>
+<summary><b>Multi-user & Enterprise Controls</b></summary>
+
+Set `NEXUSRAG_AUTH_MODE=required` and a `NEXUSRAG_SECRET_KEY` (≥ 32 random characters). The default, `none`, stays a single-user app with no login.
+
+**Sign-in.** E-mail + password (scrypt hashes, 5 failed attempts per e-mail and IP per 15 minutes), or single sign-on with any OpenID Connect provider (Google, Microsoft Entra ID / Azure AD, Okta, Keycloak): authorization code flow with PKCE, ID token checked against the provider's JWKS (signature, issuer, audience, expiry, nonce), optional e-mail domain allowlist; an existing account is linked only on a provider-verified e-mail. Sessions are short-lived signed JWTs; changing the password, deactivating a user or "sign out everywhere" revokes all of them. Scripts and the MCP server use **personal API tokens** (`nrg_...`, stored hashed, revocable, optional expiry). The first account to register becomes the administrator; after that, administrators create accounts (or set `NEXUSRAG_ALLOW_SIGNUP`).
+
+**Workspace roles.**
+
+| | Viewer | Editor | Owner |
+|---|---|---|---|
+| Search, chat, read documents | ✓ | ✓ | ✓ |
+| Upload, process, delete documents; sync connectors | | ✓ | ✓ |
+| Rename, prompt and KG settings | | ✓ | ✓ |
+| Members, model & API key, budget, PII and retention policies, web connectors | | | ✓ |
+| Workspace audit log, per-user spend | | | ✓ |
+
+Administrators act as owners everywhere and alone may create folder connectors (they read the server's filesystem). A workspace someone is not a member of answers **404**, so its existence cannot be probed.
+
+**Document access.** A document is visible to the whole workspace or **restricted** to owners, the uploader and named members. The filter is applied at retrieval time: vector and BM25 search, the file-search sandbox, `list_documents` / `read_document`, listings, statistics, chunks, markdown and images (served through an access-checked route; the browser sends a path-scoped HttpOnly cookie). The knowledge graph mixes every document, so it is skipped for any document-scoped turn and closed to users who cannot see every document.
+
+**Per-workspace model.** Owners pick the chat provider and model of a workspace and may give it its own API key, stored encrypted (Fernet, key derived from `NEXUSRAG_SECRET_KEY`) and never returned by the API.
+
+**Budgets.** Every chat records tokens and estimated cost per user and workspace. Monthly limits per user (`monthly_budget_usd`, default `NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD`) and per workspace: past `NEXUSRAG_BUDGET_WARN_RATIO` the chat stream sends a `budget` warning event, at the limit chat answers **402**. `GET /workspaces/{id}/usage` shows month-to-date spend.
+
+**Audit trail.** Every write request (POST / PUT / PATCH / DELETE, plus SSO sign-ins) is recorded with time, actor, action, path, status, workspace, IP and user agent, including refused and failed ones (wrong passwords, 403s, 404s). Request bodies are never stored. Administrators read `GET /audit` (and the *Administration* page); owners read `GET /workspaces/{id}/audit`.
+
+**Privacy and retention.** Chat history is private to each user. With `redact_pii_at_index` a workspace masks e-mails, phone numbers, card numbers and credentials *before* anything is stored, embedded or sent to the knowledge graph. `retention_days` deletes chat history older than that; audit and usage rows are kept `NEXUSRAG_AUDIT_RETENTION_DAYS`. Deleting a user erases their chat history, tokens, memberships and grants, and pseudonymises their audit entries.
+
+**Operations note.** Vector collections are keyed by workspace id. Back up and restore Postgres and ChromaDB together: pairing a recreated database with an old vector store would attach stale vectors to new workspaces that reuse the same ids.
+
+**What the tests prove** (`backend/tests/test_multi_user.py`, real Postgres): user A gets 403 / 404 from **every** route that takes a workspace, document, job, connector, user or token id belonging to user B (the route list is read from the OpenAPI schema, so new routes are covered automatically), B's data is unchanged afterwards, and every one of those refused writes is in the audit log; restricted documents never reach another user's search, chat, listings, statistics, images or the knowledge graph; budgets, token revocation, key encryption and the OIDC flow (against a fake identity provider: wrong domain, replayed nonce, wrong audience, forged signature, forged state) are covered too.
+
+```bash
+# sign in, then call the API with the session or a personal token
+TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"email": "admin@company.com", "password": "..."}' | jq -r .access_token)
+curl -s localhost:8080/api/v1/auth/tokens -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"name": "mcp", "expires_days": 90}'
+curl -s -X POST localhost:8080/api/v1/workspaces/1/members -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"email": "analyst@company.com", "role": "viewer"}'
+```
 
 </details>
 
@@ -777,6 +822,8 @@ NexusRAG includes a [Model Context Protocol (MCP)](https://modelcontextprotocol.
 
 The MCP Server is automatically started by default via `docker-compose up -d` on port `8000` using the Streamable HTTP transport (latest protocol version).
 
+With a multi-user backend, give the MCP server a personal API token (`NEXUSRAG_API_TOKEN`, or `NEXUSRAG_MCP_API_TOKEN` in the root compose file): it then sees exactly what that user sees. Set `MCP_HTTP_TOKEN` too, so MCP clients must send `Authorization: Bearer <MCP_HTTP_TOKEN>`.
+
 #### Cursor / Claude Desktop
 You can directly add the NexusRAG MCP server to Cursor or Claude as an SSE connection using the URL:
 `http://localhost:8000/mcp`
@@ -798,6 +845,24 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 | `POST` | `/workspaces` | Create workspace |
 | `PUT` | `/workspaces/{id}` | Update workspace |
 | `DELETE` | `/workspaces/{id}` | Delete workspace + all data |
+
+</details>
+
+<details>
+<summary><b>Auth, users, audit (multi-user mode)</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/auth/config` | Login options (public) |
+| `POST` | `/auth/register` · `/auth/login` · `/auth/logout` | Password sign-in; first account = administrator |
+| `GET` | `/auth/oidc/login` → `/auth/oidc/callback` | Single sign-on |
+| `GET` | `/auth/me` · `POST /auth/password` | Current user; change password (revokes sessions) |
+| `GET` `POST` `DELETE` | `/auth/tokens` | Personal API tokens |
+| `GET` `POST` `PATCH` `DELETE` | `/users` | Accounts, admin flag, activation, budgets (admins) |
+| `GET` | `/audit` | Audit trail (admins) |
+| `GET` `POST` `PATCH` `DELETE` | `/workspaces/{id}/members` | Members and roles |
+| `GET` | `/workspaces/{id}/usage` · `/workspaces/{id}/audit` | Spend; workspace audit (owners) |
+| `GET` `PUT` | `/documents/{id}/access` | Workspace-wide or restricted + grants |
 
 </details>
 

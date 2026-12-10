@@ -5,6 +5,8 @@ import { useThemeStore } from "@/stores/useThemeStore";
 import { AppShell } from "@/components/layout/AppShell";
 import { KnowledgeBasesPage } from "@/pages/KnowledgeBasesPage";
 import { WorkspacePage } from "@/pages/WorkspacePage";
+import { AdminPage } from "@/pages/AdminPage";
+import { AuthGate } from "@/components/auth/AuthGate";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +23,7 @@ function AppRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<KnowledgeBasesPage />} />
         <Route path="/knowledge-bases/:workspaceId" element={<WorkspacePage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -32,9 +35,11 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <AuthGate>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthGate>
       <Toaster
         theme={theme}
         position="bottom-right"

@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Document, DocumentStatus } from "@/types";
+import { DocumentAccessButton } from "@/components/rag/DocumentAccessButton";
 
 // ---------------------------------------------------------------------------
 // File-type icon mapping
@@ -94,6 +95,8 @@ interface DocumentCardProps {
   onProcess: (id: number) => void;
   isProcessing?: boolean;
   onClick?: (doc: Document) => void;
+  /** Multi-user mode: show the access control (true = may change it). */
+  accessControl?: "manage" | "view";
 }
 
 export const DocumentCard = memo(function DocumentCard({
@@ -104,6 +107,7 @@ export const DocumentCard = memo(function DocumentCard({
   onProcess,
   isProcessing,
   onClick,
+  accessControl,
 }: DocumentCardProps) {
   const fileConfig = getFileConfig(doc.file_type);
   const FileIcon = fileConfig.icon;
@@ -191,6 +195,7 @@ export const DocumentCard = memo(function DocumentCard({
           <div className="flex items-center gap-2">
             <p className="font-medium text-sm truncate">{doc.original_filename}</p>
             <StatusBadge status={doc.status} />
+            {accessControl && <DocumentAccessButton doc={doc} canManage={accessControl === "manage"} />}
           </div>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-xs text-muted-foreground">{sizeStr}</span>

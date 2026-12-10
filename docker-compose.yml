@@ -73,6 +73,10 @@ services:
     environment:
       API_BASE_URL: http://backend:8080/api/v1
       TRANSPORT: http
+      # multi-user backend: a personal API token (nrg_...) of the user the MCP clients act as
+      NEXUSRAG_API_TOKEN: ${NEXUSRAG_MCP_API_TOKEN:-}
+      # shared secret MCP clients must send as "Authorization: Bearer ..."
+      MCP_HTTP_TOKEN: ${MCP_HTTP_TOKEN:-}
       PORT: "8000"
     ports:
       - "8000:8000"
