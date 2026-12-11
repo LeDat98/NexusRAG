@@ -477,7 +477,7 @@ function SkillEditor({ ws, id, onDone }: { ws: number; id: number | null; onDone
           )}
           {!readOnly && (
             <p className="cap" style={{ marginTop: 24 }}>
-              After saving, try it: start a message with <span className="mono">/{name || "name"}</span>, or ask a
+              After saving, try it: start a message with <span className="mono">/{/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) ? name : "name"}</span>, or ask a
               question that matches the description.
             </p>
           )}

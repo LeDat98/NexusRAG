@@ -13,6 +13,7 @@ NexusRAG eval kit
     python -m evalkit question-groups                              # frequent-question grouping golden set
     python -m evalkit frequent-history                             # top-10 frequent questions, simulated histories
     python -m evalkit suggestions-live --workspace 9               # ask suggestions end to end, judged
+    python -m evalkit skills-live --workspace 9                    # skills: trigger, compliance, /name, drafts
 
 Results: ``eval/runs/<label>.json`` (records + summary) and
 ``eval/runs/<label>.md`` (report). ``run`` exits non-zero when a gate fails.
@@ -95,6 +96,16 @@ def main() -> int:
     lv.add_argument("--limit", type=int, help="only the first N seed questions")
     lv.add_argument("--judge-model", default="claude-opus-5-5")
 
+    sk = sub.add_parser("skills-live", help="skills: trigger, compliance vs baseline, /name, AI drafts (LLM cost)")
+    sk.add_argument("--base", default="http://localhost:8080")
+    sk.add_argument("--workspace", type=int, required=True)
+    sk.add_argument("--label", default="skills_live")
+    sk.add_argument("--judge-model", default="claude-opus-5-5")
+    sk.add_argument("--count-model", default="claude-sonnet-5-5", help="model whose token counter prices the skill list")
+    sk.add_argument("--phases", nargs="+", default=["baseline", "skills", "slash", "drafts"],
+                    choices=["baseline", "skills", "slash", "drafts", "latency"],
+                    help="latency: the same requests one at a time, without and with the skills")
+
     qg = sub.add_parser("question-groups", help="golden evaluation of frequent-question grouping (model calls)")
     qg.add_argument("--model", default="claude-sonnet-5-5")
     qg.add_argument("--no-model", action="store_true", help="free checks only, no model call")
@@ -117,6 +128,18 @@ def main() -> int:
         from evalkit import question_groups as qgroups
         model = None if args.no_model else args.model
         qgroups.main(model, args.seed, args.label or ("question_groups" if model else "question_groups_free"))
+        return 0
+
+    if args.cmd == "skills-live":
+        from evalkit import skills_live
+
+        out = asyncio.run(skills_live.run_live(args.base, args.workspace, judge_model=args.judge_model,
+                                               count_model=args.count_model, phases=tuple(args.phases)))
+        out["meta"] = {"workspace": args.workspace, "judge": args.judge_model,
+                       "date": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())}
+        md = skills_live.report(out)
+        _save(args.label, out, md)
+        print(md)
         return 0
 
     if args.cmd == "suggestions-live":

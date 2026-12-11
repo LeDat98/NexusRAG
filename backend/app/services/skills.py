@@ -429,8 +429,9 @@ def use_skill_text(skills: dict[str, SkillRef], args: dict) -> tuple[str, SkillR
 def chosen_section(skill: SkillRef) -> str:
     """System prompt text for a skill the user chose with ``/name``."""
     return (
-        f"\n\n## Skill chosen by the user\n\nThe user chose the skill '{skill.name}' for this message. Follow it "
-        "while you answer; the rules above still apply.\n\n" + _instructions(skill)
+        f"\n\n## Skill chosen by the user\n\nThe user chose the skill '{skill.name}' for this message. Its "
+        "instructions are below, already loaded: do not call use_skill for it. Follow it while you answer; the "
+        "rules above still apply.\n\n" + _instructions(skill)
     )
 
 

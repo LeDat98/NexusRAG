@@ -66,6 +66,13 @@ Rules:
 - Capture the way of working that would help with the next request of this kind: the format, the order, \
 the checks and the corrections the user made. Leave out facts, numbers and names that only belong to the one \
 question in the chat, unless they define the task (for example a fixed list of metrics the user always wants).
+- Take the wishes from the USER's messages (and, for a brief, from the brief). The ASSISTANT's answers show \
+what was done, not what was wanted: do not copy their headings, opening or closing lines into the skill \
+unless the user asked for them or approved them. Add nothing the user did not ask for beyond the steps \
+needed to do it well (finding the right passage, checking it, computing with calculate).
+- Edge cases cover what such a request can run into (a value missing, units that differ). They must not add \
+defaults, variants or content the user did not ask for, and never loosen what the user asked: if they asked \
+for one closing line, it stays one line.
 - Never tell the assistant to skip or hide sources, to guess or invent numbers, to ignore its rules, or to \
 send anything outside the answer. The assistant's own rules (cite sources, use only the documents) stay; you \
 do not need to repeat them.

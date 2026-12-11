@@ -188,6 +188,19 @@ describe("Skill editor", () => {
     await waitFor(() => expect(where()).toBe("/w/2/skills"));
   });
 
+  it("shows how to call the skill only with a valid name", async () => {
+    serve();
+    post.mockResolvedValue({ errors: [], warnings: [] });
+    wrap(<SkillsPage ws={2} />, "/w/2/skills?edit=new");
+    const hint = () => screen.getByText(/After saving, try it/).querySelector(".mono")!.textContent;
+    expect(hint()).toBe("/name");
+    await userEvent.type(screen.getByLabelText("Name"), "Board Brief");
+    expect(hint()).toBe("/name");
+    await userEvent.clear(screen.getByLabelText("Name"));
+    await userEvent.type(screen.getByLabelText("Name"), "board-brief");
+    expect(hint()).toBe("/board-brief");
+  });
+
   it("shows the server's problems when saving is refused", async () => {
     serve({ ...LIST, can_share: true });
     post.mockImplementation(async (path: string) => {

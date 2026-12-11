@@ -411,6 +411,15 @@ async def test_chosen_skill_goes_into_the_system_prompt(use_provider, fake_searc
     assert events["complete"][0]["skills_used"] == [{"id": 1, "name": "board-brief"}]
 
 
+def test_chosen_section_says_the_skill_is_already_loaded():
+    """Live run: 3/12 /name answers called use_skill for the chosen skill anyway; the
+    section now tells the model it is loaded, and keeps the safety rules above it."""
+    text = sk.chosen_section(ref())
+    assert "already loaded" in text and "do not call use_skill" in text
+    assert "rules above still apply" in text
+    assert text.index("do not call use_skill") < text.index(GOOD_BODY)
+
+
 async def test_chosen_skill_works_with_single_search_tool_providers(use_provider, fake_search, monkeypatch):
     """/name does not need the full tool set: Ollama-style providers follow it too."""
     monkeypatch.setattr(settings, "NEXUSRAG_AGENT_TOOLS", "search")
@@ -754,6 +763,17 @@ def test_slug():
     assert sd.slug("x" * 80) == "x" * 64
     assert sd.slug("a-" * 40).endswith("a") and len(sd.slug("a-" * 40)) <= 64
     assert sk.NAME_RE.match(sd.slug("Q3 / 2024: Revenue & Margin"))
+
+
+def test_draft_prompt_takes_wishes_from_the_user_not_the_answers():
+    """Live run: a chat draft copied an opening the assistant had used (shaped by another
+    skill) though the user never asked for it. The prompt now names whose words count."""
+    assert "Take the wishes from the USER's messages" in sd.DRAFT_SYSTEM
+    assert "do not copy their headings" in sd.DRAFT_SYSTEM
+    assert "never loosen what the user asked" in sd.DRAFT_SYSTEM     # live run: "one Takeaway line" became several
+    t = sd.chat_transcript([("user", "keep it short"), ("assistant", "Summary: ok")])
+    assert t == "USER: keep it short\n\nASSISTANT: Summary: ok"
+    assert "<chat>\n" + t in sd.draft_prompt(transcript=t)
 
 
 def test_chat_transcript_keeps_the_end_and_cuts_long_messages():
