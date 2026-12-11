@@ -256,7 +256,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     bob_token_id = r.json()["id"]
 
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
-           "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id}
+           "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob"}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()

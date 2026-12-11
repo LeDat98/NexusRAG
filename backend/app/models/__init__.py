@@ -6,7 +6,8 @@ from app.models.ingestion_job import IngestionJob, JobKind, JobStatus
 from app.models.document_chunk import DocumentChunk
 from app.models.connector import Connector, ConnectorItem
 from app.models.auth import ApiToken, AuditLog, DocumentGrant, UsageRecord, User, WorkspaceMember
+from app.models.suggestion_set import SuggestionSet
 
 __all__ = ["KnowledgeBase", "Document", "DocumentImage", "DocumentTable", "Chat", "ChatMessage",
            "IngestionJob", "JobKind", "JobStatus", "DocumentChunk", "Connector", "ConnectorItem",
-           "User", "ApiToken", "WorkspaceMember", "DocumentGrant", "AuditLog", "UsageRecord"]
+           "User", "ApiToken", "WorkspaceMember", "DocumentGrant", "AuditLog", "UsageRecord", "SuggestionSet"]

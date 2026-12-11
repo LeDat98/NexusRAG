@@ -249,6 +249,8 @@ class PersistedChatMessage(BaseModel):
     thinking: str | None = None
     agent_steps: list | None = None
     provenance: dict | None = None
+    # Verified follow-up questions (None until generated)
+    suggestions: list[dict] | None = None
     chat_id: int | None = None
     created_at: str  # ISO format
 

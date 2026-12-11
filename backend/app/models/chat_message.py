@@ -41,5 +41,9 @@ class ChatMessage(Base):
     # Number traces, analysis blocks and the "not found" notice of an
     # assistant answer (app.services.provenance); offsets index ``content``.
     provenance: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Verified follow-up questions for an assistant answer
+    # (app.services.suggestions): {"version", "items", "stats"}; None = not
+    # generated yet.
+    suggestions: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

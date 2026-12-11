@@ -98,6 +98,7 @@ class Settings(BaseSettings):
     NEXUSRAG_RRF_K: int = 60                  # reciprocal-rank-fusion constant
     NEXUSRAG_MAX_QUERY_VARIANTS: int = 4      # main query + alternative phrasings
     NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
+    NEXUSRAG_SUGGESTIONS: bool = True        # grounded follow-up and starter questions (one extra model call per answer)
 
     # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
     NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False

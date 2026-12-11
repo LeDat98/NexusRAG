@@ -306,3 +306,21 @@ async def test_reranker_sees_chunk_context(ws):
     assert result.chunks[0].chunk_index == 2
     assert result.chunks[0].context.startswith("Helios 2024")
     assert any(s.startswith("Helios 2024 financial results section.\n\n") for s in reranker.seen)
+
+
+async def test_first_stage_fuses_both_paths_without_reranking(ws, monkeypatch):
+    """The suggestion gate checks findability with the first stage alone."""
+    sf, kb_id, doc_id = ws
+    monkeypatch.setattr(settings, "NEXUSRAG_VECTOR_PREFETCH", 3)
+    store = FakeVectorStore(doc_id, order=[2, 0, 3])  # never returns chunk 1
+
+    class NoRerank:
+        def rerank(self, *a, **k):
+            raise AssertionError("the first stage must not rerank")
+
+    async with sf() as db:
+        retriever = DeepRetriever(kb_id, None, store, FakeEmbedder(), db=db, reranker=NoRerank())
+        chunks = await retriever.first_stage("lidar kit LX-220", document_ids=[doc_id], limit=4)
+    assert 1 in [c.chunk_index for c in chunks]      # found by the keyword path
+    assert len(chunks) <= 4
+    assert store.wheres[-1] == {"document_id": {"$in": [doc_id]}}

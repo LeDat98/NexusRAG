@@ -796,6 +796,7 @@ def _persisted(m) -> PersistedChatMessage:
         thinking=m.thinking,
         agent_steps=m.agent_steps,
         provenance=m.provenance,
+        suggestions=(m.suggestions or {}).get("items") if m.suggestions is not None else None,
         chat_id=m.chat_id,
         created_at=m.created_at.isoformat() if m.created_at else "",
     )

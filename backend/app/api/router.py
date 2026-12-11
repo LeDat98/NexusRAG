@@ -11,6 +11,7 @@ from app.core.auth import get_principal
 from app.api.workspaces import router as workspaces_router
 from app.api.documents import router as documents_router
 from app.api.rag import router as rag_router
+from app.api.suggestions import router as suggestions_router
 from app.api.config import router as config_router
 from app.api.connectors import router as connectors_router
 from app.api.auth import router as auth_router, users_router
@@ -23,5 +24,6 @@ api_router.include_router(users_router)
 api_router.include_router(workspaces_router, dependencies=_authenticated)
 api_router.include_router(documents_router, dependencies=_authenticated)
 api_router.include_router(rag_router, dependencies=_authenticated)
+api_router.include_router(suggestions_router, dependencies=_authenticated)
 api_router.include_router(config_router, dependencies=_authenticated)
 api_router.include_router(connectors_router, dependencies=_authenticated)

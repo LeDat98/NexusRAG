@@ -277,3 +277,37 @@ def test_startup_schema_upgrade_tracks_the_alembic_head():
     cfg.set_main_option("script_location", str(root / "alembic"))
     assert ScriptDirectory.from_config(cfg).get_current_head() == schema_upgrade.ALEMBIC_HEAD
     assert ("chat_messages", "provenance JSON") in schema_upgrade.ADDED_COLUMNS
+
+
+def test_every_model_table_is_created_on_startup():
+    """A table missing from both schema.sql and the start-up list would never
+    be created in an existing database."""
+    import re
+    from pathlib import Path
+
+    import app.models  # noqa: F401  (registers every model)
+    from app.core import schema_upgrade
+    from app.core.database import Base
+
+    sql = (Path(__file__).resolve().parent.parent / "app" / "schema.sql").read_text()
+    created = set(re.findall(r"CREATE TABLE public\.(\w+)", sql)) | {t.name for t in schema_upgrade.startup_tables()}
+    assert set(Base.metadata.tables) - created == set()
+
+
+async def test_startup_stamps_existing_databases_with_the_head(pg_sessionmaker):
+    from sqlalchemy import text
+
+    from app.core import schema_upgrade
+
+    async with pg_sessionmaker() as db:
+        conn = await db.connection()
+        await conn.execute(text("CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(32) PRIMARY KEY)"))
+        await conn.execute(text("DELETE FROM alembic_version"))
+        await conn.execute(text("INSERT INTO alembic_version VALUES ('9b3f1c7d2e40')"))
+        await schema_upgrade.stamp_head(conn)
+        assert (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalars().all() == [
+            schema_upgrade.ALEMBIC_HEAD]
+        await schema_upgrade.stamp_head(conn)   # idempotent
+        assert (await conn.execute(text("SELECT count(*) FROM alembic_version"))).scalar() == 1
+        await conn.execute(text("DROP TABLE alembic_version"))
+        await db.commit()

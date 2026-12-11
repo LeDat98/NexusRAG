@@ -26,6 +26,7 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("chat_messages", "provenance JSON"),
     ("chat_messages", "chat_id INTEGER REFERENCES chats(id) ON DELETE CASCADE"),
     ("documents", "display_name VARCHAR(255)"),
+    ("chat_messages", "suggestions JSON"),
 ]
 
 INDEXES = [
@@ -36,7 +37,24 @@ INDEXES = [
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "f3c9a2d1b6e4"
+ALEMBIC_HEAD = "a8d2e5f1c374"
+
+
+def startup_tables() -> list:
+    """Tables created on start-up when missing: everything added after the
+    initial ``schema.sql`` (existing databases are not re-initialised from it)."""
+    from app.models.auth import ApiToken, AuditLog, DocumentGrant, UsageRecord, User, WorkspaceMember
+    from app.models.chat import Chat
+    from app.models.connector import Connector, ConnectorItem
+    from app.models.document_chunk import DocumentChunk
+    from app.models.ingestion_job import IngestionJob
+    from app.models.suggestion_set import SuggestionSet
+
+    return [m.__table__ for m in (
+        Chat, IngestionJob, DocumentChunk, Connector, ConnectorItem,
+        User, ApiToken, WorkspaceMember, DocumentGrant, AuditLog, UsageRecord,
+        SuggestionSet,
+    )]
 
 
 async def upgrade(conn) -> None:
@@ -47,3 +65,21 @@ async def upgrade(conn) -> None:
     # Messages from before chats existed (or written by an older server)
     from app.services.chats import backfill
     await backfill(conn)
+    await stamp_head(conn)
+
+
+async def stamp_head(conn) -> None:
+    """Record that the tables now match ``ALEMBIC_HEAD``.
+
+    Without this an existing database keeps the revision it had when it was
+    created, while the DDL above moves it ahead: a later ``alembic upgrade``
+    then replays migrations whose columns already exist (and fails), and
+    ``alembic downgrade -1`` undoes the wrong migration."""
+    exists = (await conn.execute(text("SELECT to_regclass('public.alembic_version')"))).scalar()
+    if exists is None:
+        return
+    current = (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalars().all()
+    if current == [ALEMBIC_HEAD]:
+        return
+    await conn.execute(text("DELETE FROM alembic_version"))
+    await conn.execute(text("INSERT INTO alembic_version (version_num) VALUES (:v)"), {"v": ALEMBIC_HEAD})
