@@ -91,6 +91,9 @@ class GateResult:
     timings_ms: dict[str, int] = field(default_factory=dict)
     # what was dropped and why, for measurement (not shown to users)
     dropped: list[dict] = field(default_factory=list)
+    # the model call failed or its reply was unreadable: nothing was judged,
+    # so the caller must not store this as "no suggestions"
+    failed: bool = False
 
     def reject(self, reason: str, question: str = "") -> None:
         self.rejected[reason] = self.rejected.get(reason, 0) + 1
@@ -415,18 +418,26 @@ def _format_passages(passages: list[Passage]) -> str:
 
 
 def parse_candidates(raw) -> list[tuple[str, str]]:
+    return _parse(raw) or []
+
+
+def _parse(raw) -> list[tuple[str, str]] | None:
+    """Candidates in a reply; None when the reply has no readable JSON object
+    with a ``suggestions`` list (an empty list is a valid answer)."""
     if isinstance(raw, dict):
         data = raw
     else:
         text = raw if isinstance(raw, str) else getattr(raw, "content", "") or ""
         m = re.search(r"\{.*\}", text, re.DOTALL)
         if not m:
-            return []
+            return None
         try:
             data = json.loads(m.group(0))
         except json.JSONDecodeError:
-            return []
+            return None
     items = data.get("suggestions") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return None
     out = []
     for it in items or []:
         if isinstance(it, dict) and it.get("question") and it.get("basis"):
@@ -434,19 +445,23 @@ def parse_candidates(raw) -> list[tuple[str, str]]:
     return out[:MAX_CANDIDATES]
 
 
-async def propose(provider, system: str, prompt: str) -> list[tuple[str, str]]:
-    """One model call; never raises (no suggestions on failure)."""
+async def propose(provider, system: str, prompt: str) -> list[tuple[str, str]] | None:
+    """One model call; never raises. None when the call failed or the reply
+    could not be read."""
     messages = [LLMMessage(role="user", content=prompt)]
     try:
         if hasattr(provider, "acomplete_json"):
             data, _ = await provider.acomplete_json(messages, schema=_SCHEMA, system_prompt=system,
                                                     max_tokens=800, effort="low")
-            return parse_candidates(data or {})
-        raw = await provider.acomplete(messages, system_prompt=system, max_tokens=800)
-        return parse_candidates(raw)
+            candidates = _parse(data or {})
+        else:
+            candidates = _parse(await provider.acomplete(messages, system_prompt=system, max_tokens=800))
     except Exception as e:  # suggestions are optional
         logger.warning("Suggestion generation failed: %s", e)
-        return []
+        return None
+    if candidates is None:
+        logger.warning("Suggestion reply could not be read")
+    return candidates
 
 
 def _language_hint(text: str) -> str:
@@ -574,6 +589,8 @@ async def followups(provider, retrieve: Retriever | None, *, question: str, answ
     t0 = time.monotonic()
     candidates = await propose(provider, system, prompt)
     t1 = time.monotonic()
+    if candidates is None:
+        return GateResult(failed=True, timings_ms={"generate": int((t1 - t0) * 1000)})
     res = await gate(candidates, passages, retrieve, score=score, min_score=min_score,
                      conversation=question + "\n" + answer, asked=[question, *asked])
     res.timings_ms = {"generate": int((t1 - t0) * 1000), "verify": int((time.monotonic() - t1) * 1000)}
@@ -590,6 +607,8 @@ async def starters(provider, retrieve: Retriever | None, *, passages: list[Passa
     t0 = time.monotonic()
     candidates = await propose(provider, system, f"Passages:\n{_format_passages(passages)}\n\nJSON:")
     t1 = time.monotonic()
+    if candidates is None:
+        return GateResult(failed=True, timings_ms={"generate": int((t1 - t0) * 1000)})
     res = await gate(candidates, passages, retrieve, score=score, min_score=min_score, limit=limit)
     res.timings_ms = {"generate": int((t1 - t0) * 1000), "verify": int((time.monotonic() - t1) * 1000)}
     return res

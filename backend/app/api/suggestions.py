@@ -108,11 +108,13 @@ async def message_suggestions(
             result = await sg.followups(get_chat_provider(kb), retrieve, question=question,
                                         answer=row.content or "", passages=passages, asked=asked[1:],
                                         score=score, min_score=min_score)
-        row.suggestions = result.to_json()
-        await db.commit()
+        if not result.failed:   # a failed call is tried again on the next request
+            row.suggestions = result.to_json()
+            await db.commit()
         await _charge(db, principal, workspace_id, usage)
         await db.commit()
-        logger.info("Suggestions for %s: %d/%d kept, rejected %s", message_id, len(result.items),
+        logger.info("Suggestions for %s%s: %d/%d kept, rejected %s", message_id,
+                    " (generation failed)" if result.failed else "", len(result.items),
                     result.candidates, result.rejected)
         return {"message_id": message_id, "suggestions": result.items}
 
@@ -166,11 +168,13 @@ async def starter_suggestions(
             result = await sg.starters(get_chat_provider(kb), retrieve, passages=passages,
                                        score=score, min_score=min_score)
 
-        await db.execute(delete(SuggestionSet).where(
-            SuggestionSet.workspace_id == workspace_id, SuggestionSet.kind == "starters",
-            SuggestionSet.created_at < datetime.utcnow() - STARTER_TTL))
-        db.add(SuggestionSet(workspace_id=workspace_id, kind="starters", scope_key=key, data=result.to_json()))
-        await db.commit()
+        if not result.failed:   # a failed call is tried again on the next request
+            await db.execute(delete(SuggestionSet).where(
+                SuggestionSet.workspace_id == workspace_id, SuggestionSet.kind == "starters",
+                SuggestionSet.created_at < datetime.utcnow() - STARTER_TTL))
+            db.add(SuggestionSet(workspace_id=workspace_id, kind="starters", scope_key=key,
+                                 data=result.to_json()))
+            await db.commit()
         await _charge(db, principal, workspace_id, usage)
         await db.commit()
         logger.info("Starters for workspace %d: %d/%d kept, rejected %s", workspace_id, len(result.items),

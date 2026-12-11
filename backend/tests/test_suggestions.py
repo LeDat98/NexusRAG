@@ -122,6 +122,25 @@ def test_passages_from_sources_keep_readable_documents_only():
     assert [(p.pid, p.chunk_index, p.heading) for p in out] == [("a1", 4, "Segment review > By region")]
 
 
+def test_unreadable_replies_are_told_apart_from_an_empty_answer():
+    assert sg._parse('{"suggestions": []}') == []                 # the model found nothing: a real answer
+    assert sg._parse({"suggestions": []}) == []
+    for bad in ("no json", '{"suggestions": [{"q', '{"questions": []}', '{"suggestions": "none"}', None, {}):
+        assert sg._parse(bad) is None, bad                       # failed: must not be stored
+
+
+async def test_followups_report_a_failed_call_as_failed():
+    class Boom:
+        async def acomplete(self, *a, **k):
+            raise RuntimeError("overloaded")
+
+    res = await sg.followups(Boom(), None, question="How did Asia-Pacific do?", answer="It rose.",
+                             passages=PASSAGES, asked=[])
+    assert res.failed and res.items == [] and "generate" in res.timings_ms
+    res = await sg.starters(Boom(), None, passages=PASSAGES)
+    assert res.failed
+
+
 def test_parse_candidates_tolerates_prose_and_brackets():
     raw = 'Sure:\n{"suggestions": [{"question": "Q one?", "basis": "[a1]"}, {"question": "", "basis": "b2"}]}'
     assert sg.parse_candidates(raw) == [("Q one?", "a1")]
