@@ -12,6 +12,7 @@ export const qk = {
   markdown: (doc: number) => ["v2", "markdown", doc] as const,
   followups: (ws: number, message: string) => ["v2", "followups", ws, message] as const,
   starters: (ws: number) => ["v2", "starters", ws] as const,
+  prompts: (ws: number) => ["v2", "prompts", ws] as const,
 };
 
 export function useWorkspaceList() {
@@ -180,4 +181,73 @@ export function sourceLabel(
   const d = docs.get(s.document_id);
   const name = d?.display_name || d?.original_filename || "Document";
   return s.page_no ? `${name} · p.${s.page_no}` : name;
+}
+
+// ---------------------------------------------------------------------------
+// Prompt library (08 §F2): saved prompts and frequent questions, private to the user
+// ---------------------------------------------------------------------------
+export interface SavedPrompt {
+  id: number;
+  text: string;
+  title: string | null;
+  all_workspaces: boolean;
+  use_count: number;
+  last_used_at: string | null;
+  created_at: string | null;
+}
+
+export interface FrequentQuestion {
+  /** The group of questions that mean the same thing. */
+  id: number;
+  /** The wording used most often. */
+  text: string;
+  count: number;
+  variants: number;
+  last_asked: string;
+  saved: boolean;
+}
+
+export interface PromptLibrary {
+  saved: SavedPrompt[];
+  frequent: FrequentQuestion[];
+  /** Questions not grouped yet (tried again on the next read). */
+  pending: number;
+}
+
+/** Reading also groups the questions asked since the last read (server side). */
+export function usePromptLibrary(ws: number | null, enabled = true) {
+  return useQuery({
+    queryKey: qk.prompts(ws ?? 0),
+    queryFn: () => api.get<PromptLibrary>(`/rag/chat/${ws}/prompts`),
+    enabled: !!ws && enabled,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+function useLibraryMutation<A, R>(ws: number, fn: (a: A) => Promise<R>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSettled: () => qc.invalidateQueries({ queryKey: qk.prompts(ws) }) });
+}
+
+export function useSavePrompt(ws: number) {
+  return useLibraryMutation(ws, (p: { text: string; title?: string | null; all_workspaces?: boolean }) =>
+    api.post<SavedPrompt>(`/rag/chat/${ws}/prompts`, p));
+}
+
+export function useEditPrompt(ws: number) {
+  return useLibraryMutation(ws, ({ id, ...patch }: { id: number; text?: string; title?: string | null; all_workspaces?: boolean }) =>
+    api.patch<SavedPrompt>(`/rag/chat/${ws}/prompts/${id}`, patch));
+}
+
+export function useDeletePrompt(ws: number) {
+  return useLibraryMutation(ws, (id: number) => api.delete(`/rag/chat/${ws}/prompts/${id}`));
+}
+
+export function useMarkPromptUsed(ws: number) {
+  return useLibraryMutation(ws, (id: number) => api.post<SavedPrompt>(`/rag/chat/${ws}/prompts/${id}/use`));
+}
+
+export function useForgetFrequent(ws: number) {
+  return useLibraryMutation(ws, (id: number) => api.post(`/rag/chat/${ws}/prompts/frequent/${id}/forget`));
 }

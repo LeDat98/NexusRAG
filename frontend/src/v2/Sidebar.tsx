@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ChevronDown, FileText, Folder, Home, LayoutGrid, Loader2, LogOut, MessageSquare, Moon, MoreHorizontal,
+  Bookmark, ChevronDown, FileText, Folder, Home, LayoutGrid, Loader2, LogOut, MessageSquare, Moon, MoreHorizontal,
   PanelLeft, Pencil, Plus, Search, Settings, Shield, Sun, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -173,6 +173,7 @@ export function Sidebar({
         {ws ? (
           <>
             <button className={`nav ${section === "documents" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/documents`)} title="Documents" aria-label="Documents"><Ic icon={FileText} /></button>
+            <button className={`nav ${section === "prompts" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/prompts`)} title="Prompts" aria-label="Prompts"><Ic icon={Bookmark} /></button>
             <button className={`nav ${section === "c" ? "on" : ""}`} onClick={onExpand} title="Chats" aria-label="Chats"><Ic icon={MessageSquare} /></button>
           </>
         ) : (
@@ -239,6 +240,9 @@ export function Sidebar({
           {attention > 0 && <span className="dot" title={`${attention} document${attention === 1 ? " needs" : "s need"} attention`} />}
           {docCount}
         </span>
+      </button>
+      <button className={`nav ${section === "prompts" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/prompts`)}>
+        <Ic icon={Bookmark} />Prompts
       </button>
       <div className="list">
         {grouped.length === 0 ? (

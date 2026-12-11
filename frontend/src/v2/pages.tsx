@@ -12,11 +12,13 @@ import { Answer } from "./Answer";
 import { ACCEPT, Composer, currentMode } from "./Composer";
 import { useThread } from "./ctx";
 import {
-  useChats, useDocuments, useFollowups, useHistory, useRenameChat, useRenameDocument, useStarters, useUpload,
+  useChats, useDocuments, useFollowups, useHistory, usePromptLibrary, useRenameChat, useRenameDocument, useStarters, useUpload,
   useWorkspaceList, type V2DocumentInfo,
 } from "./data";
 import { StatusCell } from "./Pane";
 import { Followups, Starters } from "./Suggest";
+import { LibraryStrip, SaveToggle } from "./Prompts";
+import { completionList } from "./library";
 import { newKey, sendTurn, stopTurn, useStream } from "./stream";
 import { Ic, MenuButton, PromptDialog, when } from "./ui";
 import type { Mode, V2Message } from "./types";
@@ -247,9 +249,10 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
   const isNew = !chatId && !live;
   const docsVersion = ready.map((d) => `${d.id}:${d.updated_at}`).join(",");
   const starters = useStarters(ws, isNew && ready.length > 0, docsVersion);
+  const library = usePromptLibrary(ws, !noDocs);
   const completions = useMemo(
-    () => ((isNew ? starters.data : running ? [] : followups.data) ?? []).map((s) => s.text),
-    [isNew, starters.data, followups.data, running],
+    () => (running ? [] : completionList(((isNew ? starters.data : followups.data) ?? []).map((s) => s.text), library.data)),
+    [isNew, starters.data, followups.data, running, library.data],
   );
 
   const composer = (big: boolean) => (
@@ -313,6 +316,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
                 )}
               </div>
               <Starters ws={ws} enabled={ready.length > 0} docsVersion={docsVersion} onPick={(t) => send(t, currentMode())} />
+              <LibraryStrip ws={ws} onAsk={(t) => send(t, currentMode())} />
             </div>
           )}
         </div>
@@ -340,7 +344,10 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
             {hist.isError && <div className="notice err">This chat could not be loaded. It may have been deleted.</div>}
             {messages.map((m, i) =>
               m.role === "user" ? (
-                <div key={m.key} className="mu"><div className="bubble">{m.content}</div></div>
+                <div key={m.key} className="mu">
+                  {!m.error && m.content.trim() && <SaveToggle ws={ws} text={m.content} />}
+                  <div className="bubble">{m.content}</div>
+                </div>
               ) : (
                 <Answer key={m.key} msg={m} onRetry={running ? undefined : () => retry(i)} />
               ),

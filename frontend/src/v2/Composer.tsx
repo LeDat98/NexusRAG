@@ -8,6 +8,7 @@ import { BookOpen, ChevronDown, ListTree, Plus, Send, Square, Zap } from "lucide
 import { toast } from "sonner";
 import { completionFor } from "./complete";
 import { useUpload } from "./data";
+import { useDraft } from "./library";
 import { Ic, MenuButton } from "./ui";
 import type { Mode } from "./types";
 
@@ -76,6 +77,19 @@ export function Composer({
   useEffect(() => {
     if (autoFocus) ta.current?.focus();
   }, [autoFocus, ws]);
+  // a prompt picked in the palette or the library: put it here to edit or send
+  const draft = useDraft((s) => s.text);
+  useEffect(() => {
+    if (draft == null) return;
+    useDraft.getState().clear();
+    setText(draft);
+    setHidden(false);
+    const el = ta.current;
+    if (el) {
+      el.focus();
+      requestAnimationFrame(() => el.setSelectionRange(draft.length, draft.length));
+    }
+  }, [draft]);
 
   const send = () => {
     const t = text.trim();

@@ -367,3 +367,22 @@
 .v2 .pf>span{flex:1;min-width:0;margin-right:12px}
 .v2 .pf a{white-space:nowrap;flex:none}
 .v2 .doc.md thead th:empty{padding:0;border-bottom:0}
+
+/* prompt library (08 §F2) */
+.v2 .mu{align-items:flex-start;gap:4px}
+.v2 .mu .savep{flex:none;margin-top:9px;opacity:0;color:var(--text-3)}
+.v2 .mu:hover .savep,.v2 .mu .savep:focus-visible,.v2 .mu .savep.on{opacity:1}
+.v2 .mu .savep.on{color:var(--accent)}
+@media (hover:none){.v2 .mu .savep{opacity:1}}
+.v2 .lib{display:flex;flex-direction:column}
+.v2 .lib .sugg{margin-top:24px}
+.v2 .lib .libmore{align-self:flex-start;margin-top:8px;margin-left:-8px}
+.v2 .ph2{font-size:16px;line-height:24px;font-weight:600;margin:32px 0 8px}
+.v2 .flab{display:block;font-weight:500;margin-bottom:4px}
+.v2 .plist{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.v2 .plist li{display:flex;align-items:center;gap:4px;padding:4px 8px 4px 0;border-top:1px solid var(--border)}
+.v2 .plist li:first-child{border-top:0}
+.v2 .plist .pmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 16px;border-radius:8px}
+.v2 .plist .pmain:hover{background:var(--hover)}
+.v2 .plist .tt{font-weight:500;font-size:14px}
+.v2 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px}

@@ -8,6 +8,7 @@
  *   /w/:ws                  New chat
  *   /w/:ws/c/:chatId        Chat
  *   /w/:ws/documents        Documents
+ *   /w/:ws/prompts          Prompt library (saved prompts, frequent questions)
  *   /w/:ws/settings         Settings (hands off to the classic screen)
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -18,6 +19,7 @@ import { Palette } from "./Palette";
 import { HoverPopover } from "./Popover";
 import { Sidebar } from "./Sidebar";
 import { ChatPage, DocumentsPage, HomePage, SettingsPage, countOpen } from "./pages";
+import { PromptsPage } from "./Prompts";
 import { useThread } from "./ctx";
 import { useChats, useDocuments } from "./data";
 import { useStream } from "./stream";
@@ -46,7 +48,7 @@ export function V2Shell() {
 
   const ws = params.ws ? Number(params.ws) : null;
   const chatId = params.chatId ? Number(params.chatId) : null;
-  const section = !ws ? "home" : loc.pathname.endsWith("/documents") ? "documents" : loc.pathname.endsWith("/settings") ? "settings" : chatId ? "c" : "new";
+  const section = !ws ? "home" : loc.pathname.endsWith("/documents") ? "documents" : loc.pathname.endsWith("/prompts") ? "prompts" : loc.pathname.endsWith("/settings") ? "settings" : chatId ? "c" : "new";
   const src = sp.get("src");
   const tab = sp.get("tab") || "source";
 
@@ -169,7 +171,7 @@ export function V2Shell() {
   // tab title
   const chatTitle = chats.data?.find((c) => c.id === chatId)?.title;
   useEffect(() => {
-    const t = { home: "Home", new: "New chat", c: chatTitle || "Chat", documents: "Documents", settings: "Settings" }[section];
+    const t = { home: "Home", new: "New chat", c: chatTitle || "Chat", documents: "Documents", prompts: "Prompts", settings: "Settings" }[section];
     document.title = `NexusRAG · ${t}`;
   }, [section, chatTitle]);
 
@@ -177,6 +179,7 @@ export function V2Shell() {
   if (section === "home") main = <HomePage />;
   else if (section === "documents")
     main = <DocumentsPage ws={ws!} selected={src?.startsWith("d:") ? Number(src.slice(2)) : null} onSelect={(id) => setPane(`d:${id}`, "source")} />;
+  else if (section === "prompts") main = <PromptsPage ws={ws!} />;
   else if (section === "settings") main = <SettingsPage ws={ws!} />;
   else main = <ChatPage key={`${ws}:${chatId ?? "new"}`} ws={ws!} chatId={chatId} />;
 
