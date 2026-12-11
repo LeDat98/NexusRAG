@@ -662,6 +662,7 @@ async def agent_chat_stream(
     include_related: bool = True,
     skills: list | None = None,
     chosen_skill=None,
+    mcp_runner=None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
 
@@ -685,6 +686,9 @@ async def agent_chat_stream(
     ``skills`` (app.services.skills.SkillRef) are offered to the model with
     the ``use_skill`` tool (full tool set only); ``chosen_skill``, picked by
     the user with ``/name``, is followed for this turn with any provider.
+
+    ``mcp_runner`` (app.services.mcp_agent.McpRunner) adds the outside MCP
+    tools the user may use (full tool set only) and runs their calls.
 
     Yields dicts with 'event' and 'data' keys for SSE formatting.
     """
@@ -716,6 +720,10 @@ async def agent_chat_stream(
         role = "user" if msg["role"] == "user" else "assistant"
         messages.append(LLMMessage(role=role, content=msg["content"]))
     messages.append(LLMMessage(role="user", content=message))
+    if mcp_runner is not None:
+        mcp_runner.seen.user = [m["content"] for m in history if m["role"] == "user"] + [message]
+    # earlier answers carry document text too: the argument guard counts them as read
+    history_answers = [m["content"] for m in history[-10:] if m["role"] != "user"]
 
     search_opts: dict = {}
     if document_ids:
@@ -899,6 +907,10 @@ async def agent_chat_stream(
         if skills_by_name:
             tools.append(sk.USE_SKILL_TOOL)
             effective_system_prompt += sk.prompt_section(list(skills_by_name.values()))
+        if mcp_runner is not None and mcp_runner.refs:
+            from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+            tools.extend(mcp_runner.specs)
+            effective_system_prompt += MCP_PROMPT
         if file_runner is not None:
             try:
                 overview = await file_runner.overview()
@@ -911,6 +923,10 @@ async def agent_chat_stream(
                 if skills_by_name:
                     tools.append(sk.USE_SKILL_TOOL)
                     effective_system_prompt += sk.prompt_section(list(skills_by_name.values()))
+                if mcp_runner is not None and mcp_runner.refs:
+                    from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+                    tools.extend(mcp_runner.specs)
+                    effective_system_prompt += MCP_PROMPT
     elif provider.supports_native_tools():
         tools = [SEARCH_DOCUMENTS_TOOL]
         effective_system_prompt = system_prompt + TOOL_SYSTEM_PROMPTS.get(
@@ -982,6 +998,26 @@ async def agent_chat_stream(
             results: list[ToolCallResult] = []
             for fc in function_calls:
                 # Sequential: tools share the request's DB session.
+                if mcp_runner is not None and mcp_runner.handles(fc.get("name")):
+                    started = time.monotonic()
+                    private = history_answers + gathered + [s.content for s in all_sources
+                                                            if s.source_type != "tool"]
+                    out = None
+                    async for ev in mcp_runner.run(fc, _new_cid, private):
+                        if ev["event"] == "_result":
+                            out = ev["data"]
+                        else:
+                            yield ev
+                    result = out["result"]
+                    if out["source"] is not None:
+                        all_sources.append(out["source"])
+                        gathered.append(result.text)
+                    safety_log["injection_flags"].extend(out["flags"])
+                    tool_trace.append({"name": fc.get("name"), "args": fc.get("args") or {},
+                                       "ok": not result.is_error,
+                                       "ms": int((time.monotonic() - started) * 1000)})
+                    results.append(result)
+                    continue
                 result, events = await _run_tool(fc)
                 results.append(result)
                 for ev in events:
@@ -1234,6 +1270,19 @@ async def chat_stream_endpoint(
     chat_info["created"] = chat_created
     chat_id = chat.id
 
+    # Outside MCP tools (F4) this user may use here
+    mcp_runner = None
+    if not research_mode and settings.NEXUSRAG_MCP:
+        from app.services import mcp_agent
+        try:
+            refs = await mcp_agent.usable_tools(db, principal, workspace_id)
+        except Exception as e:  # outside tools are optional: answer without them
+            logger.warning("Could not load outside tools | workspace=%s: %s", workspace_id, e)
+            refs = []
+        if refs:
+            mcp_runner = mcp_agent.McpRunner(db, refs, workspace_id=workspace_id, user_id=principal.user_id,
+                                             chat_id=chat_id, can_approve=request.can_approve)
+
     # Persist user message immediately
     try:
         from app.models.chat_message import ChatMessage as ChatMessageModel
@@ -1296,6 +1345,7 @@ async def chat_stream_endpoint(
                     provider=provider,
                     skills=skill_refs,
                     chosen_skill=chosen_skill,
+                    mcp_runner=mcp_runner,
                 )
             async for event in events:
                 event_type = event["event"]

@@ -194,6 +194,9 @@ class ChatRequest(BaseModel):
     # one. Neither: the caller's most recent chat (older clients).
     chat_id: int | None = None
     new_chat: bool = False
+    # the client can show approval requests for outside tools (F4); without
+    # it, tools that need approval are refused for this turn
+    can_approve: bool = False
 
 
 class ChatSourceChunk(BaseModel):
