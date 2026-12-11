@@ -98,6 +98,8 @@ export interface V2Message {
   error?: string;
   startedAt?: number;
   elapsedMs?: number;
+  /** Outside tool calls that asked the user first (08 F4); live turns only. */
+  approvals?: Approval[];
   /** Follow-up questions saved with the answer; null until they are generated. */
   suggestions?: Suggestion[] | null;
 }
@@ -111,3 +113,22 @@ export interface Suggestion {
 }
 
 export type Mode = "Quick" | "Thorough" | "Research";
+
+/** Why an outside tool call waits for the user (backend app/services/mcp_agent.py). */
+export type AskReason = "policy" | "document_content" | "long_args" | "limit";
+
+/** An outside tool call waiting for the user's decision, or decided. */
+export interface Approval {
+  id: number;
+  server: string;
+  tool: string;
+  title: string | null;
+  args: Record<string, unknown>;
+  reason: AskReason;
+  why: string;
+  wait_seconds: number;
+  /** pending until the user decides; "sending" while the decision is posted */
+  status: "pending" | "sending" | "approved" | "denied" | "expired";
+  /** Date.now() when the request arrived, for the countdown */
+  asked_at: number;
+}

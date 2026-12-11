@@ -12,7 +12,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { BASE_URL, authHeaders, toApiError } from "@/lib/api";
 import type { ResearchInfo, ResearchTask } from "@/types";
 import { qk } from "./data";
-import type { Chat, Mode, V2Message } from "./types";
+import type { Approval, Chat, Mode, V2Message } from "./types";
 
 export const newKey = (ws: number) => `new:${ws}`;
 
@@ -103,6 +103,7 @@ export async function sendTurn(a: SendArgs): Promise<void> {
         history: a.history.slice(-20),
         ...(a.chatId ? { chat_id: a.chatId } : { new_chat: true }),
         ...modeFlags(a.mode),
+        can_approve: true, // this UI shows the approval card for outside tools (08 F4)
       }),
       signal: abort.signal,
     });
@@ -206,6 +207,17 @@ export async function sendTurn(a: SendArgs): Promise<void> {
             }));
             break;
           }
+          case "tool_approval": {
+            const ask: Approval = { ...(d as unknown as Omit<Approval, "status" | "asked_at">), status: "pending", asked_at: Date.now() };
+            patch((m) => ({ ...m, approvals: [...(m.approvals ?? []).filter((x) => x.id !== ask.id), ask] }));
+            break;
+          }
+          case "tool_approval_done": {
+            const id = Number(d.id);
+            const status = String(d.status) as Approval["status"];
+            patch((m) => ({ ...m, approvals: (m.approvals ?? []).map((x) => (x.id === id ? { ...x, status } : x)) }));
+            break;
+          }
           case "budget":
             toast.warning(String(d.warning || "Close to the monthly budget"));
             break;
@@ -233,6 +245,15 @@ export async function sendTurn(a: SendArgs): Promise<void> {
     const cur = useStream.getState().live[key];
     if (cur && !cur.answer.error) useStream.getState().put(key, null);
     a.qc.invalidateQueries({ queryKey: qk.chats(a.ws) });
+  }
+}
+
+/** Mark an approval of a live turn (while its decision is being sent). */
+export function setApproval(id: number, status: Approval["status"]) {
+  const st = useStream.getState();
+  for (const [key, live] of Object.entries(st.live)) {
+    if (live.answer.approvals?.some((x) => x.id === id))
+      st.patch(key, (m) => ({ ...m, approvals: (m.approvals ?? []).map((x) => (x.id === id ? { ...x, status } : x)) }));
   }
 }
 

@@ -33,6 +33,7 @@ function AppRoutes() {
           <Route path="/w/:ws/documents" element={<V2Shell />} />
           <Route path="/w/:ws/prompts" element={<V2Shell />} />
           <Route path="/w/:ws/skills" element={<V2Shell />} />
+          <Route path="/w/:ws/tools" element={<V2Shell />} />
           <Route path="/w/:ws/settings" element={<V2Shell />} />
         </>
       )}

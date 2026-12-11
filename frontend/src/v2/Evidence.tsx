@@ -9,7 +9,7 @@ import { CheckCircle2, ExternalLink, Sigma } from "lucide-react";
 import { BASE_URL } from "@/lib/api";
 import type { ChatSourceChunk } from "@/types";
 import { findSource, useThread, type Resolved } from "./ctx";
-import { sourceLabel, type V2DocumentInfo } from "./data";
+import { isOutside, sourceLabel, type V2DocumentInfo } from "./data";
 import { sourceIcon } from "./Answer";
 import { Ic } from "./ui";
 import type { CalcTrace, Evidence } from "./types";
@@ -139,9 +139,9 @@ export function PopoverBody({ r, onOpen }: { r: NonNullable<Resolved>; onOpen: (
         <div className="ph">
           <Ic icon={Icon} />
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {ev.source_type === "web" ? evidenceLabel(ev, docs) : docName(ev.document_id, docs)}
+            {isOutside(ev.source_type) ? evidenceLabel(ev, docs) : docName(ev.document_id, docs)}
           </span>
-          {ev.page_no > 0 && ev.source_type !== "web" && <span className="pg">· p.{ev.page_no}</span>}
+          {ev.page_no > 0 && !isOutside(ev.source_type) && <span className="pg">· p.{ev.page_no}</span>}
         </div>
         {ev.table ? <MiniTable ev={ev} /> : rowCells(ev.quote) ? <RowQuote ev={ev} /> : <div className="pq"><Quote text={ev.quote} mark={ev.mark} /></div>}
         {foot(
@@ -266,7 +266,7 @@ function SourceHead({ label, icon, page, docId, onOpenDoc, url }: {
 
 function ChunkView({ s, ev, onOpenDoc }: { s: ChatSourceChunk | undefined; ev?: Evidence; onOpenDoc: () => void }) {
   const docs = useThread((st) => st.docs);
-  const web = (s?.source_type ?? ev?.source_type) === "web";
+  const web = isOutside(s?.source_type ?? ev?.source_type); // no document page to open
   const docId = s?.document_id ?? ev?.document_id;
   const label = s ? (web ? sourceLabel(s, docs) : docName(s.document_id, docs)) : ev ? (web ? evidenceLabel(ev, docs) : docName(ev.document_id, docs)) : "Source";
   const content = s?.content ?? "";

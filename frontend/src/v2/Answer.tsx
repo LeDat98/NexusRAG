@@ -14,13 +14,14 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronRight, Copy, FileText, Globe, Image as ImageIcon,
-  Loader2, RotateCcw, Sigma, Sparkles, Table2,
+  Loader2, Plug, RotateCcw, Sigma, Sparkles, Table2,
 } from "lucide-react";
 import type { ChatSourceChunk } from "@/types";
 import { ChartBlock, parseChartSpec } from "@/components/rag/ChartBlock";
 import { prepareAnswer, trimPartialCite, type Segment } from "./prepare";
 import { findSource, useThread } from "./ctx";
-import { sourceLabel, type V2DocumentInfo } from "./data";
+import { isOutside, sourceLabel, type V2DocumentInfo } from "./data";
+import { Approvals } from "./Approvals";
 import { Ic } from "./ui";
 import type { V2Message } from "./types";
 
@@ -28,6 +29,7 @@ const CHIP_MAX = 24;
 
 export function sourceIcon(s: Pick<ChatSourceChunk, "source_type"> | undefined, docs?: Map<number, V2DocumentInfo>, docId?: number) {
   if (s?.source_type === "web") return Globe;
+  if (s?.source_type === "tool") return Plug;
   if (s?.source_type === "data") return Table2;
   const ft = docId != null ? docs?.get(docId)?.file_type?.toLowerCase() : undefined;
   if (ft && ["csv", "xlsx", "xls", "tsv"].includes(ft)) return Table2;
@@ -38,7 +40,7 @@ export function sourceIcon(s: Pick<ChatSourceChunk, "source_type"> | undefined, 
 export function chipLabel(s: ChatSourceChunk, docs: Map<number, V2DocumentInfo>): string {
   const full = sourceLabel(s, docs);
   if (full.length <= CHIP_MAX) return full;
-  const page = s.source_type !== "web" && s.page_no ? ` · p.${s.page_no}` : "";
+  const page = !isOutside(s.source_type) && s.page_no ? ` · p.${s.page_no}` : "";
   const name = full.slice(0, full.length - page.length);
   return name.slice(0, Math.max(4, CHIP_MAX - page.length - 1)).trimEnd() + "…" + page;
 }
@@ -112,8 +114,9 @@ export function SkillsUsed({ msg }: { msg: V2Message }) {
 
 function StatusLine({ msg }: { msg: V2Message }) {
   const [open, setOpen] = useState(false);
-  const docs = new Set(msg.sources.filter((s) => s.source_type !== "web").map((s) => s.document_id)).size;
+  const docs = new Set(msg.sources.filter((s) => !isOutside(s.source_type)).map((s) => s.document_id)).size;
   const web = msg.sources.filter((s) => s.source_type === "web").length;
+  const tools = msg.sources.filter((s) => s.source_type === "tool").length;
   const tasks = msg.research?.tasks ?? [];
   if (msg.streaming) {
     const last = msg.steps[msg.steps.length - 1];
@@ -132,6 +135,7 @@ function StatusLine({ msg }: { msg: V2Message }) {
   if (tasks.length) parts.push(`Researched ${tasks.length} question${tasks.length === 1 ? "" : "s"}`);
   if (docs) parts.push(`Searched ${docs} document${docs === 1 ? "" : "s"}`);
   if (web) parts.push(`${web} web page${web === 1 ? "" : "s"}`);
+  if (tools) parts.push(`${tools} tool result${tools === 1 ? "" : "s"}`);
   if (msg.steps.length) parts.push(`${msg.steps.length} step${msg.steps.length === 1 ? "" : "s"}`);
   if (msg.elapsedMs) parts.push(`${Math.max(1, Math.round(msg.elapsedMs / 1000))}s`);
   if (!parts.length) return null;
@@ -292,6 +296,7 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
     <article className="ans" aria-label="Answer" aria-busy={!!msg.streaming}>
       <SkillsUsed msg={msg} />
       <StatusLine msg={msg} />
+      <Approvals msg={msg} />
       {segments.map((s, i) =>
         s.kind === "analysis" ? (
           <AnalysisBlock key={i}>

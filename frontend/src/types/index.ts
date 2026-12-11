@@ -236,7 +236,7 @@ export interface ChatSourceChunk {
   page_no: number;
   heading_path: string[];
   score: number;
-  source_type?: "vector" | "kg" | "section" | "file" | "web" | "data";
+  source_type?: "vector" | "kg" | "section" | "file" | "web" | "data" | "tool";
   url?: string | null;
   title?: string | null;
 }

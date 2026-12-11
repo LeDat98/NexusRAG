@@ -16,7 +16,12 @@ export const qk = {
   skills: (ws: number) => ["v2", "skills", ws] as const,
   skill: (ws: number, id: number) => ["v2", "skill", ws, id] as const,
   skillSuggestion: (ws: number, message: string) => ["v2", "skill-suggestion", ws, message] as const,
+  mcp: (ws: number) => ["v2", "mcp", ws] as const,
+  mcpCalls: (ws: number) => ["v2", "mcp-calls", ws] as const,
 };
+
+/** Sources that are not a document of the workspace: they have no page to open. */
+export const isOutside = (t: string | null | undefined) => t === "web" || t === "tool";
 
 export function useWorkspaceList() {
   return useQuery({ queryKey: qk.workspaces, queryFn: () => api.get<KnowledgeBase[]>("/workspaces") });
@@ -173,6 +178,7 @@ export function sourceLabel(
   s: Pick<ChatSourceChunk, "document_id" | "page_no" | "source_type" | "title" | "url">,
   docs: Map<number, V2DocumentInfo>,
 ): string {
+  if (s.source_type === "tool") return s.title || "Outside tool";
   if (s.source_type === "web") {
     if (s.title) return s.title;
     try {
@@ -391,3 +397,117 @@ export const dismissSkillSuggestion = (ws: number, id: number) =>
 
 export const exportSkill = (ws: number, s: Pick<Skill, "id" | "name">) =>
   api.downloadFile(`/workspaces/${ws}/skills/${s.id}/export`, `${s.name}.zip`);
+
+// ---------------------------------------------------------------------------
+// Connected tools (08 §F4): outside MCP servers, their tools and the call log
+// ---------------------------------------------------------------------------
+export type ToolPolicy = "off" | "ask" | "auto";
+export type ToolStatus = "ok" | "changed" | "gone";
+
+export interface McpTool {
+  id: number;
+  name: string;
+  model_name: string | null;
+  title: string | null;
+  description: string;
+  input_schema: Record<string, unknown> | null;
+  hints: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
+  policy: ToolPolicy;
+  status: ToolStatus;
+  reviewed: boolean;
+  flags: string[];
+  usable: boolean;
+  why_not: "server_off" | "off" | "gone" | "changed" | null;
+  nameable: boolean;
+  updated_at: string | null;
+}
+
+export interface McpServer {
+  id: number;
+  name: string;
+  enabled: boolean;
+  min_role: "viewer" | "editor";
+  server_name: string | null;
+  server_version: string | null;
+  last_checked_at: string | null;
+  last_error: string | null;
+  tools: McpTool[];
+  // owners only
+  url?: string;
+  auth_header?: string | null;
+  has_auth?: boolean;
+}
+
+export interface McpList {
+  enabled: boolean;
+  can_manage: boolean;
+  role: string;
+  servers: McpServer[];
+}
+
+export interface McpSync {
+  new: string[];
+  changed: string[];
+  gone: string[];
+}
+
+export interface McpCall {
+  id: number;
+  server: string;
+  tool: string;
+  args: Record<string, unknown>;
+  status: "pending" | "approved" | "denied" | "expired" | "ran" | "failed" | "blocked";
+  ask_reason: string | null;
+  ok: boolean | null;
+  ms: number | null;
+  result_chars: number | null;
+  error: string | null;
+  user_id: number;
+  chat_id: number | null;
+  created_at: string | null;
+}
+
+export interface ServerIn {
+  name: string;
+  url: string;
+  auth_header?: string;
+  auth_value?: string;
+  min_role?: "viewer" | "editor";
+}
+
+export function useMcp(ws: number) {
+  return useQuery({ queryKey: qk.mcp(ws), queryFn: () => api.get<McpList>(`/workspaces/${ws}/mcp/servers`) });
+}
+
+export function useMcpCalls(ws: number, enabled: boolean) {
+  return useQuery({
+    queryKey: qk.mcpCalls(ws),
+    queryFn: () => api.get<McpCall[]>(`/workspaces/${ws}/mcp/calls?limit=50`),
+    enabled,
+  });
+}
+
+function useMcpMutation<A, R>(ws: number, fn: (a: A) => Promise<R>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: qk.mcp(ws) }) });
+}
+
+export const useAddServer = (ws: number) =>
+  useMcpMutation(ws, (s: ServerIn) => api.post<McpServer>(`/workspaces/${ws}/mcp/servers`, s));
+
+export const useUpdateServer = (ws: number) =>
+  useMcpMutation(ws, ({ id, ...patch }: { id: number } & Partial<ServerIn & { enabled: boolean }>) =>
+    api.patch<McpServer>(`/workspaces/${ws}/mcp/servers/${id}`, patch));
+
+export const useRefreshServer = (ws: number) =>
+  useMcpMutation(ws, (id: number) => api.post<McpServer & { sync: McpSync }>(`/workspaces/${ws}/mcp/servers/${id}/refresh`, {}));
+
+export const useDeleteServer = (ws: number) =>
+  useMcpMutation(ws, (id: number) => api.delete(`/workspaces/${ws}/mcp/servers/${id}`));
+
+export const useSetPolicy = (ws: number) =>
+  useMcpMutation(ws, ({ server, tool, policy }: { server: number; tool: number; policy: ToolPolicy }) =>
+    api.patch<McpTool>(`/workspaces/${ws}/mcp/servers/${server}/tools/${tool}`, { policy }));
+
+export const decideCall = (ws: number, id: number, approve: boolean) =>
+  api.post<{ id: number; status: string }>(`/workspaces/${ws}/mcp/calls/${id}/decision`, { approve });

@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Bookmark, ChevronDown, FileText, Folder, Home, LayoutGrid, Loader2, LogOut, MessageSquare, Moon, MoreHorizontal,
-  PanelLeft, Pencil, Plus, Search, Settings, Shield, Sparkles, Sun, Trash2,
+  PanelLeft, Pencil, Plug, Plus, Search, Settings, Shield, Sparkles, Sun, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -175,6 +175,7 @@ export function Sidebar({
             <button className={`nav ${section === "documents" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/documents`)} title="Documents" aria-label="Documents"><Ic icon={FileText} /></button>
             <button className={`nav ${section === "prompts" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/prompts`)} title="Prompts" aria-label="Prompts"><Ic icon={Bookmark} /></button>
             <button className={`nav ${section === "skills" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/skills`)} title="Skills" aria-label="Skills"><Ic icon={Sparkles} /></button>
+            <button className={`nav ${section === "tools" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/tools`)} title="Connected tools" aria-label="Connected tools"><Ic icon={Plug} /></button>
             <button className={`nav ${section === "c" ? "on" : ""}`} onClick={onExpand} title="Chats" aria-label="Chats"><Ic icon={MessageSquare} /></button>
           </>
         ) : (
@@ -247,6 +248,9 @@ export function Sidebar({
       </button>
       <button className={`nav ${section === "skills" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/skills`)}>
         <Ic icon={Sparkles} />Skills
+      </button>
+      <button className={`nav ${section === "tools" ? "on" : ""}`} onClick={() => nav(`/w/${ws}/tools`)}>
+        <Ic icon={Plug} />Connected tools
       </button>
       <div className="list">
         {grouped.length === 0 ? (

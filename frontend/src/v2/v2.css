@@ -427,3 +427,27 @@
 .v2 .skilled .input:disabled{opacity:1;color:var(--text-2);background:var(--surface-sunken)}
 .v2 .skilled textarea.mono{font-size:13px;line-height:20px}
 .v2 .scope{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+/* Connected tools (08 §F4) */
+.v2 .srv{margin-top:28px}
+.v2 .srv .srvn{font-size:16px;line-height:24px;font-weight:600;margin:0}
+.v2 .srv .notice.sm{padding:10px 12px;font-size:13px;display:flex;gap:6px;align-items:flex-start}
+.v2 .plist.tools li{align-items:flex-start;padding-top:6px}
+.v2 .plist.tools .ib{margin-top:8px}
+.v2 .seg.pol{display:inline-flex;flex:none;background:var(--surface-sunken);border-radius:6px;padding:2px;margin:8px 8px 0 0}
+.v2 .seg.pol button{height:26px;padding:0 10px;border-radius:4px;font-size:13px;color:var(--text-2)}
+.v2 .seg.pol button.on{background:var(--surface-2);color:var(--text-1);box-shadow:0 0 0 1px var(--border);font-weight:500}
+.v2 .seg.pol button:disabled{opacity:.45;cursor:not-allowed}
+.v2 .seg.pol button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.v2 .plist.tools li > .badge{margin:10px 8px 0 0;flex:none}
+.v2 .rvbox{white-space:pre-wrap;font-size:14px;line-height:20px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface-sunken);max-height:220px;overflow:auto}
+.v2 .rvin{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto}
+.v2 table.calls{width:100%;font-size:13px;border-collapse:collapse}
+.v2 table.calls th,.v2 table.calls td{text-align:left;padding:6px 8px;border-top:1px solid var(--border);white-space:nowrap}
+.v2 table.calls th{font-weight:500;color:var(--text-2);border-top:0}
+.v2 .warn-text{color:var(--warning)}
+.v2 .apprs{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.v2 .appr{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface-2);box-shadow:var(--shadow-1)}
+.v2 .appr svg{width:16px;height:16px;flex:none}
+.v2 .appr .aargs{margin:0;max-height:180px;overflow:auto;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;background:var(--surface-sunken);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+.v2 .appr.done{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;box-shadow:none;font-size:13px;color:var(--text-2)}
+.v2 .appr.done svg{width:14px;height:14px}
