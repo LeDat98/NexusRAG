@@ -239,15 +239,22 @@ async def run_integrated(cases: list[Case], workspace_id: int, sections: list[Se
         for c in cases:
             passages = passages_for(set(by_file) if c.context == "corpus" else {c.doc})
             sec = by_key[(c.doc, c.basis)]
-            probe = _norm(sec.text)[:80]
-            basis = next((p for p in passages if p.document_id == by_file[c.doc].id and probe in _norm(p.text)), None)
-            if basis is None:  # section split across chunks: take the chunk with the most of its words
-                own = [p for p in passages if p.document_id == by_file[c.doc].id]
-                basis = max(own, key=lambda p: sg.similarity(p.text, sec.text))
+            # Chunks are smaller than sections: the basis is the chunk of the
+            # section the question is about, as the model would cite it.
+            own = [p for p in passages if p.document_id == by_file[c.doc].id]
+            in_sec = [p for p in own if _overlaps(p.text, sec.text)] or own
+            qt = sg.content_tokens(c.question)
+            basis = max(in_sec, key=lambda p: (len(qt & sg.content_tokens(p.text)), sg.similarity(p.text, sec.text)))
             res = await sg.gate([(c.question, basis.pid)], passages, retrieve, score=score, min_score=min_score,
                                 conversation=c.conversation, asked=c.asked, limit=1)
             out.append(_record(c, res))
     return out
+
+
+def _overlaps(chunk: str, section: str) -> bool:
+    """Whether a chunk holds a sentence of the section (chunks can cross sections)."""
+    sec = _norm(section)
+    return any(len(x) >= 30 and x in sec for x in (_norm(t) for t in re.split(r"(?<=[.!?:])\s+|\n+", chunk)))
 
 
 def _record(c: Case, res: sg.GateResult) -> dict:

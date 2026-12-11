@@ -208,6 +208,27 @@ async def test_grep_tool_context_implies_content(tree):
     assert "output_mode" not in none.text
 
 
+async def test_grep_narrowed_to_one_file_says_where_else_it_matches(tree):
+    """The model narrowed grep to the file the question named, found nothing
+    and answered "not in the documents" although another file had it."""
+    from app.services.file_tools import FileToolRunner
+
+    runner = FileToolRunner(db=None, workspace_id=1)
+    runner._sandbox = sandbox(tree)
+    for scope in ({"path": "docs/notes.txt"}, {"glob": "*.txt", "output_mode": "content"}):
+        out = await runner.run("grep", {"pattern": "4.850|Doanh thu", **scope}, lambda: "x")
+        assert not out.sources
+        assert "docs/report_2024.md" in out.text and "without path/glob" in out.text, scope
+    # nothing anywhere, or an unscoped search: the plain answer
+    assert (await runner.run("grep", {"pattern": "zzz", "path": "docs/notes.txt"}, lambda: "x")).text \
+        == "No matches for /zzz/."
+    assert "other file" not in (await runner.run("grep", {"pattern": "zzz"}, lambda: "x")).text
+    # case-insensitive searches are compared the same way
+    out = await runner.run("grep", {"pattern": "DOANH", "path": "docs/notes.txt", "case_insensitive": True},
+                           lambda: "x")
+    assert "docs/report_2024.md" in out.text
+
+
 @pytest.mark.skipif(not HAS_RG, reason="ripgrep not installed")
 def test_engines_agree(tree):
     py, rg = sandbox(tree, False), sandbox(tree, True)

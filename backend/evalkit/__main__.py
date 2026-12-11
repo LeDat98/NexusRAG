@@ -10,6 +10,7 @@ NexusRAG eval kit
     python -m evalkit regrade semantic --only-failed               # re-judge saved answers
     python -m evalkit suggestions-gate                             # gate golden set, offline
     python -m evalkit suggestions-gate --workspace 9               # ... with the real retriever and reranker
+    python -m evalkit suggestions-live --workspace 9               # ask suggestions end to end, judged
 
 Results: ``eval/runs/<label>.json`` (records + summary) and
 ``eval/runs/<label>.md`` (report). ``run`` exits non-zero when a gate fails.
@@ -85,7 +86,25 @@ def main() -> int:
     sg.add_argument("--label", default=None)
     sg.add_argument("--split", default="all", choices=["all", "dev", "test"])
 
+    lv = sub.add_parser("suggestions-live", help="ask golden questions, then every suggestion; judge (LLM cost)")
+    lv.add_argument("--base", default="http://localhost:8080")
+    lv.add_argument("--workspace", type=int, required=True)
+    lv.add_argument("--label", default="suggestions_live")
+    lv.add_argument("--limit", type=int, help="only the first N seed questions")
+    lv.add_argument("--judge-model", default="claude-opus-5-5")
+
     args = ap.parse_args()
+
+    if args.cmd == "suggestions-live":
+        from evalkit import suggestions_live as live
+        res = asyncio.run(live.run_live(args.base, args.workspace, judge_model=args.judge_model, limit=args.limit))
+        summary = live.summarize(res)
+        meta = {"workspace": args.workspace, "judge": args.judge_model,
+                "date": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())}
+        md = live.markdown(summary, meta)
+        _save(args.label, {"meta": meta, "summary": summary, "results": res}, md)
+        print(md)
+        return 0
 
     if args.cmd == "suggestions-gate":
         from evalkit import suggestions_gate as gate_eval

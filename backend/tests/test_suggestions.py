@@ -122,6 +122,20 @@ def test_passages_from_sources_keep_readable_documents_only():
     assert [(p.pid, p.chunk_index, p.heading) for p in out] == [("a1", 4, "Segment review > By region")]
 
 
+async def test_followup_prompt_marks_the_passages_the_answer_cited():
+    class Spy:
+        prompt = ""
+
+        async def acomplete(self, messages, **kw):
+            Spy.prompt = messages[-1].content
+            return '{"suggestions": []}'
+
+    await sg.followups(Spy(), None, question="How did Asia-Pacific do?", answer=f"It rose 65%[{REPORT.pid}].",
+                       passages=PASSAGES, asked=[])
+    assert f"[{REPORT.pid}] (cited) " in Spy.prompt
+    assert f"[{EMAIL.pid}] (cited)" not in Spy.prompt and f"[{EMAIL.pid}] " in Spy.prompt
+
+
 def test_unreadable_replies_are_told_apart_from_an_empty_answer():
     assert sg._parse('{"suggestions": []}') == []                 # the model found nothing: a real answer
     assert sg._parse({"suggestions": []}) == []

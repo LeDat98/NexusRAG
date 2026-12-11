@@ -257,7 +257,9 @@ Answer only from tool results and cite each claim with its source id, like \
 "Doanh thu đạt 4.850 tỷ VNĐ[a3x9]"; for a computed number, cite the sources of \
 its inputs. Never reuse citation ids from earlier answers. If the question rests \
 on something the documents contradict, say so. If the documents do not contain \
-the answer after searching, say that plainly instead of guessing. Include \
+the answer after searching all of them (not only the one the question seems to be \
+about), say that plainly instead of guessing. Reply in the language of the user's \
+latest message, whatever the language of the documents. Include \
 relevant images [IMG-xxxx], tables, formulas and code from the sources. Greetings, \
 thanks and other small talk need no tools.
 """
@@ -282,7 +284,9 @@ Answer only from tool results and cite each claim with its source id, like \
 "Doanh thu đạt 4.850 tỷ VNĐ[a3x9]"; for a computed number, cite the sources of \
 its inputs. Never reuse citation ids from earlier answers. If the question rests \
 on something the documents contradict, say so. If the documents do not contain \
-the answer after searching, say that plainly instead of guessing. Greetings, \
+the answer after searching all of them (not only the one the question seems to be \
+about), say that plainly instead of guessing. Reply in the language of the user's \
+latest message, whatever the language of the documents. Greetings, \
 thanks and other small talk need no tools.
 """
 

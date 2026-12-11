@@ -236,6 +236,20 @@ class FileToolRunner:
                 offset=_int(args, "offset", 0) or 0,
             )
             detail = f"Grep: {pattern[:70]}"
+            if not res.total and (args.get("path") or args.get("glob") or args.get("type")):
+                # A search narrowed to the file the question seems to be about
+                # found nothing; the model then answered "not in the documents"
+                # although another document had it. Say where it does match.
+                elsewhere = await asyncio.to_thread(
+                    sb.grep, pattern, output_mode="files_with_matches", head_limit=5,
+                    case_insensitive=_bool(args, "case_insensitive") or _bool(args, "-i"),
+                    accent_insensitive=_bool(args, "accent_insensitive"), multiline=_bool(args, "multiline"))
+                if elsewhere.total:
+                    files = [x.strip() for x in elsewhere.text.splitlines()[1:] if x.strip()]
+                    return FileToolOutput(
+                        f"No matches for /{pattern}/ in the files searched, but {elsewhere.total} other file(s) "
+                        f"match: {', '.join(files)}. Search them (without path/glob) before concluding the "
+                        "documents do not say.", detail=detail)
             if res.mode == "files_with_matches" and res.total:
                 return FileToolOutput(
                     res.text + "\n(File names only. To see the matching lines, call grep again with "

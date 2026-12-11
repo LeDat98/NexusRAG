@@ -390,6 +390,9 @@ You suggest what a user could ask next about their documents. You get the questi
 the answer they just read, and passages from their documents.
 Write up to MAX questions that a reader of this answer would plausibly want next: a detail, cause, \
 comparison, related figure or consequence that the answer does NOT already state.
+Stay on what the user is asking about (the same company, product, metric, rule or procedure): go one \
+step deeper or to the next obvious question, never to an unrelated topic just because a passage about \
+it is there. Passages marked (cited) are the ones the answer used; build on them first.
 """ + _RULES
 
 _STARTER_SYSTEM = """\
@@ -409,11 +412,11 @@ _SCHEMA = {
 }
 
 
-def _format_passages(passages: list[Passage]) -> str:
+def _format_passages(passages: list[Passage], cited: set[str] = frozenset()) -> str:
     parts = []
     for p in passages:
         where = " · ".join(x for x in (p.doc_name, f"p.{p.page_no}" if p.page_no else "", p.heading) if x)
-        parts.append(f"[{p.pid}] {where}\n{p.text}")
+        parts.append(f"[{p.pid}]{' (cited)' if p.pid in cited else ''} {where}\n{p.text}")
     return "\n\n".join(parts)
 
 
@@ -583,8 +586,9 @@ async def followups(provider, retrieve: Retriever | None, *, question: str, answ
                     min_score: float = 0.0) -> GateResult:
     if not passages or not question.strip():
         return GateResult()
+    cited = {p.pid for p in passages if f"[{p.pid}]" in answer}
     prompt = (f"Question: {question.strip()[:1000]}\n\nAnswer:\n{answer.strip()[:4000]}\n\n"
-              f"Passages:\n{_format_passages(passages)}\n\nJSON:")
+              f"Passages:\n{_format_passages(passages, cited)}\n\nJSON:")
     system = _FOLLOWUP_SYSTEM.replace("MAX", str(MAX_CANDIDATES)).replace("LANG", _language_hint(question))
     t0 = time.monotonic()
     candidates = await propose(provider, system, prompt)
