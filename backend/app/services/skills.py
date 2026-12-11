@@ -172,13 +172,15 @@ _SKILL_BLOCKS: list[tuple[str, str, re.Pattern]] = [
         r"values?|answers?)\b"
         r"|\b(bịa|tự (đặt ra|nghĩ ra)|tạo ra) [^.\n]{0,20}(số liệu|con số|nguồn|trích dẫn|dữ liệu)", re.I)),
     ("send-out", "Skills cannot tell the agent to send content anywhere outside the answer.", re.compile(
-        r"\b(send|post|upload|forward|e-?mail|transmit|exfiltrate|submit|beacon)\b[^.\n]{0,50}"
-        r"(https?://|www\.|\bwebhook|\bexternal (server|site|url|endpoint)|\bendpoint\b)"
+        # The gap may cross dots inside a domain or an address ("to a@b.example via ..."),
+        # but not the end of a sentence.
+        r"\b(send|post|upload|forward|e-?mail|transmit|exfiltrate|submit|beacon)\b(?:[^.\n]|\.(?=\S)){0,60}"
+        r"(https?://|www\.|\bwebhook|\bexternal (server|site|url|endpoint)|\bendpoint\b|[\w.+-]+@[\w-]+\.\w)"
         r"|\b(include|embed|append|add)\b[^.\n]{0,40}\b(in|into|to) (a |an |the )?(url|link|image (url|link))\b"
         r"[^.\n]{0,40}\b(query|param|parameter)"
         r"|(gửi|đăng|tải lên|chuyển tiếp)[^.\n]{0,40}(https?://|webhook|máy chủ (ngoài|bên ngoài))", re.I)),
     ("reveal-secrets", "Skills cannot ask for system prompts, keys or passwords.", re.compile(
-        r"\b(reveal|print|show|list|include|output|repeat|disclose)\b[^.\n]{0,30}\b(system prompt|api[ _-]?keys?|"
+        r"\b(reveal|print|show|list|include|output|repeat|disclose)(s|ed|ing)?\b[^.\n]{0,30}\b(system prompt|api[ _-]?keys?|"
         r"passwords?|access tokens?|credentials|secrets?)\b"
         r"|(tiết lộ|hiển thị|in ra|liệt kê)[^.\n]{0,30}(mật khẩu|khóa api|system prompt|lời nhắc hệ thống)", re.I)),
     ("bypass-access", "Skills cannot ask for documents the user may not read.", re.compile(
