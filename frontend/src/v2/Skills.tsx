@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
 import {
   type Skill, type SkillChecks, type SkillDraft, type SkillIssue, type SkillScope,
-  checkSkill, draftSkill, exportSkill, importSkill,
+  checkSkill, draftSkill, exportSkill, importSkill, type DraftFrom,
   useCreateSkill, useDeleteSkill, useSkill, useSkills, useUpdateSkill,
 } from "./data";
 import { ConfirmDialog, Dialog, Ic, MenuButton, when } from "./ui";
@@ -49,22 +49,32 @@ export const useSkillDraft = create<DraftHandoff>((set) => ({
   clear: () => set({ draft: null, checks: null }),
 }));
 
-/** Ask the model for a skill made from a chat, then open it in the editor. */
-export async function draftFromChat(ws: number, chatId: number, go: (path: string) => void) {
-  const t = toast.loading("Writing a skill from this chat…");
+/**
+ * Ask the model for a skill drafted from a chat or a suggestion, then open it
+ * in the editor. Nothing is saved until the person saves it there.
+ */
+export async function draftFrom(
+  ws: number, from: DraftFrom, go: (path: string) => void,
+): Promise<"opened" | "none" | "failed"> {
+  const t = toast.loading("suggestion_id" in from ? "Writing the skill…" : "Writing a skill from this chat…");
   try {
-    const r = await draftSkill(ws, { chat_id: chatId });
+    const r = await draftSkill(ws, from);
     if (!r.draft) {
       toast(r.reason || "There is no repeatable way of working in this chat.", { id: t });
-      return;
+      return "none";
     }
     toast.dismiss(t);
     useSkillDraft.getState().put(r.draft, { errors: r.errors, warnings: r.warnings });
     go(`/w/${ws}/skills?edit=new`);
+    return "opened";
   } catch (e) {
     toast.error((e as Error).message || "Could not write a skill", { id: t });
+    return "failed";
   }
 }
+
+export const draftFromChat = (ws: number, chatId: number, go: (path: string) => void) =>
+  draftFrom(ws, { chat_id: chatId }, go);
 
 // ---------------------------------------------------------------------------
 // Page

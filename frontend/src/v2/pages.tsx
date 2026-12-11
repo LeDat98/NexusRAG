@@ -16,7 +16,7 @@ import {
   useWorkspaceList, type V2DocumentInfo,
 } from "./data";
 import { StatusCell } from "./Pane";
-import { Followups, Starters } from "./Suggest";
+import { Followups, SkillOffer, Starters } from "./Suggest";
 import { LibraryStrip, SaveToggle } from "./Prompts";
 import { draftFromChat } from "./Skills";
 import { completionList } from "./library";
@@ -359,7 +359,10 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
               ),
             )}
             {latest && !latest.streaming && !latest.error && (
-              <Followups ws={ws} msg={latest} onPick={(t) => send(t, currentMode())} disabled={running} />
+              <>
+                <SkillOffer ws={ws} msg={latest} disabled={running} />
+                <Followups ws={ws} msg={latest} onPick={(t) => send(t, currentMode())} disabled={running} />
+              </>
             )}
           </div>
         </div>

@@ -17,7 +17,13 @@ All routes are under a workspace the caller may open (viewer or above):
 * ``GET    /workspaces/{ws}/skills/{id}/export``: the skill as a .zip in
   the Agent Skills layout.
 * ``POST   /workspaces/{ws}/skills/draft``: a draft written by the model
-  from a chat or a short brief (app.services.skill_drafts), never saved.
+  from a chat, a short brief or a suggestion (app.services.skill_drafts),
+  never saved.
+* ``GET    /workspaces/{ws}/skills/suggestion?message_id=``: whether to
+  offer making a skill after one of the caller's answers
+  (app.services.skill_suggestions); ``null`` when not.
+* ``POST   /workspaces/{ws}/skills/suggestions/{id}/dismiss``: "Not now";
+  the same wish is not offered again.
 
 Changes go to the audit log like every other write.
 """
@@ -186,6 +192,69 @@ async def draft_skill(workspace_id: int, body: DraftIn, db: AsyncSession = Depen
     from app.services.skill_drafts import draft_endpoint
 
     return await draft_endpoint(db, principal, workspace_id, body)
+
+
+@router.get("/{workspace_id}/skills/suggestion")
+async def skill_suggestion(workspace_id: int, message_id: str, db: AsyncSession = Depends(get_db),
+                           principal: Principal = Depends(get_principal)):
+    """Called by the client once an answer has finished; never blocks the chat."""
+    from app.api.rag import _own_messages
+    from app.core.config import settings
+    from app.models.chat_message import ChatMessage
+    from app.services import skill_suggestions as ss
+    from app.services.budget import enforce_budget, record_usage
+    from app.services.llm import get_chat_provider
+    from app.services.llm.usage import track_usage, usage_to_dict
+    from app.services.suggestions import lock_for
+
+    kb = await require_workspace(db, principal, workspace_id, "viewer")
+    answer = (await db.execute(select(ChatMessage).where(
+        ChatMessage.workspace_id == workspace_id, ChatMessage.message_id == message_id,
+        _own_messages(ChatMessage, principal)))).scalar_one_or_none()
+    if answer is None or answer.role != "assistant":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Message not found")
+    if not (settings.NEXUSRAG_SKILLS and settings.NEXUSRAG_SKILL_SUGGESTIONS):
+        return {"message_id": message_id, "suggestion": None}
+    asked = (await db.execute(select(ChatMessage).where(
+        ChatMessage.chat_id == answer.chat_id, ChatMessage.role == "user", _own_messages(ChatMessage, principal),
+        ChatMessage.id < answer.id).order_by(ChatMessage.id.desc()).limit(1))).scalar_one_or_none()
+    if asked is None:
+        return {"message_id": message_id, "suggestion": None}
+
+    async with lock_for(f"wish:{principal.user_id}:{workspace_id}"):   # groups are built in order
+        rows = await ss.unread(db, principal.user_id, workspace_id, asked.id)
+        read = match = None
+        if any(ss.may_hold_wish(r.content or "") for r in rows):
+            try:
+                await enforce_budget(db, principal, kb)
+                provider = get_chat_provider(kb)
+                read, match = ss.model_reader(provider), ss.model_matcher(provider)
+            except HTTPException:      # budget used up: no model call, the messages wait
+                pass
+        with track_usage() as usage:
+            await ss.examine(db, principal.user_id, workspace_id, rows, read, match, current=asked.id)
+        found = await ss.suggestion_for(db, principal.user_id, workspace_id, asked.id)
+        await db.commit()
+    if usage.input_tokens or usage.output_tokens:
+        try:
+            await record_usage(db, principal, workspace_id, "skill_suggest", usage_to_dict(usage))
+        except Exception as e:   # accounting never blocks the result
+            logger.warning("Could not record skill suggestion usage: %s", e)
+    return {"message_id": message_id, "suggestion": found.to_json() if found else None}
+
+
+@router.post("/{workspace_id}/skills/suggestions/{wish_id}/dismiss")
+async def dismiss_suggestion(workspace_id: int, wish_id: int, db: AsyncSession = Depends(get_db),
+                             principal: Principal = Depends(get_principal)):
+    from app.services import skill_suggestions as ss
+
+    await require_workspace(db, principal, workspace_id, "viewer")
+    try:
+        await ss.set_state(db, principal.user_id, workspace_id, wish_id, "dismissed")
+    except LookupError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Suggestion not found") from None
+    await db.commit()
+    return {"dismissed": wish_id}
 
 
 @router.get("/{workspace_id}/skills/{skill_id}")

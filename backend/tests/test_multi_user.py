@@ -238,6 +238,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     from app.models.ingestion_job import IngestionJob
     from app.models.prompt_library import QuestionLog, SavedPrompt
     from app.models.skill import Skill
+    from app.models.skill_wish import SkillWish
 
     # Retrieval would need Chroma; any call reaching it is a failure anyway.
     import app.api.rag as rag_api
@@ -267,14 +268,18 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         await db.flush()
         db.add(QuestionLog(message_id=asked.id, user_id=env.users["bob"], workspace_id=ws_b,
                            text=asked.content, norm_key="q", cluster_id=1))
+        wish = SkillWish(message_id=asked.id, user_id=env.users["bob"], workspace_id=ws_b, chat_id=chat.id,
+                         state="wish", wish="bob only wish", lasting=True, suggestion="shown")
+        db.add(wish)
         await db.commit()
         job_id, conn_id, chat_id, prompt_id, skill_id = job.id, conn.id, chat.id, prompt.id, skill.id
+        wish_id = wish.id
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
            "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob",
-           "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id}
+           "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id, "wish_id": wish_id}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()
@@ -289,6 +294,10 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         for method, op in ops.items():
             content = op.get("requestBody", {}).get("content", {})
             kwargs: dict = {}
+            query = {q["name"]: ids[q["name"]] for q in op.get("parameters", [])
+                     if q.get("in") == "query" and q.get("required")}
+            if query:
+                kwargs["params"] = query
             if "multipart/form-data" in content:
                 kwargs["files"] = {"file": ("x.txt", b"hello", "text/plain")}
             elif "application/json" in content:
@@ -326,6 +335,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         assert await db.get(Document, doc_b) is not None
         assert await db.get(Connector, conn_id) is not None
         assert (await db.get(IngestionJob, job_id)).status == "queued"
+        assert (await db.get(SkillWish, wish_id)).suggestion == "shown"
         assert (await db.execute(select(func.count()).select_from(ChatMessage)
                                  .where(ChatMessage.workspace_id == ws_b))).scalar() == 2
         assert (await db.get(ApiToken, bob_token_id)).revoked is False

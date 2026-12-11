@@ -15,6 +15,7 @@ export const qk = {
   prompts: (ws: number) => ["v2", "prompts", ws] as const,
   skills: (ws: number) => ["v2", "skills", ws] as const,
   skill: (ws: number, id: number) => ["v2", "skill", ws, id] as const,
+  skillSuggestion: (ws: number, message: string) => ["v2", "skill-suggestion", ws, message] as const,
 };
 
 export function useWorkspaceList() {
@@ -354,8 +355,39 @@ export const checkSkill = (ws: number, s: Pick<SkillDraft, "name" | "description
 export const importSkill = (ws: number, file: File) =>
   api.uploadFile<SkillChecks & { draft: SkillDraft }>(`/workspaces/${ws}/skills/import`, file);
 
-export const draftSkill = (ws: number, from: { chat_id: number } | { brief: string }) =>
+export type DraftFrom = { chat_id: number } | { brief: string } | { suggestion_id: number };
+
+export const draftSkill = (ws: number, from: DraftFrom) =>
   api.post<SkillChecks & { draft: SkillDraft | null; reason: string }>(`/workspaces/${ws}/skills/draft`, from);
+
+/** A wish the user gave about how to answer, offered as a skill (08 F3.5). */
+export interface SkillSuggestion {
+  id: number;
+  wish: string;
+  why: "lasting" | "repeated";
+  chats: number;
+}
+
+/**
+ * Whether to offer a skill under a finished answer. The server reads the
+ * question once (most questions cost nothing) and answers null when there is
+ * nothing to offer; a failure just shows no card.
+ */
+export function useSkillSuggestion(ws: number, msg: V2Message | undefined) {
+  const id = msg && isSaved(msg) && msg.content ? msg.key : "";
+  return useQuery({
+    queryKey: qk.skillSuggestion(ws, id),
+    queryFn: async () =>
+      (await api.get<{ suggestion: SkillSuggestion | null }>(
+        `/workspaces/${ws}/skills/suggestion?message_id=${encodeURIComponent(id)}`)).suggestion,
+    enabled: !!id,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+export const dismissSkillSuggestion = (ws: number, id: number) =>
+  api.post<{ dismissed: number }>(`/workspaces/${ws}/skills/suggestions/${id}/dismiss`, {});
 
 export const exportSkill = (ws: number, s: Pick<Skill, "id" | "name">) =>
   api.downloadFile(`/workspaces/${ws}/skills/${s.id}/export`, `${s.name}.zip`);

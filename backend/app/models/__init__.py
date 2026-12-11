@@ -9,8 +9,9 @@ from app.models.auth import ApiToken, AuditLog, DocumentGrant, UsageRecord, User
 from app.models.suggestion_set import SuggestionSet
 from app.models.prompt_library import QuestionLog, SavedPrompt
 from app.models.skill import Skill
+from app.models.skill_wish import SkillWish
 
 __all__ = ["KnowledgeBase", "Document", "DocumentImage", "DocumentTable", "Chat", "ChatMessage",
            "IngestionJob", "JobKind", "JobStatus", "DocumentChunk", "Connector", "ConnectorItem",
            "User", "ApiToken", "WorkspaceMember", "DocumentGrant", "AuditLog", "UsageRecord", "SuggestionSet",
-           "SavedPrompt", "QuestionLog", "Skill"]
+           "SavedPrompt", "QuestionLog", "Skill", "SkillWish"]

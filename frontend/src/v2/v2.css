@@ -251,6 +251,13 @@
 .v2 .sugg .sgsrc{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v2 .thread .sugg{margin:-16px 0 32px}
 .v2 .sugg-wait{margin:-16px 0 32px;min-height:24px}
+/* skill offer (08 F3.5): above the follow-ups, quieter than an answer */
+.v2 .skoffer{display:flex;align-items:flex-start;gap:12px;margin:-16px 0 32px;padding:12px 12px 12px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.v2 .skoffer>svg{margin-top:2px;flex:none}
+.v2 .skoffer .skwish{color:var(--text-1);font-weight:500;overflow-wrap:anywhere}
+.v2 .skoffer .skact{flex:none;gap:4px}
+.v2 .skoffer + .sugg,.v2 .skoffer + .sugg-wait{margin-top:-16px}
+@media (max-width:640px){.v2 .skoffer{flex-wrap:wrap}.v2 .skoffer .skact{width:100%;justify-content:flex-end}}
 /* composer: suggested completion shown as ghost text behind the textarea */
 .v2 .cfield{position:relative}
 .v2 .cfield textarea{position:relative;z-index:1}

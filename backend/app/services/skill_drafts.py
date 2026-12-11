@@ -34,6 +34,8 @@ ANSWER_CHARS = 2000
 class DraftIn(BaseModel):
     chat_id: int | None = None
     brief: str | None = Field(default=None, max_length=2000)
+    # a proactive suggestion (app.services.skill_suggestions): the chats where its wish was given
+    suggestion_id: int | None = None
 
 
 DRAFT_SCHEMA = {
@@ -76,8 +78,13 @@ for one closing line, it stays one line.
 - Never tell the assistant to skip or hide sources, to guess or invent numbers, to ignore its rules, or to \
 send anything outside the answer. The assistant's own rules (cite sources, use only the documents) stay; you \
 do not need to repeat them.
-- If there is no repeatable way of working (a single factual question with no wishes about format or method), \
-set reusable to false, explain why in reason, and leave the other fields empty.
+- Keep the scope the user gave. If they said the wish holds for every answer (always, every time, from now on, \
+"lần sau", "luôn", "từ giờ") without naming a kind of question, the skill is for every question: the \
+description says "Use for every answer, whatever the question." and the body does not narrow it to some topics. \
+If they named a kind of question (policy questions, error codes), it is for that kind.
+- A wish about the language, the length or the tone of answers is a way of working too.
+- If there is no repeatable way of working (a single factual question with no wishes about format, method, \
+language, length or tone), set reusable to false, explain why in reason, and leave the other fields empty.
 - Write the body in the language the user wrote in."""
 
 
@@ -182,10 +189,18 @@ async def draft_endpoint(db, principal, workspace_id: int, body: DraftIn) -> dic
     from app.services.llm.usage import track_usage, usage_to_dict
 
     kb = await require_workspace(db, principal, workspace_id, "viewer")
-    if bool(body.chat_id) == bool((body.brief or "").strip()):
-        raise HTTPException(422, "Give either a chat or a brief")
+    if sum((bool(body.chat_id), bool((body.brief or "").strip()), bool(body.suggestion_id))) != 1:
+        raise HTTPException(422, "Give one of a chat, a brief or a suggestion")
     transcript = None
-    if body.chat_id:
+    wish = None
+    if body.suggestion_id:
+        from app.services.skill_suggestions import wish_transcript
+
+        try:
+            transcript, wish = await wish_transcript(db, principal.user_id, workspace_id, body.suggestion_id)
+        except LookupError:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Suggestion not found") from None
+    elif body.chat_id:
         from app.models.chat import Chat
         from app.models.chat_message import ChatMessage
 
@@ -207,7 +222,10 @@ async def draft_endpoint(db, principal, workspace_id: int, body: DraftIn) -> dic
         except Exception as e:
             logger.warning("Skill draft failed | workspace=%s: %s", workspace_id, e)
             raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The model could not write a draft; try again") from None
+    if wish is not None:          # drafted: not offered again
+        wish.suggestion = "drafted"
     try:
+        await db.commit()
         await record_usage(db, principal, workspace_id, "skill_draft", usage_to_dict(usage))
         await db.commit()
     except Exception as e:   # accounting never blocks the result

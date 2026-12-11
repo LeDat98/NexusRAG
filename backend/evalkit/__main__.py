@@ -13,6 +13,8 @@ NexusRAG eval kit
     python -m evalkit question-groups                              # frequent-question grouping golden set
     python -m evalkit frequent-history                             # top-10 frequent questions, simulated histories
     python -m evalkit suggestions-live --workspace 9               # ask suggestions end to end, judged
+    python -m evalkit skill-wishes                                 # proactive skill suggestions: reading, grouping
+    python -m evalkit skill-wishes-live --base URL                 # skill suggestions on simulated chat histories
     python -m evalkit skills-live --workspace 9                    # skills: trigger, compliance, /name, drafts
 
 Results: ``eval/runs/<label>.json`` (records + summary) and
@@ -117,7 +119,29 @@ def main() -> int:
     fh.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     fh.add_argument("--label", default="frequent_history")
 
+    sw = sub.add_parser("skill-wishes", help="golden evaluation of proactive skill suggestions (model calls)")
+    sw.add_argument("--model", default="claude-sonnet-5-5")
+    sw.add_argument("--seed", type=int, default=7)
+    sw.add_argument("--label", default="skill_wishes")
+
+    sl = sub.add_parser("skill-wishes-live", help="skill suggestions on simulated histories against a live server")
+    sl.add_argument("--base", default="http://localhost:8000")
+    sl.add_argument("--judge-model", default="claude-sonnet-5-5")
+    sl.add_argument("--seed", type=int, default=7)
+    sl.add_argument("--drafts", type=int, default=10)
+    sl.add_argument("--label", default="skill_wishes_live")
+
     args = ap.parse_args()
+
+    if args.cmd == "skill-wishes-live":
+        from evalkit import skill_wishes_live
+        skill_wishes_live.main(args.base, args.judge_model, args.seed, args.drafts, args.label)
+        return 0
+
+    if args.cmd == "skill-wishes":
+        from evalkit import skill_wishes
+        skill_wishes.main(args.model, args.seed, args.label)
+        return 0
 
     if args.cmd == "frequent-history":
         from evalkit import frequent_history

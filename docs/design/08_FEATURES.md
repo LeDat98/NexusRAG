@@ -387,3 +387,152 @@ Toàn bộ: backend 591 test, frontend 88 test.
 - Kích hoạt nhầm 0/16 chưa đủ mẫu để khẳng định ≤ 5% (cận trên 19%). Cần thêm câu "gần giống" khi có dữ liệu dùng thật.
 - Skill chưa dùng trong Deep Research.
 - Chia sẻ skill ra ngoài workspace: để sang F5 (marketplace).
+
+### F3.5 · Gợi ý tạo skill chủ động
+
+**Vấn đề.** Tạo skill từ chat hiện cần người dùng tự nghĩ ra và tự bấm. Người hay lặp lại một yêu cầu về cách trả lời ("cho vào bảng có cột Change", "lần sau luôn ghi số Điều") là người được lợi nhiều nhất, nhưng thường không biết có skill.
+
+**Nguyên tắc** (theo các nguyên tắc giao diện chủ động của [Horvitz, CHI 1999](https://erichorvitz.com/chi99horvitz.pdf): chỉ ngắt lời khi đủ chắc, bỏ qua dễ dàng, không nhắc lại điều đã bị từ chối):
+
+- Chỉ **gợi ý**, không bao giờ tự tạo hay tự lưu. Bấm "Make a skill" thì mở bản nháp trong trình sửa như F3.
+- Chỉ gợi ý khi có bằng chứng người dùng muốn dùng lại: họ **nói rõ là lâu dài** ("from now on", "always", "next time", "lần sau", "từ giờ", "luôn") hoặc **lặp lại cùng một mong muốn ở chat khác**.
+- Không gợi ý khi một skill đang bật đã làm việc đó.
+- "Not now" là xong: cùng mong muốn đó không được gợi ý lại. Mỗi mong muốn chỉ gợi ý một lần, mỗi chat tối đa một gợi ý.
+- Không làm chậm câu trả lời: chỉ tính sau khi câu trả lời xong, như câu hỏi tiếp theo của F1.
+
+**"Mong muốn về cách làm" là gì.** Một chỉ dẫn về *cách* trả lời có thể dùng cho câu hỏi khác: định dạng, cấu trúc, các bước, cách kiểm tra, độ dài, ngôn ngữ, câu mở hoặc kết. Không phải: bản thân câu hỏi; sửa một dữ kiện ("không, ý tôi là 2023"); yêu cầu chỉ có nghĩa với câu trả lời vừa rồi ("giải thích dòng thứ hai").
+
+**Cách tính, cho mỗi tin nhắn của người dùng khi câu trả lời của nó đã xong:**
+
+1. *Lọc miễn phí* bằng từ khóa tiếng Anh và tiếng Việt (có dấu hay không dấu): lâu dài (always, from now on, lần sau, luôn…) hoặc định dạng (table, bullet, column, end with, bảng, gạch đầu dòng, kết thúc bằng…). Không khớp thì dừng, không gọi model.
+2. *Một lần gọi model ngắn* đọc tin nhắn và tên cùng mô tả các skill đang bật. Model trả về: mong muốn viết lại thành một dòng (hoặc rỗng), có phải lâu dài không, và skill nào đã làm việc đó (nếu có).
+3. *Lặp lại ở chat khác:* so mong muốn mới với các mong muốn trước của cùng người, cùng workspace, ở chat khác. Bước đầu bằng cosine bge-m3; nếu có ứng viên thì một lần gọi model nữa xác nhận "cùng cách làm" (bài học F2: embedding không phân biệt được những thứ gần giống).
+4. Gợi ý nếu (lâu dài hoặc lặp lại) và chưa có skill nào làm việc đó, chưa bị từ chối, chưa gợi ý, và chat này chưa có gợi ý.
+
+Model lỗi thì tin nhắn chờ lần sau, không đoán. Mọi lần gọi tính vào budget của workspace (`kind="skill_suggest"`). Mong muốn là riêng của từng người; xóa chat thì xóa luôn mong muốn của nó.
+
+**Giao diện.** Dưới câu trả lời mới nhất, trên các câu hỏi tiếp theo, có một thẻ nhỏ: *Make "Put year-over-year comparisons in a table…" a skill?* và một dòng lý do ("You asked for this from now on…" hoặc "You have asked for this in 2 chats…"), cùng hai nút [Not now] [Make a skill]. Bấm "Make a skill" thì AI soạn nháp từ các chat có mong muốn đó (mỗi chat: câu hỏi trước, tin nhắn có mong muốn, câu trả lời ngay sau) rồi mở trình sửa; chưa lưu gì. "Not now" ẩn thẻ ngay và báo server; lỗi thì thẻ hiện lại.
+
+**Tiêu chí nghiệm thu (đặt trước khi làm).** Đo trên golden `eval/golden/skill_wishes.json`: tin nhắn EN + VI có nhãn, cặp mong muốn giống hoặc khác nhau, và lịch sử nhiều chat mô phỏng.
+
+| Chỉ số | Ngưỡng |
+|---|---|
+| Bước lọc miễn phí giữ lại mong muốn thật | ≥ 97% |
+| Bước lọc cho qua câu hỏi thường (đỡ tốn lời gọi) | ≤ 30% |
+| Nhận ra mong muốn: precision / recall | ≥ 95% / ≥ 85% |
+| Nhận ra "lâu dài" | ≥ 90% đúng |
+| Khớp "cùng mong muốn" giữa hai chat: precision / recall | ≥ 90% / ≥ 80% |
+| Trên lịch sử mô phỏng: gợi ý đúng (có mong muốn dùng lại thật) | ≥ 90% |
+| Mong muốn lâu dài được gợi ý ngay trong chat đó | ≥ 85% |
+| Mong muốn lặp lại được gợi ý muộn nhất ở lần thứ hai | ≥ 75% |
+| Gợi ý lại sau "Not now" | 0 |
+| Gợi ý dù skill đã có | ≤ 10% |
+| Lời gọi model | chỉ cho tin nhắn qua bước lọc, ≤ 2 lần mỗi tin |
+| Thời gian ra gợi ý sau khi câu trả lời xong | p50 ≤ 2 s, không chặn chat |
+| Bản nháp từ gợi ý được giám khảo chấm tốt | ≥ 90%, không bao giờ tự lưu |
+
+**Định nghĩa đo, chốt sau lần chạy đầu (trước khi sửa code):** "gợi ý muộn nhất ở lần thứ hai" tính khi thẻ hiện ở lần nói thứ nhất *hoặc* thứ hai. Lần chạy đầu chỉ đếm thẻ có lý do "repeated" ở lần thứ hai, nên hai mong muốn được gợi ý *sớm hơn* (model đọc là lâu dài) bị tính là hụt.
+
+### Kết quả đo F3.5 (2026-12-11, model Sonnet 5.5, bge-m3)
+
+Hai bài đo:
+
+1. `python -m evalkit skill-wishes`: đọc và nhóm trên golden, không cần server.
+2. `python -m evalkit skill-wishes-live`: lịch sử chat mô phỏng trên server thật, với model, bge-m3 và Postgres thật.
+
+**Cách mô phỏng.** Mỗi kịch bản một workspace riêng, 97 kịch bản, 201 tin nhắn:
+
+| Kịch bản | Số lượng |
+|---|---|
+| lâu dài | 16 |
+| lặp lại ở chat khác | 9 |
+| nói một lần | 31 |
+| nói hai lần trong cùng chat | 9 |
+| skill đã có | 11 |
+| "Not now" rồi nói lại | 11 |
+| mong muốn gần giống nhưng khác | 9 |
+| 67 tin nhắn không phải mong muốn, trong 8 chat | 1 |
+
+Tin nhắn của người dùng lấy từ golden. Câu trả lời là chữ giữ chỗ, vì gợi ý chỉ đọc lời người dùng. Sau mỗi câu trả lời, client gọi `GET /skills/suggestion` như app thật.
+
+**Sửa nhãn golden.** Lần chạy golden đầu cho thấy nhóm "one-paragraph" gộp nhầm hai mong muốn khác nhau. "Give me at most five bullets." đã được tách sang nhóm mới "five-bullets" (thuộc dev, có cặp "gần giống" với "three-bullets"). Cách chia dev/test giữ nguyên. Mọi số liệu dưới đây là sau khi sửa nhãn.
+
+| Chỉ số | Ngưỡng | Kết quả | Đạt? |
+|---|---|---|---|
+| Bước lọc giữ mong muốn thật | ≥ 97% | **58/58** (KTC 95%: 94–100%) | Đạt |
+| Bước lọc cho qua câu hỏi thường | ≤ 30% | **1/30 = 3%** ("Tóm tắt báo cáo thường niên 2024."). Tính mọi tin không phải mong muốn: 21/67 = 31%, chủ yếu câu "gần giống" (18/24) có chữ bảng, lần sau, tóm tắt…; model đọc rồi bỏ | Đạt |
+| Nhận ra mong muốn: precision / recall | ≥ 95% / ≥ 85% | **58/58 / 58/58**, cả EN và VI | Đạt |
+| Nhận ra "lâu dài" | ≥ 90% | **55/58 = 95%** (86–98%); test 16/16 | Đạt |
+| Khớp cùng mong muốn: precision / recall | ≥ 90% / ≥ 80% | **59/61 = 97% / 59/61 = 97%**; gộp nhầm cặp "gần giống": 0 | Đạt |
+| Gợi ý đúng trên lịch sử mô phỏng | ≥ 90% | 41/41, 39/39, 39/39 (3 lần chạy) | Đạt |
+| Mong muốn lâu dài được gợi ý ngay trong chat | ≥ 85% | **16/16** ở cả 3 lần | Đạt |
+| Mong muốn lặp lại được gợi ý muộn nhất ở lần 2 | ≥ 75% | **8/9** ở cả 3 lần (56–98%) | Đạt theo điểm ước lượng; 9 kịch bản là ít |
+| Gợi ý lại sau "Not now" | 0 | lần 1, 2: 0/11. Lần 3: **1/11**. Đã sửa, chạy lại cùng seed: **0/11** | Đạt sau khi sửa |
+| Gợi ý dù skill đã có | ≤ 10% | **0/11** ở cả 3 lần | Đạt |
+| Thẻ trên tin không phải mong muốn | — | **0/67** ở cả 3 lần (0–5%) | — |
+| Lời gọi model | chỉ cho tin qua bước lọc, ≤ 2 mỗi tin | 155/201 yêu cầu có gọi; tin bị lọc không gọi (test kiểm tra không tạo provider). Mỗi tin tối đa 1 lần đọc và 1 lần so khớp (theo code, có test) | Đạt |
+| Thời gian ra gợi ý | p50 ≤ 2 s, không chặn chat | server yên: kịch bản có mong muốn **p50 1.2 s, p90 2.4 s**; mọi yêu cầu p50 1.05 s. Trên giao diện thật thẻ hiện 1.3 s sau câu trả lời. Khi server bận vì ba bài đo cùng chạy: p90 12 s và một lần thẻ hiện sau 20 s. Câu trả lời không bị chậm vì thẻ được hỏi sau khi trả lời xong | Đạt |
+| Bản nháp từ gợi ý được chấm tốt, không tự lưu | ≥ 90%, không tự lưu | lần 1: 7/9; sau khi sửa prompt: **9/10** (60–98%); lưu tự động: **0/20** | Đạt theo điểm ước lượng sau khi sửa |
+| Chi phí | — | khoảng $0.0007 mỗi tin qua bước lọc; $0.11 cho 201 yêu cầu | — |
+
+**Lỗi tìm thấy nhờ đo, đã sửa:**
+
+1. **Dòng mong muốn sai ngôn ngữ (3/41 thẻ ở lần 1).**
+   - "Summarize the Q3 board update in three bullets." thành "Resumen en tres viñetas".
+   - Hai câu tiếng Anh thành tiếng Việt.
+   - Cách sửa: prompt đọc giờ yêu cầu viết "in the same language as the message". Bài đo có thêm chỉ số này.
+   - Lần 2 và lần 3: **0/39**.
+2. **Bản nháp thu hẹp phạm vi người dùng nói.**
+   - "Always keep answers under 100 words" thành skill chỉ dùng khi người dùng xin ngắn gọn.
+   - "Always finish with the decision…" thành skill chỉ dùng cho câu hỏi về hội đồng quản trị.
+   - "Từ giờ trả lời bằng tiếng Việt" bị coi là không dùng lại được.
+   - Cách sửa: prompt soạn nháp giờ nói phải giữ phạm vi người dùng đặt ra. "Always" mà không nêu loại câu hỏi thì mô tả ghi "Use for every answer, whatever the question.". Mong muốn về ngôn ngữ, độ dài hay giọng văn cũng là cách làm.
+   - Kiểm tra lại F3: bản nháp từ brief và chat **10/10** (trước 9/10), 3/3 brief giữ ngoài, brief mơ hồ vẫn bị từ chối (`eval/runs/skills_live_drafts_2.md`).
+   - Bản nháp chưa đạt còn lại nằm ở chiều ngược lại: "luôn cho thấy cách tính phần trăm" được mô tả là dùng cho mọi câu.
+3. **Gợi ý lại sau "Not now".**
+   - Người dùng bỏ qua "List the safety precautions before the steps". Sau đó họ nói "give numbered fix steps with the safety warning first". Model so khớp cho là khác (thêm "các bước đánh số"), nên gợi ý lại.
+   - Về lý thì model không sai, nhưng với người dùng đó là cùng một chuyện.
+   - Cách sửa: sau "Not now", mong muốn nào có cosine ≥ 0.70 với một mong muốn đã bỏ qua (`DISMISSED_NEAR`) cũng không được gợi ý, không cần hỏi model. Cặp này có cosine 0.79; hai mong muốn không liên quan khoảng 0.5.
+   - Cái giá: sau "Not now" cho "ba gạch đầu dòng" thì "năm gạch đầu dòng" cũng không được gợi ý. Đây là phía an toàn, vì gợi ý lại thứ đã bị từ chối là lỗi gây khó chịu nhất ([Horvitz](https://erichorvitz.com/chi99horvitz.pdf)).
+   - Chỉ tính "Not now" của chính người đó, có test. Chạy lại cùng seed 13: 0/11, các chỉ số khác không đổi.
+
+**Gợi ý còn hụt:** "Mở đầu bằng một câu tóm tắt in đậm" và "Start with a one-sentence summary" không được nhóm lại ("in đậm" là khác biệt thật). Lỗi này đã thấy ở bài đo golden.
+
+**Kiểm tra thật trên giao diện** (Playwright, sáng và tối, không lỗi console):
+
+- Hỏi một câu thật có kèm mong muốn lâu dài, tiếng Anh và tiếng Việt. Thẻ hiện 1.3 s sau câu trả lời.
+- "Make a skill" mở trình sửa với bản nháp sau 6 s, chưa lưu gì.
+- Quay lại chat thì thẻ không còn, vì đã soạn nháp.
+- Bản nháp tiếng Việt "Luôn ghi số trang sau mỗi con số" có mô tả "Use for every answer, whatever the question.", đúng luật mới.
+
+| | |
+|---|---|
+| ![Thẻ gợi ý skill](build/26_skill_offer_light.png) | ![Thẻ gợi ý skill, tối, tiếng Việt](build/27_skill_offer_dark.png) |
+| ![Bản nháp từ gợi ý](build/28_skill_offer_draft.png) | |
+
+Kết quả: `eval/runs/skill_wishes.md`, `eval/runs/skill_wishes_live_run1.md` (lần 1, seed 7), `skill_wishes_live.md` (lần 2, seed 11, sau khi sửa prompt), `skill_wishes_live_seed13_before.md` và `skill_wishes_live_seed13.md` (lần 3, trước và sau khi sửa "Not now"). Chi phí các lần đo F3.5: khoảng $1.3.
+
+### Bộ kiểm thử F3.5
+
+| Tầng | Quy mô | Chạy bằng |
+|---|---|---|
+| Bước lọc (golden 125 tin), đọc, prompt, nhóm, quyết định; API: lâu dài, lặp lại, một lần, cùng chat, skill đã có (cá nhân và workspace, đang tắt), "Not now" (cả cùng nhóm và gần giống, chỉ của chính mình), mỗi chat một thẻ, model lỗi thì chờ rồi thử lại, dừng gọi sau lỗi, đọc bù theo thứ tự, giới hạn đọc bù, hạn thời gian, hết budget, tắt cờ, riêng tư giữa người dùng, chỉ hỏi về câu trả lời, gọi đồng thời, xóa chat hoặc workspace, soạn nháp từ gợi ý | 74 test | `pytest tests/test_skill_suggestions.py` |
+| Mọi route mới trong test cô lập tenant | test cũ, thêm tham số query | `pytest tests/test_multi_user.py` |
+| Giao diện (khi nào hỏi, nội dung, Make a skill, Not now, lỗi) | 14 test | `pnpm test` |
+
+**Kiểm chứng test có tác dụng:** cố ý làm hỏng code 50 lần ở backend và 13 lần ở frontend.
+
+- Lần đầu lọt 7 lần hỏng backend.
+- 5 trong số đó là lỗ thật, đã thêm test:
+  - đọc bù sang tin nhắn của người khác;
+  - so khớp với mong muốn của người khác;
+  - một chat lặp trong bản nháp;
+  - skill workspace đang tắt vẫn được coi là "đã có";
+  - tạo provider cho câu hỏi thường.
+- 2 lần còn lại không đổi hành vi: một kiểm tra trùng với `read_reply`, và một lối tắt mà kiểm tra nhóm cũng bắt được.
+- Thêm 4 lần làm hỏng luật "gần giống mong muốn đã bỏ qua": lần đầu lọt "tính cả Not now của người khác", đã thêm test.
+
+### Còn lại (F3.5)
+
+- 9 kịch bản "lặp lại" là ít (KTC 56–98%). Cần dữ liệu dùng thật để chỉnh ngưỡng.
+- Gợi ý mới chỉ dựa trên lời người dùng, chưa dựa trên việc họ sửa câu trả lời (ví dụ tự chép lại thành bảng).

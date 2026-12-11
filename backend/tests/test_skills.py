@@ -771,6 +771,10 @@ def test_draft_prompt_takes_wishes_from_the_user_not_the_answers():
     assert "Take the wishes from the USER's messages" in sd.DRAFT_SYSTEM
     assert "do not copy their headings" in sd.DRAFT_SYSTEM
     assert "never loosen what the user asked" in sd.DRAFT_SYSTEM     # live run: "one Takeaway line" became several
+    # live run (08 F3.5): "always under 100 words" became a skill only for requests that ask for brevity,
+    # and "answer in Vietnamese from now on" was declared not reusable
+    assert 'description says "Use for every answer, whatever the question."' in sd.DRAFT_SYSTEM
+    assert "the language, the length or the tone of answers is a way of working" in sd.DRAFT_SYSTEM
     t = sd.chat_transcript([("user", "keep it short"), ("assistant", "Summary: ok")])
     assert t == "USER: keep it short\n\nASSISTANT: Summary: ok"
     assert "<chat>\n" + t in sd.draft_prompt(transcript=t)
