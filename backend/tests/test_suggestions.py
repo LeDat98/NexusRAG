@@ -55,6 +55,45 @@ def test_missing_anchors_compares_numbers_by_value():
     assert sg.missing_anchors("How did the CFO explain the Japan sites?", REPORT.text) == ["CFO"]
 
 
+def test_pronoun_and_plural_possessive_are_not_names():
+    nums, words = sg.anchors("How should I fix error E-2107 for Helios Robotics' fleet?")
+    assert words == ["E-2107", "Helios", "Robotics"]
+
+
+def test_number_kind_must_match():
+    text = "Revenue grew 18% to SEK 640 million. Net profit was SEK 22 million. Margin 44.0%."
+    assert sg.missing_anchors("Why did revenue grow 18%?", text) == []
+    assert sg.missing_anchors("Why did revenue grow 22%?", text) == ["22%"]            # 22 is millions
+    assert sg.missing_anchors("Why did profit reach 22 million?", text) == []
+    assert sg.missing_anchors("Why did revenue reach SEK 640 billion?", text) == ["640 billion"]
+    assert sg.missing_anchors("Was 640 the revenue?", text) == []                       # no kind stated
+    vi = "Lợi nhuận sau thuế đạt 386 tỷ đồng, tăng 9%. Biên lợi nhuận gộp 26,9%."
+    assert sg.missing_anchors("Vì sao lợi nhuận đạt 386 tỷ đồng?", vi) == []
+    assert sg.missing_anchors("Vì sao lợi nhuận đạt 386 triệu đồng?", vi) == ["386 million"]
+    assert sg.missing_anchors("Vì sao biên lợi nhuận gộp là 26,9%?", vi) == []
+
+
+def test_currency_next_to_a_number_must_be_the_passages():
+    text = "Revenue grew to NOK 870 million. Customers pay EUR 2,900 per robot. Components cost US dollars."
+    assert sg.missing_anchors("Why did revenue reach NOK 870 million?", text) == []
+    assert sg.missing_anchors("Why did revenue reach EUR 870 million?", text) == []   # EUR is in this passage
+    assert sg.missing_anchors("Why did revenue reach 870 million USD?", text) == []   # 'US dollar' is
+    assert sg.missing_anchors("Why did revenue reach $870 million?", "Revenue was NOK 870 million.") == ["$"]
+    assert sg.missing_anchors("Vì sao doanh thu đạt 4.850 triệu USD?", "Doanh thu đạt 4.850 tỷ đồng.") == \
+        ["4.85 million", "USD"]
+    assert sg._currencies("ROE 14% and EBITDA 200") == set()   # not currencies
+
+
+def test_claims_of_change_need_the_passage_to_say_so():
+    text = "Gross margin improved to 36.2%. Delivery time fell from 14 to 9 weeks. The Oslo plant builds prototypes."
+    assert sg.unsupported_claims("Why did gross margin improve?", text) == []
+    assert sg.unsupported_claims("How much did delivery time drop?", text) == []      # same group as 'fell'
+    assert sg.unsupported_claims("Why did Helios close its Oslo plant?", text) == ["close"]
+    assert sg.unsupported_claims("Why did the board cut the dividend?", "No dividend is proposed.") == ["decrease"]
+    assert sg.unsupported_claims("Vì sao công ty đóng cửa nhà máy?", "Nhà máy sản xuất nước mắm.") == ["close"]
+    assert sg.unsupported_claims("What is the capacity of the plant?", text) == []
+
+
 def test_normalize_and_shape():
     assert sg.normalize_question('  "Which suppliers  replaced Vexel." ') == "Which suppliers replaced Vexel?"
     assert sg.shape_problem("Why?") == "too_short"

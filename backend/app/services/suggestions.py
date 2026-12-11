@@ -130,19 +130,88 @@ _NOT_CODE = r"(?<![\w.])(?<![^\W\d_]-)"
 _NUM = re.compile(_NOT_CODE + r"\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\w)|" + _NOT_CODE + r"\d+(?:[.,]\d+)?(?![\w])")
 
 
+def _value(tok: str) -> float | None:
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", tok):
+        tok = tok.replace(",", "")
+    else:
+        tok = tok.replace(",", ".")
+    try:
+        return round(float(tok), 6)
+    except ValueError:
+        return None
+
+
 def _numbers(text: str) -> set[float]:
-    out: set[float] = set()
+    return {v for m in _NUM.finditer(text) if (v := _value(m.group(0))) is not None}
+
+
+# What a number counts: "36.2%" is not "36.2 million". A question's number
+# must appear in the passage with the same kind when it states one.
+_KIND = re.compile(
+    r"\s*(?:(%|percent\b|per cent\b|percentage points?\b|phần trăm\b|điểm phần trăm\b)|"
+    r"(million\b|mn\b|m\b|triệu\b)|(billion\b|bn\b|tỷ\b|tỉ\b)|(thousand\b|k\b|nghìn\b|ngàn\b))",
+    re.IGNORECASE)
+_KIND_NAMES = ("%", "million", "billion", "thousand")
+
+
+def _kinded_numbers(text: str) -> set[tuple[float, str | None]]:
+    out: set[tuple[float, str | None]] = set()
     for m in _NUM.finditer(text):
-        tok = m.group(0)
-        if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", tok):
-            tok = tok.replace(",", "")
-        else:
-            tok = tok.replace(",", ".")
-        try:
-            out.add(round(float(tok), 6))
-        except ValueError:
-            pass
+        v = _value(m.group(0))
+        if v is None:
+            continue
+        k = _KIND.match(text, m.end())
+        kind = next((_KIND_NAMES[i] for i in range(4) if k and k.group(i + 1)), None)
+        out.add((v, kind))
     return out
+
+
+# Currencies written next to a number must be the passage's own: "EUR 870
+# million" is false when the passage says NOK, even if EUR appears elsewhere.
+_CURRENCY_ALIASES = {
+    "$": ("$", "usd", "us dollar"), "usd": ("$", "usd", "us dollar"),
+    "€": ("€", "eur", "euro"), "eur": ("€", "eur", "euro"),
+    "£": ("£", "gbp", "pound"), "gbp": ("£", "gbp", "pound"),
+    "¥": ("¥", "jpy", "yen"), "jpy": ("¥", "jpy", "yen"),
+    "₫": ("₫", "vnd", "đồng"), "vnd": ("₫", "vnd", "đồng"),
+}
+
+
+_ISO_CURRENCIES = {"USD", "EUR", "GBP", "JPY", "CNY", "CHF", "NOK", "SEK", "DKK", "ISK", "PLN", "CZK", "HUF",
+                   "VND", "THB", "SGD", "KRW", "INR", "AUD", "CAD", "NZD", "HKD", "IDR", "MYR", "PHP", "BRL"}
+
+
+def _currencies(text: str) -> set[str]:
+    """Currency codes and symbols written right before or after a number."""
+    out: set[str] = set()
+    for m in _NUM.finditer(text):
+        before, after = text[max(0, m.start() - 5):m.start()], text[m.end():m.end() + 16]
+        for frag, rx in ((before, r"(?:\b([A-Z]{3})|([$€£¥₫]))\s*$"),
+                         (after, r"^\s*(?:(?:million|billion|thousand|bn|mn|m|k)\s+)?(?:([A-Z]{3})\b|([$€£¥₫]))")):
+            c = re.search(rx, frag)
+            if c and (c.group(2) or c.group(1) in _ISO_CURRENCIES):
+                out.add((c.group(1) or c.group(2)).lower())
+    return out
+
+
+# Claims of change: "Why did X fall?" presupposes that X fell. The passage
+# must say so too (any word of the same group), or the question rests on a
+# false premise the reader would take as fact.
+_CLAIMS = {
+    "decrease": r"fall|falls|fell|fallen|falling|drop\w*|declin\w*|decreas\w*|cut|cuts|cutting|lower(?:ed|ing|s)?|"
+                r"reduc\w*|shr[ia]nk\w*|shrunk|slow\w*|giảm|sụt|cắt",
+    "increase": r"rise|rises|rising|risen|rose|grow\w*|grew|increas\w*|improv\w*|boost\w*|tăng",
+    "close": r"clos(?:e|ed|es|ing|ure)|shut\w*|đóng cửa",
+    "stop": r"stop\w*|halt\w*|discontinu\w*|ceas\w*|abandon\w*|scrap\w*|ngừng|dừng|bỏ",
+    "open": r"open(?:ed|s|ing)?|launch\w*|introduc\w*|khánh thành|khai trương|ra mắt",
+    "acquire": r"acqui\w*|merg\w*|bought|buy(?:s|ing)? out|sáp nhập|mua lại",
+}
+_CLAIM_RX = {g: re.compile(r"(?<!\w)(?:" + rx + r")(?!\w)", re.IGNORECASE) for g, rx in _CLAIMS.items()}
+
+
+def unsupported_claims(question: str, haystack: str) -> list[str]:
+    """Kinds of change the question asserts that ``haystack`` never mentions."""
+    return [g for g, rx in _CLAIM_RX.items() if rx.search(question) and not rx.search(haystack)]
 
 
 def _stem(tok: str) -> str:
@@ -170,8 +239,10 @@ def anchors(question: str) -> tuple[set[float], list[str]]:
     words: list[str] = []
     raw = re.findall(r"[\w][\w'’\-./&]*", question)
     for i, tok in enumerate(raw):
-        tok = re.sub(r"['’]s$", "", tok).strip(".-/&")
+        tok = re.sub(r"['’]s$", "", tok).strip(".-/&'’")
         if not tok or tok.isdigit() or re.fullmatch(r"[\d.,]+%?", tok):
+            continue
+        if len(tok) == 1:  # "I", "A": not a name
             continue
         has_digit = any(ch.isdigit() for ch in tok)
         is_acronym = len(tok) >= 2 and tok.isupper()
@@ -194,10 +265,20 @@ def missing_anchors(question: str, haystack: str, names_haystack: str = "") -> l
     that exists in the documents), numbers only from ``haystack``: a figure
     borrowed from another passage would put a false premise in the question."""
     nums, words = anchors(question)
-    have = _numbers(haystack)
+    have = _kinded_numbers(haystack)
+    values = {v for v, _ in have}
+    missing = []
+    for v, kind in sorted(_kinded_numbers(question), key=lambda x: (x[0], x[1] or "")):
+        if v not in values or (kind is not None and (v, kind) not in have):
+            missing.append(f"{v:g}{kind or ''}" if kind == "%" else f"{v:g}" + (f" {kind}" if kind else ""))
+    hay = haystack.lower()
+    currencies = _currencies(question)
+    for c in currencies:
+        if not any(a in hay for a in _CURRENCY_ALIASES.get(c, (c,))):
+            missing.append(c.upper())
     low = (haystack + "\n" + names_haystack).lower()
-    missing = [f"{n:g}" for n in nums if n not in have]
-    missing += [w for w in words if not _has_word(low, w)]
+    missing += [w for w in words if w.lower() not in currencies   # judged above, aliases included
+                and not _has_word(low, w) and w.lower() not in {m.lower() for m in missing}]
     return missing
 
 
@@ -408,8 +489,12 @@ async def gate(
         if used_basis.get(pid, 0) >= MAX_PER_BASIS:
             res.reject("same_basis", q)
             continue
-        if missing_anchors(q, "\n".join((p.text, p.doc_name, p.heading, conversation)), corpus):
+        strict = "\n".join((p.text, p.doc_name, p.heading, conversation))
+        if missing_anchors(q, strict, corpus):
             res.reject("ungrounded_terms", q)
+            continue
+        if unsupported_claims(q, strict):
+            res.reject("unsupported_claim", q)
             continue
         qt = content_tokens(q)
         if not qt or len(qt & content_tokens(p.text + " " + p.heading)) / len(qt) < MIN_OVERLAP:

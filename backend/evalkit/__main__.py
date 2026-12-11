@@ -8,6 +8,8 @@ NexusRAG eval kit
     python -m evalkit run    --workspace 9 --label ci --split dev --gate eval/gates.json
     python -m evalkit compare semantic files                      # paired comparison
     python -m evalkit regrade semantic --only-failed               # re-judge saved answers
+    python -m evalkit suggestions-gate                             # gate golden set, offline
+    python -m evalkit suggestions-gate --workspace 9               # ... with the real retriever and reranker
 
 Results: ``eval/runs/<label>.json`` (records + summary) and
 ``eval/runs/<label>.md`` (report). ``run`` exits non-zero when a gate fails.
@@ -78,7 +80,29 @@ def main() -> int:
     g.add_argument("--judge-model", default="claude-opus-5-5")
     g.add_argument("--only-failed", action="store_true")
 
+    sg = sub.add_parser("suggestions-gate", help="golden evaluation of the suggestion gate (no LLM)")
+    sg.add_argument("--workspace", type=int, help="golden workspace: use the real retriever and reranker")
+    sg.add_argument("--label", default=None)
+    sg.add_argument("--split", default="all", choices=["all", "dev", "test"])
+
     args = ap.parse_args()
+
+    if args.cmd == "suggestions-gate":
+        from evalkit import suggestions_gate as gate_eval
+        cases = [c for c in gate_eval.load_cases() if args.split in ("all", c.split)]
+        if args.workspace:
+            records = asyncio.run(gate_eval.run_integrated(cases, args.workspace))
+        else:
+            records = asyncio.run(gate_eval.run_offline(cases))
+        mode = f"integrated, workspace {args.workspace}" if args.workspace else "offline"
+        summary = gate_eval.summarize(records)
+        md = gate_eval.markdown(summary, mode)
+        label = args.label or ("suggestions_gate_ws" if args.workspace else "suggestions_gate_offline")
+        _save(label, {"meta": {"mode": mode, "split": args.split,
+                               "date": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())},
+                      "summary": summary, "records": records}, md)
+        print(md)
+        return 0
 
     if args.cmd == "setup":
         ws = asyncio.run(runner.setup_workspace(args.base, args.label, args.corpora.split(",")))
