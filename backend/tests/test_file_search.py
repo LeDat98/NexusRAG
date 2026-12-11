@@ -192,6 +192,22 @@ def test_allowed_files_restrict_everything(tree):
     assert sb.read("docs/notes.txt")[1] == 1
 
 
+async def test_grep_tool_context_implies_content(tree):
+    """The model asks for ``context`` without ``output_mode`` (like ``rg -C``):
+    it gets the lines, not file names it would ask for again and again."""
+    from app.services.file_tools import FileToolRunner
+
+    runner = FileToolRunner(db=None, workspace_id=1)
+    runner._sandbox = sandbox(tree)
+    ids = iter(["c1", "c2", "c3"])
+    out = await runner.run("grep", {"pattern": "gamma", "context": 1}, lambda: next(ids))
+    assert out.sources and "3:gamma" in out.text
+    names = await runner.run("grep", {"pattern": "gamma"}, lambda: "x")
+    assert not names.sources and "output_mode='content'" in names.text
+    none = await runner.run("grep", {"pattern": "zzz_nothing"}, lambda: "x")
+    assert "output_mode" not in none.text
+
+
 @pytest.mark.skipif(not HAS_RG, reason="ripgrep not installed")
 def test_engines_agree(tree):
     py, rg = sandbox(tree, False), sandbox(tree, True)
