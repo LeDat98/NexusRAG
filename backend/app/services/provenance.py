@@ -123,7 +123,9 @@ def is_traceable(tok: NumToken) -> bool:
 # ---------------------------------------------------------------------------
 
 _FENCE_RE = re.compile(r"^```[ \t]*(\w*)[^\n]*\n.*?^```[ \t]*$", re.M | re.S)
-_MATH_RE = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$", re.S)
+# A "$" before a digit is money ("$45M to $229.6M"), not inline math: the
+# renderer escapes it, so it neither opens nor closes a math span here.
+_MATH_RE = re.compile(r"\$\$.*?\$\$|(?<![\\$])\$(?![\d$])[^$\n]+?(?<![\\$])\$(?!\d)", re.S)
 _CITE_RE = re.compile(r"\[(?:IMG-)?[A-Za-z0-9]{4}\]")
 _LINK_URL_RE = re.compile(r"\]\([^)]*\)")
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
@@ -334,6 +336,7 @@ def evidence_for(tok: NumToken, src: SourceDoc, cited: bool) -> dict | None:
         "cited": cited,
         "match": kind,
         "found": st.text,
+        "at": [st.start, st.end],  # offsets in the source content
         "quote": quote,
         "mark": mark,
         "table": _table_context(src.content, st.start),
@@ -392,6 +395,20 @@ def _src(s) -> SourceDoc:
     )
 
 
+_SCALES = {100.0, 1000.0, 1_000_000.0}
+
+
+def _is_scale_constant(expression: str, tok: NumToken) -> bool:
+    """A bare 100 / 1000 that scales a result ("*100" for a percentage), not a sourced input."""
+    if tok.currency or tok.unit.strip() or tok.values[0] not in _SCALES:
+        return False
+    prev = expression[:tok.start].rstrip()[-1:]
+    nxt = expression[tok.end:].lstrip()[:1]
+    if prev in ("*", "/"):
+        return True
+    return tok.values[0] == 100.0 and nxt == "*"
+
+
 def build_provenance(answer: str, sources: list, calculations: list[str] | None = None) -> dict:
     """Traces, analysis blocks and unsourced statements for one answer.
 
@@ -439,6 +456,8 @@ def build_provenance(answer: str, sources: list, calculations: list[str] | None 
         if calc:
             inputs = []
             for itok in tokenize(calc.expression):
+                if _is_scale_constant(calc.expression, itok):
+                    continue  # "*100" for a percentage is arithmetic, not a figure from a source
                 ev = None
                 for s in order:
                     ev = evidence_for(itok, s, cited=s.index in cited_ids)

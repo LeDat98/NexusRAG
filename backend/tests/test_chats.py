@@ -66,7 +66,7 @@ def test_derive_display_name(filename, name):
 
 async def test_turns_go_to_chats_and_old_clients_keep_one_thread(env, fake_search, use_provider):
     ws = await _workspace(env, "alice", "chats")
-    use_provider(FakeProvider([text_turn(f"answer {i}") for i in range(4)]))
+    use_provider(FakeProvider([text_turn(f"answer {i}") for i in range(5)]))
 
     # no chat_id (older client): a chat is created, then continued
     first, evs = await _ask(env, ws, "alice", "What was APAC revenue in 2024?")
@@ -93,6 +93,12 @@ async def test_turns_go_to_chats_and_old_clients_keep_one_thread(env, fake_searc
     # without chat_id: the most recent chat
     r = await env.client.get(f"/api/v1/rag/chat/{ws}/history", headers=env.h("alice"))
     assert r.json()["chat"]["id"] == first["id"] and r.json()["total"] == 6
+    # the complete event names the saved answer, so the client can keep its references
+    _, evs = await _ask(env, ws, "alice", "Follow-up?", chat_id=second["id"])
+    done = dict(evs)["complete"]
+    r = await env.client.get(f"/api/v1/rag/chat/{ws}/history", params={"chat_id": second["id"]},
+                             headers=env.h("alice"))
+    assert r.json()["messages"][-1]["message_id"] == done["message_id"]
 
 
 async def test_rename_delete_and_privacy(env, fake_search, use_provider):

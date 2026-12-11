@@ -1,6 +1,6 @@
 # Thiết kế UI/UX của NexusRAG
 
-Thư mục này chứa toàn bộ quy trình thiết kế lại giao diện desktop. Thứ tự đọc: 01 → 00 → 02 → 03 → 04 → 06.
+Thư mục này chứa toàn bộ quy trình thiết kế lại giao diện desktop. Thứ tự đọc: 01 → 00 → 02 → 03 → 04 → 06 → 07.
 Nguyên tắc chung: **chưa thêm tính năng mới**. Mọi quyết định giao diện phải truy ngược được về định vị sản phẩm (01) và bằng chứng từ hiện trạng (00).
 
 ## Quy trình và trạng thái
@@ -14,7 +14,7 @@ Nguyên tắc chung: **chưa thêm tính năng mới**. Mọi quyết định gi
 | 3 | Luật thiết kế và design tokens (đã kiểm độ tương phản) | [03_DESIGN_RULES.md](03_DESIGN_RULES.md) | ✅ Đã duyệt |
 | 4 | Wireframe 8 màn hình ở 1440 | [04_WIREFRAMES.md](04_WIREFRAMES.md) | ✅ Đã duyệt |
 | 5 | Hi-fi sáng/tối + prototype bấm được, rà theo checklist ở 03 §8 | [06_HIFI.md](06_HIFI.md) · [prototype](prototype/index.html) | ✅ Xong (H1–H9 đã ghi vào 03) |
-| 6 | Dựng component sau feature flag; backend: nhiều chat (D1), nguồn ở cấp con số | [07_BUILD.md](07_BUILD.md) | 🔄 Đang làm |
+| 6 | Dựng component sau feature flag; backend: nhiều chat (D1), nguồn ở cấp con số | [07_BUILD.md](07_BUILD.md) · [ảnh](build/) | ✅ Xong (bật bằng `?ui=v2`) |
 | 7 | Chuyển từng màn hình, mỗi màn một PR nhỏ, có ảnh chụp so sánh | — | ⏳ |
 | 8 | Usability test: 5 nhiệm vụ, mục tiêu ≥ 90% hoàn thành | — | ⏳ |
 
@@ -39,8 +39,10 @@ docs/design/
 ├── 04_WIREFRAMES.md          wireframe kèm chú thích
 ├── 05_RESEARCH_PLAN.md       kế hoạch phỏng vấn
 ├── 06_HIFI.md                hi-fi, kết quả rà checklist, điều chỉnh H1–H9
+├── 07_BUILD.md               bước 6: giao diện v2 sau feature flag, khác biệt so với thiết kế, kiểm thử
 ├── prototype/index.html      prototype bấm được (mở thẳng bằng trình duyệt)
 ├── hifi/                     37 ảnh chụp prototype + checks.json
+├── build/                    ảnh chụp giao diện v2 chạy với dữ liệu và model thật
 ├── audit/                    ảnh chụp giao diện hiện tại
 ├── wireframes/               nguồn HTML và ảnh PNG
 └── tools/                    contrast.py, render_wireframes.cjs, render_hifi.cjs, test_prototype.cjs

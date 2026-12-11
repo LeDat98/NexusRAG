@@ -85,6 +85,8 @@ def test_quote_trace_points_at_the_cited_passage():
         assert ev["page_no"] == 4 and ev["heading"] == "Financial highlights"
         m0, m1 = ev["mark"]
         assert ev["quote"][m0:m1] == ev["found"]
+        a0, a1 = ev["at"]
+        assert ANNUAL[a0:a1] == ev["found"]
     assert prov["summary"] == {"numbers": 2, "traced": 2, "calculated": 0, "unsourced_statements": 0}
 
 
@@ -135,11 +137,18 @@ def test_cited_source_is_preferred_then_other_sources_of_the_turn():
 
 def test_numbers_in_code_math_citations_and_links_are_ignored():
     answer = (
-        "See [the report](https://x.io/q/2024/72.6) and $72.6 \\times 2$.[a3x9]\n\n"
+        "See [the report](https://x.io/q/2024/72.6) and $x = 72.6 \\times 2$.[a3x9]\n\n"
         "```python\nx = 72.6\n```\n"
     )
     prov = build_provenance(answer, [_src("a3x9", ANNUAL)])
     assert prov["traces"] == []
+
+
+def test_dollar_amounts_are_money_not_math():
+    # "$" before a digit is currency (the renderer escapes it), so these stay traceable
+    answer = "APAC revenue grew from $44.0 million to $72.6 million.[a3x9]"
+    prov = build_provenance(answer, [_src("a3x9", ANNUAL)])
+    assert _texts(prov) == ["$44.0 million", "$72.6 million"]
 
 
 # ---------------------------------------------------------------------------
@@ -153,11 +162,19 @@ def test_calc_trace_lists_inputs_and_cross_check():
     assert t["kind"] == "calc"
     calc = t["calc"]
     assert calc["result"] == "65"
-    assert [i["text"] for i in calc["inputs"]] == ["72.6", "44.0", "44.0", "100"]
+    # "* 100" only scales to a percentage: it is not an input that needs a source
+    assert [i["text"] for i in calc["inputs"]] == ["72.6", "44.0", "44.0"]
     assert calc["inputs"][0]["evidence"]["found"] == "USD 72.6 million"
-    assert calc["inputs"][3]["evidence"] is None  # the constant has no source
     assert calc["check"]["found"] == "65.0%"
     assert prov["summary"]["calculated"] == 1
+
+
+def test_scale_constants_are_not_calc_inputs():
+    answer = "That is 46.2% of the region.[a3x9]"
+    calcs = ["33.9 / 73.3 * 100 = 46.248294679"]
+    prov = build_provenance(answer, [_src("a3x9", ANNUAL)], calcs)
+    (t,) = [t for t in prov["traces"] if t["kind"] == "calc"]
+    assert [i["text"] for i in t["calc"]["inputs"]] == ["33.9", "73.3"]
 
 
 def test_ratio_result_can_be_shown_as_percent():

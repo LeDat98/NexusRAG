@@ -1212,6 +1212,8 @@ async def chat_stream_endpoint(
         final_entities = []
         final_usage = None
         final_provenance = None
+        # known up front so the client can keep pointing at this answer once saved
+        assistant_message_id = str(uuid.uuid4())
 
         # Collect agent steps for persistence (ThinkingTimeline survives reload)
         collected_steps: list[dict] = []
@@ -1306,6 +1308,7 @@ async def chat_stream_endpoint(
                     final_provenance = await _answer_provenance(db, workspace_id, event_data)
                     if final_provenance:
                         event_data["provenance"] = final_provenance
+                    event_data["message_id"] = assistant_message_id
                     if event_data.get("research"):
                         step_counter += 1
                         collected_steps.append({
@@ -1357,7 +1360,7 @@ async def chat_stream_endpoint(
                     assistant_row = ChatMessageModel(
                         workspace_id=workspace_id,
                         chat_id=chat_id,
-                        message_id=str(uuid.uuid4()),
+                        message_id=assistant_message_id,
                         role="assistant",
                         content=final_answer,
                         sources=final_sources if final_sources else None,

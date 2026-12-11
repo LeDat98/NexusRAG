@@ -1,0 +1,101 @@
+/** Types for the v2 UI: chats (D1) and number provenance (backend app/services/provenance.py). */
+import type { AgentStep, ChatImageRef, ChatSourceChunk } from "@/types";
+
+export interface Chat {
+  id: number;
+  workspace_id: number;
+  title: string;
+  title_source: "auto" | "user";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TableContext {
+  header: string[];
+  row: string[];
+  col: number;
+  row_no: number | null;
+}
+
+export interface Evidence {
+  source: string; // citation id of the source chunk
+  document_id: number;
+  page_no: number;
+  heading: string;
+  source_type: string;
+  cited: boolean;
+  match: "exact" | "rounded";
+  found: string;
+  at?: [number, number]; // offsets in the source chunk content
+  quote: string;
+  mark: [number, number];
+  table: TableContext | null;
+  url?: string;
+}
+
+interface TraceBase {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  value: number;
+  unit: string;
+  currency: string;
+  in_analysis: boolean;
+}
+
+export interface QuoteTrace extends TraceBase {
+  kind: "quote";
+  evidence: Evidence;
+}
+
+export interface CalcInput {
+  text: string;
+  value: number;
+  evidence: Evidence | null;
+}
+
+export interface CalcTrace extends TraceBase {
+  kind: "calc";
+  calc: { expression: string; result: string; inputs: CalcInput[]; check: Evidence | null };
+}
+
+export type Trace = QuoteTrace | CalcTrace;
+
+export interface NotFound {
+  searched: string[];
+  sources_seen: number;
+  indexing_documents?: number;
+}
+
+export interface Provenance {
+  version: number;
+  traces: Trace[];
+  analysis_blocks: { start: number; end: number }[];
+  unsourced: { start: number; end: number; text: string }[];
+  summary: { numbers: number; traced: number; calculated: number; unsourced_statements: number };
+  not_found?: NotFound;
+}
+
+export interface StatusStep {
+  step: string;
+  detail: string;
+}
+
+/** One message as the v2 thread shows it (persisted or streaming). */
+export interface V2Message {
+  key: string;
+  role: "user" | "assistant";
+  content: string;
+  sources: ChatSourceChunk[];
+  images: ChatImageRef[];
+  provenance: Provenance | null;
+  steps: StatusStep[];
+  research?: AgentStep["research"];
+  streaming?: boolean;
+  error?: string;
+  startedAt?: number;
+  elapsedMs?: number;
+}
+
+export type Mode = "Quick" | "Thorough" | "Research";
