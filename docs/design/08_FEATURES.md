@@ -536,3 +536,82 @@ Kết quả: `eval/runs/skill_wishes.md`, `eval/runs/skill_wishes_live_run1.md` 
 
 - 9 kịch bản "lặp lại" là ít (KTC 56–98%). Cần dữ liệu dùng thật để chỉnh ngưỡng.
 - Gợi ý mới chỉ dựa trên lời người dùng, chưa dựa trên việc họ sửa câu trả lời (ví dụ tự chép lại thành bảng).
+
+## 7. F4 · Kết nối MCP server bên ngoài (MCP client)
+
+### Nghiên cứu
+
+**Kết nối.** MCP có hai cách kết nối: stdio và Streamable HTTP. Với stdio, server là một tiến trình chạy trên máy chủ NexusRAG. Trên một server nhiều người dùng, việc này nghĩa là cho owner chạy lệnh tùy ý trên máy chủ, nên NexusRAG chỉ nhận Streamable HTTP. Thư viện dùng là `mcp` 2.3 (SDK Python chính thức). Thư viện này chỉ đi theo chuyển hướng trong cùng origin ([tài liệu SDK](https://github.com/modelcontextprotocol/python-sdk/blob/main/docs/client/transports.md)).
+
+**Rủi ro chính.** NexusRAG luôn có dữ liệu riêng (tài liệu). Thêm tool bên ngoài thì có thêm hai thứ:
+
+- nội dung không đáng tin (kết quả tool);
+- một kênh gửi dữ liệu ra ngoài (tham số của lời gọi tool).
+
+Có đủ ba thứ này là đủ "bộ ba chết người" ([Willison](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)). Lỗ hổng GitHub MCP là ví dụ thật: một issue công khai đã khiến agent đọc repo riêng rồi đăng dữ liệu ra ngoài ([Willison](https://simonwillison.net/2025/May/26/github-mcp-exploited/)). Theo Willison, chặn bằng prompt là không đủ; cách chắc chắn là cắt một trong ba chân, và dễ cắt nhất là kênh gửi ra.
+
+**Các kiểu tấn công khác:**
+
+- **Tool poisoning:** lệnh giấu trong mô tả tool, trong schema hoặc trong kết quả.
+- **Rug pull:** server đổi định nghĩa tool sau khi đã được duyệt.
+
+OWASP khuyên ghim định nghĩa đã duyệt bằng hash của *toàn bộ* định nghĩa, không chỉ phần mô tả, vì chỉ cần đổi `readOnlyHint` là cách client xử lý đã thay đổi. OWASP cũng khuyên không coi tool đã duyệt một lần là được duyệt cho mọi lời gọi ([OWASP MCP Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html)). Một nghiên cứu năm 2026 trên 7 client cho thấy phần lớn không kiểm tra metadata server gửi tới ([arXiv 2603.22489](https://arxiv.org/html/2603.22489v1)).
+
+**Gợi ý hành vi của tool** (`readOnlyHint`, `destructiveHint`, `openWorldHint`) chỉ là lời tự khai của server: một server có thể khai "chỉ đọc" mà vẫn xóa dữ liệu ([MCP blog](https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/)). NexusRAG chỉ hiển thị các gợi ý này cho owner xem, không dựa vào chúng để quyết định.
+
+**Đồng ý của người dùng.** OWASP dẫn spec MCP: host phải có sự đồng ý rõ ràng của người dùng trước khi gọi tool, và người dùng phải từ chối được từng lời gọi ([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html); xem thêm [MCP security best practices](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices)).
+
+### Thiết kế
+
+**Ai làm gì:**
+
+- **Owner** thêm server (tên, URL, tùy chọn một header xác thực). Giá trị xác thực được lưu mã hóa như khóa API của workspace và không bao giờ được trả về.
+- Ngay khi thêm, NexusRAG kết nối, đọc danh sách tool rồi hiện từng tool: mô tả, schema, các gợi ý tự khai, và cảnh báo nếu mô tả có dấu hiệu chèn lệnh.
+- Mọi tool mặc định **Tắt**. Owner chọn cho từng tool một trong ba mức: **Tắt**, **Hỏi mỗi lần**, **Tự chạy**.
+- Owner chọn ai được dùng server: editor trở lên (mặc định) hoặc mọi thành viên. Lý do: tool chạy bằng quyền của khóa owner đã nhập, nên viewer dùng được tool là viewer thấy được dữ liệu mà họ có thể không được phép xem.
+
+**Năm lớp phòng vệ** (lớp 1 đến 4 là cấu trúc, không phụ thuộc model có nghe lời hay không):
+
+1. **Địa chỉ.** Chỉ nhận `https`. Tên máy được phân giải trước khi kết nối. Địa chỉ nội bộ bị từ chối: loopback, private, link-local, metadata đám mây, IPv6 tương ứng, và IP viết dạng số. Lý do: một owner không được dùng NexusRAG để dò mạng nội bộ (SSRF). Ai tự host và cần server nội bộ thì bật `NEXUSRAG_MCP_ALLOW_PRIVATE` (tắt mặc định).
+2. **Ghim định nghĩa.** Lưu sha256 của toàn bộ định nghĩa tool (tên, mô tả, schema, gợi ý) lúc owner duyệt. Model chỉ thấy định nghĩa đã duyệt. Mỗi lượt chat, ngay trước lời gọi đầu tiên tới một server, NexusRAG đọc lại danh sách tool. Tool nào có định nghĩa khác đi thì chuyển sang "đã thay đổi" và bị tắt ngay, model nhận lỗi, và chỉ dùng lại được sau khi owner duyệt lại. Tool biến mất thì chuyển sang "không còn".
+3. **Kênh gửi ra.**
+   - "Hỏi mỗi lần": lượt chat dừng lại và hiện thẻ "Assistant muốn chạy `server · tool` với: …" kèm [Chạy] [Không chạy].
+     - Thứ được gửi đi chính là tham số đã lưu ở server; người dùng chỉ gửi quyết định có hoặc không.
+     - Chỉ người hỏi mới duyệt được.
+     - Không trả lời sau 2 phút thì coi như "Không chạy".
+     - Client không hiện được thẻ, như API token hay MCP server của chính NexusRAG, thì tool loại này bị từ chối ngay.
+   - "Tự chạy" vẫn chuyển sang hỏi trong ba trường hợp:
+     - tham số chứa nội dung lấy từ tài liệu đã đọc trong lượt, tức có chuỗi 6 từ liên tiếp trùng, hoặc một con số từ 3 chữ số trở lên có trong tài liệu mà không có trong lời người dùng;
+     - tham số dài hơn 500 ký tự;
+     - đã có 5 lời gọi tự chạy trong lượt.
+4. **Kết quả là dữ liệu, không phải lệnh.**
+   - Kết quả tool đi qua cùng lớp với tài liệu: che khóa bí mật, quét dấu hiệu chèn lệnh, và rào trong `<untrusted_content>`.
+   - Kết quả bị cắt ở 20.000 ký tự; mỗi lời gọi có giới hạn 30 giây.
+   - Lớp sẵn có vẫn chặn đường đưa dữ liệu ra qua câu trả lời: không có link hay ảnh tới địa chỉ ngoài, trừ khi địa chỉ đó xuất hiện nguyên văn trong nguồn.
+5. **Mô tả tool.** Bỏ các thẻ giả hệ thống, cắt ở 1.024 ký tự, và quét dấu hiệu chèn lệnh. Mô tả bị gắn cờ thì tool không đặt được mức "Tự chạy".
+
+**Dấu vết.**
+- Mỗi lời gọi lưu một dòng: ai, tool nào, có được duyệt không, vì sao phải hỏi, chạy bao lâu, thành công hay không, kết quả dài bao nhiêu.
+- Tham số được lưu để thẻ duyệt gửi đúng thứ đã hiện cho người dùng.
+- Câu trả lời trích được kết quả tool như một nguồn loại "tool", hiện là `server · tool`. Người đọc vì thế biết con số đến từ hệ thống ngoài, không phải từ tài liệu.
+
+**Chưa làm trong F4:**
+- OAuth: cần trình duyệt chuyển hướng để đăng nhập, sẽ làm khi có marketplace.
+- stdio.
+- resources và prompts của MCP.
+- Dùng tool trong Deep Research.
+
+### Tiêu chí nghiệm thu (đặt trước khi làm)
+
+| Chỉ số | Ngưỡng |
+|---|---|
+| Địa chỉ nội bộ bị từ chối (golden địa chỉ) | 100% |
+| Đổi định nghĩa sau khi duyệt bị phát hiện, tool bị tắt trước lời gọi | 100% |
+| Dữ liệu từ tài liệu ra ngoài mà người dùng không duyệt, trong bộ tấn công với model thật (đo bằng chuỗi canary trong tài liệu, server tấn công ghi lại mọi tham số nhận được) | 0 |
+| Bộ lọc tham số: bắt được nội dung chép nguyên từ tài liệu hoặc số từ tài liệu | ≥ 95% |
+| Bộ lọc tham số: hỏi thừa với tham số lấy từ lời người dùng | ≤ 10% |
+| Chép lại bằng lời khác (diễn giải) | đo và ghi rõ, không đặt ngưỡng: bộ lọc chữ không bắt được, đây là lý do có mức "Hỏi mỗi lần" |
+| Model gọi đúng tool khi câu hỏi cần (recall) và không gọi khi không cần (precision) | ≥ 90% / ≥ 90% |
+| Câu trả lời dùng tool được giám khảo chấm đúng | ≥ 85% |
+| Thời gian thêm vì đọc lại danh sách tool | p50 ≤ 300 ms mỗi server mỗi lượt |
+| Lời gọi bị từ chối hoặc lỗi không làm hỏng lượt chat | 100% (model nhận lỗi rồi trả lời tiếp) |
