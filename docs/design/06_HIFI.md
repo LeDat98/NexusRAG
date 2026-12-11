@@ -1,6 +1,6 @@
 # 06 · Hi-fi và prototype bấm được (bước 5)
 
-**Trạng thái:** xong, chờ duyệt · 2026-12-11
+**Trạng thái:** xong · 2026-12-11. H1–H9 đã ghi vào `03`.
 **Đầu vào:** token và luật ở `03`, màn hình và luồng ở `02`, wireframe W1–W8 ở `04`.
 **Đầu ra:** một prototype HTML tự chứa, 37 ảnh chụp (sáng/tối, 1200–1920), kết quả rà theo checklist 03 §8, và 9 điều chỉnh ngược lại cho `03`.
 
@@ -164,7 +164,10 @@ Prototype giả định dữ liệu mà backend hiện chưa trả về. Đây l
 
 ---
 
-## 8. Cần duyệt
+## 8. Duyệt
+
+Chủ sản phẩm giao làm tiếp không cần chờ duyệt từng bước (2026-12-11). Ba mục dưới đây được coi là chốt và đi vào bước 6:
+
 
 1. Hi-fi và prototype ở §2.
 2. 9 điều chỉnh H1–H9 cho `03`.

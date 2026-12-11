@@ -13,8 +13,8 @@ Nguyên tắc chung: **chưa thêm tính năng mới**. Mọi quyết định gi
 | 2 | Kiến trúc thông tin, màn hình, luồng, trạng thái | [02_IA_FLOWS.md](02_IA_FLOWS.md) | ✅ Đã duyệt (D1–D5) |
 | 3 | Luật thiết kế và design tokens (đã kiểm độ tương phản) | [03_DESIGN_RULES.md](03_DESIGN_RULES.md) | ✅ Đã duyệt |
 | 4 | Wireframe 8 màn hình ở 1440 | [04_WIREFRAMES.md](04_WIREFRAMES.md) | ✅ Đã duyệt |
-| 5 | Hi-fi sáng/tối + prototype bấm được, rà theo checklist ở 03 §8 | [06_HIFI.md](06_HIFI.md) · [prototype](prototype/index.html) | 🔍 Xong, chờ duyệt |
-| 6 | Dựng component sau feature flag; backend: nhiều chat (D1), nguồn ở cấp con số | — | ⏳ |
+| 5 | Hi-fi sáng/tối + prototype bấm được, rà theo checklist ở 03 §8 | [06_HIFI.md](06_HIFI.md) · [prototype](prototype/index.html) | ✅ Xong (H1–H9 đã ghi vào 03) |
+| 6 | Dựng component sau feature flag; backend: nhiều chat (D1), nguồn ở cấp con số | [07_BUILD.md](07_BUILD.md) | 🔄 Đang làm |
 | 7 | Chuyển từng màn hình, mỗi màn một PR nhỏ, có ảnh chụp so sánh | — | ⏳ |
 | 8 | Usability test: 5 nhiệm vụ, mục tiêu ≥ 90% hoàn thành | — | ⏳ |
 
@@ -25,6 +25,7 @@ Nguyên tắc chung: **chưa thêm tính năng mới**. Mọi quyết định gi
 3. D1–D5 (02 §8): nhiều chat trong một workspace; bỏ top bar; Documents thành trang riêng; giao diện tiếng Anh; ba chế độ Quick / Thorough / Research.
 4. Bố cục theo wireframe W1–W8.
 5. Phỏng vấn (05) chạy **song song** với hi-fi; kết quả phỏng vấn có thể buộc sửa hi-fi trước bước 7.
+6. Từ bước 6, làm tiếp theo kế hoạch mà không dừng ở từng điểm duyệt (chủ sản phẩm giao, 2026-12-11), với điều kiện mỗi bước vẫn qua checklist 03 §8 và có kiểm thử. Quyết định quan trọng ghi lại trong tài liệu của bước đó.
 
 ## Cấu trúc thư mục
 

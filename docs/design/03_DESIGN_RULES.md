@@ -3,6 +3,7 @@
 > Bước 3. Mỗi luật ghi nguyên tắc gốc (N1–N7, `01_PRODUCT_FOUNDATION.md`) hoặc phát hiện audit (F#, `00_AUDIT.md`). Luật không ghi được nguồn gốc thì không đưa vào.
 > Độ tương phản ở mục 1.3 được **tính** bằng công thức WCAG 2.x từ giá trị OKLCH (script `docs/design/tools/contrast.py`), không ước lượng bằng mắt.
 > Phạm vi: desktop 1280–1920px. Chưa thiết kế mobile.
+> Cập nhật sau bước 5: áp dụng điều chỉnh H1–H9 từ `06_HIFI.md` §3 (đánh dấu bằng mã H#).
 
 ---
 
@@ -14,7 +15,7 @@
 2. **Một màu nhấn** (xanh sage) dùng cho: hành động chính, focus, mục đang chọn, và **con số truy vết được** (mục 5.2).
 3. Màu ngữ nghĩa (success / warning / danger) chỉ dùng cho trạng thái, luôn đi kèm icon và chữ.
 4. Loại nguồn (Document / Data / Web / Analysis) phân biệt bằng **icon và nhãn**, không bằng màu (thay 4 màu chip hiện tại, F2).
-5. Bảng màu biểu đồ (Sage chart palette, `components/rag/charts/model.ts`) là hệ riêng, chỉ dùng trong vùng vẽ của chart.
+5. Bảng màu biểu đồ (Sage chart palette, `components/rag/charts/model.ts`) là hệ riêng, chỉ dùng trong vùng vẽ của chart. Màu "bối cảnh" (`muted`, ví dụ năm so sánh) được phép dưới 3:1, nhưng khi đó chart **bắt buộc** có chú thích màu, giá trị khi rê chuột và nút chuyển sang bảng (H9).
 6. Không có màu viết cứng trong component. Chỉ dùng token (F6: hiện có 19 mã hex và 7 họ màu Tailwind viết cứng).
 
 ### 1.2 Token
@@ -38,6 +39,11 @@
 | `success` | `#006e3b` | `#5ec386` | Trạng thái xong (kèm icon ✓) |
 | `warning` / `warning-subtle` | `#975800` / `#fdecd1` | `#ebb25f` / `#342611` | Đang xử lý lâu, sắp hết ngân sách, câu chưa có nguồn khi xuất |
 | `danger` / `danger-subtle` | `#be222a` / `#ffe7e4` | `#f47b74` / `#3a211f` | Lỗi, hành động xóa |
+| `accent-hover` | `#00663a` | `#64c897` | Nền nút chính khi hover (H1, bước 5) |
+| `hover` | `rgb(23 31 26 / .055)` | `rgb(233 232 225 / .06)` | Lớp phủ khi rê chuột lên mục sidebar, menu, dòng bảng, nút ghost (H1) |
+| `selected` | `rgb(23 31 26 / .085)` | `rgb(233 232 225 / .1)` | Lớp phủ cho mục đang chọn: chat đang mở, tab, dòng bảng đang chọn (H1) |
+
+`hover` và `selected` là **lớp phủ trong suốt**, không phải màu nền: cùng một token chạy đúng trên `canvas`, `surface-1` và `surface-2` ở cả hai chế độ. Context pane dùng `surface-2` (không phải `surface-1` như bản đầu) để tách khỏi main bằng độ sáng, giống thẻ.
 
 Không có token "info" màu xanh dương: thông tin trung tính dùng `text-2` + icon (bỏ blue/sky đang dùng, F6).
 
@@ -83,6 +89,7 @@ Không có token "info" màu xanh dương: thông tin trung tính dùng `text-2`
 - 3 độ đậm: 400 · 500 · 600. Bỏ 700.
 - **Số dùng chữ số đều nhau** (`font-variant-numeric: tabular-nums`) trong bảng, chart, KPI và mọi con số truy vết được: cột số thẳng hàng, dễ so.
 - Họ chữ: DM Sans (giữ), IBM Plex Mono cho code và giá trị ô dữ liệu.
+- Sidebar: mục điều hướng chính (Search, Documents, Reports, Settings) dùng `ui` 14; danh sách chat dùng `ui-sm` 13, vì danh sách dài và dày (H2).
 - Tiêu đề trong câu trả lời dùng 16/600 (không phóng to), vì câu trả lời là văn bản đọc, không phải trang.
 
 ### 2.2 Độ dài dòng (N5)
@@ -119,7 +126,7 @@ Thang 4px: `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`. Không dùng giá trị
 
 ### 3.3 Bo góc
 
-`6` control, chip · `10` thẻ, popover, menu · `14` pane, dialog · `full` chỉ cho badge trạng thái và avatar. (Hiện có 5 giá trị và dùng `full` cho mọi chip.)
+`6` control, chip · `10` thẻ, popover, menu · `14` pane, dialog · `full` chỉ cho badge trạng thái và avatar. Ngoại lệ: công tắc (switch) bo bằng nửa chiều cao, theo quy ước quen thuộc (H4). (Hiện có 5 giá trị và dùng `full` cho mọi chip.)
 
 ### 3.4 Độ nổi
 
@@ -157,7 +164,7 @@ Thang 4px: `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`. Không dùng giá trị
 | `pane` | tối thiểu 480 · mặc định 560 · tối đa 720 |
 | `main-min` | 640 |
 
-Hành vi theo độ rộng: xem `02_IA_FLOWS.md` §3.
+Hành vi theo độ rộng: xem `02_IA_FLOWS.md` §3. Độ rộng pane luôn = min(độ rộng mong muốn, màn hình − sidebar − `main-min`), để main không bao giờ dưới 640 (H8). Pane Report mặc định 720.
 
 ---
 
@@ -181,6 +188,7 @@ Hành vi theo độ rộng: xem `02_IA_FLOWS.md` §3.
   - Nếu là số tính bằng code: công thức một dòng (`(72.6 − 44.0) / 44.0 = +65.0%`, Asia-Pacific 2024 so với 2023 trong file mẫu) cùng các ô đầu vào, ghi rõ dòng nào trong file nào.
   - Chân: `Open source ↗` (phím Enter).
 - **Bấm** thì mở context pane ở tab Source (luồng A, `02` §5).
+- **Dạy tương tác lần đầu (H7):** trong vài phiên đầu, dưới composer có một dòng caption: "Numbers with a dotted underline link to their source. Hover to check, click to open." Ẩn sau khi người dùng đã mở nguồn 3 lần.
 - Con số **không có nguồn** thì không gạch chân. Nếu câu chứa nó thuộc phần Analysis thì xem 5.4.
 - *Phụ thuộc backend:* cần gắn nguồn ở cấp con số (span-level). Đây là thay đổi lớn nhất của bước 6, sẽ đề xuất riêng.
 
@@ -194,7 +202,7 @@ Hành vi theo độ rộng: xem `02_IA_FLOWS.md` §3.
 
 ### 5.4 Khối Analysis (N2, F4)
 
-- Câu hoặc đoạn do model tự tính hay suy luận (backend đánh dấu, hoặc model dùng cú pháp quy ước) được hiển thị với **viền trái 2px `border-strong`**, lùi lề 12, và nhãn `Analysis` dạng caption (icon Sigma) ở đầu.
+- Câu hoặc đoạn do model tự tính hay suy luận (backend đánh dấu, hoặc model dùng cú pháp quy ước) được hiển thị với **viền trái 2px `border-strong`**, lùi lề 12, và nhãn **`Analysis · not stated in your documents`** dạng caption (icon Sigma) ở đầu. Nhãn phải nói rõ vì sao khối này khác, không chỉ gọi tên nó (H6).
 - Chữ vẫn là `text-1`: không làm mờ đi (vẫn cần đọc được), chỉ làm **khác hình thức**.
 - Mục "Not in your documents" của báo cáo cũng dùng khối này, với nhãn `Not in your documents`.
 
@@ -222,6 +230,7 @@ Hành vi theo độ rộng: xem `02_IA_FLOWS.md` §3.
 - Tab Source: tên tài liệu + trang, đoạn nguồn được tô `accent-subtle` và tự cuộn tới giữa, nút `Open full document`.
 - Tab Document: mục lục **thu gọn được** (mặc định ẩn khi pane < 640), nội dung ≥ 480px để bảng đọc được (F1).
 - Nguồn dạng bảng hoặc CSV: chỉ hiện các dòng liên quan, tô ô dùng trong phép tính, có nút `Show all rows`.
+- Cách đánh dấu ô (H5): bảng đầu vào của số tính bằng code thì **tô nền** các ô đã dùng (`accent-subtle`, chữ 600); trang tài liệu có một ô được trích thì **đóng khung** ô đó (viền 1.5px `accent`) trên dòng đã tô.
 
 ### 5.8 Trạng thái
 
@@ -250,7 +259,7 @@ Mỗi thành phần có đủ: trống · đang tải (skeleton cùng hình dạ
 |---|---|---|
 | ⌘K / Ctrl+K | Tìm và nhảy tới (chat, tài liệu, report, lệnh) | |
 | ⌘⇧O | Chat mới | Theo quy ước của Claude/ChatGPT |
-| Esc | Đóng popover → pane → dialog (theo thứ tự) | |
+| Esc | Đóng **lớp trên cùng trước**: popover → menu / dialog / ⌘K → pane | Sửa ở bước 5 (H3): dialog nằm trên pane nên phải đóng trước |
 | ↑ trong ô nhập trống | Sửa câu hỏi vừa gửi | |
 | [ ] | Nguồn trước / sau khi pane đang mở | |
 | ⌘/ | Xem danh sách phím tắt | |
