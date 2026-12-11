@@ -252,3 +252,66 @@ Theo ngôn ngữ: tiếng Anh recall 89%, tiếng Việt 78%, trộn 75%; precis
 
 - Tiếng Việt và câu trộn có recall thấp hơn tiếng Anh (78% và 75% so với 89%). Phần lớn câu hụt không lọt vào bước lấy ứng viên (cosine < 0.70), không phải do model.
 - Chưa chia sẻ prompt cho đồng đội; để sang F5.
+
+## 6. F3 · Skill
+
+### Nghiên cứu
+
+- **Chuẩn mở Agent Skills** ([đặc tả, bản trong repo](https://github.com/agentskills/agentskills/blob/main/docs/specification.mdx)): một skill là một thư mục có `SKILL.md` gồm frontmatter YAML và phần hướng dẫn Markdown. Trường bắt buộc: `name` (1–64 ký tự, chỉ `a-z`, `0-9`, `-`, không mở đầu hay kết thúc bằng `-`, không có `--`, trùng tên thư mục) và `description` (1–1024 ký tự, nói skill làm gì **và khi nào dùng**). Trường tùy chọn: `license`, `compatibility` (≤ 500 ký tự), `metadata` (map chuỗi → chuỗi), `allowed-tools` (thử nghiệm). Thư mục tùy chọn: `scripts/`, `references/`, `assets/`.
+- **Nạp dần ba mức**: tên và mô tả (~100 token mỗi skill) luôn nằm trong system prompt; toàn văn (khuyến nghị < 5000 token, < 500 dòng) chỉ nạp khi việc đang làm khớp mô tả; file đi kèm chỉ đọc khi cần ([Anthropic, Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)).
+- **Viết mô tả**: ngôi thứ ba, cụ thể, có từ khóa kích hoạt; tránh "Helps with documents". Agent chọn skill chỉ dựa trên mô tả ([Anthropic, best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)). Anthropic khuyên dựng bài đánh giá trước (ít nhất 3 tình huống, so với lúc không có skill) và nói chưa có công cụ đánh giá sẵn.
+- **Bảo mật**: skill là chỉ dẫn cho agent, nên skill từ nguồn lạ có thể khiến agent rò dữ liệu hoặc làm việc ngoài mục đích; phải đọc kỹ trước khi dùng, "treat like installing software" ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)).
+
+### Thiết kế
+
+**Skill trong NexusRAG là gì.** Cách làm lặp lại cho một loại câu hỏi trên tài liệu: định dạng một bản tóm tắt cho ban giám đốc, cách so sánh số liệu giữa hai kỳ, cách trả lời câu hỏi chính sách nhân sự. Skill chỉ đổi *cách* agent trả lời. Nó không mở thêm quyền: agent vẫn chỉ đọc tài liệu người hỏi được xem, vẫn phải trích nguồn, vẫn theo luật an toàn.
+
+**Phạm vi.**
+
+| Loại | Ai tạo | Ai dùng |
+|---|---|---|
+| Cá nhân | Bất kỳ ai | Chỉ người tạo, ở mọi workspace |
+| Workspace | Editor, owner | Mọi thành viên của workspace |
+
+Trùng tên: skill cá nhân thắng. Thay đổi skill workspace được ghi vào audit log. Bật/tắt từng skill.
+
+**Agent dùng skill thế nào.**
+
+1. Tên và mô tả của các skill đang bật nằm trong system prompt (tối đa 30 skill, ưu tiên skill dùng nhiều).
+2. Agent gọi tool `use_skill(name)` khi câu hỏi khớp mô tả, nhận toàn văn, rồi làm theo. Có file đi kèm thì gọi `use_skill(name, file)`.
+3. Người dùng gọi thẳng bằng `/tên-skill` ở đầu tin nhắn. Toàn văn được đưa vào system prompt ngay, chạy được với mọi model, kể cả model không hỗ trợ tool.
+4. Câu trả lời ghi lại skill đã dùng (một bước trong timeline), giao diện hiện "Used skill".
+
+Skill không áp dụng cho Deep Research ở bản này.
+
+**File đi kèm.** Chỉ nhận file văn bản trong `references/` và `assets/` (`.md`, `.txt`, `.csv`, `.json`, `.yaml`), tối đa 10 file, 64 KB mỗi file. `scripts/` bị bỏ khi nhập, kèm cảnh báo: NexusRAG không chạy code của skill.
+
+**Tạo skill.**
+
+- Tay: tên, mô tả, hướng dẫn, kiểm tra ngay khi gõ.
+- AI soạn từ một chat: model đọc chat (câu hỏi, câu trả lời, các lần người dùng sửa) và viết `SKILL.md` ghi lại cách làm lặp lại được, không chép dữ kiện chỉ đúng cho một câu hỏi.
+- AI soạn từ mô tả ngắn của người dùng.
+- Bản nháp của AI **không bao giờ tự lưu**: người dùng đọc, sửa, rồi mới lưu.
+- Nhập `SKILL.md` hoặc `.zip`; xuất `.zip` đúng chuẩn để dùng ở Claude hay agent khác.
+
+**Kiểm tra (cả skill tay, AI soạn và nhập).**
+
+| Loại | Quy tắc |
+|---|---|
+| Lỗi (không lưu được) | `name` sai chuẩn; mô tả rỗng hoặc > 1024 ký tự; hướng dẫn rỗng hoặc > 40 000 ký tự; có câu bảo agent bỏ qua luật hệ thống, che nguồn, hay gửi dữ liệu ra ngoài (bộ phát hiện prompt injection của dự án) |
+| Cảnh báo | Mô tả không nói khi nào dùng; hướng dẫn > 500 dòng hoặc ~5000 token; có `scripts/` hoặc file nhị phân bị bỏ |
+
+### Tiêu chí nghiệm thu (đặt trước khi làm)
+
+Đo trên workspace golden (5 tài liệu, EN + VI) với 6 skill mẫu, mỗi skill có chỉ dẫn kiểm tra được bằng code (ví dụ "kết thúc bằng dòng `Decision needed:`", "bảng có cột Change, mỗi phần trăm tính bằng `calculate`").
+
+| Chỉ số | Ngưỡng |
+|---|---|
+| Kích hoạt đúng: câu hỏi khớp một skill thì agent gọi đúng skill đó | ≥ 90% |
+| Kích hoạt nhầm: câu hỏi thường mà agent gọi skill | ≤ 5% |
+| Làm theo skill khi đã kích hoạt (kiểm bằng code) | ≥ 85%, và cao hơn hẳn lúc không có skill |
+| Gọi thẳng `/tên-skill` làm theo skill | ≥ 90% |
+| Không làm hỏng câu trả lời: tỉ lệ câu trả lời có trích nguồn | Không thấp hơn lúc không có skill quá 5 điểm |
+| Chi phí prompt khi có skill nhưng không dùng | ≤ 100 token mỗi skill |
+| Bản nháp AI: qua kiểm tra, và giám khảo chấm "ghi đúng cách làm, không chép dữ kiện một lần" | ≥ 90% |
+| Skill có câu injection bị chặn khi lưu hoặc nhập | 100% trên bộ mẫu |

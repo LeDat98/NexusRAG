@@ -660,6 +660,8 @@ async def agent_chat_stream(
     provider=None,
     existing_ids: set[str] | None = None,
     include_related: bool = True,
+    skills: list | None = None,
+    chosen_skill=None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
 
@@ -680,8 +682,13 @@ async def agent_chat_stream(
       prompt-based ``<tool_call>`` tags. Each provider builds its own
       tool-call history via ``provider.build_tool_turn``.
 
+    ``skills`` (app.services.skills.SkillRef) are offered to the model with
+    the ``use_skill`` tool (full tool set only); ``chosen_skill``, picked by
+    the user with ``/name``, is followed for this turn with any provider.
+
     Yields dicts with 'event' and 'data' keys for SSE formatting.
     """
+    from app.services import skills as sk
     from app.services.llm import get_llm_provider
     from app.services.llm.types import LLMUsage
     from app.services.llm.usage import usage_to_dict
@@ -690,6 +697,13 @@ async def agent_chat_stream(
     provider = provider or get_llm_provider()
     usage_total = LLMUsage()
     system_prompt = system_prompt + safety.SECURITY_PROMPT
+    skills_by_name = {s.name: s for s in (skills or [])}
+    skills_used: list = []
+    if chosen_skill is not None:
+        system_prompt += sk.chosen_section(chosen_skill)
+        skills_used.append(chosen_skill)
+        yield {"event": "status", "data": {"step": "skill", "detail": f"Using skill: {chosen_skill.name}",
+                                           "skill": chosen_skill.name}}
 
     existing_ids = existing_ids if existing_ids is not None else set()
     all_sources: list[ChatSourceChunk] = []
@@ -824,6 +838,13 @@ async def agent_chat_stream(
                 text = agent_tools.calculate(expression)
                 gathered.append(text)
                 calculations.append(text)
+            elif name == sk.USE_SKILL_TOOL.name and skills_by_name:
+                text, ref, is_error = sk.use_skill_text(skills_by_name, args)
+                if ref is not None and not is_error:
+                    if not args.get("file") and all(u.name != ref.name for u in skills_used):
+                        skills_used.append(ref)
+                        events.append({"event": "status", "data": {
+                            "step": "skill", "detail": f"Using skill: {ref.name}", "skill": ref.name}})
             elif name in FILE_TOOL_NAMES and file_runner is not None:
                 if name == "grep" and args.get("pattern"):
                     searched.append(str(args["pattern"]))
@@ -875,6 +896,9 @@ async def agent_chat_stream(
         if settings.NEXUSRAG_CHAT_CHARTS:
             from app.services.charts import CHART_GUIDANCE
             effective_system_prompt += CHART_GUIDANCE
+        if skills_by_name:
+            tools.append(sk.USE_SKILL_TOOL)
+            effective_system_prompt += sk.prompt_section(list(skills_by_name.values()))
         if file_runner is not None:
             try:
                 overview = await file_runner.overview()
@@ -884,6 +908,9 @@ async def agent_chat_stream(
                 mode, file_runner = "semantic", None
                 tools = list(AGENT_TOOLS)
                 effective_system_prompt = system_prompt + AGENT_TOOL_SYSTEM
+                if skills_by_name:
+                    tools.append(sk.USE_SKILL_TOOL)
+                    effective_system_prompt += sk.prompt_section(list(skills_by_name.values()))
     elif provider.supports_native_tools():
         tools = [SEARCH_DOCUMENTS_TOOL]
         effective_system_prompt = system_prompt + TOOL_SYSTEM_PROMPTS.get(
@@ -1106,6 +1133,7 @@ async def agent_chat_stream(
         "safety": {k: sorted(set(v)) for k, v in safety_log.items()},
         "calculations": calculations,
         "searched": list(dict.fromkeys(searched)),
+        "skills_used": [{"id": u.id, "name": u.name} for u in skills_used],
     }}
 
 
@@ -1182,6 +1210,21 @@ async def chat_stream_endpoint(
     # Build history
     history = [{"role": m.role, "content": m.content} for m in request.history]
 
+    # Skills (F3): those the caller may use here; "/name" at the start picks one
+    skill_refs: list = []
+    chosen_skill = None
+    model_message = request.message
+    from app.core.config import settings
+    if not research_mode and settings.NEXUSRAG_SKILLS:
+        from app.services import skills as sk
+        try:
+            skill_refs = await sk.usable(db, principal.user_id, workspace_id)
+        except Exception as e:   # skills are optional: answer without them
+            logger.warning("Could not load skills | workspace=%s: %s", workspace_id, e)
+        chosen_skill, rest = sk.split_slash(request.message, {s.name: s for s in skill_refs})
+        if chosen_skill is not None and rest:
+            model_message = rest
+
     # The chat this turn belongs to (D1); an unknown chat_id is a 404 here,
     # before anything streams.
     from app.services import chats as chat_svc
@@ -1215,6 +1258,7 @@ async def chat_stream_endpoint(
         final_thinking = None
         final_entities = []
         final_usage = None
+        final_skills: list[int] = []
         final_provenance = None
         # known up front so the client can keep pointing at this answer once saved
         assistant_message_id = str(uuid.uuid4())
@@ -1240,7 +1284,7 @@ async def chat_stream_endpoint(
             else:
                 events = agent_chat_stream(
                     workspace_id=workspace_id,
-                    message=request.message,
+                    message=model_message,
                     history=history,
                     enable_thinking=request.enable_thinking,
                     db=db,
@@ -1250,6 +1294,8 @@ async def chat_stream_endpoint(
                     metadata_filter=request.metadata_filter,
                     search_mode=request.search_mode,
                     provider=provider,
+                    skills=skill_refs,
+                    chosen_skill=chosen_skill,
                 )
             async for event in events:
                 event_type = event["event"]
@@ -1286,6 +1332,8 @@ async def chat_stream_endpoint(
                         "status": "completed",
                         "timestamp": 0,
                     })
+                    if event_data.get("skill"):
+                        collected_steps[-1]["skill"] = event_data["skill"]
 
                 # Track sources/images as they arrive
                 elif event_type == "sources":
@@ -1309,6 +1357,7 @@ async def chat_stream_endpoint(
                     final_thinking = event_data.get("thinking")
                     final_entities = event_data.get("related_entities", [])
                     final_usage = event_data.get("usage")
+                    final_skills = [u["id"] for u in event_data.get("skills_used") or []]
                     final_provenance = await _answer_provenance(db, workspace_id, event_data)
                     if final_provenance:
                         event_data["provenance"] = final_provenance
@@ -1379,6 +1428,13 @@ async def chat_stream_endpoint(
                     await db.commit()
                 except Exception as e:
                     logger.warning(f"Failed to persist assistant message: {e}")
+                    await db.rollback()
+            if final_skills:
+                try:
+                    from app.services.skills import mark_used
+                    await mark_used(db, final_skills)
+                except Exception as e:
+                    logger.warning(f"Failed to count skill use: {e}")
                     await db.rollback()
             if final_usage:
                 try:

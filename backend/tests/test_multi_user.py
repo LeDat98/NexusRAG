@@ -223,6 +223,10 @@ def _body_for(schema: str, ids: dict) -> dict | None:
         "PasswordChange": {"current_password": "x", "new_password": "Yy-Passw0rd!!"},
         "PromptIn": {"text": "pwned"},
         "PromptPatch": {"text": "pwned"},
+        "SkillIn": {"scope": "workspace", "name": "pwned", "description": "Use when pwned.", "body": "pwned"},
+        "SkillPatch": {"body": "pwned", "enabled": False},
+        "SkillCheck": {"name": "x", "description": "x", "body": "x"},
+        "DraftIn": {"chat_id": ids["chat_id"]},
     }.get(schema)
 
 
@@ -233,6 +237,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     from app.models.connector import Connector
     from app.models.ingestion_job import IngestionJob
     from app.models.prompt_library import QuestionLog, SavedPrompt
+    from app.models.skill import Skill
 
     # Retrieval would need Chroma; any call reaching it is a failure anyway.
     import app.api.rag as rag_api
@@ -256,18 +261,20 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         asked = ChatMessage(workspace_id=ws_b, chat_id=chat.id, message_id="m-bob-q", role="user",
                             content="bob's private question", user_id=env.users["bob"])
         prompt = SavedPrompt(user_id=env.users["bob"], workspace_id=ws_b, text="bob's prompt", norm_key="bob s prompt")
-        db.add_all([asked, prompt])
+        skill = Skill(user_id=env.users["bob"], workspace_id=ws_b, name="bob-skill",
+                      description="Use when bob asks.", body="bob only steps")
+        db.add_all([asked, prompt, skill])
         await db.flush()
         db.add(QuestionLog(message_id=asked.id, user_id=env.users["bob"], workspace_id=ws_b,
                            text=asked.content, norm_key="q", cluster_id=1))
         await db.commit()
-        job_id, conn_id, chat_id, prompt_id = job.id, conn.id, chat.id, prompt.id
+        job_id, conn_id, chat_id, prompt_id, skill_id = job.id, conn.id, chat.id, prompt.id, skill.id
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
            "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob",
-           "prompt_id": prompt_id, "group_id": 1}
+           "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()
@@ -325,6 +332,9 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         p = await db.get(SavedPrompt, prompt_id)
         assert p is not None and p.text == "bob's prompt" and p.use_count == 0
         assert (await db.execute(select(QuestionLog.excluded))).scalars().all() == [False]
+        sk_row = await db.get(Skill, skill_id)
+        assert sk_row is not None and sk_row.body == "bob only steps" and sk_row.enabled
+        assert (await db.execute(select(func.count()).select_from(Skill))).scalar() == 1
 
         # Every refused write left an audit row with alice as the actor.
         rows = (await db.execute(select(AuditLog).where(AuditLog.user_id == env.users["alice"]))).scalars().all()

@@ -100,6 +100,7 @@ class Settings(BaseSettings):
     NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
     NEXUSRAG_SUGGESTIONS: bool = True        # grounded follow-up and starter questions (one extra model call per answer)
     NEXUSRAG_FREQUENT_QUESTIONS: bool = True  # group asked questions by meaning (one short model call per new question)
+    NEXUSRAG_SKILLS: bool = True  # F3: offer skills to the chat agent (use_skill tool, /name)
 
     # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
     NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False
