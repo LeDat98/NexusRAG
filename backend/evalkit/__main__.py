@@ -10,6 +10,7 @@ NexusRAG eval kit
     python -m evalkit regrade semantic --only-failed               # re-judge saved answers
     python -m evalkit suggestions-gate                             # gate golden set, offline
     python -m evalkit suggestions-gate --workspace 9               # ... with the real retriever and reranker
+    python -m evalkit question-groups                              # frequent-question grouping golden set
     python -m evalkit suggestions-live --workspace 9               # ask suggestions end to end, judged
 
 Results: ``eval/runs/<label>.json`` (records + summary) and
@@ -93,7 +94,19 @@ def main() -> int:
     lv.add_argument("--limit", type=int, help="only the first N seed questions")
     lv.add_argument("--judge-model", default="claude-opus-5-5")
 
+    qg = sub.add_parser("question-groups", help="golden evaluation of frequent-question grouping (model calls)")
+    qg.add_argument("--model", default="claude-sonnet-5-5")
+    qg.add_argument("--no-model", action="store_true", help="free checks only, no model call")
+    qg.add_argument("--seed", type=int, default=7)
+    qg.add_argument("--label", default=None)
+
     args = ap.parse_args()
+
+    if args.cmd == "question-groups":
+        from evalkit import question_groups as qgroups
+        model = None if args.no_model else args.model
+        qgroups.main(model, args.seed, args.label or ("question_groups" if model else "question_groups_free"))
+        return 0
 
     if args.cmd == "suggestions-live":
         from evalkit import suggestions_live as live

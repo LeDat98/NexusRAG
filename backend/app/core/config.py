@@ -99,6 +99,7 @@ class Settings(BaseSettings):
     NEXUSRAG_MAX_QUERY_VARIANTS: int = 4      # main query + alternative phrasings
     NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
     NEXUSRAG_SUGGESTIONS: bool = True        # grounded follow-up and starter questions (one extra model call per answer)
+    NEXUSRAG_FREQUENT_QUESTIONS: bool = True  # group asked questions by meaning (one short model call per new question)
 
     # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
     NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False
