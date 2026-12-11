@@ -1,10 +1,12 @@
 /**
  * Composer (03 §5.6): [+] add files · Mode · Send/Stop. Enter sends,
  * Shift+Enter adds a line; grows to 8 lines. The mode is remembered.
+ * Suggested questions (08 §F1) show as ghost text: Tab accepts, Esc hides.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { BookOpen, ChevronDown, ListTree, Plus, Send, Square, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { completionFor } from "./complete";
 import { useUpload } from "./data";
 import { Ic, MenuButton } from "./ui";
 import type { Mode } from "./types";
@@ -25,10 +27,16 @@ export function useMode(): [Mode, (m: Mode) => void] {
   return [mode, (m) => (localStorage.setItem(MODE_KEY, m), set(m))];
 }
 
+/** The remembered answer mode, for sends that do not come from the composer. */
+export function currentMode(): Mode {
+  const v = localStorage.getItem(MODE_KEY);
+  return v === "Quick" || v === "Research" ? v : "Thorough";
+}
+
 export const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.xls,.csv,.tsv,.txt,.md,.html,.htm,.eml,.json,.png,.jpg,.jpeg,.mp3,.wav,.m4a,.mp4";
 
 export function Composer({
-  ws, placeholder, running, onSend, onStop, disabled, hint, big, autoFocus,
+  ws, placeholder, running, onSend, onStop, disabled, hint, big, autoFocus, completions = [],
 }: {
   ws: number;
   placeholder: string;
@@ -39,19 +47,32 @@ export function Composer({
   hint?: React.ReactNode;
   big?: boolean;
   autoFocus?: boolean;
+  /** Questions the documents can answer, offered as Tab completions. */
+  completions?: readonly string[];
 }) {
   const [text, setText] = useState("");
+  const [hidden, setHidden] = useState(false); // Esc hides the ghost until the text changes
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const descId = useId();
   const [mode, setMode] = useMode();
   const ta = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const upload = useUpload(ws);
 
+  const ghost = useMemo(
+    () => (hidden || running || disabled ? null : completionFor(text, completions)),
+    [hidden, running, disabled, text, completions],
+  );
+  const empty = !text;
+
   useEffect(() => {
     const el = ta.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = Math.min(el.scrollHeight, 208) + "px";
-  }, [text]);
+    // a wrapped completion needs room too, while it is shown after typed text
+    const g = ghost && !empty ? ghostRef.current?.scrollHeight ?? 0 : 0;
+    el.style.height = Math.min(Math.max(el.scrollHeight, g), 208) + "px";
+  }, [text, ghost, empty]);
   useEffect(() => {
     if (autoFocus) ta.current?.focus();
   }, [autoFocus, ws]);
@@ -67,21 +88,50 @@ export function Composer({
   return (
     <>
     <div className="composer" style={big ? { boxShadow: "var(--shadow-1)" } : undefined}>
-      <textarea
-        ref={ta}
-        rows={big ? 2 : 1}
-        style={big ? { minHeight: 52 } : undefined}
-        placeholder={placeholder}
-        aria-label="Message"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            send();
-          }
-        }}
-      />
+      <div className="cfield">
+        {ghost && (
+          <div ref={ghostRef} className={`cghost ${empty ? "one" : ""}`} aria-hidden style={big ? { minHeight: 52 } : undefined}>
+            {empty ? (
+              <>
+                <span className="gr">{ghost.rest}</span>
+                <kbd className="tabk">Tab</kbd>
+              </>
+            ) : (
+              <>
+                <span className="gt">{text}</span>
+                {ghost.rest}
+                <kbd className="tabk">Tab</kbd>
+              </>
+            )}
+          </div>
+        )}
+        <textarea
+          ref={ta}
+          rows={big ? 2 : 1}
+          style={big ? { minHeight: 52 } : undefined}
+          placeholder={ghost ? "" : placeholder}
+          aria-label="Message"
+          aria-describedby={ghost ? descId : undefined}
+          value={text}
+          onChange={(e) => (setText(e.target.value), setHidden(false))}
+          onScroll={(e) => {
+            if (ghostRef.current) ghostRef.current.scrollTop = e.currentTarget.scrollTop;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            } else if (e.key === "Tab" && !e.shiftKey && ghost && e.currentTarget.selectionStart === text.length) {
+              e.preventDefault();
+              setText(ghost.full);
+            } else if (e.key === "Escape" && ghost) {
+              e.stopPropagation();
+              setHidden(true);
+            }
+          }}
+        />
+        {ghost && <span id={descId} className="sr-only">Suggested question: “{ghost.full}” Press Tab to use it.</span>}
+      </div>
       <div className="cbar">
         <button className="ib" title="Add files" aria-label="Add files" onClick={() => file.current?.click()} disabled={upload.isPending}>
           <Ic icon={Plus} />

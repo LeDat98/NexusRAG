@@ -96,6 +96,16 @@ export interface V2Message {
   error?: string;
   startedAt?: number;
   elapsedMs?: number;
+  /** Follow-up questions saved with the answer; null until they are generated. */
+  suggestions?: Suggestion[] | null;
+}
+
+/** A question the documents can answer (backend app/services/suggestions.py). */
+export interface Suggestion {
+  text: string;
+  basis: { document_id: number; doc_name: string; page_no: number | null; heading: string; chunk_index: number | null };
+  rank: number | null;
+  relevance: number | null;
 }
 
 export type Mode = "Quick" | "Thorough" | "Research";

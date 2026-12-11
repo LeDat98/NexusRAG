@@ -245,6 +245,22 @@
 .v2 .sugg{display:flex;flex-direction:column;gap:8px;margin-top:24px}
 .v2 .sugg button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:10px;font-size:14px;color:var(--text-1);background:var(--surface-2);transition:background 120ms var(--ease)}
 .v2 .sugg button:hover{background:var(--hover)}
+.v2 .sugg button:disabled{opacity:.5;cursor:default}
+.v2 .sugg button:disabled:hover{background:var(--surface-2)}
+.v2 .sugg .sq{text-align:left;padding:10px 0}
+.v2 .sugg .sgsrc{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .thread .sugg{margin:-16px 0 32px}
+.v2 .sugg-wait{margin:-16px 0 32px;min-height:24px}
+/* composer: suggested completion shown as ghost text behind the textarea */
+.v2 .cfield{position:relative}
+.v2 .cfield textarea{position:relative;z-index:1}
+.v2 .cghost{position:absolute;inset:0;padding:0 4px;font-size:16px;line-height:26px;color:var(--text-3);white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;pointer-events:none}
+.v2 .cghost .gt{color:transparent}
+.v2 .cghost.one{display:flex;align-items:flex-start;gap:8px;white-space:nowrap}
+.v2 .cghost.one .gr{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.v2 .tabk{display:inline-block;flex:none;font-family:inherit;font-size:11px;font-weight:500;line-height:16px;padding:0 5px;margin:5px 0 0 6px;border:1px solid var(--border-strong);border-radius:4px;color:var(--text-3);background:var(--surface-1);vertical-align:top}
+.v2 .cghost.one .tabk{margin-left:0}
+.v2 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .v2 .drop{border:1.5px dashed var(--border-strong);border-radius:14px;padding:48px 24px;text-align:center}
 .v2 .ph1{font-size:24px;line-height:32px;font-weight:600}
 .v2 .toolbar{display:flex;align-items:center;gap:8px;margin:24px 0 12px}

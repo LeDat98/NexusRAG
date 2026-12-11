@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { ChatImageRef, ChatSourceChunk, Document, KnowledgeBase } from "@/types";
-import type { Chat, Provenance, StatusStep, V2Message } from "./types";
+import type { Chat, Provenance, StatusStep, Suggestion, V2Message } from "./types";
 
 export const qk = {
   workspaces: ["workspaces"] as const,
@@ -10,6 +10,8 @@ export const qk = {
   history: (ws: number, chat: number) => ["v2", "history", ws, chat] as const,
   documents: (ws: number) => ["v2", "documents", ws] as const,
   markdown: (doc: number) => ["v2", "markdown", doc] as const,
+  followups: (ws: number, message: string) => ["v2", "followups", ws, message] as const,
+  starters: (ws: number) => ["v2", "starters", ws] as const,
 };
 
 export function useWorkspaceList() {
@@ -57,6 +59,7 @@ interface PersistedMessage {
   image_refs: ChatImageRef[] | null;
   agent_steps: { step: string; detail: string; research?: V2Message["research"] }[] | null;
   provenance: Provenance | null;
+  suggestions?: Suggestion[] | null;
   created_at: string;
 }
 
@@ -73,6 +76,7 @@ export function toV2Message(m: PersistedMessage): V2Message {
     provenance: m.provenance,
     steps,
     research: m.agent_steps?.find((s) => s.research)?.research,
+    suggestions: m.suggestions ?? null,
   };
 }
 
@@ -86,6 +90,37 @@ export function useHistory(ws: number | null, chat: number | null) {
       return { chat: r.chat, messages: r.messages.map(toV2Message) };
     },
     enabled: !!ws && !!chat,
+  });
+}
+
+/** True for an answer the server has saved (live answers have a temporary key). */
+export const isSaved = (m: V2Message) => m.role === "assistant" && !m.key.startsWith("live-") && !m.streaming && !m.error;
+
+/**
+ * Follow-up questions for a saved answer. The server generates them once,
+ * keeps only those the documents can answer, and stores them with the message.
+ */
+export function useFollowups(ws: number, msg: V2Message | undefined) {
+  const id = msg && isSaved(msg) && msg.content ? msg.key : "";
+  return useQuery({
+    queryKey: qk.followups(ws, id),
+    queryFn: async () =>
+      (await api.get<{ suggestions: Suggestion[] }>(`/rag/chat/${ws}/messages/${encodeURIComponent(id)}/suggestions`)).suggestions,
+    initialData: msg?.suggestions ?? undefined,
+    enabled: !!id,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+/** Starter questions for a new chat, drawn from the workspace's documents. */
+export function useStarters(ws: number, enabled: boolean, docsVersion: string) {
+  return useQuery({
+    queryKey: [...qk.starters(ws), docsVersion],
+    queryFn: async () => (await api.get<{ suggestions: Suggestion[] }>(`/rag/chat/${ws}/suggestions/starters`)).suggestions,
+    enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
   });
 }
 

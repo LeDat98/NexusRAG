@@ -9,10 +9,14 @@ import {
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
 import { Answer } from "./Answer";
-import { ACCEPT, Composer } from "./Composer";
+import { ACCEPT, Composer, currentMode } from "./Composer";
 import { useThread } from "./ctx";
-import { useChats, useDocuments, useHistory, useRenameChat, useRenameDocument, useUpload, useWorkspaceList, type V2DocumentInfo } from "./data";
+import {
+  useChats, useDocuments, useFollowups, useHistory, useRenameChat, useRenameDocument, useStarters, useUpload,
+  useWorkspaceList, type V2DocumentInfo,
+} from "./data";
 import { StatusCell } from "./Pane";
+import { Followups, Starters } from "./Suggest";
 import { newKey, sendTurn, stopTurn, useStream } from "./stream";
 import { Ic, MenuButton, PromptDialog, when } from "./ui";
 import type { Mode, V2Message } from "./types";
@@ -233,8 +237,20 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
   };
   const retry = (i: number) => {
     const q = [...messages.slice(0, i)].reverse().find((m) => m.role === "user");
-    if (q) send(q.content, (localStorage.getItem("nexusrag_v2_mode") as Mode) || "Thorough");
+    if (q) send(q.content, currentMode());
   };
+
+  // Suggested questions (08 §F1): starters on a new chat, follow-ups for the latest answer
+  const last = messages[messages.length - 1];
+  const latest = last?.role === "assistant" ? last : undefined;
+  const followups = useFollowups(ws, latest);
+  const isNew = !chatId && !live;
+  const docsVersion = ready.map((d) => `${d.id}:${d.updated_at}`).join(",");
+  const starters = useStarters(ws, isNew && ready.length > 0, docsVersion);
+  const completions = useMemo(
+    () => ((isNew ? starters.data : running ? [] : followups.data) ?? []).map((s) => s.text),
+    [isNew, starters.data, followups.data, running],
+  );
 
   const composer = (big: boolean) => (
     <Composer
@@ -246,6 +262,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
       disabled={noDocs}
       onSend={send}
       onStop={() => stopTurn(liveKey)}
+      completions={completions}
       hint={
         !big && showHint && messages.some((m) => m.provenance?.traces.length) ? (
           <>
@@ -295,6 +312,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
                   </Link>
                 )}
               </div>
+              <Starters ws={ws} enabled={ready.length > 0} docsVersion={docsVersion} onPick={(t) => send(t, currentMode())} />
             </div>
           )}
         </div>
@@ -326,6 +344,9 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
               ) : (
                 <Answer key={m.key} msg={m} onRetry={running ? undefined : () => retry(i)} />
               ),
+            )}
+            {latest && !latest.streaming && !latest.error && (
+              <Followups ws={ws} msg={latest} onPick={(t) => send(t, currentMode())} disabled={running} />
             )}
           </div>
         </div>
