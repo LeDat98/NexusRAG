@@ -331,6 +331,36 @@ async def test_failed_model_call_leaves_questions_waiting_not_guessed(env, fake_
     assert [f["count"] for f in body["frequent"]] == [4]
 
 
+class SlowJudge(JudgeProvider):
+    async def acomplete(self, messages, **kw):
+        await asyncio.sleep(0.2)
+        return await super().acomplete(messages, **kw)
+
+
+async def test_a_long_history_is_grouped_over_several_reads_within_the_time_budget(env, fake_embed, use_provider,
+                                                                                  monkeypatch):
+    judge = use_provider(SlowJudge())
+    monkeypatch.setattr(pl, "GROUP_TIME_BUDGET_S", 0.3)
+    ws = await _workspace(env, "alice", "long")
+    await _ask(env, ws, "alice", HISTORY + ["What was Helios revenue in 2024?"])
+
+    first = await _frequent(env, ws, "alice")
+    # the model calls stopped once the budget was spent; the exact repeat needed none
+    assert 0 < first["pending"] < 7
+    assert len(judge.prompts) <= 3
+    revenue = {f["text"]: f["count"] for f in first["frequent"]}.get("What was Helios revenue in 2024?", 0)
+    assert 2 <= revenue < 4
+
+    body = first
+    for _ in range(6):
+        if not body["pending"]:
+            break
+        body = await _frequent(env, ws, "alice")
+    assert body["pending"] == 0
+    assert {f["text"]: f["count"] for f in body["frequent"]} == {
+        "What was Helios revenue in 2024?": 4, "helios founders": 2, "nghi phep nam duoc may ngay": 2}
+
+
 async def test_used_up_budget_skips_the_model_but_still_counts_exact_repeats(env, fake_embed, use_provider):
     from app.models.knowledge_base import KnowledgeBase
 

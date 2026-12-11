@@ -263,6 +263,9 @@ def top_groups(rows: Sequence[tuple[int, str, datetime]], limit: int = TOP_N,
 
 # Questions logged per read; an older history is caught up over a few reads.
 LOG_BATCH = 200
+# Model calls on one read stop after this many seconds; the rest wait for
+# the next read, so a first visit with a long history is not held up.
+GROUP_TIME_BUDGET_S = 3.0
 
 
 def own(model, user_id: int | None):
@@ -279,11 +282,14 @@ class LogResult:
 
 
 async def log_questions(db, user_id: int | None, workspace_id: int, verify: Verifier | None,
-                        limit: int = LOG_BATCH) -> LogResult:
+                        limit: int = LOG_BATCH, time_budget: float | None = GROUP_TIME_BUDGET_S) -> LogResult:
     """Log the user's questions in this workspace that are not logged yet,
     and group the ones still waiting. ``verify`` None: no model call (the
-    questions that need one stay waiting)."""
+    questions that need one stay waiting). Once ``time_budget`` seconds of
+    model calls are spent, the rest wait for a later read (exact repeats
+    are still grouped, they need no call)."""
     import asyncio
+    import time
 
     from sqlalchemy import select
 
@@ -316,11 +322,13 @@ async def log_questions(db, user_id: int | None, workspace_id: int, verify: Veri
         QuestionLog.embedding.is_not(None)).order_by(QuestionLog.id))).scalars().all()
     pool = [Logged(r.id, r.cluster_id, r.text, r.norm_key, from_bytes(r.embedding), from_bytes(r.embedding_folded))
             for r in rows if r.cluster_id is not None]
+    started = time.monotonic()
     for r in rows:
         if r.cluster_id is not None:
             continue
         emb, embf = from_bytes(r.embedding), from_bytes(r.embedding_folded)
-        if res.failed or verify is None:
+        out_of_time = time_budget is not None and time.monotonic() - started > time_budget
+        if res.failed or verify is None or out_of_time:
             # only the free steps: an exact repeat, or no candidate at all
             async def no_model(q, c):
                 raise LookupError("model call skipped")

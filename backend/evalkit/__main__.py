@@ -11,6 +11,7 @@ NexusRAG eval kit
     python -m evalkit suggestions-gate                             # gate golden set, offline
     python -m evalkit suggestions-gate --workspace 9               # ... with the real retriever and reranker
     python -m evalkit question-groups                              # frequent-question grouping golden set
+    python -m evalkit frequent-history                             # top-10 frequent questions, simulated histories
     python -m evalkit suggestions-live --workspace 9               # ask suggestions end to end, judged
 
 Results: ``eval/runs/<label>.json`` (records + summary) and
@@ -100,7 +101,17 @@ def main() -> int:
     qg.add_argument("--seed", type=int, default=7)
     qg.add_argument("--label", default=None)
 
+    fh = sub.add_parser("frequent-history", help="top-10 frequent questions on simulated histories (model calls)")
+    fh.add_argument("--model", default="claude-sonnet-5-5")
+    fh.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
+    fh.add_argument("--label", default="frequent_history")
+
     args = ap.parse_args()
+
+    if args.cmd == "frequent-history":
+        from evalkit import frequent_history
+        frequent_history.main(args.seeds, args.model, args.label)
+        return 0
 
     if args.cmd == "question-groups":
         from evalkit import question_groups as qgroups

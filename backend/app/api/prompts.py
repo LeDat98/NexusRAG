@@ -92,7 +92,8 @@ async def _group_new_questions(db: AsyncSession, principal: Principal, kb, works
         except Exception as e:   # no provider: only exact repeats are grouped
             logger.warning("Question grouping without a model: %s", e)
         with track_usage() as usage:
-            res = await pl.log_questions(db, principal.user_id, workspace_id, verify)
+            res = await pl.log_questions(db, principal.user_id, workspace_id, verify,
+                                         time_budget=pl.GROUP_TIME_BUDGET_S)
         if res.grouped_by_model:
             try:
                 await record_usage(db, principal, workspace_id, "prompt_library", usage_to_dict(usage))
