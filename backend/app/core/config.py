@@ -102,6 +102,11 @@ class Settings(BaseSettings):
     NEXUSRAG_FREQUENT_QUESTIONS: bool = True  # group asked questions by meaning (one short model call per new question)
     NEXUSRAG_SKILLS: bool = True  # F3: offer skills to the chat agent (use_skill tool, /name)
     NEXUSRAG_SKILL_SUGGESTIONS: bool = True  # F3.5: offer to make a skill from a lasting or repeated wish
+    # F4: outside MCP servers (Streamable HTTP) whose tools the chat agent may call
+    NEXUSRAG_MCP: bool = True
+    NEXUSRAG_MCP_ALLOW_PRIVATE: bool = False  # allow http and private/loopback addresses (self-hosted, tests)
+    NEXUSRAG_MCP_TIMEOUT: float = 30.0        # seconds per call
+    NEXUSRAG_MCP_APPROVAL_WAIT: float = 120.0  # seconds a call waits for the user's approval
 
     # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
     NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False

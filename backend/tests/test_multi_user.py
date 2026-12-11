@@ -227,6 +227,10 @@ def _body_for(schema: str, ids: dict) -> dict | None:
         "SkillPatch": {"body": "pwned", "enabled": False},
         "SkillCheck": {"name": "x", "description": "x", "body": "x"},
         "DraftIn": {"chat_id": ids["chat_id"]},
+        "ServerIn": {"name": "pwned", "url": "https://example.com/mcp"},
+        "ServerPatch": {"enabled": False, "url": "https://example.com/other"},
+        "PolicyIn": {"policy": "auto"},
+        "DecisionIn": {"approve": True},
     }.get(schema)
 
 
@@ -239,6 +243,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     from app.models.prompt_library import QuestionLog, SavedPrompt
     from app.models.skill import Skill
     from app.models.skill_wish import SkillWish
+    from app.models.mcp import McpCall, McpServer, McpTool
 
     # Retrieval would need Chroma; any call reaching it is a failure anyway.
     import app.api.rag as rag_api
@@ -271,15 +276,24 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         wish = SkillWish(message_id=asked.id, user_id=env.users["bob"], workspace_id=ws_b, chat_id=chat.id,
                          state="wish", wish="bob only wish", lasting=True, suggestion="shown")
         db.add(wish)
+        server = McpServer(workspace_id=ws_b, name="bobtools", url="https://example.com/bob-only")
+        db.add(server)
+        await db.flush()
+        tool = McpTool(server_id=server.id, name="bob_tool", definition={"name": "bob_tool"}, def_hash="h")
+        call = McpCall(workspace_id=ws_b, server_id=server.id, user_id=env.users["bob"], server_name="bobtools",
+                       tool_name="bob_tool", args={"q": "bob only"}, status="pending")
+        db.add_all([tool, call])
         await db.commit()
         job_id, conn_id, chat_id, prompt_id, skill_id = job.id, conn.id, chat.id, prompt.id, skill.id
         wish_id = wish.id
+        server_id, tool_id, call_id = server.id, tool.id, call.id
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
            "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob",
-           "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id, "wish_id": wish_id}
+           "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id, "wish_id": wish_id,
+           "server_id": server_id, "tool_id": tool_id, "call_id": call_id}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()
@@ -345,6 +359,10 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         sk_row = await db.get(Skill, skill_id)
         assert sk_row is not None and sk_row.body == "bob only steps" and sk_row.enabled
         assert (await db.execute(select(func.count()).select_from(Skill))).scalar() == 1
+        srv = await db.get(McpServer, server_id)
+        assert srv is not None and srv.enabled and srv.url == "https://example.com/bob-only"
+        assert (await db.get(McpTool, tool_id)).policy == "off"
+        assert (await db.get(McpCall, call_id)).status == "pending"
 
         # Every refused write left an audit row with alice as the actor.
         rows = (await db.execute(select(AuditLog).where(AuditLog.user_id == env.users["alice"]))).scalars().all()

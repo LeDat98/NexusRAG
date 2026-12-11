@@ -48,4 +48,6 @@ aiofiles>=23.2.1
 # Multi-user auth: session JWTs, OIDC ID-token verification, secret encryption
 PyJWT[crypto]>=2.8.0
 cryptography>=42.0.0
+# F4: outside MCP servers (client, Streamable HTTP)
+mcp>=2.3,<3
 Pillow>=10.0.0

@@ -14,6 +14,7 @@ from app.api.rag import router as rag_router
 from app.api.suggestions import router as suggestions_router
 from app.api.prompts import router as prompts_router
 from app.api.skills import router as skills_router
+from app.api.mcp import router as mcp_router
 from app.api.config import router as config_router
 from app.api.connectors import router as connectors_router
 from app.api.auth import router as auth_router, users_router
@@ -29,5 +30,6 @@ api_router.include_router(rag_router, dependencies=_authenticated)
 api_router.include_router(suggestions_router, dependencies=_authenticated)
 api_router.include_router(prompts_router, dependencies=_authenticated)
 api_router.include_router(skills_router, dependencies=_authenticated)
+api_router.include_router(mcp_router, dependencies=_authenticated)
 api_router.include_router(config_router, dependencies=_authenticated)
 api_router.include_router(connectors_router, dependencies=_authenticated)
