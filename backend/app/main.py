@@ -65,11 +65,12 @@ async def lifespan(app: FastAPI):
         from app.models.ingestion_job import IngestionJob
         from app.models.document_chunk import DocumentChunk
         from app.models.connector import Connector, ConnectorItem
+        from app.models.chat import Chat
         from app.models.auth import (ApiToken, AuditLog, DocumentGrant, UsageRecord, User,
                                      WorkspaceMember)
         from app.core import schema_upgrade
         async with engine.begin() as conn:
-            for table in (IngestionJob.__table__, DocumentChunk.__table__,
+            for table in (Chat.__table__, IngestionJob.__table__, DocumentChunk.__table__,
                           Connector.__table__, ConnectorItem.__table__,
                           User.__table__, ApiToken.__table__, WorkspaceMember.__table__,
                           DocumentGrant.__table__, AuditLog.__table__, UsageRecord.__table__):
@@ -201,4 +202,4 @@ else:
     app.mount("/static/doc-images", StaticFiles(directory=str(_docling_data)), name="static_doc_images")
 
 # Import models so SQLAlchemy registers them
-from app.models import knowledge_base, document, chat_message, ingestion_job, document_chunk, connector, auth  # noqa: E402, F401
+from app.models import knowledge_base, document, chat, chat_message, ingestion_job, document_chunk, connector, auth  # noqa: E402, F401

@@ -26,6 +26,9 @@ class Document(Base):
     workspace_id: Mapped[int] = mapped_column(ForeignKey("knowledge_bases.id", ondelete="CASCADE"))
     filename: Mapped[str] = mapped_column(String(255))
     original_filename: Mapped[str] = mapped_column(String(255))
+    # Set when a user renames the document; otherwise the name shown is
+    # derived from the file name (app.services.document_names)
+    display_name: Mapped[str | None] = mapped_column(String(255), nullable=True, default=None)
     file_type: Mapped[str] = mapped_column(String(50))
     file_size: Mapped[int] = mapped_column(Integer)
     status: Mapped[DocumentStatus] = mapped_column(

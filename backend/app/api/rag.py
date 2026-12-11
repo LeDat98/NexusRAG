@@ -20,6 +20,9 @@ from app.models.ingestion_job import IngestionJob, JobKind
 import logging
 
 from app.schemas.rag import (
+    ChatListResponse,
+    ChatRename,
+    ChatSummary,
     RAGQueryRequest,
     RAGQueryResponse,
     RetrievedChunkResponse,
@@ -781,41 +784,102 @@ def _own_messages(model, principal: Principal):
     return model.user_id.is_(None) if principal.user_id is None else model.user_id == principal.user_id
 
 
-@router.get("/chat/{workspace_id}/history", response_model=ChatHistoryResponse)
-async def get_chat_history(
+def _persisted(m) -> PersistedChatMessage:
+    return PersistedChatMessage(
+        id=m.id,
+        message_id=m.message_id,
+        role=m.role,
+        content=m.content,
+        sources=m.sources,
+        related_entities=m.related_entities,
+        image_refs=m.image_refs,
+        thinking=m.thinking,
+        agent_steps=m.agent_steps,
+        provenance=m.provenance,
+        chat_id=m.chat_id,
+        created_at=m.created_at.isoformat() if m.created_at else "",
+    )
+
+
+@router.get("/chat/{workspace_id}/chats", response_model=ChatListResponse)
+async def list_workspace_chats(
     workspace_id: int,
     db: AsyncSession = Depends(get_db),
     principal: Principal = Depends(get_principal),
 ):
-    """Load persisted chat history for a workspace."""
+    """The caller's chats in a workspace, most recently active first."""
+    from app.services import chats as chat_svc
+    await verify_workspace_access(workspace_id, db, principal)
+    rows = await chat_svc.list_chats(db, workspace_id, principal.user_id)
+    return ChatListResponse(workspace_id=workspace_id,
+                            chats=[ChatSummary(**chat_svc.chat_dict(c)) for c in rows])
+
+
+@router.patch("/chat/{workspace_id}/chats/{chat_id}", response_model=ChatSummary)
+async def rename_chat(
+    workspace_id: int,
+    chat_id: int,
+    body: ChatRename,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    from app.services import chats as chat_svc
+    await verify_workspace_access(workspace_id, db, principal)
+    chat = await chat_svc.get_chat(db, workspace_id, principal.user_id, chat_id)
+    title = " ".join(body.title.split())
+    if not title:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title is empty")
+    chat.title, chat.title_source = title[:200], "user"
+    await db.commit()
+    return ChatSummary(**chat_svc.chat_dict(chat))
+
+
+@router.delete("/chat/{workspace_id}/chats/{chat_id}")
+async def delete_chat(
+    workspace_id: int,
+    chat_id: int,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Delete one chat and its messages."""
+    from app.models.chat_message import ChatMessage as ChatMessageModel
+    from app.services import chats as chat_svc
+    from sqlalchemy import delete
+    await verify_workspace_access(workspace_id, db, principal)
+    chat = await chat_svc.get_chat(db, workspace_id, principal.user_id, chat_id)
+    await db.execute(delete(ChatMessageModel).where(ChatMessageModel.chat_id == chat.id))
+    await db.delete(chat)
+    await db.commit()
+    return {"status": "deleted", "chat_id": chat_id}
+
+
+@router.get("/chat/{workspace_id}/history", response_model=ChatHistoryResponse)
+async def get_chat_history(
+    workspace_id: int,
+    chat_id: int | None = None,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Messages of one chat (``chat_id``), or of the caller's most recent chat."""
+    from app.models.chat_message import ChatMessage as ChatMessageModel
+    from app.services import chats as chat_svc
     await verify_workspace_access(workspace_id, db, principal)
 
-    from app.models.chat_message import ChatMessage as ChatMessageModel
+    chat = (await chat_svc.get_chat(db, workspace_id, principal.user_id, chat_id) if chat_id is not None
+            else await chat_svc.latest_chat(db, workspace_id, principal.user_id))
+    if chat is None:
+        return ChatHistoryResponse(workspace_id=workspace_id, chat=None, messages=[], total=0)
     result = await db.execute(
         select(ChatMessageModel)
-        .where(ChatMessageModel.workspace_id == workspace_id, _own_messages(ChatMessageModel, principal))
-        .order_by(ChatMessageModel.created_at.asc())
+        .where(ChatMessageModel.workspace_id == workspace_id, ChatMessageModel.chat_id == chat.id,
+               _own_messages(ChatMessageModel, principal))
+        .order_by(ChatMessageModel.created_at.asc(), ChatMessageModel.id.asc())
     )
     messages = result.scalars().all()
-
     return ChatHistoryResponse(
         workspace_id=workspace_id,
-        messages=[
-            PersistedChatMessage(
-                id=m.id,
-                message_id=m.message_id,
-                role=m.role,
-                content=m.content,
-                sources=m.sources,
-                related_entities=m.related_entities,
-                image_refs=m.image_refs,
-                thinking=m.thinking,
-                agent_steps=m.agent_steps,
-                provenance=m.provenance,
-                created_at=m.created_at.isoformat() if m.created_at else "",
-            )
-            for m in messages
-        ],
+        chat=ChatSummary(**chat_svc.chat_dict(chat)),
+        messages=[_persisted(m) for m in messages],
         total=len(messages),
     )
 
@@ -826,14 +890,18 @@ async def delete_chat_history(
     db: AsyncSession = Depends(get_db),
     principal: Principal = Depends(get_principal),
 ):
-    """Clear all chat history for a workspace."""
+    """Clear the caller's whole history in a workspace: every chat."""
     await verify_workspace_access(workspace_id, db, principal)
 
+    from app.models.chat import Chat
     from app.models.chat_message import ChatMessage as ChatMessageModel
     from sqlalchemy import delete
     await db.execute(
         delete(ChatMessageModel).where(ChatMessageModel.workspace_id == workspace_id,
                                        _own_messages(ChatMessageModel, principal))
+    )
+    await db.execute(
+        delete(Chat).where(Chat.workspace_id == workspace_id, _own_messages(Chat, principal))
     )
     await db.commit()
     return {"status": "cleared", "workspace_id": workspace_id}

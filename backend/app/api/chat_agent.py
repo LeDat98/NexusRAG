@@ -1178,11 +1178,21 @@ async def chat_stream_endpoint(
     # Build history
     history = [{"role": m.role, "content": m.content} for m in request.history]
 
+    # The chat this turn belongs to (D1); an unknown chat_id is a 404 here,
+    # before anything streams.
+    from app.services import chats as chat_svc
+    chat, chat_created = await chat_svc.resolve_chat(
+        db, workspace_id, principal.user_id, request.chat_id, request.new_chat, request.message)
+    chat_info = chat_svc.chat_dict(chat)
+    chat_info["created"] = chat_created
+    chat_id = chat.id
+
     # Persist user message immediately
     try:
         from app.models.chat_message import ChatMessage as ChatMessageModel
         user_row = ChatMessageModel(
             workspace_id=workspace_id,
+            chat_id=chat_id,
             message_id=str(uuid.uuid4()),
             role="user",
             content=request.message,
@@ -1211,6 +1221,7 @@ async def chat_stream_endpoint(
         streaming_images: list[dict] = []
 
         try:
+            yield format_sse_event("chat", chat_info)
             if budget.warnings:
                 yield format_sse_event("budget", {"warning": budget.message(), "kinds": budget.warnings})
             if research_mode:
@@ -1345,6 +1356,7 @@ async def chat_stream_endpoint(
                     from app.models.chat_message import ChatMessage as ChatMessageModel
                     assistant_row = ChatMessageModel(
                         workspace_id=workspace_id,
+                        chat_id=chat_id,
                         message_id=str(uuid.uuid4()),
                         role="assistant",
                         content=final_answer,

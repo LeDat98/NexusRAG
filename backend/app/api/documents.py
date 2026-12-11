@@ -20,7 +20,7 @@ from app.core.deps import get_db
 from app.models.auth import DocumentGrant, WorkspaceMember
 from app.models.document import Document, DocumentImage, DocumentStatus
 from app.schemas.document import (DocumentAccessResponse, DocumentAccessUpdate, DocumentResponse,
-                                  DocumentUploadResponse)
+                                  DocumentUpdate, DocumentUploadResponse)
 from app.schemas.rag import DocumentImageResponse
 
 logger = logging.getLogger(__name__)
@@ -207,6 +207,23 @@ async def get_document(
     """Get document by ID"""
     document = await require_document(db, principal, document_id)
 
+    return document
+
+
+@router.patch("/{document_id}", response_model=DocumentResponse)
+async def update_document(
+    document_id: int,
+    body: DocumentUpdate,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Rename a document (editors). The file name is kept; only the name
+    shown in the UI and in citations changes."""
+    document = await require_document(db, principal, document_id, "editor")
+    name = " ".join(body.display_name.split())
+    document.display_name = name or None
+    await db.commit()
+    await db.refresh(document)
     return document
 
 

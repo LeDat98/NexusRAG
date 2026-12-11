@@ -420,6 +420,7 @@ async def delete_user(user_id: int, db: AsyncSession = Depends(get_db),
     """Erase an account and its personal data: chat history, tokens,
     memberships and document grants. Audit entries keep the user id but lose
     the e-mail address."""
+    from app.models.chat import Chat
     from app.models.chat_message import ChatMessage
 
     require_admin(principal)
@@ -429,6 +430,7 @@ async def delete_user(user_id: int, db: AsyncSession = Depends(get_db),
     if user.is_admin and user.is_active and await _admin_count(db) <= 1:
         raise HTTPException(status.HTTP_409_CONFLICT, "Cannot delete the last administrator")
     await db.execute(delete(ChatMessage).where(ChatMessage.user_id == user_id))
+    await db.execute(delete(Chat).where(Chat.user_id == user_id))
     await db.execute(delete(ApiToken).where(ApiToken.user_id == user_id))
     await db.execute(delete(WorkspaceMember).where(WorkspaceMember.user_id == user_id))
     await db.execute(delete(DocumentGrant).where(DocumentGrant.user_id == user_id))

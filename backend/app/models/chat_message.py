@@ -22,6 +22,11 @@ class ChatMessage(Base):
     )
     # Author of the conversation (L5); history is private to each user.
     user_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True, default=None)
+    # The conversation this message belongs to (D1). Nullable only for rows
+    # written by an older server before start-up moved them into a chat.
+    chat_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("chats.id", ondelete="CASCADE"), nullable=True, index=True, default=None,
+    )
     message_id: Mapped[str] = mapped_column(String(50), index=True)
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)

@@ -190,6 +190,10 @@ class ChatRequest(BaseModel):
     mode: Literal["chat", "research"] = "chat"
     research_depth: Literal["quick", "standard", "deep"] = "standard"
     include_web: bool = False  # web workers, when the workspace allows web search
+    # Many chats per workspace (D1): the chat this turn belongs to, or a new
+    # one. Neither: the caller's most recent chat (older clients).
+    chat_id: int | None = None
+    new_chat: bool = False
 
 
 class ChatSourceChunk(BaseModel):
@@ -245,14 +249,34 @@ class PersistedChatMessage(BaseModel):
     thinking: str | None = None
     agent_steps: list | None = None
     provenance: dict | None = None
+    chat_id: int | None = None
     created_at: str  # ISO format
 
     model_config = {"from_attributes": True}
 
 
+class ChatSummary(BaseModel):
+    id: int
+    workspace_id: int
+    title: str
+    title_source: str = "auto"
+    created_at: str
+    updated_at: str
+
+
+class ChatListResponse(BaseModel):
+    workspace_id: int
+    chats: list[ChatSummary]
+
+
+class ChatRename(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+
+
 class ChatHistoryResponse(BaseModel):
     """Response for GET chat history."""
     workspace_id: int
+    chat: ChatSummary | None = None  # the chat shown; None when there is none yet
     messages: list[PersistedChatMessage]
     total: int
 

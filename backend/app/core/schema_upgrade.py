@@ -24,16 +24,19 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("knowledge_bases", "allow_code_execution BOOLEAN NOT NULL DEFAULT FALSE"),
     ("knowledge_bases", "web_allowed_domains JSON"),
     ("chat_messages", "provenance JSON"),
+    ("chat_messages", "chat_id INTEGER REFERENCES chats(id) ON DELETE CASCADE"),
+    ("documents", "display_name VARCHAR(255)"),
 ]
 
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_chat_messages_user_id ON chat_messages (user_id)",
+    "CREATE INDEX IF NOT EXISTS ix_chat_messages_chat_id ON chat_messages (chat_id)",
 ]
 
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "d7a3f9c2e815"
+ALEMBIC_HEAD = "f3c9a2d1b6e4"
 
 
 async def upgrade(conn) -> None:
@@ -41,3 +44,6 @@ async def upgrade(conn) -> None:
         await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {ddl}"))
     for stmt in INDEXES:
         await conn.execute(text(stmt))
+    # Messages from before chats existed (or written by an older server)
+    from app.services.chats import backfill
+    await backfill(conn)

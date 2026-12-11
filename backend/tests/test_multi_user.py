@@ -210,6 +210,8 @@ def _body_for(schema: str, ids: dict) -> dict | None:
         "MemberAdd": {"email": ALICE[0], "role": "owner"},
         "MemberUpdate": {"role": "owner"},
         "DocumentAccessUpdate": {"access": "workspace", "user_ids": []},
+        "DocumentUpdate": {"display_name": "pwned"},
+        "ChatRename": {"title": "pwned"},
         "RAGQueryRequest": {"question": "what is the secret?"},
         "BatchProcessRequest": {"document_ids": [ids["document_id"]]},
         "RateSourceRequest": {"message_id": "m-bob", "source_index": "abcd", "rating": "relevant"},
@@ -224,6 +226,7 @@ def _body_for(schema: str, ids: dict) -> dict | None:
 
 async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monkeypatch):
     from app.models.auth import ApiToken, AuditLog
+    from app.models.chat import Chat
     from app.models.chat_message import ChatMessage
     from app.models.connector import Connector
     from app.models.ingestion_job import IngestionJob
@@ -242,15 +245,18 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     async with env.sf() as db:
         job = IngestionJob(document_id=doc_b, workspace_id=ws_b)
         conn = Connector(workspace_id=ws_b, kind="web", name="b", config={"urls": ["https://example.com/"]})
-        db.add_all([job, conn, ChatMessage(workspace_id=ws_b, message_id="m-bob", role="assistant",
-                                           content="bob only", user_id=env.users["bob"])])
+        chat = Chat(workspace_id=ws_b, user_id=env.users["bob"], title="bob only")
+        db.add_all([job, conn, chat])
+        await db.flush()
+        db.add(ChatMessage(workspace_id=ws_b, chat_id=chat.id, message_id="m-bob", role="assistant",
+                           content="bob only", user_id=env.users["bob"]))
         await db.commit()
-        job_id, conn_id = job.id, conn.id
+        job_id, conn_id, chat_id = job.id, conn.id, chat.id
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
-           "user_id": env.users["bob"], "token_id": bob_token_id}
+           "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()

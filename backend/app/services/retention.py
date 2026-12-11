@@ -34,6 +34,7 @@ def _cutoff(days: int, now: datetime) -> datetime:
 async def purge_once(db, now: datetime | None = None) -> dict:
     """Run one retention pass. Returns the number of rows deleted per kind."""
     from app.models.auth import AuditLog, UsageRecord
+    from app.models.chat import Chat
     from app.models.chat_message import ChatMessage
     from app.models.knowledge_base import KnowledgeBase
 
@@ -48,6 +49,10 @@ async def purge_once(db, now: datetime | None = None) -> dict:
         res = await db.execute(delete(ChatMessage).where(
             ChatMessage.workspace_id == ws_id, ChatMessage.created_at < _cutoff(days, now)))
         stats["chat_messages"] += res.rowcount or 0
+        # Chats left empty go too: their titles quote the deleted questions
+        await db.execute(delete(Chat).where(
+            Chat.workspace_id == ws_id,
+            ~select(ChatMessage.id).where(ChatMessage.chat_id == Chat.id).exists()))
 
     audit_days = settings.NEXUSRAG_AUDIT_RETENTION_DAYS
     if audit_days and audit_days > 0:
