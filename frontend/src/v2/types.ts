@@ -80,6 +80,8 @@ export interface Provenance {
 export interface StatusStep {
   step: string;
   detail: string;
+  /** Set on the step where the agent loaded a skill (08 §F3). */
+  skill?: string;
 }
 
 /** One message as the v2 thread shows it (persisted or streaming). */

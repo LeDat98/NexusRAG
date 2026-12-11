@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, CheckCircle2, ChevronDown, ExternalLink, FileText, Loader2, MessageSquare, MoreHorizontal,
-  Pencil, Search, Settings, Table2, Upload,
+  Pencil, Search, Settings, Sparkles, Table2, Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
@@ -18,6 +18,7 @@ import {
 import { StatusCell } from "./Pane";
 import { Followups, Starters } from "./Suggest";
 import { LibraryStrip, SaveToggle } from "./Prompts";
+import { draftFromChat } from "./Skills";
 import { completionList } from "./library";
 import { newKey, sendTurn, stopTurn, useStream } from "./stream";
 import { Ic, MenuButton, PromptDialog, when } from "./ui";
@@ -121,11 +122,16 @@ export function HomePage() {
 // ---------------------------------------------------------------------------
 function Header({ title, ws, chatId }: { title?: string; ws: number; chatId: number | null }) {
   const rename = useRenameChat(ws);
+  const nav = useNavigate();
   const [dlg, setDlg] = useState(false);
   return (
     <header className="mh">
       {title && chatId && (
-        <MenuButton className="title" label="Chat options" items={[{ label: "Rename", icon: Pencil, onSelect: () => setDlg(true) }]}>
+        <MenuButton className="title" label="Chat options" width={260} items={[
+          { label: "Rename", icon: Pencil, onSelect: () => setDlg(true) },
+          { label: "Make a skill from this chat", icon: Sparkles, desc: "The way you asked for answers here, for next time",
+            onSelect: () => draftFromChat(ws, chatId, nav) },
+        ]}>
           <span>{title}</span>
           <Ic icon={ChevronDown} className="t3" />
         </MenuButton>

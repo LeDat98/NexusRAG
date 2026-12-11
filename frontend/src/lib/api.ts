@@ -17,9 +17,12 @@ export function authHeaders(): Record<string, string> {
 /** Error thrown for a non-2xx answer; keeps the HTTP status. */
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  /** The response's ``detail`` when it is structured (e.g. a list of problems). */
+  data?: unknown;
+  constructor(message: string, status: number, data?: unknown) {
     super(message);
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -27,8 +30,10 @@ export class ApiError extends Error {
 export async function toApiError(response: Response, fallback = "Unknown error"): Promise<ApiError> {
   if (response.status === 401) handleUnauthorized();
   const body = await response.json().catch(() => ({ detail: fallback }));
-  const detail = typeof body.detail === "string" ? body.detail : fallback;
-  return new ApiError(detail || `API Error: ${response.status}`, response.status);
+  const structured = body.detail && typeof body.detail === "object" ? body.detail : undefined;
+  const detail = typeof body.detail === "string" ? body.detail
+    : typeof structured?.message === "string" ? structured.message : fallback;
+  return new ApiError(detail || `API Error: ${response.status}`, response.status, structured);
 }
 
 class ApiClient {

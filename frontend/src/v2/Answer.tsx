@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronRight, Copy, FileText, Globe, Image as ImageIcon,
-  Loader2, RotateCcw, Sigma, Table2,
+  Loader2, RotateCcw, Sigma, Sparkles, Table2,
 } from "lucide-react";
 import type { ChatSourceChunk } from "@/types";
 import { ChartBlock, parseChartSpec } from "@/components/rag/ChartBlock";
@@ -88,6 +88,24 @@ function AnalysisBlock({ children }: { children: ReactNode }) {
         Analysis · not stated in your documents
       </div>
       {children}
+    </div>
+  );
+}
+
+/** The skills the assistant followed for this answer (08 §F3). */
+export function SkillsUsed({ msg }: { msg: V2Message }) {
+  const ws = useThread((s) => s.ws);
+  const names = [...new Set(msg.steps.map((s) => s.skill).filter((n): n is string => !!n))];
+  if (!names.length) return null;
+  return (
+    <div className="skused">
+      <Ic icon={Sparkles} className="t3" />
+      <span>Followed skill{names.length === 1 ? "" : "s"}</span>
+      {names.map((n) => (
+        <Link key={n} className="chip mono" to={`/w/${ws}/skills`} title="Skills are instructions written for a kind of request">
+          /{n}
+        </Link>
+      ))}
     </div>
   );
 }
@@ -272,6 +290,7 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
 
   return (
     <article className="ans" aria-label="Answer" aria-busy={!!msg.streaming}>
+      <SkillsUsed msg={msg} />
       <StatusLine msg={msg} />
       {segments.map((s, i) =>
         s.kind === "analysis" ? (

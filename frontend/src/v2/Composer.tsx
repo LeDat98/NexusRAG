@@ -2,12 +2,14 @@
  * Composer (03 §5.6): [+] add files · Mode · Send/Stop. Enter sends,
  * Shift+Enter adds a line; grows to 8 lines. The mode is remembered.
  * Suggested questions (08 §F1) show as ghost text: Tab accepts, Esc hides.
+ * "/" at the start lists the user's skills (08 §F3): arrows move, Enter or
+ * Tab picks, Esc closes; "/name rest" sends the message with that skill.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronDown, ListTree, Plus, Send, Square, Zap } from "lucide-react";
+import { BookOpen, ChevronDown, ListTree, Plus, Send, Sparkles, Square, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { completionFor } from "./complete";
-import { useUpload } from "./data";
+import { type Skill, useSkills, useUpload } from "./data";
 import { useDraft } from "./library";
 import { Ic, MenuButton } from "./ui";
 import type { Mode } from "./types";
@@ -32,6 +34,19 @@ export function useMode(): [Mode, (m: Mode) => void] {
 export function currentMode(): Mode {
   const v = localStorage.getItem(MODE_KEY);
   return v === "Quick" || v === "Research" ? v : "Thorough";
+}
+
+const SLASH_OPEN = /^\/([a-z0-9-]*)$/;
+const SLASH_CHOSEN = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/;
+const SLASH_MAX = 6;
+
+/** Skills for "/" + typed letters: names that start with them first, then names that contain them. */
+export function slashMatches(skills: readonly Skill[], q: string): Skill[] {
+  const on = skills.filter((s) => s.enabled);
+  const starts = on.filter((s) => s.name.startsWith(q));
+  const contains = q ? on.filter((s) => !s.name.startsWith(q) && s.name.includes(q)) : [];
+  const rank = (a: Skill, b: Skill) => b.use_count - a.use_count || a.name.localeCompare(b.name);
+  return [...starts.sort(rank), ...contains.sort(rank)].slice(0, SLASH_MAX);
 }
 
 export const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.xls,.csv,.tsv,.txt,.md,.html,.htm,.eml,.json,.png,.jpg,.jpeg,.mp3,.wav,.m4a,.mp4";
@@ -59,6 +74,25 @@ export function Composer({
   const ta = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const upload = useUpload(ws);
+  const skillList = useSkills(ws);
+  const skills = useMemo(() => skillList.data?.skills ?? [], [skillList.data]);
+  const [sel, setSel] = useState(0);
+  const [slashClosed, setSlashClosed] = useState(false);
+  const listId = useId();
+  const slashQ = SLASH_OPEN.exec(text)?.[1];
+  const matches = useMemo(
+    () => (slashQ === undefined || slashClosed || running || disabled ? [] : slashMatches(skills, slashQ)),
+    [slashQ, slashClosed, running, disabled, skills],
+  );
+  const menuOpen = matches.length > 0;
+  const chosenName = SLASH_CHOSEN.exec(text)?.[1];
+  const chosen = chosenName ? skills.find((s) => s.enabled && s.name === chosenName) : undefined;
+  useEffect(() => setSel(0), [slashQ]);
+  const pick = (s: Skill) => {
+    setText(`/${s.name} `);
+    setSlashClosed(false);
+    ta.current?.focus();
+  };
 
   const ghost = useMemo(
     () => (hidden || running || disabled ? null : completionFor(text, completions)),
@@ -102,6 +136,26 @@ export function Composer({
   return (
     <>
     <div className="composer" style={big ? { boxShadow: "var(--shadow-1)" } : undefined}>
+      {menuOpen && (
+        <div className="slashm" role="listbox" id={listId} aria-label="Skills">
+          <div className="cap slh">Skills</div>
+          {matches.map((s, i) => (
+            <div
+              key={s.id}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === sel}
+              className={`slo ${i === sel ? "on" : ""}`}
+              onMouseDown={(e) => (e.preventDefault(), pick(s))}
+              onMouseEnter={() => setSel(i)}
+            >
+              <span className="mono nm">/{s.name}</span>
+              <span className="t2 ds">{s.description}</span>
+              {s.scope === "workspace" && <span className="cap">Workspace</span>}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="cfield">
         {ghost && (
           <div ref={ghostRef} className={`cghost ${empty ? "one" : ""}`} aria-hidden style={big ? { minHeight: 52 } : undefined}>
@@ -126,12 +180,33 @@ export function Composer({
           placeholder={ghost ? "" : placeholder}
           aria-label="Message"
           aria-describedby={ghost ? descId : undefined}
+          aria-controls={menuOpen ? listId : undefined}
+          aria-activedescendant={menuOpen ? `${listId}-${sel}` : undefined}
+          aria-autocomplete={skills.length ? "list" : undefined}
           value={text}
-          onChange={(e) => (setText(e.target.value), setHidden(false))}
+          onChange={(e) => (setText(e.target.value), setHidden(false), setSlashClosed(false))}
           onScroll={(e) => {
             if (ghostRef.current) ghostRef.current.scrollTop = e.currentTarget.scrollTop;
           }}
           onKeyDown={(e) => {
+            if (menuOpen && !e.nativeEvent.isComposing) {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const d = e.key === "ArrowDown" ? 1 : -1;
+                setSel((i) => (i + d + matches.length) % matches.length);
+                return;
+              }
+              if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
+                e.preventDefault();
+                pick(matches[Math.min(sel, matches.length - 1)]);
+                return;
+              }
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                setSlashClosed(true);
+                return;
+              }
+            }
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               send();
@@ -179,6 +254,12 @@ export function Composer({
           {mode}
           <Ic icon={ChevronDown} />
         </MenuButton>
+        {chosen && (
+          <span className="sktag" title={chosen.description}>
+            <Ic icon={Sparkles} />
+            <span className="mono">/{chosen.name}</span>
+          </span>
+        )}
         <span className="grow" />
         {running ? (
           <button className="btn sec" onClick={onStop}>

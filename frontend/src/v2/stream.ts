@@ -155,6 +155,10 @@ export async function sendTurn(a: SendArgs): Promise<void> {
             const detail = String(d.detail || "");
             if (step === "retrieving" || step === "tool")
               patch((m) => ({ ...m, steps: [...m.steps, { step, detail }] }));
+            else if (step === "skill" && typeof d.skill === "string") {
+              const skill = d.skill;
+              patch((m) => ({ ...m, steps: [...m.steps, { step, detail, skill }] }));
+            }
             break;
           }
           case "sources":

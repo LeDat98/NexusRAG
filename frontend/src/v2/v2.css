@@ -390,3 +390,33 @@
 .v2 .plist .tt{font-weight:500;font-size:14px}
 .v2 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px}
 .v2 .sugg .sq.clamp2{padding:0;margin:10px 0}
+/* Skills (08 §F3) */
+.v2 .composer{position:relative}
+.v2 .slashm{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:20;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-1);padding:4px;max-height:320px;overflow:auto}
+.v2 .slashm .slh{padding:6px 10px 4px}
+.v2 .slo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.v2 .slo.on{background:var(--selected)}
+.v2 .slo .nm{font-size:14px;font-weight:500;white-space:nowrap}
+.v2 .slo .ds{font-size:13px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .sktag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;background:var(--selected);color:var(--text-1);font-size:13px;margin-left:4px}
+.v2 .sktag svg{width:14px;height:14px}
+.v2 .skused{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--text-2);margin-bottom:6px}
+.v2 .skused svg{width:14px;height:14px}
+.v2 .skused .chip{margin-left:0}
+.v2 .plist li.off .pmain .tt,.v2 .plist li.off .pmain .t2{opacity:.6}
+.v2 .ph2 svg{width:16px;height:16px;margin-right:6px;vertical-align:-2px}
+.v2 .switch{position:relative;display:inline-flex;width:32px;height:18px;flex:none;margin:0 6px;cursor:pointer}
+.v2 .switch input{position:absolute;inset:-6px;opacity:0;margin:0;cursor:pointer;width:44px;height:30px}
+.v2 .switch span{position:absolute;inset:0;border-radius:999px;background:var(--control-border);transition:background 120ms var(--ease)}
+.v2 .switch span::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform 120ms var(--ease)}
+.v2 .switch input:checked+span{background:var(--accent)}
+.v2 .switch input:checked+span::after{transform:translateX(14px)}
+.v2 .switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.v2 .issues{list-style:none;margin:6px 0 0;padding:0;font-size:13px;line-height:18px}
+.v2 .issues li{display:flex;gap:6px;align-items:flex-start;margin-top:4px}
+.v2 .issues li svg{width:14px;height:14px;flex:none;margin-top:2px}
+.v2 .issues .err{color:var(--danger)}
+.v2 .issues .warn{color:var(--warning)}
+.v2 .skilled .input:disabled{opacity:1;color:var(--text-2);background:var(--surface-sunken)}
+.v2 .skilled textarea.mono{font-size:13px;line-height:20px}
+.v2 .scope{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}

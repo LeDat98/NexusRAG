@@ -13,6 +13,8 @@ export const qk = {
   followups: (ws: number, message: string) => ["v2", "followups", ws, message] as const,
   starters: (ws: number) => ["v2", "starters", ws] as const,
   prompts: (ws: number) => ["v2", "prompts", ws] as const,
+  skills: (ws: number) => ["v2", "skills", ws] as const,
+  skill: (ws: number, id: number) => ["v2", "skill", ws, id] as const,
 };
 
 export function useWorkspaceList() {
@@ -58,7 +60,7 @@ interface PersistedMessage {
   content: string;
   sources: ChatSourceChunk[] | null;
   image_refs: ChatImageRef[] | null;
-  agent_steps: { step: string; detail: string; research?: V2Message["research"] }[] | null;
+  agent_steps: { step: string; detail: string; skill?: string; research?: V2Message["research"] }[] | null;
   provenance: Provenance | null;
   suggestions?: Suggestion[] | null;
   created_at: string;
@@ -67,7 +69,7 @@ interface PersistedMessage {
 export function toV2Message(m: PersistedMessage): V2Message {
   const steps: StatusStep[] = (m.agent_steps ?? [])
     .filter((s) => s.step !== "done" && s.step !== "sources_found")
-    .map((s) => ({ step: s.step, detail: s.detail }));
+    .map((s) => (s.skill ? { step: s.step, detail: s.detail, skill: s.skill } : { step: s.step, detail: s.detail }));
   return {
     key: m.message_id,
     role: m.role,
@@ -251,3 +253,109 @@ export function useMarkPromptUsed(ws: number) {
 export function useForgetFrequent(ws: number) {
   return useLibraryMutation(ws, (id: number) => api.post(`/rag/chat/${ws}/prompts/frequent/${id}/forget`));
 }
+
+// ---------------------------------------------------------------------------
+// Skills (08 §F3)
+// ---------------------------------------------------------------------------
+
+export interface SkillIssue {
+  field: string;
+  code: string;
+  message: string;
+}
+
+export interface SkillChecks {
+  errors: SkillIssue[];
+  warnings: SkillIssue[];
+}
+
+export type SkillScope = "personal" | "workspace";
+export type SkillSource = "manual" | "ai_chat" | "ai_brief" | "import";
+
+export interface Skill {
+  id: number;
+  name: string;
+  description: string;
+  body: string;
+  scope: SkillScope;
+  license: string | null;
+  compatibility: string | null;
+  metadata: Record<string, string> | null;
+  file_names: string[];
+  files?: Record<string, string>;
+  enabled: boolean;
+  source: SkillSource;
+  use_count: number;
+  last_used_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  can_edit: boolean;
+}
+
+/** A skill being written: from scratch, imported, or drafted by the model. */
+export interface SkillDraft {
+  name: string;
+  description: string;
+  body: string;
+  license?: string | null;
+  compatibility?: string | null;
+  metadata?: Record<string, string> | null;
+  files?: Record<string, string>;
+  source: SkillSource;
+}
+
+export function useSkills(ws: number | null, enabled = true) {
+  return useQuery({
+    queryKey: qk.skills(ws ?? 0),
+    queryFn: () => api.get<{ skills: Skill[]; can_share: boolean }>(`/workspaces/${ws}/skills`),
+    enabled: !!ws && enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function useSkill(ws: number, id: number | null) {
+  return useQuery({
+    queryKey: qk.skill(ws, id ?? 0),
+    queryFn: () => api.get<Skill>(`/workspaces/${ws}/skills/${id}`),
+    enabled: !!id,
+  });
+}
+
+function useSkillMutation<A, R>(ws: number, fn: (a: A) => Promise<R>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: qk.skills(ws) });
+      qc.invalidateQueries({ queryKey: ["v2", "skill", ws] });
+    },
+  });
+}
+
+export type SkillSave = SkillDraft & { scope: SkillScope; enabled?: boolean };
+
+export function useCreateSkill(ws: number) {
+  return useSkillMutation(ws, (s: SkillSave) =>
+    api.post<Skill & { warnings: SkillIssue[] }>(`/workspaces/${ws}/skills`, s));
+}
+
+export function useUpdateSkill(ws: number) {
+  return useSkillMutation(ws, ({ id, ...patch }: { id: number } & Partial<Omit<SkillSave, "scope" | "source">>) =>
+    api.patch<Skill & { warnings: SkillIssue[] }>(`/workspaces/${ws}/skills/${id}`, patch));
+}
+
+export function useDeleteSkill(ws: number) {
+  return useSkillMutation(ws, (id: number) => api.delete(`/workspaces/${ws}/skills/${id}`));
+}
+
+export const checkSkill = (ws: number, s: Pick<SkillDraft, "name" | "description" | "body" | "files">) =>
+  api.post<SkillChecks>(`/workspaces/${ws}/skills/check`, s);
+
+export const importSkill = (ws: number, file: File) =>
+  api.uploadFile<SkillChecks & { draft: SkillDraft }>(`/workspaces/${ws}/skills/import`, file);
+
+export const draftSkill = (ws: number, from: { chat_id: number } | { brief: string }) =>
+  api.post<SkillChecks & { draft: SkillDraft | null; reason: string }>(`/workspaces/${ws}/skills/draft`, from);
+
+export const exportSkill = (ws: number, s: Pick<Skill, "id" | "name">) =>
+  api.downloadFile(`/workspaces/${ws}/skills/${s.id}/export`, `${s.name}.zip`);
