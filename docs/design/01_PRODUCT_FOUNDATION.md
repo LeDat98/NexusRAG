@@ -1,6 +1,6 @@
 # 01 · Nền tảng sản phẩm và concept trải nghiệm
 
-> Trạng thái: **bản nháp chờ duyệt**. Mọi quyết định thiết kế ở các tài liệu sau (02–04) phải truy ngược được về tài liệu này.
+> Trạng thái: **đã duyệt 2026-12-11**. Giả thuyết H1–H4 vẫn đang chờ kết quả phỏng vấn. Mọi quyết định thiết kế ở các tài liệu sau (02–04) phải truy ngược được về tài liệu này.
 > Những gì ghi *giả định* phải được kiểm qua phỏng vấn người dùng (mục A8) trước khi chốt hi-fi.
 
 ---
