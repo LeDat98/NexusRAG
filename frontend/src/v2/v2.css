@@ -376,7 +376,10 @@
 @media (hover:none){.v2 .mu .savep{opacity:1}}
 .v2 .lib{display:flex;flex-direction:column}
 .v2 .lib .sugg{margin-top:24px}
-.v2 .lib .libmore{align-self:flex-start;margin-top:8px;margin-left:-8px}
+.v2 .lib .libmore{align-self:flex-start;justify-self:start;margin-top:8px;margin-left:-8px}
+.v2 .lib.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.v2 .lib.two .libmore{grid-column:1/-1}
+@media (max-width:760px){.v2 .lib.two{grid-template-columns:1fr}}
 .v2 .ph2{font-size:16px;line-height:24px;font-weight:600;margin:32px 0 8px}
 .v2 .flab{display:block;font-weight:500;margin-bottom:4px}
 .v2 .plist{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
@@ -386,3 +389,4 @@
 .v2 .plist .pmain:hover{background:var(--hover)}
 .v2 .plist .tt{font-weight:500;font-size:14px}
 .v2 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px}
+.v2 .sugg .sq.clamp2{padding:0;margin:10px 0}

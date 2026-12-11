@@ -67,6 +67,11 @@ export function SaveToggle({ ws, text }: { ws: number; text: string }) {
   );
 }
 
+function lastAsked(iso: string) {
+  const w = when(iso);
+  return w === "Yesterday" ? "yesterday" : w;
+}
+
 /** Under the starters of a new chat: what the user asks most, and their saved prompts. */
 export function LibraryStrip({ ws, onAsk }: { ws: number; onAsk: (text: string) => void }) {
   const lib = usePromptLibrary(ws);
@@ -77,14 +82,14 @@ export function LibraryStrip({ ws, onAsk }: { ws: number; onAsk: (text: string) 
   const saved = (lib.data?.saved ?? []).slice(0, 3);
   if (!frequent.length && !saved.length) return null;
   return (
-    <div className="lib">
+    <div className={frequent.length && saved.length ? "lib two" : "lib"}>
       {frequent.length > 0 && (
         <div className="sugg" role="group" aria-label="Questions you ask often">
           <div className="cap" style={{ marginBottom: -4 }}>You often ask</div>
           {frequent.map((f) => (
             <button key={f.id} onClick={() => onAsk(f.text)} title={`Asked ${times(f.count)}`}>
               <Ic icon={Repeat} className="t3" />
-              <span className="grow sq">{f.text}</span>
+              <span className="grow sq clamp2">{f.text}</span>
               <span className="cap sgsrc">{f.count}×</span>
             </button>
           ))}
@@ -96,7 +101,7 @@ export function LibraryStrip({ ws, onAsk }: { ws: number; onAsk: (text: string) 
           {saved.map((p) => (
             <button key={p.id} onClick={() => (put(p.text), used.mutate(p.id))} title="Put in the message box">
               <Ic icon={Bookmark} className="t3" />
-              <span className="grow sq">{p.title || p.text}</span>
+              <span className="grow sq clamp2">{p.title || p.text}</span>
               {p.all_workspaces && <span className="cap sgsrc">All workspaces</span>}
             </button>
           ))}
@@ -253,7 +258,7 @@ export function PromptsPage({ ws }: { ws: number }) {
                     <span className="clamp2">{f.text}</span>
                     <span className="cap">
                       Asked {times(f.count)}
-                      {f.variants > 1 ? ` in ${f.variants} wordings` : ""} · last {when(f.last_asked).toLowerCase()}
+                      {f.variants > 1 ? ` in ${f.variants} wordings` : ""} · last asked {lastAsked(f.last_asked)}
                     </span>
                   </button>
                   {!f.saved && (

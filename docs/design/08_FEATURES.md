@@ -9,8 +9,8 @@ Người dùng yêu cầu ngày 2026-12-11. Làm **từng tính năng một**. T
 | Gợi ý câu hỏi tiếp theo sau mỗi câu trả lời | Không → **có (F1)** | Xem §4 |
 | Gợi ý trong ô nhập, nhấn Tab để nhận | Không → **có (F1)** | Xem §4 |
 | Gợi ý câu hỏi cho chat mới, dựa trên tài liệu | Không → **có (F1, giao diện v2)** | Giao diện cũ chỉ có 4 câu viết cứng (`ChatPanel.tsx`). Thiết kế 02 S2 đã dự kiến "3 câu hỏi gợi ý dựa trên tài liệu" |
-| Bookmark prompt | Không | |
-| Top 10 câu hỏi hay dùng, gom theo ngữ nghĩa | Không | |
+| Bookmark prompt | Không → **có (F2)** | Xem §5 |
+| Top 10 câu hỏi hay dùng, gom theo ngữ nghĩa | Không → **có (F2)** | Xem §5 |
 | Skill (tạo tay và AI tự tạo) | Không | |
 | Kết nối tới MCP server bên ngoài | Không | Hiện chỉ có chiều ngược lại: `mcp-server/` cho Claude Desktop hay Cursor gọi vào NexusRAG |
 | Marketplace | Không | |
@@ -170,3 +170,85 @@ Chỉ số đo kiểu tất định ("không báo không tìm thấy và có ≥
 
 **Chưa giải quyết: độ "tự nhiên" chỉ 55–62%.** Giám khảo chê các gợi ý nhảy sang chủ đề khác của tài liệu (đang hỏi doanh thu trên đầu người thì gợi ý hỏi người sáng lập). Đã thử sửa prompt (bám chủ đề, đánh dấu đoạn được trích) nhưng không cải thiện đo được; hai lần đo nằm trong sai số của nhau. Phân tích 57 gợi ý khớp được: câu có ≥ 50% từ nội dung trùng với câu hỏi và câu trả lời được chấm tự nhiên 21/25 (84%), các câu còn lại 18/32 (56%). Hướng tiếp theo là xếp hạng ứng viên theo độ bám chủ đề thay vì giữ theo thứ tự model trả về, rồi đo lại. Chỉ số này không ảnh hưởng tính đúng: gợi ý vẫn trả lời được.
 
+## 5. F2 · Thư viện câu hỏi: prompt đã lưu và câu hỏi hay dùng
+
+### Nghiên cứu
+
+- Microsoft 365 Copilot: di chuột vào một prompt đã chạy, bấm biểu tượng bookmark để lưu; prompt đã lưu nằm ở tab "Your prompts" và lấy lại từ ô chat ([Microsoft Support](https://support.microsoft.com/en-us/microsoft-365-copilot/save-your-favorite-prompts-to-use-again), [Copilot Prompt Gallery](https://techcommunity.microsoft.com/blog/microsoft365copilotblog/new-copilot-prompt-gallery-helps-you-discover-save-and-share-your-favorite-promp/4279600)). Không sửa được prompt đã lưu, phải xóa rồi lưu lại. NexusRAG cho sửa.
+- Glean: thư viện prompt riêng cho mỗi tổ chức, có prompt người dùng lưu và chia sẻ ([Glean guide to prompts](https://help.glean.com/en/articles/9823261-guide-to-prompts), [Glean prompting](https://glean.com/blog/glean-prompting-product)). Chia sẻ cho đồng đội để sang F5 (marketplace), vì cần quyền và kiểm duyệt.
+- Gom theo nghĩa: cách phổ biến là embedding rồi gom cụm theo ngưỡng khoảng cách, như SemDeDup trong NeMo Curator ([NVIDIA NeMo Curator](https://docs.nvidia.com/nemo/curator/latest/curate-text/process-data/deduplication/semdedup.html)). Cách này đủ cho khử trùng dữ liệu huấn luyện, nhưng **không đủ** cho đếm câu hỏi: đo trên bge-m3, "operating margin 2024" và "gross margin 2024" có cosine 0.97. Gộp hai câu này là sai, vì câu trả lời khác nhau.
+
+### Định nghĩa "cùng một câu hỏi"
+
+Hai câu là một khi câu trả lời cho câu này trả lời trọn câu kia: cùng đối tượng, cùng thuộc tính, cùng kỳ, cùng loại câu trả lời. "Doanh thu Helios 2024" và "helios revenue 2024" là một. "Biên lợi nhuận gộp 2024" và "biên lợi nhuận hoạt động 2024" là hai. "Lỗi E-4012 nghĩa là gì" và "sửa lỗi E-4012 thế nào" là hai.
+
+### Thiết kế
+
+**Prompt đã lưu.** Bấm bookmark trên tin nhắn của mình, hoặc "New prompt" ở trang Prompts. Có tên (tùy chọn), phạm vi một workspace hay mọi workspace, đếm số lần dùng. Lưu trùng (cùng nội dung sau khi bỏ dấu, hoa thường, dấu câu) thì trả về prompt cũ. Tối đa 500 prompt mỗi người.
+
+**Câu hỏi hay dùng.** Mỗi lần đọc thư viện (GET `/prompts`), các câu hỏi mới của người dùng được ghi lại và gom nhóm:
+
+1. Trùng khít sau chuẩn hóa (bỏ dấu, `đ`→`d`, hoa thường): cùng nhóm, không gọi model.
+2. Lấy ứng viên bằng cosine bge-m3 (cả câu gốc và câu đã bỏ dấu) ≥ 0.70, mỗi nhóm một câu gần nhất, tối đa 3 nhóm.
+3. Loại ứng viên miễn phí: khác số hay mã (2023 vs 2024, E-4012 vs E-2107); khác loại câu hỏi (vì sao / làm thế nào / ai / khi nào / ở đâu).
+4. Một lần gọi model (provider của workspace, effort thấp, trả về JSON `{"match": n}`) chọn câu cùng nghĩa hoặc 0.
+
+Gọi model lỗi, hết budget, hoặc hết thời gian của lần đọc (3 s) thì câu hỏi **chờ** đến lần đọc sau. Không bao giờ đoán. Top 10 là các nhóm có ≥ 2 lần hỏi; câu hiển thị là cách hỏi dùng nhiều nhất. "Remove" loại một nhóm khỏi danh sách; hỏi lại sau đó thì đếm lại từ đầu. Mọi thứ riêng cho từng người và từng workspace; xóa chat thì câu hỏi trong đó cũng mất. Chi phí ghi vào usage với kind `prompt_library`.
+
+**Chỗ lấy ra nhanh** (ảnh trong `build/`):
+
+| | |
+|---|---|
+| ![Chat mới](build/17_library_new_chat.png) | ![Trang Prompts](build/18_prompts_page.png) |
+| ![⌘K, tối](build/19_palette_prompts_dark.png) | ![Bookmark trên tin nhắn](build/20_save_bookmark.png) |
+
+- Chat mới: "You often ask" (bấm là gửi) và "Your saved prompts" (bấm là đưa vào ô nhập để sửa trước khi gửi), hai cột.
+- Ô nhập: Tab hoàn thành câu từ gợi ý F1, rồi prompt đã lưu, rồi câu hỏi hay dùng.
+- ⌘K: nhóm "Saved prompts" (tìm theo cả nội dung) và "Frequent questions".
+- Trang Prompts: tìm kiếm, dùng, sửa, xóa; lưu một câu hay dùng thành prompt; bỏ một câu khỏi danh sách.
+
+### Tiêu chí nghiệm thu và kết quả
+
+| Chỉ số | Ngưỡng | Kết quả | Đạt? |
+|---|---|---|---|
+| Gộp sai (precision) trên golden set | ≥ 95% | **100%** (KTC 95%: 96.4–100%), 0 lần gộp hai câu "anh em" | Đạt |
+| Gộp đủ (recall) trên golden set | ≥ 75% | **84.6%** (77.1–89.9%); tập test 93.5% | Đạt |
+| Top 10 trên lịch sử mô phỏng | ≥ 9/10 | 9, 9, 10 /10 (3 seed), cả lần đọc tăng dần và lần đọc đầu | Đạt |
+| Nhóm lẫn câu khác nghĩa trong top 10 | 0 | **0** trên 6 lần chạy | Đạt |
+| Đọc thư viện khi không có câu mới | p50 ≤ 50 ms | 5–24 ms (DB thật) | Đạt |
+| Lần đọc có câu mới | không chặn giao diện | p50 1.3–2.0 s khi đọc sau mỗi 5 câu; lần đầu với 62 câu: p50 3.2 s, tối đa 8.1 s, xong sau 5–7 lần đọc | Đạt: danh sách tải riêng, không chặn chat |
+| Chi phí | ≤ 1 lần gọi model cho mỗi câu hỏi mới | 22–25 lần gọi cho 62 câu (phần còn lại miễn phí); $0.016–0.026 mỗi lịch sử | Đạt |
+
+**Golden set** (`eval/golden/question_groups.json`): 156 câu trong 64 nhóm, tiếng Anh, tiếng Việt có dấu, không dấu và trộn; 89 liên kết "anh em" (cùng chủ đề, khác câu hỏi) để đo gộp sai. Chia dev 41 nhóm / test 23 nhóm. Chạy: `python -m evalkit question-groups` (model Sonnet 5.5, $0.13) hoặc `--no-model`.
+
+| Cách gom | Precision | Recall | Ghi chú |
+|---|---|---|---|
+| Cosine + kiểm tra số/mã, ngưỡng 0.90 (dev) | 90.6% | 29.6% | Ngưỡng thấp hơn thì gộp sai nhiều hơn |
+| Cross-encoder bge-reranker-v2-m3, ngưỡng 0.95 (dev) | 80% | 58% | Reranker đo mức liên quan, không đo "cùng câu hỏi": chấm 1.000 cho cặp gross/operating margin |
+| Chỉ bước miễn phí, gộp mọi ứng viên | 27.6% | 85.4% | Trần recall của bước lấy ứng viên: 92–94% |
+| **Bước miễn phí + model (đang dùng)** | **100%** | **84.6%** | 111 lần gọi, p50 719 ms |
+
+Theo ngôn ngữ: tiếng Anh recall 89%, tiếng Việt 78%, trộn 75%; precision 100% ở cả ba.
+
+**Lịch sử mô phỏng** (`python -m evalkit frequent-history`, `eval/runs/frequent_history.md`). Mỗi lịch sử: 10 câu hỏi hay dùng, hỏi 6, 5, 5, 4, 4, 3, 3, 3, 2, 2 lần bằng các cách diễn đạt khác nhau, cộng 25 câu hỏi một lần (ưu tiên câu "anh em" của các câu hay dùng để thử gộp sai). Chạy qua đúng code của API: Postgres thật, bge-m3, model thật, giới hạn thời gian 3 s mỗi lần đọc. 4 lần hụt đều do một cặp: "Công ty hỗ trợ nhà ở thế nào?" và "Nhân viên được hỗ trợ tiền nhà bao nhiêu?". Model coi đây là hai câu (một câu hỏi hình thức, một câu hỏi số tiền). Theo định nghĩa ở trên thì nhãn golden đáng bàn; nhãn được giữ nguyên vì không sửa nhãn sau khi đã xem kết quả.
+
+**Kiểm tra trực tiếp** trên workspace Helios qua API thật: 13 câu trong 5 chat. Lần đọc 1 (4.6 s): 6 câu còn chờ; lần 2 (3.3 s): 1 câu chờ; lần 3: xong. Kết quả đúng: "Helios Robotics 2024 revenue?" 4 lần với 4 cách hỏi; ngày mở nhà máy Gdansk, pin Atlas-7, lý do doanh thu Borealis giảm mỗi câu 2 lần. "Biên lợi nhuận gộp 2024" và "biên lợi nhuận gộp thay đổi thế nào từ 2023 đến 2024" được giữ riêng, đúng. Chi phí ghi vào usage: 3 lần gọi, $0.012. Playwright (sáng và tối): không lỗi console; prompt đã lưu đưa vào ô nhập, focus ở ô nhập, không tự gửi; Tab hoàn thành từ prompt đã lưu.
+
+**Lỗi tìm thấy nhờ đo.** Lần đầu đọc thư viện với 62 câu chưa gom mất 20 s, vì mỗi câu cần một lần gọi model và các lần gọi phải chạy lần lượt (câu sau so với nhóm của câu trước). Đã thêm giới hạn 3 s cho phần gọi model trong một lần đọc; phần còn lại chờ lần sau. Có test kiểm tra (làm hỏng giới hạn thì test fail).
+
+### Bộ kiểm thử F2
+
+| Tầng | Quy mô | Chạy bằng |
+|---|---|---|
+| Hàm thuần (chuẩn hóa, số/mã, loại câu hỏi, đọc trả lời model, chọn nhóm, xếp hạng) | 20 test | `pytest tests/test_prompt_library.py` |
+| Gom nhóm và API (DB thật, embedding và model giả) | 14 test: gom theo nghĩa; riêng tư theo người và workspace; người ngoài bị chặn; xóa chat; model lỗi thì chờ rồi gom tiếp; hết budget chỉ gom câu trùng khít; tính tiền; Remove rồi hỏi lại; `frequent=false`; đọc đồng thời chỉ ghi một lần; giới hạn thời gian; CRUD, phạm vi, thứ tự dùng, giới hạn 500 | như trên |
+| Quyền trên mọi route | test_multi_user (route mới có trong kiểm tra toàn bộ route) | `pytest tests/test_multi_user.py` |
+| Giao diện | 16 test (bookmark, danh sách chat mới, trang Prompts, ⌘K, Tab) | `pnpm test` |
+| Golden và lịch sử mô phỏng | 156 câu; 3 seed × 2 cách đọc | `python -m evalkit question-groups`, `frequent-history` |
+
+**Kiểm chứng test có tác dụng:** 12 lần cố ý làm hỏng backend (bỏ kiểm tra loại câu hỏi, bỏ kiểm tra số/mã, đoán khi model lỗi, Remove không có tác dụng, không lọc theo người, bỏ kiểm tra budget, bỏ khóa, bỏ embedding không dấu, lưu trùng, bỏ giới hạn thời gian, …) và 7 lần ở frontend: lần nào cũng có test fail.
+
+### Còn lại
+
+- Tiếng Việt và câu trộn có recall thấp hơn tiếng Anh (78% và 75% so với 89%). Phần lớn câu hụt không lọt vào bước lấy ứng viên (cosine < 0.70), không phải do model.
+- Chưa chia sẻ prompt cho đồng đội; để sang F5.
