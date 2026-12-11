@@ -811,6 +811,7 @@ async def get_chat_history(
                 image_refs=m.image_refs,
                 thinking=m.thinking,
                 agent_steps=m.agent_steps,
+                provenance=m.provenance,
                 created_at=m.created_at.isoformat() if m.created_at else "",
             )
             for m in messages

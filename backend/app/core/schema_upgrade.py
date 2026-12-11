@@ -23,13 +23,17 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("knowledge_bases", "allow_web_search BOOLEAN NOT NULL DEFAULT FALSE"),
     ("knowledge_bases", "allow_code_execution BOOLEAN NOT NULL DEFAULT FALSE"),
     ("knowledge_bases", "web_allowed_domains JSON"),
+    ("chat_messages", "provenance JSON"),
 ]
 
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_chat_messages_user_id ON chat_messages (user_id)",
 ]
 
-ALEMBIC_HEAD = "c4e8a1f2b9d3"
+# The revision a database is at once ``upgrade`` has run; a fresh database
+# created from schema.sql is stamped with it (tests keep it equal to the
+# Alembic head).
+ALEMBIC_HEAD = "d7a3f9c2e815"
 
 
 async def upgrade(conn) -> None:

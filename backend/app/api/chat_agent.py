@@ -707,6 +707,7 @@ async def agent_chat_stream(
 
     async def _search(query: str, top_k: int, extra_queries: list[str] | None = None):
         """Run retrieval, record results; returns (context, img_parts, events)."""
+        searched.append(query)
         opts = dict(search_opts)
         if extra_queries:
             opts["extra_queries"] = extra_queries
@@ -739,6 +740,8 @@ async def agent_chat_stream(
     tool_mode = agent_tool_mode(provider) if not force_search else "search"
     tool_trace: list[dict] = []
     gathered: list[str] = []  # tool outputs, for the no-answer fallback
+    calculations: list[str] = []  # calculate outputs ("<expr> = <value>"), for number traces
+    searched: list[str] = []  # what was looked for, for the "not found" notice
     redact_pii = settings.NEXUSRAG_SAFETY_REDACT_PII
     safety_log: dict[str, list[str]] = {"injection_flags": [], "redactions": [], "answer": []}
     mode = resolve_search_mode(search_mode) if tool_mode == "all" else "semantic"
@@ -816,7 +819,10 @@ async def agent_chat_stream(
                 }})
                 text = agent_tools.calculate(expression)
                 gathered.append(text)
+                calculations.append(text)
             elif name in FILE_TOOL_NAMES and file_runner is not None:
+                if name == "grep" and args.get("pattern"):
+                    searched.append(str(args["pattern"]))
                 out = await file_runner.run(name, args, _new_cid)
                 events.append({"event": "status", "data": {"step": "retrieving", "detail": out.detail}})
                 text = _guard(out.text, name)
@@ -1094,7 +1100,39 @@ async def agent_chat_stream(
         "tool_trace": tool_trace,
         "search_mode": mode,
         "safety": {k: sorted(set(v)) for k, v in safety_log.items()},
+        "calculations": calculations,
+        "searched": list(dict.fromkeys(searched)),
     }}
+
+
+# ---------------------------------------------------------------------------
+# Number provenance
+# ---------------------------------------------------------------------------
+
+async def _answer_provenance(db: AsyncSession, workspace_id: int, data: dict) -> dict | None:
+    """Traces and the "not found" notice for a finished answer; never raises.
+
+    Best-effort: an answer without provenance still renders (no underlines)."""
+    from app.services.provenance import build_provenance, not_found_signal
+    answer = data.get("answer") or ""
+    sources = data.get("sources") or []
+    try:
+        prov = build_provenance(answer, sources, data.get("calculations"))
+        miss = not_found_signal(answer, sources, data.get("searched"))
+        if miss is not None:
+            from sqlalchemy import func
+            from app.models.document import Document, DocumentStatus
+            miss["indexing_documents"] = int(await db.scalar(
+                select(func.count()).select_from(Document).where(
+                    Document.workspace_id == workspace_id,
+                    Document.status.notin_([DocumentStatus.INDEXED, DocumentStatus.FAILED]),
+                )
+            ) or 0)
+            prov["not_found"] = miss
+        return prov
+    except Exception as e:
+        logger.warning("Provenance failed | workspace=%s: %s", workspace_id, e, exc_info=True)
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -1163,6 +1201,7 @@ async def chat_stream_endpoint(
         final_thinking = None
         final_entities = []
         final_usage = None
+        final_provenance = None
 
         # Collect agent steps for persistence (ThinkingTimeline survives reload)
         collected_steps: list[dict] = []
@@ -1253,6 +1292,9 @@ async def chat_stream_endpoint(
                     final_thinking = event_data.get("thinking")
                     final_entities = event_data.get("related_entities", [])
                     final_usage = event_data.get("usage")
+                    final_provenance = await _answer_provenance(db, workspace_id, event_data)
+                    if final_provenance:
+                        event_data["provenance"] = final_provenance
                     if event_data.get("research"):
                         step_counter += 1
                         collected_steps.append({
@@ -1311,6 +1353,7 @@ async def chat_stream_endpoint(
                         image_refs=final_images if final_images else None,
                         thinking=final_thinking,
                         agent_steps=collected_steps if collected_steps else None,
+                        provenance=final_provenance,
                         user_id=principal.user_id,
                     )
                     db.add(assistant_row)

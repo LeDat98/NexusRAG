@@ -244,6 +244,7 @@ class PersistedChatMessage(BaseModel):
     image_refs: list[ChatImageRef] | None = None
     thinking: str | None = None
     agent_steps: list | None = None
+    provenance: dict | None = None
     created_at: str  # ISO format
 
     model_config = {"from_attributes": True}

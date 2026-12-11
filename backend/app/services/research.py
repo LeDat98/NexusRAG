@@ -294,6 +294,7 @@ class ResearchTask:
     findings: str = ""
     sources: list[ChatSourceChunk] = field(default_factory=list)
     images: list[ChatImageRef] = field(default_factory=list)
+    calculations: list[str] = field(default_factory=list)  # calculate outputs, for number traces
     usage: LLMUsage = field(default_factory=LLMUsage)
     error: str | None = None
     ms: int = 0
@@ -451,6 +452,7 @@ async def run_documents_task(task: ResearchTask, ctx: ResearchContext, emit: Cal
                 task.findings = data.get("answer") or ""
                 task.sources = [ChatSourceChunk(**s) for s in data.get("sources") or []]
                 task.images = [ChatImageRef(**i) for i in data.get("image_refs") or []]
+                task.calculations = list(data.get("calculations") or [])
 
 
 def web_tool(max_uses: int, domains: list[str] | None) -> dict:
@@ -888,6 +890,7 @@ async def run_research(
         "thinking": thinking or None,
         "related_entities": [],
         "usage": usage_to_dict(total),
+        "calculations": [c for t in plan.tasks for c in t.calculations],
         "research": {
             "objective": plan.objective,
             "outline": plan.outline,

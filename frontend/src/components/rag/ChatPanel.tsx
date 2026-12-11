@@ -593,6 +593,26 @@ function MarkdownWithCitations({
             }
             return <CodeBlock language="json">{children}</CodeBlock>;
           }
+          // ```analysis blocks: the model's own inference, labelled so it is
+          // never mistaken for what the documents say (design rules 03 §5.2)
+          if (langMatch[1] === "analysis") {
+            return (
+              <aside
+                className="not-prose my-3 block whitespace-normal font-sans border-l-2 border-amber-500/70 bg-amber-500/5 pl-3 pr-2 py-2 rounded-r"
+                aria-label="Analysis, not stated in your documents"
+              >
+                <span className="block text-xs font-medium text-amber-700 [[data-theme='dark']_&]:text-amber-300 mb-1">
+                  Analysis · not stated in your documents
+                </span>
+                <MarkdownWithCitations
+                  content={extractText(children).replace(/\n$/, "")}
+                  sources={sources}
+                  relatedEntities={relatedEntities}
+                  imageRefs={imageRefs}
+                />
+              </aside>
+            );
+          }
           // Fenced code block → syntax highlighted
           return <CodeBlock language={langMatch[1]}>{children}</CodeBlock>;
         },

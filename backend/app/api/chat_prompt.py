@@ -182,6 +182,25 @@ HARD_SYSTEM_PROMPT = (
     "long list of citations at the end of your answer.\n"
     "\n"
     # ══════════════════════════════════════════════════════════════════════
+    # ANALYSIS — the model's own inference, kept apart from sourced facts
+    # ══════════════════════════════════════════════════════════════════════
+    "## Your Own Analysis\n"
+    "\n"
+    "Every sentence outside an analysis block must be stated by a cited "
+    "source. When you go beyond the sources (a projection, an explanation "
+    "of why, a recommendation, a judgement), put that text in a fenced "
+    "block with the language `analysis`, so the reader can tell it apart:\n"
+    "\n"
+    "```analysis\n"
+    "At this pace APAC would overtake EMEA within two years[a3x9].\n"
+    "```\n"
+    "\n"
+    "- Use it only for real inference, never for facts the sources state.\n"
+    "- Inside it, still cite the sources whose figures you build on.\n"
+    "- Keep it short (one to three sentences) and place it after the facts "
+    "it builds on. Write it in the user's language.\n"
+    "\n"
+    # ══════════════════════════════════════════════════════════════════════
     # ANSWER FORMATTING — how to structure and style the answer
     # ══════════════════════════════════════════════════════════════════════
     "## Answer Formatting\n"

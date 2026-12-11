@@ -48,7 +48,12 @@ async def lifespan(app: FastAPI):
                     logger.info("Database tables created from schema.sql")
                     
                     # Stamp the alembic version
-                    await conn.execute(text("INSERT INTO public.alembic_version (version_num) VALUES ('9b3f1c7d2e40') ON CONFLICT DO NOTHING;"))
+                    # (schema_upgrade below brings the tables to this revision)
+                    from app.core.schema_upgrade import ALEMBIC_HEAD
+                    await conn.execute(
+                        text("INSERT INTO public.alembic_version (version_num) VALUES (:v) ON CONFLICT DO NOTHING"),
+                        {"v": ALEMBIC_HEAD},
+                    )
                 else:
                     await conn.run_sync(Base.metadata.create_all)
                     logger.info("Database tables created/verified (Base.metadata.create_all)")

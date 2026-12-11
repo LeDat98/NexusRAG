@@ -33,5 +33,8 @@ class ChatMessage(Base):
     thinking: Mapped[str | None] = mapped_column(Text, nullable=True)
     ratings: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     agent_steps: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # Number traces, analysis blocks and the "not found" notice of an
+    # assistant answer (app.services.provenance); offsets index ``content``.
+    provenance: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
