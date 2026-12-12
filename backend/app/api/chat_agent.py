@@ -1000,11 +1000,13 @@ async def agent_chat_stream(
 
     outside_dropped = False
     model_error = ""  # the provider's reason when the last request failed
+    declined = None  # the safety category when the last request was refused
     for iteration in range(max_steps):
         function_calls: list[dict] = []
         assistant_turn = None
         tokens_yielded = False
         refused = ""
+        declined = None
 
         _ctx_begin(effective_system_prompt, tools, [m.content for m in messages[:base_count]],
                    ctx_results, ctx_images)
@@ -1028,6 +1030,8 @@ async def agent_chat_stream(
                 ctx.end(chunk.usage)
             elif chunk.type == "error":
                 refused = chunk.text
+            elif chunk.type == "refusal":
+                declined = chunk.text or "unspecified"
             elif chunk.type == "text":
                 # Speculative streaming — send tokens if no tool call seen yet
                 if not function_calls:
@@ -1036,6 +1040,21 @@ async def agent_chat_stream(
                     yield {"event": "token", "data": {"text": chunk.text}}
 
         model_error = refused
+        if (declined and not function_calls and not outside_dropped
+                and mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools)):
+            # A safety filter can stop the whole request over one outside tool's
+            # description (an approved tool that gives orders, say): the user still
+            # gets an answer from the documents, without outside tools (F4, U4).
+            logger.warning("Model refused a request with outside tools (%s); asking again without them", declined)
+            if tokens_yielded:
+                yield {"event": "token_rollback", "data": {}}
+            accumulated_text = ""
+            tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
+            from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+            effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            outside_dropped = True
+            yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools left out of this answer"}}
+            continue
         if (refused and not accumulated_text and not function_calls and not outside_dropped
                 and mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools)):
             # One outside tool the provider cannot take (its schema, say) must not
@@ -1192,6 +1211,8 @@ async def agent_chat_stream(
                     ctx.end(chunk.usage)
                 elif chunk.type == "error":
                     model_error = chunk.text
+                elif chunk.type == "refusal":
+                    declined = chunk.text or "unspecified"
                 elif chunk.type == "text":
                     accumulated_text += chunk.text
                     yield {"event": "token", "data": {"text": chunk.text}}
@@ -1249,6 +1270,7 @@ async def agent_chat_stream(
         "answer": accumulated_text or (f"The model could not answer: {failure['message']}" if failure
                                        else "Unable to generate a response."),
         "model_error": failure,
+        "declined": {"category": declined} if declined and accumulated_text else None,
         "sources": [s.model_dump() for s in all_sources],
         "image_refs": [i.model_dump() for i in all_images],
         "thinking": thinking_text or None,
@@ -1291,10 +1313,12 @@ async def _answer_provenance(db: AsyncSession, workspace_id: int, data: dict) ->
     answer = data.get("answer") or ""
     sources = data.get("sources") or []
     try:
-        if data.get("model_error"):
+        if data.get("model_error") or data.get("declined"):
             # Nothing was answered: no traces, and not a miss in the documents.
             prov = build_provenance("", [], None)
-            prov["model_error"] = data["model_error"]
+            for key in ("model_error", "declined"):
+                if data.get(key):
+                    prov[key] = data[key]
             return prov
         prov = build_provenance(answer, sources, data.get("calculations"))
         miss = not_found_signal(answer, sources, data.get("searched"))

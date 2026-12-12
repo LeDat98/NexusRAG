@@ -77,6 +77,8 @@ export interface Provenance {
   not_found?: NotFound;
   /** The provider rejected the request (a retired model, a bad key): nothing was answered. */
   model_error?: ModelError;
+  /** The model's safety filter stopped the answer (Claude's stop_details category). */
+  declined?: { category: string };
 }
 
 export interface ModelError {

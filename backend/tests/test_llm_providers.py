@@ -184,8 +184,15 @@ async def test_claude_astream_refusal():
     p = claude()
     install_claude_stream(p, [], claude_message([], stop_reason="refusal"))
     chunks = await drain(p.astream([LLMMessage(role="user", content="q")]))
-    assert [c.type for c in chunks] == ["usage", "text"]
-    assert chunks[-1].text == REFUSAL_MESSAGE
+    assert [c.type for c in chunks] == ["usage", "refusal", "text"]
+    assert chunks[1].text == "" and chunks[-1].text == REFUSAL_MESSAGE
+
+    # the category reaches the caller
+    m = claude_message([], stop_reason="refusal")
+    m.stop_details = NS(category="reasoning_extraction", explanation="x")
+    install_claude_stream(p, [], m)
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")]))
+    assert [c.text for c in chunks if c.type == "refusal"] == ["reasoning_extraction"]
 
 
 async def test_claude_truncated_tool_call_is_not_run():

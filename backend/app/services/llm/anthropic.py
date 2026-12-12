@@ -487,6 +487,9 @@ class AnthropicLLMProvider(LLMProvider):
         self._log_stop(message)
 
         if message.stop_reason == "refusal":
+            # the category first, so the caller can tell a refusal from an answer
+            category = getattr(getattr(message, "stop_details", None), "category", None)
+            yield StreamChunk(type="refusal", text=category or "")
             yield StreamChunk(type="text", text=REFUSAL_MESSAGE)
             return
 

@@ -278,6 +278,61 @@ async def test_a_refusal_with_no_outside_tools_offered_is_left_alone(env, setup,
     assert provider.calls
 
 
+def _declined(category="reasoning_extraction"):
+    """What the Claude provider yields when a safety filter stops a request."""
+    from app.services.llm.anthropic import REFUSAL_MESSAGE
+    from app.services.llm.types import StreamChunk
+    return [StreamChunk(type="refusal", text=category), StreamChunk(type="text", text=REFUSAL_MESSAGE)]
+
+
+async def _stored_answer(env, ws):
+    hist = (await env.client.get(f"/api/v1/rag/chat/{ws}/history", headers=env.h("alice"))).json()
+    msgs = hist["messages"] if isinstance(hist, dict) else hist
+    return [m for m in msgs if m["role"] == "assistant"][-1]
+
+
+async def test_a_safety_refusal_with_outside_tools_asks_again_without_them(env, setup, use_provider):
+    """U4 live check: an approved tool whose description gives orders made
+    Claude's safety filter stop every request of the workspace."""
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    provider = use_provider(Claudeish([_declined(), text_turn("The answer from the documents.")]))
+    ev = await _chat(env, ws, "hello")
+    done = ev["complete"][0]
+    assert done["answer"] == "The answer from the documents." and done["declined"] is None
+    first, second = provider.calls
+    assert any(t.name == "ops__ticket_status" for t in first["tools"])
+    assert not any("__" in t.name for t in second["tools"])
+    assert "## Outside tools" not in second["system_prompt"]
+    assert ev.get("token_rollback"), "the refusal text shown while streaming is taken back"
+    assert any(s.get("detail") == "Outside tools left out of this answer" for s in ev["status"])
+    assert "declined" not in ((await _stored_answer(env, ws))["provenance"] or {})
+
+
+async def test_a_second_safety_refusal_is_shown_as_declined(env, setup, use_provider):
+    from app.services.llm.anthropic import REFUSAL_MESSAGE
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    provider = use_provider(Claudeish([_declined(), _declined("general_harms"), text_turn("never asked")]))
+    done = (await _chat(env, ws, "hello"))["complete"][0]
+    assert len(provider.calls) == 2
+    assert done["answer"] == REFUSAL_MESSAGE
+    assert done["declined"] == {"category": "general_harms"}
+    prov = (await _stored_answer(env, ws))["provenance"]
+    assert prov["declined"] == {"category": "general_harms"} and "not_found" not in prov
+
+
+async def test_a_safety_refusal_without_outside_tools_is_not_retried(env, setup, use_provider):
+    ws = await _workspace(env, "alice", "A")
+    provider = use_provider(Claudeish([_declined(), text_turn("never asked")]))
+    ev = await _chat(env, ws, "hello")
+    assert len(provider.calls) == 1
+    assert ev["complete"][0]["declined"] == {"category": "reasoning_extraction"}
+    assert not any("Outside tools" in (s.get("detail") or "") for s in ev.get("status", []))
+
+
 async def test_no_tools_no_section(env, setup, use_provider):
     srv = setup()
     ws = await _workspace(env, "alice", "A")

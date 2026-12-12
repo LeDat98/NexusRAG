@@ -190,6 +190,18 @@ function ModelErrorNotice({ msg, onRetry }: { msg: V2Message; onRetry?: () => vo
   );
 }
 
+function DeclinedNote({ msg }: { msg: V2Message }) {
+  const d = msg.provenance?.declined;
+  if (!d) return null;
+  const category = d.category && d.category !== "unspecified" ? ` (${d.category.replace(/_/g, " ")})` : "";
+  return (
+    <p className="sm t2" role="note" style={{ marginTop: 8 }}>
+      The model's safety filter stopped this answer{category}. This is not a gap in your documents; rephrasing the
+      question usually helps.
+    </p>
+  );
+}
+
 function NotFoundNotice({ msg }: { msg: V2Message }) {
   const nf = msg.provenance?.not_found;
   const ws = useThread((s) => s.ws);
@@ -336,7 +348,8 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
         ),
       )}
       {msg.streaming && msg.content && <span className="caret" aria-hidden />}
-      {!msg.streaming && !failed && <NotFoundNotice msg={msg} />}
+      {!msg.streaming && !failed && !msg.provenance?.declined && <NotFoundNotice msg={msg} />}
+      {!msg.streaming && <DeclinedNote msg={msg} />}
       {msg.error && (
         <div className={`notice ${msg.error === "Stopped" ? "" : "err"}`} style={{ marginTop: 12 }}>
           <div className="row">

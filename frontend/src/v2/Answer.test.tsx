@@ -97,3 +97,30 @@ describe("answers without a failure", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("safety refusal", () => {
+  const declined = (category: string) =>
+    msg({
+      content: "The model declined to answer this request. Please rephrase your question.",
+      provenance: prov({ declined: { category }, not_found: { searched: ["q"], sources_seen: 8 } }),
+    });
+
+  it("says the filter stopped it, with the category, and not that the documents lack the answer", () => {
+    show(declined("reasoning_extraction"));
+    const note = screen.getByRole("note");
+    expect(note.textContent).toContain("safety filter stopped this answer (reasoning extraction)");
+    expect(note.textContent).toContain("not a gap in your documents");
+    expect(screen.queryByText(/Not found in your documents/)).toBeNull();
+    expect(screen.getByText(/The model declined to answer/)).toBeTruthy();
+  });
+
+  it("leaves out an unknown category", () => {
+    show(declined("unspecified"));
+    expect(screen.getByRole("note").textContent).toContain("stopped this answer. This");
+  });
+
+  it("is not shown while streaming", () => {
+    show({ ...declined("general_harms"), streaming: true });
+    expect(screen.queryByText(/safety filter/)).toBeNull();
+  });
+});
