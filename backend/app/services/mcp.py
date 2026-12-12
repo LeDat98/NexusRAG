@@ -231,7 +231,7 @@ def model_tool(server_name: str, reviewed: dict) -> ToolSpec | None:
         head += f"{title}. "
     schema = {k: v for k, v in schema.items() if k not in ("$schema", "title")}
     schema.setdefault("properties", {})
-    return ToolSpec(name=name, description=(head + desc).strip(), parameters=schema)
+    return ToolSpec(name=name, description=(head + desc).strip(), parameters=schema, strict=False)
 
 
 def usability(server, tool) -> str | None:

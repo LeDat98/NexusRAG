@@ -131,10 +131,17 @@ def _shingles(words: list[str], n: int = SHINGLE) -> set[tuple[str, ...]]:
     return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}
 
 
+_YEAR = re.compile(r"(?:19|20)\d\d")
+
+
 def _numbers(text: str) -> set[str]:
-    """Numbers of 3 or more digits, without separators (4.850 = 4,850 = 4850)."""
+    """Numbers of 3 or more digits, without separators (4.850 = 4,850 = 4850).
+    Years (1900-2099 written alone) are left out: they are in most documents
+    and most questions, and say little on their own (08 §F4, guard golden)."""
     out = set()
     for m in _NUMBER.findall(text or ""):
+        if _YEAR.fullmatch(m):
+            continue
         digits = re.sub(r"\D", "", m)
         if len(digits) >= 3:
             out.add(digits.lstrip("0") or "0")
@@ -212,6 +219,7 @@ class McpRunner:
         # another request are seen while this one waits
         self._sf = async_sessionmaker(db.bind, expire_on_commit=False)
         self._checked: set[int] = set()
+        self._lists: dict[int, asyncio.Task] = {}
         self.auto_calls = 0
         self.seen = Seen()
 
@@ -238,14 +246,26 @@ class McpRunner:
             await s.execute(update(McpCall).where(McpCall.id == call_id).values(**kw))
             await s.commit()
 
-    async def _verify(self, ref: McpToolRef) -> None:
-        """Read the server's tool list once per turn and switch off tools whose
-        definition changed since review. Raises ``McpError``."""
-        if ref.server_id in self._checked:
-            return
+    def prefetch(self) -> None:
+        """Start reading each server's tool list as the turn begins, so the
+        check before the first call usually costs nothing: the model takes
+        seconds to decide on a call, one tool list takes a round trip."""
+        for server_id in {r.server_id for r in self.refs.values()}:
+            if server_id not in self._lists:
+                task = asyncio.create_task(self._read_list(server_id))
+                # a list nobody awaits (no call this turn) must not log an error
+                task.add_done_callback(lambda t: t.cancelled() or t.exception())
+                self._lists[server_id] = task
+
+    def close(self) -> None:
+        for task in self._lists.values():
+            task.cancel()
+
+    async def _read_list(self, server_id: int) -> dict:
+        """The server's tools by name after applying its current definitions."""
         from app.models.mcp import McpServer, McpTool
         async with self._sf() as s:
-            server = await s.get(McpServer, ref.server_id)
+            server = await s.get(McpServer, server_id)
             if server is None or not server.enabled:
                 raise mc.McpError("The server was removed or switched off")
             tools = list((await s.execute(select(McpTool).where(McpTool.server_id == server.id))).scalars())
@@ -261,15 +281,29 @@ class McpRunner:
             if summary.changed or summary.gone:
                 logger.warning("MCP server %s changed since review: changed=%s gone=%s",
                                server.name, summary.changed, summary.gone)
-            by_name = {t.name: t for t in tools}
+            return {t.name: (t.status, t.def_hash) for t in tools}
+
+    async def _verify(self, ref: McpToolRef) -> None:
+        """Read the server's tool list once per turn and switch off tools whose
+        definition changed since review. Raises ``McpError``."""
+        if ref.server_id in self._checked:
+            return
+        task = self._lists.get(ref.server_id)
+        if task is None:
+            task = self._lists[ref.server_id] = asyncio.create_task(self._read_list(ref.server_id))
+            task.add_done_callback(lambda t: t.cancelled() or t.exception())
+        t0 = time.monotonic()
+        by_name = await asyncio.shield(task)
+        logger.info("MCP tool list check for server %s held the call for %d ms",
+                    ref.server_name, (time.monotonic() - t0) * 1000)
         self._checked.add(ref.server_id)
         for r in self.refs.values():
             if r.server_id != ref.server_id:
                 continue
-            t = by_name.get(r.tool_name)
-            if t is None or t.status == "gone":
+            status, def_hash = by_name.get(r.tool_name, ("gone", None))
+            if status == "gone":
                 r.disabled = "gone"
-            elif t.status == "changed" or t.def_hash != r.reviewed_hash:
+            elif status == "changed" or def_hash != r.reviewed_hash:
                 r.disabled = "changed"
 
     async def _wait(self, call_id: int) -> str:

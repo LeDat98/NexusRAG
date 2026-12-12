@@ -942,6 +942,10 @@ async def agent_chat_stream(
             content=messages[-1].content + OLLAMA_TOOL_REMINDER,
         )
 
+    if mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools):
+        # read the outside tool lists while the model thinks (F4)
+        mcp_runner.prefetch()
+
     yield {"event": "status", "data": {"step": "analyzing", "detail": "Analyzing your question..."}}
 
     accumulated_text = ""
@@ -951,10 +955,12 @@ async def agent_chat_stream(
     if tool_mode == "all" and tools:
         max_steps = max(2, settings.NEXUSRAG_AGENT_MAX_STEPS)
 
+    outside_dropped = False
     for iteration in range(max_steps):
         function_calls: list[dict] = []
         assistant_turn = None
         tokens_yielded = False
+        refused = ""
 
         async for chunk in provider.astream(
             messages,
@@ -973,12 +979,26 @@ async def agent_chat_stream(
                 assistant_turn = chunk.assistant_turn
             elif chunk.type == "usage" and chunk.usage:
                 usage_total.add(chunk.usage)
+            elif chunk.type == "error":
+                refused = chunk.text
             elif chunk.type == "text":
                 # Speculative streaming — send tokens if no tool call seen yet
                 if not function_calls:
                     accumulated_text += chunk.text
                     tokens_yielded = True
                     yield {"event": "token", "data": {"text": chunk.text}}
+
+        if (refused and not accumulated_text and not function_calls and not outside_dropped
+                and mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools)):
+            # One outside tool the provider cannot take (its schema, say) must not
+            # cost the user the whole answer: ask again without outside tools (F4).
+            logger.warning("Model request with outside tools failed (%s); asking again without them", refused[:200])
+            tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
+            from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+            effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            outside_dropped = True
+            yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools unavailable for this answer"}}
+            continue
 
         if not function_calls:
             # No tool call from model — answer is in accumulated_text, done.
@@ -1456,6 +1476,8 @@ async def chat_stream_endpoint(
             logger.error(f"Stream error: {e}", exc_info=True)
             yield format_sse_event("error", {"message": "The assistant failed to answer; see server logs"})
         finally:
+            if mcp_runner is not None:
+                mcp_runner.close()
             # Persist assistant message
             if final_answer:
                 try:

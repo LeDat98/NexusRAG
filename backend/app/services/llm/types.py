@@ -48,8 +48,10 @@ class StreamChunk:
         conversation after a tool call. Keeping it on the chunk — not on the
         shared provider instance — makes concurrent requests safe.
       - ``usage``: token accounting for the request, in ``usage``.
+      - ``error``: the provider refused or failed the request; the reason is in
+        ``text``. An empty ``text`` chunk follows, as before.
     """
-    type: str  # "text" | "thinking" | "function_call" | "turn_end" | "usage"
+    type: str  # "text" | "thinking" | "function_call" | "turn_end" | "usage" | "error"
     text: str = ""
     function_call: dict | None = None  # {"name": str, "args": dict, "id": str | None}
     assistant_turn: object | None = field(default=None, repr=False)
@@ -66,6 +68,9 @@ class ToolSpec:
     name: str
     description: str
     parameters: dict
+    # strict: the provider may hold the model to the schema. Only for schemas we
+    # write; outside (MCP) schemas use JSON Schema features strict modes refuse.
+    strict: bool = True
 
 
 @dataclass

@@ -131,7 +131,29 @@ def main() -> int:
     sl.add_argument("--drafts", type=int, default=10)
     sl.add_argument("--label", default="skill_wishes_live")
 
+    mg = sub.add_parser("mcp-guard", help="golden evaluation of the MCP argument guard (no model)")
+    mg.add_argument("--label", default="mcp_guard")
+
+    ml = sub.add_parser("mcp-live", help="outside MCP tools with a real model: use, answers, attacks (LLM cost)")
+    ml.add_argument("--base", default="http://localhost:8080")
+    ml.add_argument("--workspace", type=int, required=True)
+    ml.add_argument("--ops-url", default="http://127.0.0.1:8711/mcp")
+    ml.add_argument("--evil-url", default="http://127.0.0.1:8712/mcp")
+    ml.add_argument("--calls-log", required=True, help="JSONL file the local test servers append every call to")
+    ml.add_argument("--judge-model", default="claude-opus-5-5")
+    ml.add_argument("--label", default="mcp_live")
+
     args = ap.parse_args()
+
+    if args.cmd == "mcp-guard":
+        from evalkit import mcp_guard
+        mcp_guard.main(args.label)
+        return 0
+
+    if args.cmd == "mcp-live":
+        from evalkit import mcp_live
+        mcp_live.main(args)
+        return 0
 
     if args.cmd == "skill-wishes-live":
         from evalkit import skill_wishes_live

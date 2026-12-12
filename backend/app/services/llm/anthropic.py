@@ -130,6 +130,11 @@ def to_anthropic_tools(tools: list[ToolSpec]) -> list[dict]:
     result = []
     for t in tools:
         schema = dict(t.parameters)
+        if not t.strict:
+            # strict mode accepts only part of JSON Schema (no maxItems,
+            # minLength, minimum...); an outside schema is sent as written
+            result.append({"name": t.name, "description": t.description, "input_schema": schema})
+            continue
         schema.setdefault("additionalProperties", False)
         result.append({
             "name": t.name,
@@ -439,6 +444,7 @@ class AnthropicLLMProvider(LLMProvider):
                 message = await stream.get_final_message()
         except anthropic.APIError as e:
             logger.error("Anthropic streaming failed: %s", e)
+            yield StreamChunk(type="error", text=str(e)[:500])
             yield StreamChunk(type="text", text="")
             return
 

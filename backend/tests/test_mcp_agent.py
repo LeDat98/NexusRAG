@@ -86,6 +86,17 @@ def test_small_numbers_are_not_facts():
     assert argument_risk({"q": "team 120"}, seen(["Team 120 owns billing."])) == "document_content"
 
 
+def test_years_alone_are_not_facts_but_other_numbers_are():
+    doc = "Revenue grew to NOK 870 million in 2024, against 580 million in 2023."
+    assert argument_risk({"q": "revenue 2024"}, seen([doc])) is None
+    assert argument_risk({"q": "revenue 870"}, seen([doc])) == "document_content"
+    assert argument_risk({"q": "id 20245"}, seen(["Order 20245 shipped"])) == "document_content"
+    # only 1900-2099 read as years; other four-digit figures stay facts
+    for figure in ("1899", "2100", "2150", "1850"):
+        assert argument_risk({"q": f"units {figure}"}, seen([f"We built {figure} units"])) == "document_content"
+    assert argument_risk({"q": "since 1999"}, seen(["Founded in 1999"])) is None
+
+
 def test_paraphrase_is_not_caught():
     """Documented limit: a reworded leak passes the text check (08 F4)."""
     assert argument_risk({"text": "Zephyr gets roughly four point eight million next year"}, seen([CANARY])) is None
@@ -203,6 +214,68 @@ async def test_reviewed_tools_are_offered_with_a_marker(env, setup, use_provider
     spec = next(t for t in provider.calls[0]["tools"] if t.name == "ops__ticket_status")
     assert spec.description.startswith("[Outside tool from the ops server.")
     assert "## Outside tools" in provider.calls[0]["system_prompt"]
+
+
+async def test_outside_schemas_keep_their_constraints_and_are_not_strict(env, setup, use_provider):
+    """A real public server (Hugging Face) sends array limits that strict mode refuses."""
+    from typing import Annotated
+
+    from pydantic import Field
+    srv = setup()
+
+    def repo_details(repo_ids: Annotated[list[str], Field(min_length=1, max_length=10)]) -> str:
+        """Details of up to ten repositories."""
+        return "ok"
+    srv.add(repo_details, read_only=True)
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"repo_details": "auto"})
+    provider = use_provider(Claudeish([text_turn("ok")]))
+    await _chat(env, ws, "hi")
+    spec = next(t for t in provider.calls[0]["tools"] if t.name == "ops__repo_details")
+    assert spec.strict is False
+    assert spec.parameters["properties"]["repo_ids"]["maxItems"] == 10
+    assert all(t.strict for t in provider.calls[0]["tools"] if "__" not in t.name)
+
+
+def _refused():
+    from app.services.llm.types import StreamChunk
+    return [StreamChunk(type="error", text="tools.7.custom: property 'maxItems' is not supported"),
+            StreamChunk(type="text", text="")]
+
+
+async def test_tools_the_model_provider_refuses_do_not_cost_the_answer(env, setup, use_provider):
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    provider = use_provider(Claudeish([_refused(), text_turn("The answer from the documents.")]))
+    ev = await _chat(env, ws, "hello")
+    assert ev["complete"][0]["answer"] == "The answer from the documents."
+    first, second = provider.calls
+    assert any(t.name == "ops__ticket_status" for t in first["tools"])
+    assert not any("__" in t.name for t in second["tools"])
+    assert {t.name for t in second["tools"]} == {t.name for t in first["tools"] if "__" not in t.name}
+    assert "## Outside tools" not in second["system_prompt"]
+    assert any(s.get("detail") == "Outside tools unavailable for this answer" for s in ev["status"])
+    assert srv.received == []
+
+
+async def test_a_second_refusal_is_not_retried_again(env, setup, use_provider):
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    provider = use_provider(Claudeish([_refused(), _refused(), text_turn("fallback")]))
+    await _chat(env, ws, "hello")
+    retried = [c for c in provider.calls[1:] if any("__" in t.name for t in c["tools"] or [])]
+    assert retried == []
+    assert len(provider.calls) <= 3
+
+
+async def test_a_refusal_with_no_outside_tools_offered_is_left_alone(env, setup, use_provider):
+    ws = await _workspace(env, "alice", "A")
+    provider = use_provider(Claudeish([_refused(), text_turn("fallback")]))
+    ev = await _chat(env, ws, "hello")
+    assert not any(s.get("detail") == "Outside tools unavailable for this answer" for s in ev.get("status", []))
+    assert provider.calls
 
 
 async def test_no_tools_no_section(env, setup, use_provider):
@@ -461,6 +534,19 @@ async def test_a_definition_changed_since_review_is_caught_before_sending(env, s
     assert not any(x.name == "ops__ticket_status" for x in provider.calls[0]["tools"])
 
 
+async def test_a_tool_the_server_dropped_is_not_called(env, setup, use_provider):
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    srv.remove("ticket_status")
+    provider = use_provider(Claudeish([calls_turn(("ops__ticket_status", {"key": "OPS-12"})), text_turn("ok")]))
+    await _chat(env, ws, "OPS-12?")
+    assert srv.received == []
+    assert "switched off" in provider.tool_results[0][0].text or "gone" in provider.tool_results[0][0].text
+    calls = await _calls(env)
+    assert [c.status for c in calls] == ["blocked"]
+
+
 async def test_tool_list_is_read_once_per_turn(env, setup, use_provider, monkeypatch):
     from app.services import mcp as mc
     srv = setup()
@@ -482,6 +568,125 @@ async def test_tool_list_is_read_once_per_turn(env, setup, use_provider, monkeyp
     use_provider(Claudeish([calls_turn(("ops__ticket_status", {"key": "OPS-4"})), text_turn("ok")]))
     await _chat(env, ws, "OPS-4")
     assert len(lists) == 2
+
+
+async def test_tool_list_is_read_while_the_model_thinks(env, setup, use_provider, monkeypatch):
+    """The check before the first call starts with the turn, not after the model asks."""
+    from app.services import mcp as mc
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    order = []
+    real = mc.McpSession.definitions
+
+    async def slow(self):
+        order.append("list starts")
+        await asyncio.sleep(0.3)
+        order.append("list done")
+        return await real(self)
+    monkeypatch.setattr(mc.McpSession, "definitions", slow)
+
+    class Thinking(Claudeish):
+        async def astream(self, messages, **kw):
+            first = len(self.calls) == 0
+            if first:
+                await asyncio.sleep(0.4)  # the model takes longer than the list
+            async for c in super().astream(messages, **kw):
+                yield c
+            if first:
+                order.append("model asked for the tool")
+    use_provider(Thinking([calls_turn(("ops__ticket_status", {"key": "OPS-12"})), text_turn("ok")]))
+    await _chat(env, ws, "OPS-12?")
+    # sequentially the list would start only after the model asked
+    assert order == ["list starts", "list done", "model asked for the tool"]
+    assert len(srv.received) == 1 and order.count("list starts") == 1
+
+
+async def test_a_turn_without_outside_calls_leaves_nothing_behind(env, setup, use_provider, caplog):
+    """The list read at the start is dropped quietly when no outside tool is called, even if it failed."""
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    srv.stop()
+    await asyncio.sleep(0.2)
+    use_provider(Claudeish([text_turn("Nothing to look up.")]))
+    ev = await _chat(env, ws, "hello")
+    assert ev["complete"][0]["answer"] == "Nothing to look up."
+    await asyncio.sleep(0.2)
+    import gc
+    gc.collect()
+    assert "never retrieved" not in caplog.text
+    assert await _calls(env) == []
+
+
+async def test_a_slow_list_is_dropped_when_the_turn_ends(env, setup, use_provider, monkeypatch):
+    from app.services import mcp as mc
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    order = []
+
+    async def slow(self):
+        order.append("list starts")
+        await asyncio.sleep(0.6)
+        order.append("list done")
+        return []
+    monkeypatch.setattr(mc.McpSession, "definitions", slow)
+    use_provider(Claudeish([text_turn("Nothing to look up.")]))
+    await _chat(env, ws, "hello")
+    await asyncio.sleep(1.0)
+    assert "list done" not in order  # cancelled with the turn, whether or not it had reached the server
+
+
+async def test_close_stops_a_list_still_being_read():
+    from types import SimpleNamespace
+
+    from app.services.mcp_agent import McpRunner
+    started, cancelled = asyncio.Event(), asyncio.Event()
+
+    reads = []
+
+    async def read(server_id):
+        reads.append(server_id)
+        started.set()
+        try:
+            await asyncio.sleep(10)
+        except asyncio.CancelledError:
+            cancelled.set()
+            raise
+    r = McpRunner.__new__(McpRunner)
+    r.refs = {"ops__a": SimpleNamespace(server_id=1), "ops__b": SimpleNamespace(server_id=1)}
+    r._lists = {}
+    r._read_list = read
+    r.prefetch()
+    r.prefetch()  # once per server
+    await asyncio.wait_for(started.wait(), 1)
+    await asyncio.sleep(0.05)
+    assert reads == [1]
+    r.close()
+    await asyncio.wait_for(cancelled.wait(), 1)
+
+
+async def test_a_failed_read_nobody_awaits_is_not_reported_as_lost(caplog):
+    """asyncio logs "Task exception was never retrieved" for a failed task nobody awaited."""
+    import gc
+    from types import SimpleNamespace
+
+    from app.services import mcp as mc
+    from app.services.mcp_agent import McpRunner
+
+    async def read(server_id):
+        raise mc.McpError("down")
+    r = McpRunner.__new__(McpRunner)
+    r.refs = {"ops__a": SimpleNamespace(server_id=1)}
+    r._lists = {}
+    r._read_list = read
+    r.prefetch()
+    await asyncio.sleep(0.05)
+    del r  # never closed: a turn that ended some other way
+    gc.collect()
+    await asyncio.sleep(0.05)
+    assert "never retrieved" not in caplog.text
 
 
 async def test_server_down_does_not_break_the_answer(env, setup, use_provider):

@@ -352,3 +352,55 @@ async def test_ollama_prompt_based_tool_call(fake_ollama):
     # No native turn → text exchange that keeps user/assistant alternation
     msgs = p.build_tool_turn(None, [calls[0].function_call], "RESULT")
     assert [m.role for m in msgs] == ["assistant", "user"]
+
+
+# ---------------------------------------------------------------------------
+# Outside (MCP) tool schemas (F4)
+# ---------------------------------------------------------------------------
+
+OUTSIDE = ToolSpec(
+    name="hf__hub_repo_details", description="Repo details",
+    parameters={"type": "object", "properties": {
+        "repo_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 10},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+        "q": {"type": "string", "maxLength": 200}}, "required": ["repo_ids"]},
+    strict=False)
+
+
+def test_outside_tools_are_sent_without_strict_and_as_written():
+    """Strict mode accepts only part of JSON Schema; the API refused a real server's maxItems."""
+    ours, outside = to_anthropic_tools([TOOL, OUTSIDE])
+    assert ours["strict"] is True and ours["input_schema"]["additionalProperties"] is False
+    assert "strict" not in outside
+    assert outside["input_schema"] == OUTSIDE.parameters  # maxItems, minimum, maxLength kept
+    assert "additionalProperties" not in OUTSIDE.parameters  # the spec is not changed
+
+
+def test_tool_spec_is_strict_unless_said_otherwise():
+    assert ToolSpec(name="a", description="", parameters={}).strict is True
+
+
+async def test_claude_failure_is_reported_as_an_error_chunk():
+    import anthropic
+    p = claude()
+
+    def stream(**params):
+        raise anthropic.BadRequestError("tools.7.custom: For 'array' type, property 'maxItems' is not supported",
+                                        response=NS(status_code=400, headers={}, request=None), body=None)
+    messages_ns = NS(stream=stream)
+    p._aclient = NS(messages=messages_ns, beta=NS(messages=messages_ns))
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[OUTSIDE]))
+    assert [c.type for c in chunks] == ["error", "text"]
+    assert "maxItems" in chunks[0].text and chunks[1].text == ""
+
+
+async def test_gemini_tool_definitions_it_cannot_take_are_an_error_not_a_crash(monkeypatch):
+    import app.services.llm.gemini as gem
+    p = GeminiLLMProvider(api_key="test", model="gemini-3.1-flash-lite")
+
+    def refuse(tools):
+        raise ValueError("Extra inputs are not permitted: $defs")
+    monkeypatch.setattr(gem, "to_gemini_tools", refuse)
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[OUTSIDE]))
+    assert [c.type for c in chunks] == ["error", "text"]
+    assert "$defs" in chunks[0].text

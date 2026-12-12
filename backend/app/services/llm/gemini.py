@@ -255,7 +255,13 @@ class GeminiLLMProvider(LLMProvider):
         if system_prompt:
             config.system_instruction = system_prompt
         if tools:
-            config.tools = to_gemini_tools(tools)
+            try:
+                config.tools = to_gemini_tools(tools)
+            except Exception as e:  # e.g. an outside tool schema Gemini cannot express
+                logger.error("Gemini refused the tool definitions: %s", e)
+                yield StreamChunk(type="error", text=f"tools: {e}"[:500])
+                yield StreamChunk(type="text", text="")
+                return
 
         use_think = think and self.supports_thinking()
         if use_think:
@@ -296,6 +302,7 @@ class GeminiLLMProvider(LLMProvider):
                         yield StreamChunk(type="text", text=part.text)
         except Exception as e:
             logger.error(f"Gemini streaming failed: {e}")
+            yield StreamChunk(type="error", text=str(e)[:500])
             yield StreamChunk(type="text", text="")
 
         if last_chunk is not None:
