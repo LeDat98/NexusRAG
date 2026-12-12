@@ -1059,3 +1059,71 @@ Nạp tài liệu bằng model thật: hai dòng `kind=ingest` đúng người t
 8. Tuỳ chọn trong Settings có tác dụng thật (tắt gợi ý câu tiếp theo thì không gọi API gợi ý; tắt dòng chi phí thì không hiện), giữ sau khi tải lại và trên máy khác.
 9. Chạy thật: nạp tài liệu, làm lỗi connector, đổi tool MCP, gửi và duyệt bài Marketplace, chạm hạn mức; mỗi việc hiện thông báo trên chuông không cần tải lại trang.
 10. Mỗi phần có test và kiểm chứng test bằng cách cố ý làm hỏng code.
+
+### Đã làm
+
+- **Backend**: bảng `notifications` và `user_preferences` (migration `b8e3d1f6a527`), `app/services/notifications.py` (gửi, gộp, `once`, `resolve`, lọc theo quyền, lưu giữ), `app/services/notify_events.py` (một hàm cho mỗi loại sự kiện ở bảng trên), API `/notifications` (danh sách theo trang, đếm, đánh dấu đã thấy/đã đọc, xoá, SSE `/notifications/stream`) và `/me/preferences`, `/me/profile`, `/me/usage`.
+- **Frontend v2**: `notify.ts` (đọc SSE bằng `fetch`, nối lại với thời gian chờ tăng dần, hỏi số đếm mỗi 60 giây khi mất kết nối, dừng khi 401/403), `live.ts` (toast theo mức, làm mới dữ liệu liên quan), `Bell.tsx` (chuông và bảng), `prefs.ts` (tuỳ chọn, lưu lạc quan, hoàn lại khi lỗi), `Settings.tsx` (năm mục). Các tuỳ chọn giao diện có tác dụng thật ở màn chat: gợi ý câu tiếp theo, câu mở đầu, Tab hoàn thành câu, gợi ý tạo skill, dòng chi phí, chế độ trả lời mặc định.
+
+### Kiểm thử
+
+- Backend: `test_notifications.py` 59 test, `test_notify_events.py` 57 test, `test_connectors.py` 18 test; cả bộ 1344 test đều qua.
+- Frontend: `notify.test.ts` 27, `Bell.test.tsx` 24, `Settings.test.tsx` 28, `ChatPrefs.test.tsx` 7, `css.test.ts` 2; cả bộ 364 test qua, `tsc` sạch.
+- **Kiểm chứng test bằng cách cố ý làm hỏng code** (mutation): backend 22 + 15 đột biến, tất cả bị test bắt (một đột biến sống sót lần đầu ở thông báo connector, đã siết test lại rồi chạy lại: bị bắt). Frontend 38 đột biến: 37 bị bắt, 1 tương đương (bỏ `clearTimeout` khi dừng luồng; `connect()` đã tự kiểm cờ `stopped` nên hành vi không đổi).
+
+### Chạy thật (2026-12-12)
+
+API thật (Postgres, Chroma, worker nạp tài liệu trong tiến trình API, Claude Sonnet 5.5 cho câu trả lời), giao diện v2 trong Chromium, một server MCP thật chạy cục bộ. Kịch bản `live.cjs` dùng một trang không bao giờ tải lại từ bước 1 tới bước 4. Lần chạy cuối: **21/21 kiểm tra qua** trong 147 giây.
+
+| Việc | Kết quả |
+|---|---|
+| Nạp một tài liệu | Toast "… is ready" và số 1 trên chuông sau 2–11 giây, không tải lại trang |
+| Nạp liền ba tài liệu | Một mục "3 documents are ready", số đếm 3, hiện lại là mới |
+| Một PDF hỏng | Sau các lần thử lại: "could not be processed" với lý do dễ hiểu |
+| Connector web trỏ tới địa chỉ không tồn tại | "Supplier site could not sync", lần hai gộp thành "(2 times)"; đồng bộ tốt lại thì mục tự thành đã đọc |
+| Server MCP đổi mô tả tool đang dùng | "ops: 1 tool needs a new review"; bấm mục mở trang Connected tools và đánh dấu đã đọc; duyệt lại tool thì thông báo tự đóng |
+| Gửi rồi duyệt skill lên Marketplace | Quản trị viên nhận "waits for review"; người gửi nhận "is published"; mục duyệt tự thành đã đọc |
+| Chạm hạn mức cá nhân và hạn mức workspace bằng một câu hỏi thật | "Your monthly budget is used up" và "The monthly budget of … is used up"; đường dẫn mở đúng mục Settings; câu hỏi sau bị từ chối 402 như thiết kế |
+| Tắt "Documents ready" trong Settings | Tài liệu nạp xong không thêm gì; tuỳ chọn lưu trên server |
+| Console trình duyệt | Không có lỗi (ngoài 402 cố ý ở trên) |
+
+Hạn mức cá nhân và hạn mức workspace được xoá lại sau khi chạy.
+
+**Lỗi tìm ra khi chạy thật và đã sửa** (mỗi lỗi có test mới):
+
+1. **Connector web mất kết nối thì xoá sạch tài liệu.** Khi không trang nào tải được (DNS lỗi, site sập), lần đồng bộ vẫn được ghi là "ok" với danh sách rỗng, nên mọi tài liệu của lần đồng bộ trước bị xoá, và chủ workspace không được báo. Giờ không tải được trang nào mà có lỗi thì lần đồng bộ là lỗi và tài liệu cũ được giữ; có ít nhất một trang tải được thì vẫn là đồng bộ tốt; bộ lọc `include` loại hết trang không bị coi là lỗi.
+2. **Lý do lỗi là thông báo nội bộ.** PDF hỏng hiện nguyên lỗi của docling kèm khoá lưu trữ và mã băm. `plain_reason()` đổi các lỗi đã biết thành câu dễ hiểu (file hỏng, có mật khẩu, không hỗ trợ, không tìm thấy địa chỉ, không kết nối được, quá thời gian, bị từ chối, không tìm thấy, hết hạn mức, dịch vụ bận); lỗi khác giữ dòng đầu, bỏ mã, đường dẫn, và chỉ giữ tên site của URL.
+3. **Hạn mức nhỏ hiện "$0.00".** Số tiền dưới 1 cent giờ hiện đủ chữ số ("$0.001").
+4. **Bảng chi phí theo model lặp dòng.** Bản ghi cũ (trước khi có loại tính phí) tạo dòng thứ hai cho cùng model, và hai dòng "unknown" với 0 token. Giờ bản ghi cũ được suy ra loại (có chi phí là trả phí, không thì theo bảng giá), lời gọi không dùng token nào không bị tính là "không có giá", mỗi model một dòng, đắt nhất trước, và dòng không có model hiện "Not recorded".
+5. **Mọi công tắc trong Settings vẽ hỏng.** Ô màu chú thích của đồng hồ ngữ cảnh (đợt 1) dùng lại lớp `.sw` của công tắc, nên công tắc thu lại thành một chấm. Đổi tên thành `.swatch`; thêm `css.test.ts` báo lỗi khi một lớp bị luật sau ghi đè thuộc tính đã đặt (test bắt được lỗi cũ).
+6. **Nút radio có hai chấm, ô chọn vai trò bị cắt chữ, hai đường kẻ trên nút lưu.** Đã sửa, có test cho radio.
+
+| | |
+|---|---|
+| ![Toast khi tài liệu sẵn sàng](build/41_notif_toast_ready.png) | ![Toast khi tool MCP đổi](build/42_notif_toast_mcp.png) |
+| ![Bảng thông báo](build/43_notif_panel_light.png) | ![Hết hạn mức: toast, số trên chuông, banner](build/44_notif_toast_budget.png) |
+| ![Bảng thông báo đầy đủ](build/45_notif_panel_full_light.png) | ![Bảng thông báo, tối](build/46_notif_panel_full_dark.png) |
+| ![Settings: giao diện và hành vi](build/47_notif_settings_appearance_light.png) | ![Settings: thông báo, tối](build/48_notif_settings_notifications_dark.png) |
+| ![Settings: usage và hạn mức](build/49_notif_settings_usage_light.png) | ![Settings: workspace](build/50_notif_settings_workspace_light.png) |
+| ![Settings: tài khoản](build/51_notif_settings_account_light.png) | |
+
+### Đối chiếu tiêu chí
+
+| # | Kết quả |
+|---|---|
+| 1 | Đạt: test cho từng loại và người nhận, kể cả người ngoài workspace |
+| 2 | Đạt ở test (danh sách, đếm và luồng SSE); chưa chạy thật với hai người dùng |
+| 3 | Đạt: test và chạy thật (gộp ba tài liệu, hạn mức một lần mỗi mức) |
+| 4 | Đạt: test và chạy thật ("Documents ready" tắt) |
+| 5 | Đạt: thông báo từ worker tới trình duyệt trong 2–11 giây khi chạy thật; nhịp 20 giây gửi lại số đếm có test |
+| 6 | Đạt: test và chạy thật |
+| 7 | Đạt ở test |
+| 8 | Đạt: test cho từng tuỳ chọn; lưu trên server nên đúng trên máy khác |
+| 9 | Đạt: 21/21 |
+| 10 | Đạt: xem phần kiểm thử |
+
+### Chưa làm
+
+- Email, webhook, thông báo của trình duyệt (B3).
+- "Research chạy nền đã xong" (cần research chạy nền, C3) và nhắc duyệt lời gọi tool MCP (chỉ có ích khi có kênh ngoài app).
+- Connector, model, API key, lưu giữ và đồ thị tri thức vẫn chỉnh ở màn classic; thông báo lỗi connector mở màn classic.
