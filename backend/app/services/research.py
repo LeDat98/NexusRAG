@@ -1101,6 +1101,7 @@ async def run_research(
             "duration_ms": int((time.monotonic() - started) * 1000),
             "cost_breakdown": {k: usage_to_dict(v) for k, v in stage_usage.items()},
             "plan_ms": plan_ms,
+            "plan_cost_usd": usage_to_dict(stage_usage["plan"]).get("estimated_cost_usd"),
             "sanitized": cleaned.kinds,
         },
     }}

@@ -55,6 +55,44 @@ export function argText(v: unknown): string {
   }
 }
 
+/** Names of the built-in tools in the user's words; other tools keep their label. */
+const TOOL_WORDS: Record<string, string> = {
+  search_documents: "Searched the documents",
+  list_documents: "Listed the documents",
+  read_document: "Read a document",
+  calculate: "Calculated",
+  use_skill: "Used a skill",
+  grep: "Searched the files",
+  glob: "Found files",
+  read_file: "Read a file",
+  web_search: "Searched the web",
+  web_fetch: "Read a web page",
+  code_execution: "Ran code",
+};
+
+/** What a call is called on its row: a label the server gave, else the tool in words. */
+export function callLabel(c: ToolCall): string {
+  if (c.label && c.label !== c.name) return c.label;
+  return TOOL_WORDS[c.name] ?? (c.label || c.name || "Tool");
+}
+
+/** "3 of 4 questions done · 1 stopped": a worker that ended without findings is not done. */
+export function researchProgress(tasks: ResearchTask[]): string {
+  const n = tasks.length;
+  const count = (s: ResearchTask["status"]) => tasks.filter((t) => t.status === s).length;
+  const parts = [`${count("done")} of ${n} question${n === 1 ? "" : "s"} done`];
+  if (count("failed")) parts.push(`${count("failed")} failed`);
+  if (count("stopped")) parts.push(`${count("stopped")} stopped`);
+  return parts.join(" · ");
+}
+
+/** Why a worker ended without findings, unless its status already says it. */
+export function endReason(t: ResearchTask): string {
+  if (!ended(t) || !t.error) return "";
+  if (t.status === "stopped" && /^stopped by you\.?$/i.test(t.error.trim())) return "";
+  return t.error;
+}
+
 /** The summary line of a call, in the user's words. */
 export function callSummary(c: ToolCall): string {
   const s = (c.summary || "").trim();
@@ -217,7 +255,7 @@ function Worker({
   useEffect(() => setErr(null), [t.status]);
   const status = STATUS[t.status] ?? t.status;
   const doing = t.status === "running" && t.detail ? t.detail.replace(/\.\.\.$|…$/, "") : "";
-  const why = ended(t) && t.error ? t.error : "";
+  const why = endReason(t);
   return (
     <li className={"worker " + t.status}>
       <div className="whead">
@@ -281,7 +319,7 @@ function Worker({
             <ol className="wsteps" aria-label={`Steps of: ${t.question}`}>
               {steps.map((c) => (
                 <li key={c.id}>
-                  <span className="wslabel">{c.label || c.name}</span>
+                  <span className="wslabel">{callLabel(c)}</span>
                   <CallDetails call={c} />
                 </li>
               ))}
@@ -304,7 +342,9 @@ export function Activity({ msg, now }: { msg: V2Message; now: number }) {
   const facts: string[] = [];
   if (r.orchestrator_model) facts.push(shortModel(r.orchestrator_model));
   if (typeof r.plan_ms === "number" && r.plan_ms > 0) facts.push(fmtDur(r.plan_ms));
-  if (typeof r.plan_cost_usd === "number") facts.push(fmtUsd(r.plan_cost_usd));
+  // answers saved before plan_cost_usd existed keep it in the cost breakdown
+  const planCost = typeof r.plan_cost_usd === "number" ? r.plan_cost_usd : r.cost_breakdown?.plan?.estimated_cost_usd;
+  if (typeof planCost === "number") facts.push(fmtUsd(planCost));
   const n = r.tasks.length;
   return (
     <li className="tstep activity">
@@ -414,7 +454,7 @@ export function ReviewPrompt({ msg }: { msg: V2Message }) {
           {failed.map((t) => (
             <li key={t.id}>
               {t.question}
-              {t.error ? ` (${t.error})` : ""}
+              {endReason(t) ? ` (${endReason(t)})` : ""}
             </li>
           ))}
         </ul>

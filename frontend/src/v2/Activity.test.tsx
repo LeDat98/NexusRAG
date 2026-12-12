@@ -12,9 +12,12 @@ import {
   argText,
   BackgroundToggle,
   CallDetails,
+  callLabel,
   callSummary,
+  endReason,
   canRetry,
   MAX_ATTEMPTS,
+  researchProgress,
   ReviewPrompt,
   secondsLeft,
   workerFacts,
@@ -116,6 +119,35 @@ describe("pure helpers", () => {
     expect(callSummary(call({ summary: "  " }))).toBe("Done");
     expect(callSummary(call({ ok: false, summary: "Document not found" }))).toBe("Failed: Document not found");
     expect(callSummary(call({ ok: false, summary: "" }))).toBe("Failed");
+  });
+
+  it("callLabel names built-in tools in words and keeps the server's labels", () => {
+    expect(callLabel(call({ label: "search_documents" }))).toBe("Searched the documents");
+    expect(callLabel(call({ name: "code_execution", label: "code_execution" }))).toBe("Ran code");
+    expect(callLabel(call({ name: "web_search", label: undefined }))).toBe("Searched the web");
+    expect(callLabel(call({ name: "read_file", label: "" }))).toBe("Read a file");
+    expect(callLabel(call({ name: "lookup", label: "crm · lookup" }))).toBe("crm · lookup");
+    expect(callLabel(call({ name: "calculate", label: "Calculating: 2+2" }))).toBe("Calculating: 2+2");
+    expect(callLabel(call({ name: "mystery", label: "mystery" }))).toBe("mystery");
+    expect(callLabel(call({ name: "", label: undefined }))).toBe("Tool");
+  });
+
+  it("researchProgress counts only workers with findings as done", () => {
+    const st = (...s: ResearchTask["status"][]) => s.map((status, i) => task({ id: `t${i}`, status }));
+    expect(researchProgress(st("done", "running", "pending"))).toBe("1 of 3 questions done");
+    expect(researchProgress(st("done", "done", "done", "stopped"))).toBe("3 of 4 questions done · 1 stopped");
+    expect(researchProgress(st("failed", "stopped", "failed"))).toBe("0 of 3 questions done · 2 failed · 1 stopped");
+    expect(researchProgress(st("done"))).toBe("1 of 1 question done");
+  });
+
+  it("endReason says why a worker ended, but not what its status says already", () => {
+    expect(endReason(task({ status: "failed", error: "Timed out" }))).toBe("Timed out");
+    expect(endReason(task({ status: "stopped", error: "stopped by you" }))).toBe("");
+    expect(endReason(task({ status: "stopped", error: " Stopped by you. " }))).toBe("");
+    expect(endReason(task({ status: "stopped", error: "Stopped: the run ended" }))).toBe("Stopped: the run ended");
+    expect(endReason(task({ status: "failed", error: "stopped by you" }))).toBe("stopped by you");
+    expect(endReason(task({ status: "done", error: "old error" }))).toBe("");
+    expect(endReason(task({ status: "failed", error: null }))).toBe("");
   });
 
   it("secondsLeft counts down and stops at zero", () => {
@@ -392,6 +424,22 @@ describe("tool calls in the chat timeline", () => {
     expect(within(items[2]).getByRole("region").textContent).toContain("Approved by you");
   });
 
+  it("a tool step named only by its tool reads in words; a server label stays", () => {
+    const m = msg({
+      content: "x", elapsedMs: 1000,
+      steps: [
+        { step: "tool", detail: "calculate", at: 0, call: call({ name: "calculate", label: "calculate" }) },
+        { step: "tool", detail: "", at: 0, call: call({ id: "c2", name: "grep", label: "" }) },
+        { step: "tool", detail: "crm · lookup", at: 0, call: call({ id: "c3", name: "lookup", label: "crm · lookup" }) },
+        { step: "tool", detail: "Checking the totals", at: 0 },
+      ],
+    });
+    render(<div className="v2"><StatusLine msg={m} /></div>);
+    const labels = within(screen.getByRole("list", { name: "Steps", hidden: true })).getAllByRole("listitem", { hidden: true })
+      .map((li) => li.querySelector(".tlabel")?.textContent);
+    expect(labels).toEqual(["Calculated", "Searched the files", "crm · lookup", "Checking the totals"]);
+  });
+
   it("history keeps the call of each step", () => {
     const m = toV2Message({
       id: 1, message_id: "m1", role: "assistant", content: "x", sources: [], image_refs: [], provenance: null,
@@ -427,11 +475,30 @@ describe("Activity (C1)", () => {
       "Done · Documents · Sonnet 5.5 · 12s · $0.020 · 6 sources",
       "Working · Searching: margin · Web · 6s · 2k in · 100 out",
       "Failed · No passages matched · Data",
-      "Stopped · Stopped by you · Documents · run 2",
+      "Stopped · Documents · run 2", // "stopped by you" is not said twice
       "Waiting · Documents",
     ]);
     expect(rows[1].querySelector(".spin")).not.toBeNull();
     expect(rows.filter((r) => r.querySelector(".spin"))).toHaveLength(1);
+  });
+
+  it("an answer saved before the plan cost was kept reads it from the cost breakdown", () => {
+    const r = research([task()], { plan_ms: 0, cost_breakdown: { plan: { estimated_cost_usd: 0.0097 } } });
+    render(<ul><Activity msg={msg({ research: r })} now={0} /></ul>);
+    expect(screen.getByText(/^Planned/).textContent).toBe("Planned 1 question · Opus 5.5 · $0.0097");
+  });
+
+  it("the plan's own cost wins over the breakdown", () => {
+    const r = research([task()], { plan_cost_usd: 0.02, cost_breakdown: { plan: { estimated_cost_usd: 0.5 } } });
+    render(<ul><Activity msg={msg({ research: r })} now={0} /></ul>);
+    expect(screen.getByText(/^Planned/).textContent).toBe("Planned 1 question · Opus 5.5 · $0.020");
+  });
+
+  it("a worker's steps are named in words", async () => {
+    const ts = [task({ kind: "data", steps: [call({ id: "t1.1", name: "code_execution", label: "code_execution", task: "t1" })] })];
+    render(<ul><Activity msg={msg({ research: research(ts) })} now={0} /></ul>);
+    await userEvent.click(screen.getByRole("button", { name: /Revenue by region/ }));
+    expect(screen.getByRole("list", { name: /^Steps of/ }).querySelector(".wslabel")?.textContent).toBe("Ran code");
   });
 
   it("a single question, and no plan facts when they are unknown", () => {
@@ -613,6 +680,15 @@ describe("the run's question when some sub-questions found nothing (C3)", () => 
   ];
   const asking = (over: Partial<V2Message> = {}) =>
     live({ research: research(failedTasks()), review: { tasks: ["t2", "t3"], wait_seconds: 45, asked_at: T0 + 7000 }, ...over });
+
+  it("does not repeat that the user stopped a question", () => {
+    live({
+      research: research([task({ id: "t2", question: "Margin", status: "stopped", error: "stopped by you" }), task({ id: "t1", status: "running" })]),
+      review: { tasks: ["t2"], wait_seconds: 45, asked_at: T0 },
+    });
+    render(<div className="v2"><LiveLine /></div>);
+    expect(within(screen.getByRole("group")).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Margin"]);
+  });
 
   it("names the questions and counts down", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
@@ -843,6 +919,34 @@ describe("following a run opened later (C3)", () => {
     expect(seen?.research?.tasks[0].status).toBe("running");
     expect(seen?.startedAt).toBe(T0 - 60_000); // timers count from the run's start
     expect(useStream.getState().moved).toEqual({}); // the chat is not renamed
+  });
+
+  it("keeps the run's state as it is now, not as the replayed log began", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => sse([["research_run", { ...RUN, background: false, phase: "plan" }]])));
+    let seen: V2Message | undefined;
+    const stop = useStream.subscribe((s) => {
+      if (s.live["9"]) seen = s.live["9"].answer;
+    });
+    await act(() => attachRun({ ws: 3, chatId: 9, run: { ...RUN, background: true, phase: "investigate" }, question: "Q", qc: new QueryClient() }));
+    stop();
+    expect(seen?.run).toMatchObject({ id: "R1", background: true, phase: "investigate" });
+  });
+
+  it("a run with another id replaces the one followed", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => sse([["research_run", { ...RUN, id: "R2", background: false }]])));
+    let seen: V2Message | undefined;
+    const stop = useStream.subscribe((s) => {
+      if (s.live["9"]) seen = s.live["9"].answer;
+    });
+    await act(() => attachRun({ ws: 3, chatId: 9, run: { ...RUN, background: true }, question: "Q", qc: new QueryClient() }));
+    stop();
+    expect(seen?.run).toMatchObject({ id: "R2", background: false });
+  });
+
+  it("a new turn takes the run the server sends", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => sse([["research_run", { ...RUN, id: "R2" }]])));
+    await act(() => sendTurn({ ws: 3, chatId: null, message: "Q?", mode: "Research", history: [], qc: new QueryClient() }));
+    expect(useStream.getState().live["new:3"].answer.run?.id).toBe("R2");
   });
 
   it("does not open a second copy of a turn already shown", async () => {

@@ -1542,6 +1542,33 @@ async def chat_stream_endpoint(
                 step["thinking"] = pending_thinking
                 pending_thinking = ""
             collected_steps.append(step)
+
+        saved_answer = False
+
+        async def _save_answer() -> None:
+            nonlocal saved_answer
+            saved_answer = True
+            try:
+                from app.models.chat_message import ChatMessage as ChatMessageModel
+                db.add(ChatMessageModel(
+                    workspace_id=workspace_id,
+                    chat_id=chat_id,
+                    message_id=assistant_message_id,
+                    role="assistant",
+                    content=final_answer,
+                    sources=final_sources if final_sources else None,
+                    related_entities=final_entities[:30] if final_entities else None,
+                    image_refs=final_images if final_images else None,
+                    thinking=final_thinking,
+                    agent_steps=collected_steps if collected_steps else None,
+                    provenance=final_provenance,
+                    usage=final_usage,
+                    user_id=principal.user_id,
+                ))
+                await db.commit()
+            except Exception as e:
+                logger.warning(f"Failed to persist assistant message: {e}")
+                await db.rollback()
         # Track sources/images as they arrive so sources_found inserts BEFORE generating
         streaming_sources: list[dict] = []
         streaming_images: list[dict] = []
@@ -1707,6 +1734,10 @@ async def chat_stream_endpoint(
                         "status": "completed",
                         "timestamp": 0,
                     })
+                    # Save before telling the client: it asks for follow-ups
+                    # of this message as soon as ``complete`` arrives.
+                    if final_answer:
+                        await _save_answer()
 
                 yield format_sse_event(event_type, event_data)
 
@@ -1718,30 +1749,9 @@ async def chat_stream_endpoint(
                 run.status = "failed"
             if mcp_runner is not None:
                 mcp_runner.close()
-            # Persist assistant message
-            if final_answer:
-                try:
-                    from app.models.chat_message import ChatMessage as ChatMessageModel
-                    assistant_row = ChatMessageModel(
-                        workspace_id=workspace_id,
-                        chat_id=chat_id,
-                        message_id=assistant_message_id,
-                        role="assistant",
-                        content=final_answer,
-                        sources=final_sources if final_sources else None,
-                        related_entities=final_entities[:30] if final_entities else None,
-                        image_refs=final_images if final_images else None,
-                        thinking=final_thinking,
-                        agent_steps=collected_steps if collected_steps else None,
-                        provenance=final_provenance,
-                        usage=final_usage,
-                        user_id=principal.user_id,
-                    )
-                    db.add(assistant_row)
-                    await db.commit()
-                except Exception as e:
-                    logger.warning(f"Failed to persist assistant message: {e}")
-                    await db.rollback()
+            # Persist assistant message (normally done before ``complete`` went out)
+            if final_answer and not saved_answer:
+                await _save_answer()
             if final_skills:
                 try:
                     from app.services.skills import mark_used

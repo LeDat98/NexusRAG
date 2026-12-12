@@ -105,6 +105,9 @@ def test_results_lose_the_fence_and_the_note_for_the_model():
     ("grep", True, "No matches for /x/.", 0, "No matches for /x/."),
     ("grep", True, "hits", 3, "3 matches with text"),
     ("glob", True, "", 0, "Done"),
+    ("read_file", True, "     1\ta\n     2\tb\n[... lines 3-9 not shown; read with offset=3]", 1, "Read 2 lines"),
+    ("read_file", True, "     7\tonly", 1, "Read 1 line"),
+    ("read_file", True, "docs/a.md is empty.", 0, "docs/a.md is empty."),
     ("calculate", False, "Error: division by zero\nmore", 0, "division by zero"),
     ("mystery", True, "", 0, "Done"),
 ])
@@ -230,6 +233,38 @@ async def test_each_tool_call_is_recorded_on_its_step(env, fake_search, use_prov
     assert [s["call"]["id"] for s in saved["agent_steps"] if s.get("call")] == ["c1", "c2", "c3", "c4", "c5"]
 
 
+async def test_the_answer_is_saved_before_complete_goes_out(env, fake_search, use_provider, tools_on, monkeypatch):
+    """The client asks for follow-ups of a message as soon as ``complete``
+    arrives; a 404 then (and no retry) would lose them for good."""
+    from app.api import chat_agent
+    from app.models.chat_message import ChatMessage
+
+    seen: list[tuple[str, bool]] = []
+
+    async def watching(source):
+        async for chunk in source:  # the turn waits here while we look
+            if chunk.startswith("event: complete"):
+                mid = json.loads(chunk.split("data: ", 1)[1])["message_id"]
+                async with env.sf() as db:
+                    row = (await db.execute(select(ChatMessage).where(
+                        ChatMessage.message_id == mid))).scalar_one_or_none()
+                seen.append((mid, row is not None and row.content == "Q3 revenue was 79.6."))
+            yield chunk
+    monkeypatch.setattr(chat_agent, "sse_with_heartbeat", watching)
+
+    ws = await _workspace(env, "alice", "saved-first")
+    use_provider(Claudeish([calls_turn(("calculate", {"expression": "1 + 1"})),
+                            text_turn("Q3 revenue was 79.6.")]))
+    events = await _ask(env, ws)
+    assert _all(events, "complete") and len(seen) == 1 and seen[0][1] is True
+    # saved once, with its steps and their calls
+    async with env.sf() as db:
+        rows = (await db.execute(select(ChatMessage).where(
+            ChatMessage.role == "assistant", ChatMessage.message_id == seen[0][0]))).scalars().all()
+    assert len(rows) == 1 and [s["call"]["name"] for s in rows[0].agent_steps if s.get("call")] == ["calculate"]
+    assert rows[0].agent_steps[-1]["step"] == "done"
+
+
 async def test_forced_search_is_recorded_too(env, fake_search, use_provider, monkeypatch):
     from app.services import query_rewrite
     from conftest import FakeProvider
@@ -328,6 +363,8 @@ async def test_worker_calls_and_live_cost_are_reported_and_kept(env, fake_search
 
     info = _all(events, "complete")[0]["research"]
     assert [len(t["steps"]) for t in info["tasks"]] == [1, 1] and info["plan_ms"] >= 0
+    # the saved report keeps what planning cost, as the live plan showed it
+    assert info["plan_cost_usd"] == plan["plan_cost_usd"]
     assert info["tasks"][0]["steps"][0]["task"] == "t1"
     # research calls are kept with their worker, not on the chat's own steps
     steps = await _saved_steps(env)

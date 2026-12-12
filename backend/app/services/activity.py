@@ -107,6 +107,10 @@ def summarize(name: str, kind: str, *, ok: bool, text: str, sources: list | None
         return _clip((text or "").strip(), 160)
     if kind == "skill":
         return "Read the skill's instructions"
+    if kind == "files" and name == "read_file":
+        n = len(re.findall(r"^\s*\d+\t", text or "", flags=re.M))
+        if n:
+            return f"Read {_plural(n, 'line')}"
     if kind == "files":
         return f"{_plural(len(srcs), 'match')} with text" if srcs else _clip(
             (text or "").strip().splitlines()[0] if (text or "").strip() else "Done", 160)

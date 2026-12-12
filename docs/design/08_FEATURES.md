@@ -1197,3 +1197,49 @@ Hạn mức cá nhân và hạn mức workspace được xoá lại sau khi ch�
 8. Ngắt kết nối khi chưa bật chạy nền thì run dừng (như cũ); khi đã bật thì run xong, câu trả lời được lưu, phí được tính và người hỏi nhận thông báo `research.done`.
 9. Chỉ người bắt đầu run xem và điều khiển được run (người khác: 404).
 10. Giao diện: bảng hoạt động, nút Stop/Retry/Run in background, hộp review, chi tiết lời gọi; dùng được bằng bàn phím, có test component và test đột biến.
+
+### Kết quả (2026-12-12)
+
+**Đã làm.** Đủ C5, C2, C1 và C3 theo thiết kế ở trên. Backend: `services/activity.py` (bản ghi lời gọi: che, cắt, bỏ rào, tóm tắt bằng lời người dùng), `services/research_runs.py` (run trong bộ nhớ, nhật ký có thứ tự, điều khiển, chạy nền), các endpoint `/rag/research/...`, thông báo `research.done`. Frontend: `v2/Activity.tsx` (chi tiết lời gọi, bảng worker, nút Stop/Retry, "Run in background", hộp review), `v2/stream.ts` (đọc `tool_call`, `research_run`, `research_review`; nối lại run khi mở lại chat), timeline §12 dùng chung các phần này.
+
+**Kiểm thử.**
+
+- Backend: 43 test trong `test_agent_activity.py` (bản ghi, tóm tắt, chat, worker, dừng, chạy lại, giới hạn chạy lại, review, chạy nền, quyền, người theo dõi). Toàn bộ: 1394 passed.
+- Frontend: 98 test trong `Activity.test.tsx` và 19 trong `Reasoning.test.tsx` (bàn phím, `aria-expanded`, kết quả chỉ là chữ kể cả khi có HTML, từng trạng thái duyệt, đếm ngược review, nối lại run, không lặp câu hỏi). Toàn bộ: 483 passed, `tsc` sạch.
+- Đột biến: backend B1–B18 và 2 đột biến mới (tóm tắt `read_file`, lưu trước `complete`) đều bị bắt; frontend M1–M50 và 1 đột biến mới (thời gian của bước) đều bị bắt.
+
+**Chạy thật** (model thật, người dùng demo, workspace Helios; script `live.cjs`, không gọi mock):
+
+| Phần | Kịch bản | Kết quả |
+|---|---|---|
+| A | Chat Thorough: 14 lời gọi (đọc file, tìm, tính) | 8/8: mỗi lời gọi có tóm tắt, Details có tham số và kết quả (≤ 1 200 ký tự, không có rào), lưu cùng bước, tải lại vẫn thấy, không lỗi trang |
+| B | Deep Research 4 câu hỏi, ở lại trang | 12/12: dừng worker dữ liệu rồi chạy lại (lần 2, xong), dừng một worker khác, hộp review hiện, "Write the report now", báo cáo 7 342 ký tự, mỗi worker lưu bước của nó, câu trả lời đã lưu không còn nút điều khiển |
+| C | Research, bật "Run in background", đóng trang | 11/11 (sau khi sửa): run chạy tiếp, mở lại chat thì theo tiếp run, không lặp câu hỏi, thông báo `research.done` dẫn tới `/w/6/c/<chat>`, câu trả lời lưu kèm usage |
+
+Chi phí và thời gian: một lượt chat Thorough khoảng $0.07; một lượt research khoảng $0.10–0.11, xong trong 65–80 giây; phần lập kế hoạch $0.005–0.01.
+
+**Lỗi tìm ra khi chạy thật, đã sửa.**
+
+1. "4 of 4 questions done" đếm cả worker đã dừng: nay chỉ đếm worker xong, "3 of 4 questions done · 1 stopped".
+2. "Stopped · stopped by you" lặp lời: dòng worker bỏ phần lý do khi trạng thái đã nói đủ.
+3. Bước hiện tên kỹ thuật (`code_execution`): nay là lời người dùng ("Ran code"); tên kỹ thuật chỉ còn trong Details.
+4. Câu trả lời đã lưu không có chi phí lập kế hoạch: backend lưu `plan_cost_usd`; frontend lấy từ `cost_breakdown` cho câu trả lời cũ.
+5. Mở lại chat của run chạy nền làm mất cờ "Run in background" (sự kiện `research_run` phát lại ghi đè): nay gộp theo id run.
+6. `read_file` được tóm tắt là "1 match with text": nay "Read 38 lines".
+7. Bước chạy song song hiện thời gian sai (bước đọc 25 ms hiện 57s vì tính tới bước sau): bước có lời gọi nay hiện thời gian của chính lời gọi.
+8. Lỗi có từ trước đợt này, lộ ra khi chạy lại A: server phát `complete` rồi mới lưu câu trả lời, client hỏi gợi ý tiếp theo ngay lúc đó và nhận 404, không thử lại, nên câu trả lời đó mất gợi ý. Nay câu trả lời được lưu trước khi phát `complete` (có test kiểm đúng thứ tự này).
+
+**Giới hạn còn lại.**
+
+- Run nằm trong bộ nhớ của một tiến trình API (như thiết kế): khởi động lại API thì run đang chạy mất.
+- Lần tìm đầu tiên sau khi API khởi động mất 50–57 giây vì nạp model embedding và rerank; bước đó hiện đúng thời gian này. Nên nạp sẵn model khi khởi động (việc riêng, chưa làm).
+- Worker web và dữ liệu chạy phía Anthropic nên bước của chúng không có thời gian riêng, và chỉ hiện sau khi worker xong.
+
+**Tiêu chí chấp nhận:** 10/10 đạt (1–4 và 9 bằng test backend; 5–8 bằng test backend và chạy thật B, C; 10 bằng test component, đột biến và chạy thật).
+
+| | |
+|---|---|
+| ![Chat: Details của một lời gọi tìm kiếm](build/54_activity_chat_calls_light.png) | ![Như trên, nền tối](build/55_activity_chat_calls_dark.png) |
+| ![Research đang chạy: các worker và nút Stop](build/56_activity_research_live.png) | ![Hộp review khi có worker không ra kết quả](build/57_activity_review.png) |
+| ![Research đã lưu: mở worker và lời gọi](build/58_activity_research_saved_light.png) | ![Như trên, nền tối](build/59_activity_research_saved_dark.png) |
+| ![Mở lại chat khi run chạy nền](build/60_activity_background_reattached.png) | ![Thông báo Research finished](build/61_activity_notification.png) |

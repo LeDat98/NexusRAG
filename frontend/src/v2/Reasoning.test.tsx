@@ -133,7 +133,7 @@ describe("while the assistant works", () => {
       ],
     } as unknown as V2Message["research"];
     render(<StatusLine msg={msg({ streaming: true, startedAt: T0, research })} />);
-    expect(screen.getByRole("status").textContent).toContain("Researching · 2 of 3 questions done");
+    expect(screen.getByRole("status").textContent).toContain("Researching · 1 of 3 questions done · 1 failed");
     const items = within(screen.getByRole("list", { name: "Research questions" })).getAllByRole("listitem");
     expect(items.map((li) => li.querySelector(".wq")?.textContent)).toEqual(["Revenue by region", "Margin by region", "Risks"]);
     // the state is written out, not shown by colour or icon alone
@@ -168,6 +168,27 @@ describe("once the answer is done", () => {
     const items = within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
     expect(items[0].textContent).toBe("ReasoningOld reasoning.");
     expect(items[1].querySelector(".tdur")).toBeNull(); // no times saved: none shown
+  });
+
+  it("times a step by its own call when calls ran side by side", async () => {
+    const call = (id: string, name: string, ms: number) =>
+      ({ id, name, kind: "search", args: {}, ok: true, ms, summary: "Done", result: "", sources: [] }) as never;
+    render(
+      <StatusLine
+        msg={done({
+          elapsedMs: 65_100,
+          steps: [
+            { step: "retrieving", detail: "Reading a.md", at: 0, call: call("r", "read_file", 25) },
+            { step: "retrieving", detail: "Searching: margin", at: 57_000, call: call("s", "search_documents", 56_500) },
+            { step: "generating", detail: "Writing", at: 57_100 },
+          ],
+        })}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /steps/ }));
+    const steps = within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
+    // Not the 57s gap to the next step: the read itself took 25ms.
+    expect(steps.map((li) => li.querySelector(".tdur")?.textContent)).toEqual(["<1s", "57s", "8s"]);
   });
 
   it("offers the reasoning alone when there were no steps", async () => {

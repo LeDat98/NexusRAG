@@ -225,9 +225,13 @@ async function readTurn(res: Response, t: Turn): Promise<void> {
         case "sources":
           patch((m) => ({ ...m, sources: [...m.sources, ...((d.sources as V2Message["sources"]) || [])] }));
           break;
-        case "research_run":
-          patch((m) => ({ ...m, run: d as unknown as ResearchRun }));
+        case "research_run": {
+          // a followed run's log starts with the run as it began: the state
+          // fetched when following it is newer (e.g. moved to the background since)
+          const run = d as unknown as ResearchRun;
+          patch((m) => ({ ...m, run: m.run?.id === run.id ? { ...run, ...m.run } : run }));
           break;
+        }
         case "research_plan":
           patch((m) => ({ ...m, research: d as unknown as ResearchInfo }));
           break;

@@ -9,7 +9,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { Activity, BackgroundToggle, CallDetails, ReviewPrompt } from "./Activity";
+import { Activity, BackgroundToggle, CallDetails, callLabel, researchProgress, ReviewPrompt } from "./Activity";
 import { isOutside } from "./data";
 import { useUi } from "./prefs";
 import { Ic } from "./ui";
@@ -29,6 +29,8 @@ export function stepLabel(s: StatusStep, last: boolean, writing: boolean): strin
       return detail && !/^analy[sz]ing your question$/i.test(detail) ? detail : "Reading the question";
     case "generating":
       return last && writing ? "Writing the answer" : "Thinking it through";
+    case "tool":
+      return s.call && (!detail || detail === s.call.name) ? callLabel(s.call) : detail || "Working";
     default:
       return detail || "Working";
   }
@@ -103,7 +105,14 @@ function Trail({ msg, now }: { msg: V2Message; now: number }) {
         const last = i === steps.length - 1;
         const running = !!msg.streaming && last;
         const end = last ? (msg.streaming ? now : msg.elapsedMs) : steps[i + 1].at;
-        const dur = typeof s.at === "number" && typeof end === "number" ? end - s.at : null;
+        // A step with a finished call shows the call's own time: calls can run side by side,
+        // so the gap to the next step is not how long this one took.
+        const dur =
+          s.call && typeof s.call.ms === "number"
+            ? s.call.ms
+            : typeof s.at === "number" && typeof end === "number"
+              ? end - s.at
+              : null;
         return (
           <li key={i} className={"tstep" + (running ? " run" : "")}>
             <div className="thead">
@@ -141,9 +150,8 @@ export function StatusLine({ msg }: { msg: V2Message }) {
 
   if (msg.streaming) {
     const last = msg.steps[msg.steps.length - 1];
-    const running = tasks.filter((t) => t.status === "running" || t.status === "pending").length;
     const label = tasks.length
-      ? `Researching · ${tasks.length - running} of ${tasks.length} questions done`
+      ? `Researching · ${researchProgress(tasks)}`
       : last
         ? stepLabel(last, true, !!msg.content)
         : msg.content
