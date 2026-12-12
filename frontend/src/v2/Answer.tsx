@@ -24,7 +24,7 @@ import { isOutside, sourceLabel, type V2DocumentInfo } from "./data";
 import { Approvals } from "./Approvals";
 import { Ic } from "./ui";
 import type { V2Message } from "./types";
-import { usageLine } from "./usage";
+import { shortModel, usageLine } from "./usage";
 
 const CHIP_MAX = 24;
 
@@ -164,6 +164,32 @@ function StatusLine({ msg }: { msg: V2Message }) {
   );
 }
 
+function ModelErrorNotice({ msg, onRetry }: { msg: V2Message; onRetry?: () => void }) {
+  const failed = msg.provenance?.model_error;
+  if (!failed) return null;
+  const who = failed.model ? shortModel(failed.model) : "The model";
+  return (
+    <div className="notice err" role="alert" style={{ marginTop: 4 }}>
+      <div className="row" style={{ alignItems: "flex-start" }}>
+        <Ic icon={AlertTriangle} className="err-text" />
+        <div className="grow">
+          <div style={{ fontWeight: 500 }}>{who} could not answer</div>
+          <p className="sm t2" style={{ marginTop: 4 }}>
+            {failed.message} The problem is with the model, not your documents. A workspace owner can choose
+            another model in Settings.
+          </p>
+        </div>
+        {onRetry && (
+          <button className="btn sec cp" onClick={onRetry}>
+            <Ic icon={RotateCcw} />
+            Retry
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function NotFoundNotice({ msg }: { msg: V2Message }) {
   const nf = msg.provenance?.not_found;
   const ws = useThread((s) => s.ws);
@@ -292,13 +318,15 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
     const text = msg.streaming ? trimPartialCite(msg.content) : msg.content;
     return prepareAnswer(text, msg.streaming ? null : msg.provenance, known, msg.key);
   }, [msg]);
+  const failed = !msg.streaming && !!msg.provenance?.model_error;
 
   return (
     <article className="ans" aria-label="Answer" aria-busy={!!msg.streaming}>
       <SkillsUsed msg={msg} />
       <StatusLine msg={msg} />
       <Approvals msg={msg} />
-      {segments.map((s, i) =>
+      {failed && <ModelErrorNotice msg={msg} onRetry={onRetry} />}
+      {!failed && segments.map((s, i) =>
         s.kind === "analysis" ? (
           <AnalysisBlock key={i}>
             <Md text={s.text} components={components} />
@@ -308,7 +336,7 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
         ),
       )}
       {msg.streaming && msg.content && <span className="caret" aria-hidden />}
-      {!msg.streaming && <NotFoundNotice msg={msg} />}
+      {!msg.streaming && !failed && <NotFoundNotice msg={msg} />}
       {msg.error && (
         <div className={`notice ${msg.error === "Stopped" ? "" : "err"}`} style={{ marginTop: 12 }}>
           <div className="row">
@@ -323,7 +351,7 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
           </div>
         </div>
       )}
-      {!msg.streaming && !msg.error && msg.content && (
+      {!msg.streaming && !msg.error && !failed && msg.content && (
         <div className="acts">
           <button
             className="ib cp"

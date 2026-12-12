@@ -380,6 +380,7 @@ class OllamaLLMProvider(LLMProvider):
 
         except Exception as e:
             logger.error(f"Ollama streaming failed: {e}", exc_info=True)
+            yield StreamChunk(type="error", text=str(e)[:500])
             yield StreamChunk(type="text", text="")
 
         if last_chunk is not None and getattr(last_chunk, "done", False):

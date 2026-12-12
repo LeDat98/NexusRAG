@@ -999,6 +999,7 @@ async def agent_chat_stream(
         max_steps = max(2, settings.NEXUSRAG_AGENT_MAX_STEPS)
 
     outside_dropped = False
+    model_error = ""  # the provider's reason when the last request failed
     for iteration in range(max_steps):
         function_calls: list[dict] = []
         assistant_turn = None
@@ -1034,6 +1035,7 @@ async def agent_chat_stream(
                     tokens_yielded = True
                     yield {"event": "token", "data": {"text": chunk.text}}
 
+        model_error = refused
         if (refused and not accumulated_text and not function_calls and not outside_dropped
                 and mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools)):
             # One outside tool the provider cannot take (its schema, say) must not
@@ -1139,7 +1141,9 @@ async def agent_chat_stream(
     # Small models (e.g. qwen3.5:4b) may output thinking about needing to
     # search but never produce a tool call or any text. Auto-search and
     # retry once to avoid "Unable to generate a response."
-    if not accumulated_text and (not all_sources or gathered):
+    # A request the provider rejected (a retired model, a bad key) fails
+    # again on retry: skip it and tell the user why instead (U4).
+    if not accumulated_text and (not all_sources or gathered) and not (model_error and not gathered):
         context = "\n\n---\n\n".join(gathered)
         if not context:
             logger.warning(
@@ -1186,6 +1190,8 @@ async def agent_chat_stream(
                 elif chunk.type == "usage" and chunk.usage:
                     usage_total.add(price_request(chunk.usage))
                     ctx.end(chunk.usage)
+                elif chunk.type == "error":
+                    model_error = chunk.text
                 elif chunk.type == "text":
                     accumulated_text += chunk.text
                     yield {"event": "token", "data": {"text": chunk.text}}
@@ -1231,8 +1237,18 @@ async def agent_chat_stream(
         usage_total.output_tokens, usage_total.cache_read_tokens, usage_total.latency_ms,
     )
 
+    failure = None
+    if not accumulated_text and model_error:
+        failure = {"message": provider_reason(model_error),
+                   "provider": getattr(provider, "name", None) or usage_total.provider or None,
+                   "model": getattr(provider, "_model", None) or usage_total.model or None}
+        logger.warning("Answer failed at the provider | workspace=%s model=%s: %s",
+                       workspace_id, usage_total.model, failure["message"])
+
     yield {"event": "complete", "data": {
-        "answer": accumulated_text or "Unable to generate a response.",
+        "answer": accumulated_text or (f"The model could not answer: {failure['message']}" if failure
+                                       else "Unable to generate a response."),
+        "model_error": failure,
         "sources": [s.model_dump() for s in all_sources],
         "image_refs": [i.model_dump() for i in all_images],
         "thinking": thinking_text or None,
@@ -1251,6 +1267,22 @@ async def agent_chat_stream(
 # Number provenance
 # ---------------------------------------------------------------------------
 
+_REASON = re.compile(r"""['"]message['"]\s*:\s*(['"])(.+?)\1""")
+
+
+def provider_reason(error: str) -> str:
+    """A short, readable reason from a provider error (the SDK's text holds
+    the HTTP body; its ``message`` field is what a person needs)."""
+    text = (error or "").strip()
+    m = _REASON.search(text)
+    if m:
+        text = m.group(2)
+    text = re.sub(r"\s*(See|Visit) https?://\S+\s*$", "", text).strip() or "the provider returned an error"
+    if len(text) > 240:
+        text = text[:239].rstrip() + "…"
+    return text if text.endswith((".", "…")) else text + "."
+
+
 async def _answer_provenance(db: AsyncSession, workspace_id: int, data: dict) -> dict | None:
     """Traces and the "not found" notice for a finished answer; never raises.
 
@@ -1259,6 +1291,11 @@ async def _answer_provenance(db: AsyncSession, workspace_id: int, data: dict) ->
     answer = data.get("answer") or ""
     sources = data.get("sources") or []
     try:
+        if data.get("model_error"):
+            # Nothing was answered: no traces, and not a miss in the documents.
+            prov = build_provenance("", [], None)
+            prov["model_error"] = data["model_error"]
+            return prov
         prov = build_provenance(answer, sources, data.get("calculations"))
         miss = not_found_signal(answer, sources, data.get("searched"))
         if miss is not None:

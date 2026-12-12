@@ -75,6 +75,14 @@ export interface Provenance {
   unsourced: { start: number; end: number; text: string }[];
   summary: { numbers: number; traced: number; calculated: number; unsourced_statements: number };
   not_found?: NotFound;
+  /** The provider rejected the request (a retired model, a bad key): nothing was answered. */
+  model_error?: ModelError;
+}
+
+export interface ModelError {
+  message: string;
+  provider?: string | null;
+  model?: string | null;
 }
 
 export interface StatusStep {
