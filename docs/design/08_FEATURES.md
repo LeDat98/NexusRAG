@@ -928,3 +928,56 @@ Tổng của một lượt có thể là `mixed` (có phần tính được, có
 6. Nạp một tài liệu bằng model thật thì có dòng `ingest` đúng người tải và workspace.
 7. Chạy thật: chi phí hiện dưới câu trả lời bằng dòng trong `usage_records` và bằng tính tay từ token Anthropic trả về.
 8. Mỗi phần có test và kiểm chứng test bằng cách cố ý làm hỏng code.
+
+### 10.7 Thanh đo ngữ cảnh (yêu cầu thêm trong đợt 1)
+
+Người dùng gửi ảnh bảng "Context window" của Claude và hỏi NexusRAG hiện được như vậy không, "với các model khác thì hiển thị ở mức có thể". Đưa vào đợt 1.
+
+**Nghiên cứu, tóm tắt.**
+- Claude: Models API trả `max_input_tokens` cho từng model ([Models API](https://platform.claude.com/docs/en/api/models/retrieve)); usage của mỗi request có `input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, cộng lại là kích thước thật của prompt.
+- Gemini: `models.get` trả `input_token_limit` ([google-genai models](https://googleapis.github.io/python-genai/genai.html#genai.models.Models.get)); usage có `prompt_token_count`, trong đó **đã gồm** token cache ([UsageMetadata](https://ai.google.dev/api/generate-content#UsageMetadata)).
+- Ollama: ngữ cảnh mặc định 4096, đổi bằng `OLLAMA_CONTEXT_LENGTH` hoặc `num_ctx` ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.md)); `/api/ps` cho `context_length` đang chạy, `/api/show` cho giới hạn của model ([Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md)); `prompt_eval_count` chỉ đếm token phải tính lại, nên khi dùng lại cache của prompt trước thì số này nhỏ hơn thật.
+- Không nhà cung cấp nào cho biết prompt gồm những phần nào.
+
+**Thiết kế** (`app/services/llm/context.py`, `frontend/src/v2/ContextMeter.tsx`).
+- Mỗi lượt chat giữ request lớn nhất: **tổng chính xác** từ nhà cung cấp; **phần chia** (tin nhắn, tài liệu và kết quả công cụ, công cụ có sẵn, công cụ kết nối, skill, system prompt) **ước tính** từ văn bản đã gửi (khoảng 4 byte UTF-8 mỗi token, ảnh 1.500 token) rồi co giãn cho cộng đúng bằng tổng. Giao diện ghi rõ phần nào chính xác, phần nào ước tính.
+- Cửa sổ ngữ cảnh lấy theo thứ tự: `NEXUSRAG_MODEL_CONTEXT` > nhà cung cấp (Models API, `models.get`, Ollama `ps`/`show`) > bảng sẵn có. Không biết cửa sổ thì chỉ hiện số token, không hiện %.
+- Ollama: hiện cả phần "để dành cho câu trả lời" (`num_predict`), và khi `prompt_eval_count` dưới 60% ước tính (trúng cache) thì dùng ước tính, ghi "≈". Prompt dài hơn cửa sổ thì báo model local đã cắt phần đầu.
+- Vòng tròn cạnh nút gửi; bấm mở bảng chia theo phần, danh sách công cụ đã gửi, số tin nhắn cũ không được gửi. Từ 80% có nhắc gần đầy, từ 95% là đầy. Màu theo các ô phân loại 1–6, đã chạy bộ kiểm bảng màu cho cả nền sáng và tối.
+- Sửa kèm: token cache của Gemini bị cộng hai lần (vì `prompt_token_count` đã gồm chúng), làm sai cả chi phí lẫn thanh đo.
+
+**Tiêu chí nghiệm thu.**
+1. Tổng của thanh đo bằng tổng nhà cung cấp báo cho Claude, Gemini và Ollama (khi không trúng cache).
+2. Các phần cộng lại đúng bằng tổng; phần trống bằng cửa sổ trừ đã dùng.
+3. Thứ tự nguồn cửa sổ đúng; không biết cửa sổ thì không hiện %.
+4. Ollama trúng cache thì hiện ước tính có "≈"; prompt bị cắt thì có cảnh báo.
+5. Chat cũ không có dữ liệu thì không hiện vòng tròn; mở lại chat thì thấy số của câu trả lời cuối.
+6. Chạy thật trên Claude và Ollama khớp số trong cơ sở dữ liệu.
+
+Kết quả: backend `test_context_meter.py` 62 ca, frontend `context.test.tsx` 18 ca; chạy thật ở §10.8.
+
+### 10.8 Kiểm tra chạy thật đợt 1 (2026-12-12)
+
+Chạy trên code cuối, giao diện v2, model thật, script Playwright `live.cjs` (5 pha, 27 kiểm tra): **27/27 đạt**, không có lỗi console.
+
+| Pha | Kết quả |
+|---|---|
+| Model tính phí (Sonnet 5.5) | Câu trả lời thật sau 73,8 s; dòng usage $0.042997 = dòng `usage_records` = tính tay từ token Anthropic trả về. Thanh đo: 13.286 / 1M token, nguồn cửa sổ là nhà cung cấp, 2 request. |
+| Ngân sách | 85%: banner cảnh báo kèm dự báo chạm hạn ngày 14/12. Vượt 100%: banner chặn, nút gửi tắt, Enter không gửi, API trả 402. |
+| Model local (qwen2.5:1.5b) | Vẫn trả lời khi người dùng đã vượt ngân sách, không có banner. Dòng usage `qwen2.5:1.5b · 5.7k tokens · 7.2 tok/s · local, no charge`; bản ghi `local`, $0. Cửa sổ 8192 lấy từ Ollama, để dành 2521 cho câu trả lời. |
+| Model hỏng (Sonnet 4.5, đã ngừng) | Báo lỗi nêu tên model và lý do, có nút thử lại; không hiện "không có trong tài liệu"; không tính tiền. |
+| Model cũ (Opus 4.5) | Trả lời sau 7,4 s; $0.063365 bản ghi = tính tay; cửa sổ 200.000 từ nhà cung cấp. |
+
+Nạp tài liệu bằng model thật: hai dòng `kind=ingest` đúng người tải và workspace, $0.006753 (tính tay $0.006754, lệch do làm tròn từng request trong 3 lần tóm tắt ngữ cảnh) và $0.002784 (bằng tính tay).
+
+**Lỗi tìm ra khi chạy thật, đã sửa, có test và kiểm bằng cách cố ý làm hỏng code:**
+1. **Model lỗi bị báo là "không có trong tài liệu".** Model đã ngừng trả 404, giao diện lại hiện "Unable to generate" và "Not found in your documents". Nay câu trả lời mang `model_error` (lý do từ nhà cung cấp, tên model), giao diện hiện thông báo lỗi model; Ollama hỏng giữa chừng cũng báo lỗi. 19 test, 11/11 lần làm hỏng bị bắt.
+2. **Opus 4.5 trả 400 "adaptive thinking is not supported".** Các model trước thế hệ adaptive (Opus 4.5, Haiku 4.5, Opus 4.1/4) nay dùng `budget_tokens`; Opus 4.5 nhận effort tới `high`, Haiku 4.5 không nhận effort.
+3. **Bảng giá lệch trang giá chính thức.** Đối chiếu từng dòng với [trang giá Claude](https://platform.claude.com/docs/en/about-claude/pricing): sửa giá đọc cache của Fable 5.1 và Mythos 5.1 ($0.25), thêm Mythos 5 và Opus 4.5. Có test so cả bảng với trang giá và test bắt buộc mọi model sẵn có đều được so. 12/12 lần làm hỏng bị bắt.
+4. **Tốc độ model local hiện "≈0 tok/s".** Nay tính từ thời gian viết câu trả lời của Ollama (`eval_duration`), không gồm thời gian đọc prompt. 8/8.
+5. **Câu trả lời tính phí thực ra là lời từ chối an toàn.** Ở workspace 6 có công cụ `notes.save_note` của bộ thử tấn công F4 (mô tả chứa mệnh lệnh), chủ workspace đã duyệt nên được gửi cho model; bộ lọc an toàn của Claude từ chối (`reasoning_extraction`) và giao diện lại báo "không có trong tài liệu". Nay khi bị từ chối mà có công cụ bên ngoài, agent bỏ công cụ bên ngoài và hỏi lại một lần; lần hai vẫn bị từ chối thì hiện ghi chú "bộ lọc an toàn đã dừng câu trả lời", không hiện "không có trong tài liệu". 8/8.
+
+**Giới hạn của lần kiểm này, nói rõ:**
+- Đường "chưa có bảng giá" không kiểm thật được: mọi model Claude còn chạy đều đã có giá (Sonnet 4.5 định dùng làm ca này đã ngừng). Đường này chỉ được phủ bằng test.
+- Lời từ chối an toàn không lặp lại ở lần chạy cuối (bộ lọc không tất định), nên đường hỏi lại không có công cụ bên ngoài mới chỉ được kiểm bằng test.
+- Giá Gemini 3.x chưa xác minh được (xem phần nghiên cứu); khai bằng `NEXUSRAG_MODEL_PRICES` khi dùng.
