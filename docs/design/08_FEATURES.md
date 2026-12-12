@@ -826,3 +826,47 @@ Chi phí (bảng usage): lần đo live cuối $0,075; mọi lần chạy có mo
 - Các mục "Chưa làm trong F5" ở trên (chia sẻ prompt, skill có sẵn, OAuth, đánh giá).
 - Gắn connector với mục registry chỉ dựa vào URL khớp chính xác; server đổi URL (như Hugging Face) thì thành connector thêm bằng địa chỉ.
 - Tìm trong registry chỉ đọc tối đa 300 bản ghi mỗi truy vấn; truy vấn rộng ("search", "docs") báo "chưa đầy đủ" và người dùng cần gõ cụ thể hơn.
+
+## 9. Kiểm tra xuyên suốt F1–F5 (2026-12-12)
+
+Một kịch bản Playwright (`frontend/e2e/journey.cjs`) đi qua cả 5 tính năng trên giao diện v2 như một người dùng, với API, Postgres, Chroma, model thật (Sonnet 5.5) và hai MCP server local (`python -m evalkit mcp-servers`). API được khởi động lại ngay trước lần chạy. Kết quả: `backend/eval/runs/e2e_journey.md`.
+
+| Tính năng | Kịch bản | Lần 3 |
+|---|---|---|
+| F1 | Chat mới có câu hỏi gợi ý từ tài liệu; gõ vài chữ hiện gợi ý mờ, Tab nhận; câu trả lời có nguồn; câu hỏi tiếp theo hiện kèm nguồn; bấm một câu thì được trả lời từ tài liệu | 5/5 |
+| F2 | Lưu câu hỏi từ chat; có trong thư viện; danh sách 10 câu hay hỏi; chat mới hiện câu đã lưu; Tab hoàn thành câu đã lưu; ⌘K tìm thấy | 6/6 |
+| F3 | Tạo skill bằng tay; gọi bằng `/tên`, câu trả lời ghi "Followed skill" và làm đúng skill (bảng và dòng "Watch:"); AI soạn skill từ chat; mong muốn lâu dài hiện thẻ gợi ý, thẻ soạn được skill mang đúng mong muốn | 6/6 |
+| F4 | Tool "Tự chạy" được gọi và dùng kết quả; đặt `post_note` sang "Hỏi"; lời gọi chờ duyệt, server chưa nhận gì; "Allow once" gửi đúng một lời gọi | 4/4 |
+| F5 | Gửi skill lên danh mục; admin duyệt và phát hành; cài sang workspace khác bằng một lần bấm; cài connector với khóa, mọi tool tắt; bật một tool rồi hỏi trong chat; skill đã cài hiện một lần trong `/` và được làm theo trong chat | 7/7 |
+
+**Tổng: 28/28, không có lỗi console.** Chi phí model của cả bốn lần chạy (gồm một lần chạy lại riêng F4 bằng script trong repo): $0,76 theo bảng usage. Ba lần chạy đầy đủ:
+
+1. **21/25.** Câu hỏi đầu tiên sau khi khởi động lại API không xong trong 240 s. Workspace đích không có tài liệu nên không có ô chat (đúng thiết kế: câu trả lời chỉ đến từ tài liệu). Một kiểm tra Tab so sánh phân biệt hoa thường (lỗi của script).
+2. **24/26** sau khi sửa lỗi 1 dưới đây. Script chọn nhầm skill của lần 1 vì cùng tiền tố. Thẻ gợi ý skill không hiện vì mong muốn đó đã được gợi ý ở lần 1: database cho thấy mong muốn lần 2 được gom vào nhóm của lần 1, nhóm đã gợi ý, đúng thiết kế (mỗi mong muốn chỉ gợi ý một lần).
+3. **28/28** sau khi sửa lỗi 2 và script.
+
+**Lỗi tìm thấy, đã sửa:**
+
+1. **Câu hỏi đầu tiên sau khi khởi động lại chờ nhiều phút.**
+   - Embedder (bge-m3) và reranker chỉ được nạp khi có câu hỏi đầu tiên. Trên máy 4 nhân không GPU ở đây: batch embedding đầu 36 s, reranker nạp và chấm lần đầu khoảng 27 s, cộng với phần trả lời. Người dùng nhìn "Thinking" hơn 4 phút.
+   - Các lần đo trước không thấy lỗi này vì luôn chạy một script làm nóng trước.
+   - Sửa: API nạp sẵn hai model trong một thread nền ngay khi khởi động (`app/services/warmup.py`, tắt bằng `NEXUSRAG_WARM_MODELS=false`). API vẫn trả lời ngay; câu hỏi đến trong lúc nạp thì xếp hàng sau việc nạp chứ không nạp bản thứ hai. `GET /ready` báo trạng thái nạp.
+   - Reranker trước đó nạp model không có khóa: việc làm nóng và câu hỏi đầu có thể nạp cross-encoder hai lần. Đã thêm khóa.
+   - Đo lại: API trả lời sau 3 s; model sẵn sàng sau 13,6–16,9 s; câu hỏi đầu xong trong 38–44 s thay vì quá 240 s.
+2. **Ô `/` đưa ra skill sẽ không chạy.**
+   - Server áp dụng luật: skill cá nhân che skill workspace cùng tên. Nhưng ô `/` vẫn liệt kê cả hai. Chọn mục "Workspace" thì gửi `/tên`, và server chạy skill cá nhân.
+   - Rất dễ gặp: gửi skill cá nhân lên danh mục, rồi cài nó vào workspace.
+   - Sửa: ô `/` và thẻ skill đã chọn dùng đúng luật của server. Trang Skills ghi "Your own /tên is used instead" trên skill workspace bị che.
+
+**Kiểm chứng test** (cố ý làm hỏng code rồi chạy lại test): phần làm nóng 10/10 lần hỏng bị bắt (10 test mới); luật trùng tên 6/6 (2 test mới).
+
+**Khả năng chạy lại:** hai MCP server dùng cho các bài đo live (F4, F5 và kịch bản này) trước đây chỉ nằm ngoài repo. Giờ chúng ở `evalkit/mcp_test_servers.py`, chạy bằng `python -m evalkit mcp-servers --calls-log calls.jsonl`, có test riêng.
+
+| | |
+|---|---|
+| ![Thẻ gợi ý skill sau mong muốn lâu dài](build/39_e2e_skill_offer.png) | ![Skill cài từ danh mục, chạy ở workspace khác](build/40_e2e_installed_skill.png) |
+
+**Còn lại:**
+- Câu hỏi về tài liệu mất 33–44 s ở chế độ Quick, câu chỉ dùng tool mất 2–8 s. Phần lớn chênh lệch là reranker cross-encoder chạy trên CPU (24–31 s mỗi câu cho 11 đoạn trên máy này). Đây là giới hạn phần cứng của môi trường thử, có từ L2, không do F1–F5. Máy có GPU, hoặc reranker nhỏ hơn, sẽ khác.
+- Workspace chưa có tài liệu thì không có ô chat, kể cả khi đã có connector. Đúng thiết kế hiện tại; nếu muốn workspace chỉ dùng tool thì cần quyết định sản phẩm riêng.
+- Kịch bản chạy với một tài khoản owner (cũng là admin). Phân quyền giữa nhiều người dùng được kiểm bằng test cô lập, không bằng kịch bản này.

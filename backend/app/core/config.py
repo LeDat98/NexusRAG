@@ -216,6 +216,8 @@ class Settings(BaseSettings):
     # NexusRAG Retrieval Quality
     NEXUSRAG_EMBEDDING_MODEL: str = "BAAI/bge-m3"
     NEXUSRAG_RERANKER_MODEL: str = "BAAI/bge-reranker-v2-m3"
+    # Load the embedder and reranker in the background at start-up (app/services/warmup.py)
+    NEXUSRAG_WARM_MODELS: bool = True
     NEXUSRAG_VECTOR_PREFETCH: int = 20
     NEXUSRAG_RERANKER_TOP_K: int = 8
     NEXUSRAG_MIN_RELEVANCE_SCORE: float = 0.15

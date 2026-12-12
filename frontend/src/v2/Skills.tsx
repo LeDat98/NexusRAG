@@ -108,6 +108,7 @@ function SkillList({ ws, onOpen }: { ws: number; onOpen: (v: string) => void }) 
   const skills = list.data?.skills ?? [];
   const personal = skills.filter((s) => s.scope === "personal");
   const shared = skills.filter((s) => s.scope === "workspace");
+  const own = new Set(personal.filter((s) => s.enabled).map((s) => s.name));
   const fail = (e: unknown) => toast.error((e as Error).message || "Something went wrong");
 
   const onImport = async (f: File) => {
@@ -130,6 +131,7 @@ function SkillList({ ws, onOpen }: { ws: number; onOpen: (v: string) => void }) 
         <span className="cap">
           {[
             s.enabled ? null : "Off",
+            s.scope === "workspace" && s.enabled && own.has(s.name) ? `Your own /${s.name} is used instead` : null,
             s.use_count ? `Used ${times(s.use_count)}` : "Not used yet",
             s.last_used_at ? `last ${when(s.last_used_at)}` : null,
             SOURCE[s.source] || null,

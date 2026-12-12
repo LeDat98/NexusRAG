@@ -104,6 +104,20 @@ describe("Skills list", () => {
     expect(screen.getByText(/Only editors and owners can add or change them/)).toBeTruthy();
   });
 
+  it("says when your own skill is used instead of a workspace skill of the same name", async () => {
+    serve({ skills: [S(1, "team-format"), S(3, "team-format", { scope: "workspace", can_edit: false }), S(4, "other", { scope: "workspace" })], can_share: false });
+    wrap(<SkillsPage ws={2} />);
+    const team = await screen.findByRole("list", { name: "Workspace skills" });
+    const rows = within(team).getAllByRole("listitem");
+    expect(rows[0].textContent).toContain("Your own /team-format is used instead");
+    expect(rows[1].textContent).not.toContain("used instead");
+    cleanup();
+    serve({ skills: [S(1, "team-format", { enabled: false }), S(3, "team-format", { scope: "workspace" })], can_share: false });
+    wrap(<SkillsPage ws={2} />);
+    const team2 = await screen.findByRole("list", { name: "Workspace skills" });
+    expect(team2.textContent).not.toContain("used instead");
+  });
+
   it("turns a skill on and off", async () => {
     serve();
     patch.mockResolvedValue(S(1, "board-brief", { enabled: false }));
@@ -422,6 +436,33 @@ describe("The / picker in the composer", () => {
     expect(document.querySelector(".sktag")).toBeNull();
     await userEvent.keyboard("{Enter}");
     expect(onSend).toHaveBeenCalledWith("/zzz", "Thorough");
+  });
+
+  it("offers only the skill /name runs: your own hides a workspace skill of the same name", async () => {
+    const mine = S(6, "team-brief", { description: "My own way." });
+    const theirs = S(5, "team-brief", { scope: "workspace", description: "The team's way.", use_count: 9 });
+    expect(slashMatches([theirs, mine], "team").map((s) => [s.id, s.scope])).toEqual([[6, "personal"]]);
+    // a switched-off own skill hides nothing
+    expect(slashMatches([theirs, { ...mine, enabled: false }], "team").map((s) => s.id)).toEqual([5]);
+    // a different name is not hidden
+    expect(slashMatches([theirs, S(7, "team-brief-2")], "team").map((s) => s.id)).toEqual([5, 7]);
+
+    get.mockResolvedValue({ skills: [theirs, mine], can_share: true });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Composer ws={2} placeholder="Ask" running={false} onSend={vi.fn()} onStop={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    const box = screen.getByRole("textbox", { name: "Message" }) as HTMLTextAreaElement;
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    await userEvent.type(box, "/team");
+    const opts = within(await screen.findByRole("listbox", { name: "Skills" })).getAllByRole("option");
+    expect(opts).toHaveLength(1);
+    expect(opts[0].textContent).toContain("My own way.");
+    expect(opts[0].textContent).not.toContain("Workspace");
+    await userEvent.keyboard("{Enter}");
+    expect(document.querySelector(".sktag")?.getAttribute("title")).toBe("My own way.");   // the tag names the one that runs
+    expect(box.value).toBe("/team-brief ");
   });
 
   it("does not open for text that only contains a slash later", async () => {

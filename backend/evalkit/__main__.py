@@ -143,6 +143,10 @@ def main() -> int:
     ml.add_argument("--judge-model", default="claude-opus-5-5")
     ml.add_argument("--label", default="mcp_live")
 
+    ms = sub.add_parser("mcp-servers", help="run the local ops and hostile MCP servers the live evals use")
+    ms.add_argument("--calls-log", required=True, help="JSONL file every received call is appended to")
+    ms.add_argument("--ops-port", type=int, default=8711)
+    ms.add_argument("--evil-port", type=int, default=8712)
     mk = sub.add_parser("marketplace-live", help="the catalog end to end against a running API (small LLM cost)")
     mk.add_argument("--base", default="http://localhost:8080")
     mk.add_argument("--ops-url", default="http://127.0.0.1:8711/mcp")
@@ -161,6 +165,9 @@ def main() -> int:
         marketplace_live.main(args)
         return 0
 
+    if args.cmd == "mcp-servers":
+        from evalkit import mcp_test_servers
+        return mcp_test_servers.serve(args.calls_log, args.ops_port, args.evil_port)
     if args.cmd == "mcp-live":
         from evalkit import mcp_live
         mcp_live.main(args)

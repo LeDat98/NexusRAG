@@ -40,9 +40,20 @@ const SLASH_OPEN = /^\/([a-z0-9-]*)$/;
 const SLASH_CHOSEN = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/;
 const SLASH_MAX = 6;
 
+/**
+ * The skills "/name" can reach: enabled ones, where your own skill hides a
+ * workspace skill of the same name, as the server decides
+ * (app/services/skills.py merge_visible). Offering the hidden one would run the
+ * other.
+ */
+export function usableSkills(skills: readonly Skill[]): Skill[] {
+  const own = new Set(skills.filter((s) => s.enabled && s.scope === "personal").map((s) => s.name));
+  return skills.filter((s) => s.enabled && !(s.scope === "workspace" && own.has(s.name)));
+}
+
 /** Skills for "/" + typed letters: names that start with them first, then names that contain them. */
 export function slashMatches(skills: readonly Skill[], q: string): Skill[] {
-  const on = skills.filter((s) => s.enabled);
+  const on = usableSkills(skills);
   const starts = on.filter((s) => s.name.startsWith(q));
   const contains = q ? on.filter((s) => !s.name.startsWith(q) && s.name.includes(q)) : [];
   const rank = (a: Skill, b: Skill) => b.use_count - a.use_count || a.name.localeCompare(b.name);
@@ -86,7 +97,7 @@ export function Composer({
   );
   const menuOpen = matches.length > 0;
   const chosenName = SLASH_CHOSEN.exec(text)?.[1];
-  const chosen = chosenName ? skills.find((s) => s.enabled && s.name === chosenName) : undefined;
+  const chosen = chosenName ? usableSkills(skills).find((s) => s.name === chosenName) : undefined;
   useEffect(() => setSel(0), [slashQ]);
   const pick = (s: Skill) => {
     setText(`/${s.name} `);

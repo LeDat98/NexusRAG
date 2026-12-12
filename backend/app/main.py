@@ -123,6 +123,9 @@ async def lifespan(app: FastAPI):
     if settings.NEXUSRAG_RETENTION_ENABLED:
         retention.start()
 
+    from app.services import warmup
+    warmup.start()
+
     yield
     logger.info("Shutting down...")
     await retention.stop()
@@ -173,7 +176,10 @@ async def health():
 
 @app.get("/ready")
 async def ready():
-    return {"status": "ready"}
+    # The API serves while the models warm; "models" says whether the first
+    # question will still wait for them (app/services/warmup.py).
+    from app.services import warmup
+    return {"status": "ready", "models": warmup.status()}
 
 
 # API routes
