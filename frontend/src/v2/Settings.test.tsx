@@ -246,7 +246,11 @@ describe("appearance and behaviour", () => {
     wrap("appearance");
     await waitFor(() => expect(usePrefs.getState().loaded).toBe(true));
     const group = screen.getByRole("radiogroup", { name: "Answer mode for a new chat" });
-    expect(within(group).getByRole("radio", { name: /Thorough/ }).getAttribute("aria-checked")).toBe("true");
+    const thorough = within(group).getByRole("radio", { name: /Thorough/ });
+    expect(thorough.getAttribute("aria-checked")).toBe("true");
+    // the dot is drawn by CSS (.radio.on i::after) alone: a second one in the markup doubled it
+    for (const r of within(group).getAllByRole("radio")) expect(r.querySelector("i")!.childElementCount).toBe(0);
+    expect(thorough.className).toContain("on");
     await userEvent.click(within(group).getByRole("radio", { name: /Research/ }));
     expect(patch).toHaveBeenCalledWith("/me/preferences", { ui: { default_mode: "Research" } });
   });
@@ -292,6 +296,17 @@ describe("usage and limits", () => {
     const rows = within(kinds).getAllByRole("row").slice(1).map((r) => r.textContent);
     expect(rows[0]).toContain("Chat answers");
     expect(rows[1]).toContain("Document processing");
+  });
+
+  it("calls recorded without a model say so instead of \"unknown\"", async () => {
+    serve({ "/me/usage": { ...USAGE, by_model: [
+      { model: "unknown", billing: null, requests: 23, cost_usd: 0, input_tokens: 0, output_tokens: 0 },
+    ] } });
+    wrap("usage");
+    const models = await screen.findByRole("table", { name: "Usage by model" });
+    expect(within(models).getByText("Not recorded")).toBeTruthy();
+    expect(within(models).queryByText("unknown")).toBeNull();
+    expect(within(models).getByText("$0")).toBeTruthy();
   });
 
   it("without a personal budget", async () => {

@@ -240,6 +240,7 @@ async def web_items(config: dict) -> list[Item]:
                 queue += locs
         seen: set[str] = set()
         items: list[Item] = []
+        failed: list[str] = []  # why pages could not be fetched, for when none could
         sites = {urlparse(u).netloc for u in queue}
         include = config.get("include") or []
         while queue and len(items) < config["max_pages"]:
@@ -253,11 +254,17 @@ async def web_items(config: dict) -> list[Item]:
                 r = await f.get(url)
             except ConnectorError as e:
                 logger.info("connector: skip %s (%s)", url, e)
+                failed.append(str(e))
                 continue
             except Exception as e:
                 logger.info("connector: fetch failed %s (%s)", url, e)
+                failed.append(f"{url}: {type(e).__name__} {e}".strip())
                 continue
-            if r is None or r[0] != 200:
+            if r is None:
+                failed.append(f"robots.txt does not allow {url}")
+                continue
+            if r[0] != 200:
+                failed.append(f"{url} answered HTTP {r[0]}")
                 continue
             status, ctype, body, final = r
             if "html" in ctype:
@@ -274,6 +281,12 @@ async def web_items(config: dict) -> list[Item]:
             elif ctype.startswith("text/"):
                 name = Path(urlparse(url).path).name or "page"
                 items.append(Item(url, name if "." in name else name + ".txt", body))
+        if not items and failed:
+            # Nothing came back: an outage, not an empty site. Failing here
+            # keeps the documents of the last good sync instead of deleting
+            # them all, and tells the owners.
+            more = f" (and {len(failed) - 1} more)" if len(failed) > 1 else ""
+            raise ConnectorError(f"no page could be fetched: {failed[0]}{more}")
         return items
     finally:
         await f.close()

@@ -195,12 +195,30 @@ async def usage_report(db: AsyncSession, *, user_id: int | None = None, workspac
         base.append(UsageRecord.workspace_id == workspace_id)
     cols = (func.count(UsageRecord.id), func.coalesce(func.sum(UsageRecord.cost_usd), 0.0),
             func.coalesce(func.sum(UsageRecord.input_tokens), 0), func.coalesce(func.sum(UsageRecord.output_tokens), 0))
-    by_model = [
-        {"model": m or "unknown", "billing": b, "requests": n, "cost_usd": round(float(c), 4),
-         "input_tokens": int(i), "output_tokens": int(o)}
-        for m, b, n, c, i, o in (await db.execute(select(UsageRecord.model, UsageRecord.billing, *cols).where(*base)
-                                                  .group_by(UsageRecord.model, UsageRecord.billing)))
-    ]
+    from app.services.llm import pricing
+
+    def billing_of(model: str | None, billing: str | None, cost: float, tokens: int) -> str | None:
+        if not tokens and not cost:
+            return None  # nothing was used (a refused or failed call): nothing to price
+        if billing:
+            return billing
+        # recorded before the billing kind was: a cost means paid, else the price table says
+        return pricing.PAID if cost > 0 else (pricing.classify(None, model)[0] if model else None)
+
+    merged: dict[tuple, dict] = {}
+    for m, b, n, c, i, o in await db.execute(select(UsageRecord.model, UsageRecord.billing, *cols).where(*base)
+                                             .group_by(UsageRecord.model, UsageRecord.billing)):
+        kind = billing_of(m, b, float(c), int(i) + int(o))
+        row = merged.setdefault((m or "unknown", kind), {
+            "model": m or "unknown", "billing": kind, "requests": 0, "cost_usd": 0.0,
+            "input_tokens": 0, "output_tokens": 0})
+        row["requests"] += n
+        row["cost_usd"] += float(c)
+        row["input_tokens"] += int(i)
+        row["output_tokens"] += int(o)
+    # One row per model and kind, the costliest first.
+    by_model = sorted(({**r, "cost_usd": round(r["cost_usd"], 4)} for r in merged.values()),
+                      key=lambda r: (-r["cost_usd"], -r["requests"], r["model"]))
     by_kind: dict[str, dict] = {}
     for k, n, c, i, o in await db.execute(select(UsageRecord.kind, *cols).where(*base).group_by(UsageRecord.kind)):
         by_kind[k] = {"requests": n, "cost_usd": round(float(c), 4), "input_tokens": int(i), "output_tokens": int(o)}

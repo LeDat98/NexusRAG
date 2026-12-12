@@ -132,7 +132,43 @@ async def test_a_permanent_error_fails_at_once(env, fast):
     await _docs(env, ws, "alice", ["z.md"])
     await iq.IngestionWorker(env.sf, Processor(iq.PermanentJobError("unsupported file"))).run_until_idle()
     [n] = await _all(env, kind="ingest.failed")
-    assert "unsupported file" in n.body
+    assert n.body == "This file type is not supported."
+
+
+# What the parser and the network say, and what a person reads (live check,
+# 08 §11: the first message showed a docling error with storage keys).
+DOCLING = ("Conversion failed for: 28b07e22-778c-4d5d-94d8-aa2205e7b39b.pdf with status: failure. Errors: "
+           "docling-parse could not load document 1a8e29bc9e8221dbae00b56b36608a91c7f67eb8ca9c31eb7fff9ef6715dc8cc: "
+           "Failed to load document with key key=1a8e29bc9e8221dbae00b56b36608a91c7f67eb8ca9c31eb7fff9ef6715dc8cc")
+
+
+@pytest.mark.parametrize("error, said", [
+    (DOCLING, "The file could not be read. It may be damaged or not the type its name says."),
+    ("PdfReadError: EOF marker not found", "The file could not be read. It may be damaged or not the type its name says."),
+    ("File has not been decrypted (password required)", "The file is password-protected."),
+    ("Unsupported file type: .xyz", "This file type is not supported."),
+    ("[Errno -2] Name or service not known", "The address could not be found."),
+    ("httpx.ConnectError: [Errno 111] Connection refused", "The site could not be reached."),
+    ("ReadTimeout: timed out after 30s", "It took too long and was stopped."),
+    ("Client error '403 Forbidden' for url", "Access was refused."),
+    ("Client error '404 Not Found' for url", "The page or file was not found."),
+    ("Monthly budget exceeded for workspace", "The budget is used up."),
+    ("429 rate limit reached", "The model service was busy. Try again later."),
+    ("share is offline", "share is offline."),
+    ("no page could be fetched: cannot resolve supplier-site.invalid", "The address could not be found."),
+    ("no page could be fetched: https://s.example/a?x=1 answered HTTP 500 (and 2 more)",
+     "no page could be fetched: s.example answered HTTP 500 (and 2 more)."),
+    ("robots.txt does not allow https://s.example/private/x", "robots.txt does not allow s.example."),
+    ("RuntimeError: parser broke\nTraceback (most recent call last):\n  File x", "RuntimeError: parser broke."),
+    ("could not open /var/lib/nexusrag/uploads/abc.pdf", "could not open."),
+    ("bad row in 9f8e7d6c5b4a39281706f5e4d3c2b1a0ff", "bad row in."),
+    ("x" * 250, "x" * 200 + "…"),
+    ("", None), ("   ", None), (None, None),
+    ("28b07e22-778c-4d5d-94d8-aa2205e7b39b.pdf", None),
+])
+def test_errors_are_said_plainly_without_keys_or_paths(error, said):
+    from app.services.notify_events import plain_reason
+    assert plain_reason(error) == said
 
 
 async def test_a_lost_worker_that_used_its_attempts_is_a_failure(env, fast):
@@ -208,7 +244,7 @@ async def test_connector_errors_go_to_owners_and_a_good_sync_clears_them(env, tm
         await svc.sync_connector(db, c, fetch=boom)
         await svc.sync_connector(db, c, fetch=boom)
     [n] = await _all(env, kind="connector.failed")
-    assert n.user_id == env.users["alice"] and n.count == 2 and "share is offline" in n.body
+    assert n.user_id == env.users["alice"] and n.count == 2 and n.body == "share is offline."
     assert n.title == "Share could not sync (2 times)" and n.read_at is None
     async with env.sf() as db:
         c = await db.get(Connector, n.data["connector_id"])
@@ -523,3 +559,10 @@ async def test_a_broken_notification_never_breaks_the_event(env, monkeypatch, fa
         assert (await db.get(Document, doc)).status == "indexed"
     await _set_user_budget(env, "alice", 1.0)
     await _spend(env, "alice", ws, 2.0)  # does not raise
+
+
+@pytest.mark.parametrize("x, said", [(0.001, "$0.001"), (0.0042, "$0.0042"), (0.009, "$0.009"), (0.01, "$0.01"),
+                                     (0, "$0.00"), (9.29, "$9.29"), (1234.5, "$1,234.50")])
+def test_amounts_below_a_cent_are_not_shown_as_zero(x, said):
+    from app.services.notify_events import _usd
+    assert _usd(x) == said

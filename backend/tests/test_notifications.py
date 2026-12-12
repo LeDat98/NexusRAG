@@ -727,6 +727,40 @@ async def test_my_usage_with_and_without_a_budget(env):
     assert r["budget"]["limit_usd"] == 5.0 and r["budget"]["spent_usd"] == 4.0 and r["budget"]["level"] == "warn"
 
 
+async def test_usage_has_one_row_per_model_and_kind(env):
+    """Rows recorded before the billing kind existed (billing NULL) join the
+    model's row instead of showing it twice; calls that used nothing are not
+    "no price"; the costliest model comes first (live check, 08 §11)."""
+    from app.models.auth import UsageRecord
+    a = env.users["alice"]
+    async with env.sf() as db:
+        db.add_all([
+            UsageRecord(user_id=a, kind="chat", model="claude-sonnet-5-5", cost_usd=1.0, input_tokens=10,
+                        output_tokens=5, billing="paid"),
+            UsageRecord(user_id=a, kind="chat", model="claude-sonnet-5-5", cost_usd=2.0, input_tokens=20,
+                        output_tokens=7, billing=None),
+            UsageRecord(user_id=a, kind="chat", model="claude-haiku-5-5", cost_usd=0.0, input_tokens=4,
+                        output_tokens=1, billing=None),
+            UsageRecord(user_id=a, kind="chat", model="qwen2.5:1.5b", cost_usd=0.0, input_tokens=50,
+                        output_tokens=9, billing="local"),
+            UsageRecord(user_id=a, kind="chat", model="mystery-1", cost_usd=0.0, input_tokens=3,
+                        output_tokens=3, billing="unpriced"),
+            UsageRecord(user_id=a, kind="chat", model=None, billing="unpriced"),
+            UsageRecord(user_id=a, kind="chat", model=None, billing=None),
+        ])
+        await db.commit()
+    r = (await env.client.get(f"{API}/me/usage", headers=env.h("alice"))).json()
+    rows = [(m["model"], m["billing"], m["requests"], m["cost_usd"], m["input_tokens"]) for m in r["by_model"]]
+    assert rows == [
+        ("claude-sonnet-5-5", "paid", 2, 3.0, 30),
+        ("unknown", None, 2, 0.0, 0),
+        ("claude-haiku-5-5", "paid", 1, 0.0, 4),
+        ("mystery-1", "unpriced", 1, 0.0, 3),
+        ("qwen2.5:1.5b", "local", 1, 0.0, 50),
+    ]
+    assert r["requests"] == 7 and r["total_cost_usd"] == 3.0 and r["unpriced_requests"] == 1
+
+
 # ---------------------------------------------------------------------------
 # Schema
 # ---------------------------------------------------------------------------

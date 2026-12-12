@@ -278,7 +278,7 @@ function AppearanceSection() {
               onClick={() => set({ default_mode: m })}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), set({ default_mode: m }))}
             >
-              <i>{ui.default_mode === m && <span style={{ width: 8, height: 8, borderRadius: 4, background: "var(--accent)" }} />}</i>
+              <i aria-hidden="true" />
               <span>
                 <span style={{ display: "block", fontWeight: 500 }}>{m}</span>
                 <span className="sm t2">{MODE_HELP[m]}</span>
@@ -326,7 +326,7 @@ interface MyUsage {
   total_cost_usd: number;
   requests: number;
   unpriced_requests: number;
-  by_model: { model: string; billing: string; requests: number; cost_usd: number; input_tokens: number; output_tokens: number }[];
+  by_model: { model: string; billing: string | null; requests: number; cost_usd: number; input_tokens: number; output_tokens: number }[];
   by_kind: Record<string, { requests: number; cost_usd: number; input_tokens: number; output_tokens: number }>;
   budget: { spent_usd: number; limit_usd: number; ratio: number; level: string | null; action: "block" | "warn"; forecast_at: string | null } | null;
   resets_at: string;
@@ -395,7 +395,7 @@ function UsageSection() {
           <tbody>
             {u.by_model.map((m) => (
               <tr key={`${m.model}:${m.billing}`}>
-                <td>{shortModel(m.model)}{m.billing === "local" && <span className="badge" style={{ marginLeft: 8 }}>Local</span>}</td>
+                <td>{m.model === "unknown" ? <span className="t2" title="Calls that stopped before a model answered, or were recorded without one">Not recorded</span> : shortModel(m.model)}{m.billing === "local" && <span className="badge" style={{ marginLeft: 8 }}>Local</span>}</td>
                 <td className="num">{m.requests}</td>
                 <td className="num">{fmtTokens(m.input_tokens)} / {fmtTokens(m.output_tokens)}</td>
                 <td className="num">{m.billing === "unpriced" ? "No price" : fmtUsd(m.cost_usd)}</td>
@@ -456,7 +456,7 @@ function MembersField({ ws }: { ws: number }) {
                   <span style={{ fontWeight: 500 }}>{m.name || m.email}</span>{m.user_id === me?.id && <span className="t3"> (you)</span>}
                   {m.name && <span className="cap" style={{ display: "block" }}>{m.email}</span>}
                 </span>
-                <span className="sel" style={{ width: 120 }}>
+                <span className="sel" style={{ width: 120, flex: "none" }}>
                   <select aria-label={`Role of ${m.email}`} value={m.role} onChange={(e) => run(api.patch(`/workspaces/${ws}/members/${m.user_id}`, { role: e.target.value }), "Could not change the role")}>
                     <option value="viewer">Viewer</option>
                     <option value="editor">Editor</option>
@@ -471,7 +471,7 @@ function MembersField({ ws }: { ws: number }) {
         )}
         <div className="row" style={{ gap: 8, maxWidth: 440 }}>
           <input className="input" type="email" aria-label="Email to add" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <span className="sel" style={{ width: 120 }}>
+          <span className="sel" style={{ width: 120, flex: "none" }}>
             <select aria-label="Role for the new member" value={role} onChange={(e) => setRole(e.target.value as WorkspaceRole)}>
               <option value="viewer">Viewer</option>
               <option value="editor">Editor</option>
@@ -573,7 +573,7 @@ function WorkspaceSection({ ws }: { ws: number }) {
                 <div key={v} role="radio" tabIndex={0} aria-checked={form.action === v} className={`radio ${form.action === v ? "on" : ""}`}
                   onClick={() => setForm({ ...form, action: v })}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setForm({ ...form, action: v }))}>
-                  <i>{form.action === v && <span style={{ width: 8, height: 8, borderRadius: 4, background: "var(--accent)" }} />}</i>
+                  <i aria-hidden="true" />
                   <span><span style={{ display: "block", fontWeight: 500 }}>{l}</span><span className="sm t2">{d}</span></span>
                 </div>
               ))}

@@ -304,6 +304,7 @@
 .v2 .sw.on{background:var(--accent)}
 .v2 .sw.on::after{transform:translateX(16px);background:var(--on-accent)}
 .v2 .savebar{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 0;background:var(--canvas);border-top:1px solid var(--border);margin-top:16px}
+.v2 .fld:has(+ .savebar){border-bottom:0}
 .v2 .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 16px;font-size:13px;line-height:18px}
 .v2 .kv dt{color:var(--text-2)}
 .v2 .radio{display:flex;gap:12px;align-items:flex-start;padding:8px;border-radius:6px;cursor:pointer}
@@ -497,15 +498,15 @@
 .v2 .ctxbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
 .v2 .ctxbar .seg{min-width:2px;background:var(--k)}
 .v2 .ctxbar .seg.k-free{background:var(--c-grid);min-width:0}
-.v2 .ctxbar .seg.k-reserved,.v2 .sw.k-reserved{background:repeating-linear-gradient(135deg,var(--text-3) 0 1.5px,transparent 1.5px 4px)}
+.v2 .ctxbar .seg.k-reserved,.v2 .swatch.k-reserved{background:repeating-linear-gradient(135deg,var(--text-3) 0 1.5px,transparent 1.5px 4px)}
 .v2 .ctxamt{color:var(--text-3);margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .v2 .ctxrows{width:100%;border-collapse:collapse;border-top:1px solid var(--border)}
 .v2 .ctxrows th{font-weight:400;text-align:left;color:var(--text-1);padding:5px 0;display:flex;align-items:center;gap:8px}
 .v2 .ctxrows td{text-align:right;color:var(--text-2);font-variant-numeric:tabular-nums;padding:5px 0 5px 12px;white-space:nowrap}
 .v2 .ctxrows td.p{color:var(--text-3);width:52px}
 .v2 .ctxrows tr.free th{color:var(--text-2)}
-.v2 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);flex:none}
-.v2 .sw.k-free{background:none;box-shadow:inset 0 0 0 1px var(--border-strong)}
+.v2 .swatch{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);flex:none}
+.v2 .swatch.k-free{background:none;box-shadow:inset 0 0 0 1px var(--border-strong)}
 .v2 .ctxtools{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}
 .v2 .ctxtools .tg{display:flex;align-items:center;gap:8px;width:100%;padding:5px 0;color:var(--text-1);font-size:13px}
 .v2 .ctxtools .tg .n{font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;background:var(--surface-sunken);color:var(--text-2)}

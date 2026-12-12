@@ -75,7 +75,7 @@ function Popover({ anchor, view, onClose }: { anchor: HTMLElement; view: Context
           {view.rows.map((r) => (
             <tr key={r.key} className={r.key === "free" ? "free" : undefined}>
               <th scope="row">
-                <span className={`sw k-${r.key}`} aria-hidden="true" />
+                <span className={`swatch k-${r.key}`} aria-hidden="true" />
                 {r.label}
               </th>
               <td>{fmtTokens(r.tokens)}</td>
@@ -97,7 +97,7 @@ function Popover({ anchor, view, onClose }: { anchor: HTMLElement; view: Context
             <ul>
               {view.tools.map((t) => (
                 <li key={t.name}>
-                  <span className={`sw k-${t.kind}`} aria-hidden="true" />
+                  <span className={`swatch k-${t.kind}`} aria-hidden="true" />
                   <span className="mono nm">{t.name}</span>
                   <span className="t3">≈{fmtTokens(t.tokens)}</span>
                 </li>

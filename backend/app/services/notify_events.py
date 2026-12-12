@@ -10,6 +10,7 @@ open" (Marketplace and personal budgets belong to no workspace).
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime
 
 from sqlalchemy import select
@@ -24,7 +25,49 @@ def _name(doc) -> str:
     return (getattr(doc, "display_name", None) or doc.original_filename or doc.filename or "A document")[:120]
 
 
+# Known failures, said the way a person would; first match wins.
+_REASONS: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"password|encrypt", re.I), "The file is password-protected."),
+    (re.compile(r"conversion failed|could not load document|failed to load|not a valid|corrupt|"
+                r"invalid (pdf|file)|no /root|eof marker|bad zip", re.I),
+     "The file could not be read. It may be damaged or not the type its name says."),
+    (re.compile(r"unsupported|no parser|cannot handle", re.I), "This file type is not supported."),
+    (re.compile(r"name or service not known|nodename nor servname|getaddrinfo|could not resolve|"
+                r"no address associated|cannot resolve", re.I), "The address could not be found."),
+    (re.compile(r"connection refused|connecterror|connection reset|unreachable", re.I),
+     "The site could not be reached."),
+    (re.compile(r"timed? ?out|timeout", re.I), "It took too long and was stopped."),
+    (re.compile(r"\b(401|403)\b|forbidden|unauthori[sz]ed", re.I), "Access was refused."),
+    (re.compile(r"\b404\b|not found", re.I), "The page or file was not found."),
+    (re.compile(r"budget", re.I), "The budget is used up."),
+    (re.compile(r"rate.?limit|\b429\b|overloaded", re.I), "The model service was busy. Try again later."),
+]
+# A link is said by its site; storage keys, ids and paths mean nothing to the reader.
+_URL = re.compile(r"https?://([^/\s:]+)[^\s]*", re.I)
+_NOISE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.\w+)?|\b[0-9a-f]{24,}\b|"
+                    r"(?:/[\w.-]+){2,}", re.I)
+
+
+def plain_reason(error: str | None) -> str | None:
+    """A short reason a person can act on, from an internal error message:
+    a known cause in plain words, else the first line without storage keys,
+    ids or paths. ``None`` when there is nothing to say."""
+    text = (error or "").strip()
+    if not text:
+        return None
+    for pattern, said in _REASONS:
+        if pattern.search(text):
+            return said
+    line = _NOISE.sub("", _URL.sub(r"\1", text.splitlines()[0]))
+    line = re.sub(r"\s{2,}", " ", line).strip(" :.,=")
+    if not line:
+        return None
+    return line[:200].rstrip() + ("…" if len(line) > 200 else ".")
+
+
 def _usd(x: float) -> str:
+    if 0 < abs(x) < 0.01:  # a tiny budget is not "$0.00"
+        return "$" + f"{x:.4f}".rstrip("0")
     return f"${x:,.2f}"
 
 
@@ -62,7 +105,7 @@ async def ingest_finished(db: AsyncSession, document_id: int, *, ok: bool, error
                 workspace_id=ws, level="success", link=f"/w/{ws}/documents?src=d:{doc.id}&tab=source",
                 data={"document_id": doc.id, "last": name}, key=f"ingest.done:{ws}", group=True,
                 title_many=lambda n: f"{n} documents are ready", body="You can ask about it now.")
-        reason = (error or "").strip()[:300] or None
+        reason = plain_reason(error)
         if connector is not None:
             return await N.notify(
                 db, await N.workspace_owners(db, ws), "ingest.failed",
@@ -95,7 +138,7 @@ async def connector_synced(db: AsyncSession, connector, *, error: str | None) ->
         ws = connector.workspace_id
         return await N.notify(
             db, await N.workspace_owners(db, ws), "connector.failed", f"{connector.name} could not sync",
-            workspace_id=ws, level="error", body=error[:500], link=f"/knowledge-bases/{ws}",
+            workspace_id=ws, level="error", body=plain_reason(error), link=f"/knowledge-bases/{ws}",
             data={"connector_id": connector.id}, key=key, group=True,
             title_many=lambda n: f"{connector.name} could not sync ({n} times)")
     except Exception as e:
