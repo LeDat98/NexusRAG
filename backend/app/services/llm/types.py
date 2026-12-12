@@ -95,6 +95,11 @@ class LLMUsage:
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
     latency_ms: int = 0
+    # Time spent writing the answer and the tokens written in it, for
+    # providers that report it (Ollama's eval_duration): the speed of a
+    # local model without the time it spent reading the prompt.
+    gen_tokens: int = 0
+    gen_ms: int = 0
     # Server tools billed per use (web search), counted per request.
     web_search_requests: int = 0
     # Cost summed request by request, so a total over several models (an
@@ -131,5 +136,7 @@ class LLMUsage:
         self.cache_read_tokens += other.cache_read_tokens
         self.cache_write_tokens += other.cache_write_tokens
         self.latency_ms += other.latency_ms
+        self.gen_tokens += other.gen_tokens
+        self.gen_ms += other.gen_ms
         if other.model:
             self.model = other.model

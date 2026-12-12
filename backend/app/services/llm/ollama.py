@@ -98,6 +98,9 @@ class OllamaLLMProvider(LLMProvider):
             output_tokens=getattr(response, "eval_count", 0) or 0,
             latency_ms=int((time.monotonic() - started) * 1000),
         )
+        eval_ns = getattr(response, "eval_duration", 0) or 0
+        if isinstance(eval_ns, (int, float)) and eval_ns > 0 and usage.output_tokens:
+            usage.gen_tokens, usage.gen_ms = usage.output_tokens, max(1, round(eval_ns / 1e6))
         record_usage(usage)
         return usage
 

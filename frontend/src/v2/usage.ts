@@ -56,12 +56,18 @@ export function usageLine(u: Usage | null | undefined): UsageLine | null {
   ].filter(Boolean);
   switch (u.billing) {
     case "local": {
-      const secs = (u.latency_ms ?? 0) / 1000;
-      const speed = secs > 0 && u.output_tokens > 0 ? ` · ≈${Math.round(u.output_tokens / secs)} tok/s` : "";
+      const gen = u.generation && u.generation.ms > 0 && u.generation.tokens > 0 ? u.generation : null;
+      const secs = (gen ? gen.ms : (u.latency_ms ?? 0)) / 1000;
+      const rate = secs > 0 && u.output_tokens > 0 ? (gen ? gen.tokens : u.output_tokens) / secs : 0;
+      const speed = rate > 0 ? ` · ${gen ? "" : "≈"}${rate < 10 ? Number(rate.toFixed(1)) : Math.round(rate)} tok/s` : "";
+      const reading =
+        gen && u.latency_ms && u.latency_ms > gen.ms
+          ? `Writing the answer: ${(gen.ms / 1000).toFixed(1)} s of ${(u.latency_ms / 1000).toFixed(1)} s (the rest is reading the prompt)`
+          : "";
       return {
         kind: "local",
         text: `${name} · ${fmtTokens(total)} tokens${speed} · local, no charge`,
-        title: [...details, "Runs on your own hardware: no per-token charge"].join("\n"),
+        title: [...details, reading, "Runs on your own hardware: no per-token charge"].filter(Boolean).join("\n"),
       };
     }
     case "unpriced":

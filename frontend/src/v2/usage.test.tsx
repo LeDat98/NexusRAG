@@ -70,6 +70,34 @@ describe("usage line", () => {
     expect(l.text).not.toContain("$");
   });
 
+  it("local: speed of writing alone when the model reports it", () => {
+    const l = usageLine(usage({ provider: "ollama", model: "qwen2.5:1.5b", billing: "local", input_tokens: 3_275,
+      output_tokens: 21, cache_read_tokens: 0, latency_ms: 36_000, estimated_cost_usd: 0,
+      generation: { tokens: 21, ms: 4_200 } }))!;
+    expect(l.text).toBe("qwen2.5:1.5b · 3.3k tokens · 5 tok/s · local, no charge");
+    expect(l.title).toContain("Writing the answer: 4.2 s of 36.0 s (the rest is reading the prompt)");
+  });
+
+  it("local: a slow speed keeps one decimal", () => {
+    const l = usageLine(usage({ billing: "local", model: "m", output_tokens: 21, latency_ms: 36_000,
+      estimated_cost_usd: 0 }))!;
+    expect(l.text).toContain("≈0.6 tok/s");
+  });
+
+  it("local: fast speeds round, measured speeds drop the ≈", () => {
+    const l = usageLine(usage({ billing: "local", model: "m", output_tokens: 500, latency_ms: 20_000,
+      estimated_cost_usd: 0, generation: { tokens: 500, ms: 10_000 } }))!;
+    expect(l.text).toContain(" · 50 tok/s");
+    expect(l.text).not.toContain("≈");
+  });
+
+  it("local: an empty generation record falls back to the whole time", () => {
+    const l = usageLine(usage({ billing: "local", model: "m", output_tokens: 140, latency_ms: 10_000,
+      estimated_cost_usd: 0, generation: { tokens: 0, ms: 0 } }))!;
+    expect(l.text).toContain("≈14 tok/s");
+    expect(l.title).not.toContain("Writing the answer");
+  });
+
   it("local without timing leaves the speed out", () => {
     const l = usageLine(usage({ billing: "local", model: "gemma3", latency_ms: 0, estimated_cost_usd: 0 }))!;
     expect(l.text).not.toContain("tok/s");

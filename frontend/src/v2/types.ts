@@ -130,6 +130,8 @@ export interface Usage {
   latency_ms?: number;
   web_search_requests?: number;
   unpriced_requests?: number;
+  /** tokens written and the time spent writing them (Ollama): speed without reading the prompt */
+  generation?: { tokens: number; ms: number };
   estimated_cost_usd: number | null;
   /** context window meter of the turn's largest request (08 §10.7) */
   context?: ContextMeter;

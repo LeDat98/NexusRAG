@@ -629,3 +629,34 @@ def test_stream_chunk_usage_unclassified_is_priced_in_turn_total():
     total = LLMUsage()
     total.add(price_request(chunk.usage))
     assert total.billing == "paid" and total.cost_usd > 0
+
+
+# ---------------------------------------------------------------------------
+# Local speed: time spent writing, without reading the prompt (U4 live check:
+# a 1.5B model on CPU showed "≈0 tok/s" because prefill dominated)
+# ---------------------------------------------------------------------------
+
+def test_ollama_reports_the_time_spent_writing():
+    from app.services.llm.ollama import OllamaLLMProvider
+    o = OllamaLLMProvider(host="http://localhost:1", model="qwen2.5:1.5b")
+    u = o._record_usage(SimpleNamespace(prompt_eval_count=3_275, eval_count=21, eval_duration=4_200_000_000), 0.0)
+    assert (u.gen_tokens, u.gen_ms) == (21, 4_200)
+    # no duration, or nothing written: nothing to measure
+    u = o._record_usage(SimpleNamespace(prompt_eval_count=10, eval_count=21), 0.0)
+    assert (u.gen_tokens, u.gen_ms) == (0, 0)
+    u = o._record_usage(SimpleNamespace(prompt_eval_count=10, eval_count=0, eval_duration=5_000_000), 0.0)
+    assert (u.gen_tokens, u.gen_ms) == (0, 0)
+    # a very short write still counts as at least 1 ms
+    u = o._record_usage(SimpleNamespace(prompt_eval_count=10, eval_count=1, eval_duration=200_000), 0.0)
+    assert u.gen_ms == 1
+
+
+def test_generation_time_adds_up_and_reaches_the_answer():
+    from app.services.llm.usage import usage_to_dict
+    total = LLMUsage()
+    total.add(LLMUsage(provider="ollama", model="m", output_tokens=20, gen_tokens=20, gen_ms=4_000))
+    total.add(LLMUsage(provider="ollama", model="m", output_tokens=30, gen_tokens=30, gen_ms=6_000))
+    total.add(LLMUsage(provider="ollama", model="m", output_tokens=5))  # not timed
+    assert (total.gen_tokens, total.gen_ms) == (50, 10_000)
+    assert usage_to_dict(total)["generation"] == {"tokens": 50, "ms": 10_000}
+    assert "generation" not in usage_to_dict(LLMUsage(provider="anthropic", model="claude-sonnet-5-5", output_tokens=5))

@@ -121,6 +121,7 @@ def usage_to_dict(usage: LLMUsage) -> dict:
         "cache_write_tokens": usage.cache_write_tokens,
         "latency_ms": usage.latency_ms,
         **({"web_search_requests": usage.web_search_requests} if usage.web_search_requests else {}),
+        **({"generation": {"tokens": usage.gen_tokens, "ms": usage.gen_ms}} if usage.gen_ms else {}),
         **({"unpriced_requests": usage.unpriced_requests} if usage.unpriced_requests else {}),
         "estimated_cost_usd": estimate_cost_usd(usage),
     }
