@@ -29,6 +29,9 @@ from app.services.llm.types import (
 )
 from app.services.llm.usage import record_usage
 
+# model -> input_token_limit from models.get
+_WINDOWS: dict[str, int | None] = {}
+
 logger = logging.getLogger(__name__)
 
 # Regex to extract major version from model name: gemini-2.5-flash → 2, gemini-3.1-flash-lite → 3
@@ -205,13 +208,16 @@ class GeminiLLMProvider(LLMProvider):
 
     def _record_usage(self, response, started: float) -> LLMUsage:
         meta = getattr(response, "usage_metadata", None)
+        # prompt_token_count includes the cached tokens: keep them apart so
+        # they are neither charged twice nor counted twice in the context
+        cached = getattr(meta, "cached_content_token_count", 0) or 0
         usage = LLMUsage(
             provider="gemini",
             model=self._model,
-            input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
+            input_tokens=max(0, (getattr(meta, "prompt_token_count", 0) or 0) - cached),
             output_tokens=(getattr(meta, "candidates_token_count", 0) or 0)
             + (getattr(meta, "thoughts_token_count", 0) or 0),
-            cache_read_tokens=getattr(meta, "cached_content_token_count", 0) or 0,
+            cache_read_tokens=cached,
             latency_ms=int((time.monotonic() - started) * 1000),
         )
         record_usage(usage)
@@ -384,6 +390,20 @@ class GeminiLLMProvider(LLMProvider):
 
     def supports_native_tools(self) -> bool:
         return True
+
+    async def context_window(self, model: str) -> tuple[int, str] | None:
+        """``input_token_limit`` from models.get, asked once per model."""
+        import asyncio
+
+        if model not in _WINDOWS:
+            try:
+                info = await asyncio.wait_for(self._client.aio.models.get(model=model), timeout=5)
+                _WINDOWS[model] = getattr(info, "input_token_limit", None) or None
+            except Exception as e:
+                logger.info("Gemini models.get failed for %s: %s", model, e)
+                return None
+        size = _WINDOWS[model]
+        return (size, "provider") if size else None
 
 
 class GeminiEmbeddingProvider(EmbeddingProvider):

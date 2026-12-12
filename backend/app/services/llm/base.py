@@ -183,6 +183,11 @@ class LLMProvider(ABC):
         """Whether this provider/model supports native tool calling."""
         return False
 
+    async def context_window(self, model: str) -> tuple[int, str] | None:
+        """The model's input context in tokens and where it came from
+        ("provider" or "default"); None when the provider cannot tell."""
+        return None
+
 
 class EmbeddingProvider(ABC):
     """Abstract interface for text embedding generation (used by KG)."""

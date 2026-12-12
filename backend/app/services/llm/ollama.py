@@ -470,6 +470,32 @@ class OllamaLLMProvider(LLMProvider):
 
         return self._thinking_supported
 
+    async def context_window(self, model: str) -> tuple[int, str] | None:
+        """The context the loaded model runs with (``/api/ps``), else the
+        model's ``num_ctx`` parameter (``/api/show``), else Ollama's default."""
+        import asyncio
+
+        import ollama
+
+        from app.services.llm.context import OLLAMA_DEFAULT_CONTEXT
+
+        client = ollama.AsyncClient(host=self._host)
+        try:
+            running = await asyncio.wait_for(client.ps(), timeout=3)
+            for m in running.models or []:
+                if model in (m.model, m.name) and m.context_length:
+                    return int(m.context_length), "provider"
+        except Exception as e:
+            logger.info("Ollama ps failed: %s", e)
+        try:
+            shown = await asyncio.wait_for(client.show(model), timeout=3)
+            found = re.search(r"^num_ctx\s+(\d+)", shown.parameters or "", re.M)
+            if found:
+                return int(found.group(1)), "provider"
+        except Exception as e:
+            logger.info("Ollama show failed for %s: %s", model, e)
+        return OLLAMA_DEFAULT_CONTEXT, "default"
+
     def supports_native_tools(self) -> bool:
         """Detect if the model supports native tool calling via a probe call.
 

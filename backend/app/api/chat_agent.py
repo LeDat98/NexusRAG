@@ -50,6 +50,7 @@ from app.services.agent_tools import (
 from app.services import safety
 from app.services.file_search import FileSearchError
 from app.services.file_tools import FILE_TOOL_NAMES, FILE_TOOLS, FileToolRunner, file_tools_prompt
+from app.services.llm.context import ContextTracker, window_for
 from app.services.llm.types import LLMImagePart, LLMMessage, ToolCallResult, ToolSpec
 
 logger = logging.getLogger(__name__)
@@ -646,6 +647,25 @@ def _parse_alternative_queries(args: dict) -> list[str]:
     return [str(a).strip() for a in alts if str(a).strip()][:3]
 
 
+async def _usage_with_context(usage_total, ctx: "ContextTracker", provider) -> dict:
+    """The turn's usage, with the context meter of its largest request."""
+    from app.core.config import settings
+    from app.services.llm.usage import usage_to_dict
+
+    out = usage_to_dict(usage_total)
+    provider_name, model = ctx.model
+    if ctx.used is None:
+        return out
+    window, source = await window_for(provider, model, provider_name)
+    # Ollama's num_ctx holds the prompt and the answer; Claude's and Gemini's
+    # input limits do not include the answer
+    reserved = settings.LLM_MAX_OUTPUT_TOKENS if provider_name == "ollama" else None
+    snapshot = ctx.snapshot(window, source, reserved_output=reserved)
+    if snapshot:
+        out["context"] = snapshot
+    return out
+
+
 async def agent_chat_stream(
     workspace_id: int,
     message: str,
@@ -707,8 +727,10 @@ async def agent_chat_stream(
     system_prompt = system_prompt + safety.SECURITY_PROMPT
     skills_by_name = {s.name: s for s in (skills or [])}
     skills_used: list = []
+    skill_texts: list[str] = []  # skill text in the system prompt, for the context meter
     if chosen_skill is not None:
-        system_prompt += sk.chosen_section(chosen_skill)
+        skill_texts.append(sk.chosen_section(chosen_skill))
+        system_prompt += skill_texts[-1]
         skills_used.append(chosen_skill)
         yield {"event": "status", "data": {"step": "skill", "detail": f"Using skill: {chosen_skill.name}",
                                            "skill": chosen_skill.name}}
@@ -724,6 +746,20 @@ async def agent_chat_stream(
         role = "user" if msg["role"] == "user" else "assistant"
         messages.append(LLMMessage(role=role, content=msg["content"]))
     messages.append(LLMMessage(role="user", content=message))
+    # Context meter (08 §10.7): what each request is made of, and its size
+    ctx = ContextTracker(history_total=len(history), history_sent=len(history[-10:]))
+    base_count = len(messages)
+    ctx_results: list[str] = []  # documents and tool results sent back to the model
+    ctx_images = 0
+
+    def _ctx_begin(system: str, tool_list, msgs: list[str], results: list[str], images: int) -> None:
+        from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT_TEXT
+
+        ctx.begin(system=system, tools=tool_list, messages=msgs, results=results, images=images,
+                  skill_texts=skill_texts, mcp_texts=[MCP_PROMPT_TEXT],
+                  is_mcp=lambda n: mcp_runner is not None and mcp_runner.handles(n),
+                  is_skill=lambda n: n == sk.USE_SKILL_TOOL.name)
+
     if mcp_runner is not None:
         mcp_runner.seen.user = [m["content"] for m in history if m["role"] == "user"] + [message]
     # earlier answers carry document text too: the argument guard counts them as read
@@ -901,6 +937,8 @@ async def agent_chat_stream(
                 context, message, img_parts, rich_content_note=False,
             )
             messages.append(LLMMessage(role="user", content=text, images=images))
+            ctx_results.append(text)
+            ctx_images += len(images)
         # tools remain None — model answers directly with provided context
     elif provider.supports_native_tools() and tool_mode == "all":
         tools = list(agent_tools_list)
@@ -910,7 +948,8 @@ async def agent_chat_stream(
             effective_system_prompt += CHART_GUIDANCE
         if skills_by_name:
             tools.append(sk.USE_SKILL_TOOL)
-            effective_system_prompt += sk.prompt_section(list(skills_by_name.values()))
+            skill_texts.append(sk.prompt_section(list(skills_by_name.values())))
+            effective_system_prompt += skill_texts[-1]
         if mcp_runner is not None and mcp_runner.refs:
             from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
             tools.extend(mcp_runner.specs)
@@ -966,6 +1005,8 @@ async def agent_chat_stream(
         tokens_yielded = False
         refused = ""
 
+        _ctx_begin(effective_system_prompt, tools, [m.content for m in messages[:base_count]],
+                   ctx_results, ctx_images)
         async for chunk in provider.astream(
             messages,
             temperature=0.1,
@@ -983,6 +1024,7 @@ async def agent_chat_stream(
                 assistant_turn = chunk.assistant_turn
             elif chunk.type == "usage" and chunk.usage:
                 usage_total.add(price_request(chunk.usage))
+                ctx.end(chunk.usage)
             elif chunk.type == "error":
                 refused = chunk.text
             elif chunk.type == "text":
@@ -1049,6 +1091,9 @@ async def agent_chat_stream(
             if iteration == max_steps - 2 and results:
                 results[-1].text += _LAST_STEP_NOTE
             messages.extend(provider.build_tool_results(assistant_turn, results))
+            for r in results:
+                ctx_results.append(json.dumps(r.call.get("args") or {}, ensure_ascii=False) + r.text)
+                ctx_images += len(r.images)
             yield {"event": "status", "data": {
                 "step": "generating", "detail": "Generating answer..."
             }}
@@ -1078,6 +1123,8 @@ async def agent_chat_stream(
         messages.extend(provider.build_tool_turn(
             assistant_turn, function_calls, result_text, result_images,
         ))
+        ctx_results.append(result_text)
+        ctx_images += len(result_images or [])
         if not provider.keep_system_prompt_in_tool_loop:
             # Remove tool instructions so the model answers with the sources
             # instead of calling the tool again (tools stay declared).
@@ -1123,6 +1170,8 @@ async def agent_chat_stream(
                 "step": "generating", "detail": "Generating answer..."
             }}
 
+            _ctx_begin(system_prompt, None, [m["content"] for m in history[-6:]], [fallback_content],
+                       len(fallback_msgs[-1].images or []))
             async for chunk in provider.astream(
                 fallback_msgs,
                 temperature=0.1,
@@ -1136,6 +1185,7 @@ async def agent_chat_stream(
                     yield {"event": "thinking", "data": {"text": chunk.text}}
                 elif chunk.type == "usage" and chunk.usage:
                     usage_total.add(price_request(chunk.usage))
+                    ctx.end(chunk.usage)
                 elif chunk.type == "text":
                     accumulated_text += chunk.text
                     yield {"event": "token", "data": {"text": chunk.text}}
@@ -1187,7 +1237,7 @@ async def agent_chat_stream(
         "image_refs": [i.model_dump() for i in all_images],
         "thinking": thinking_text or None,
         "related_entities": related_entities[:30],
-        "usage": usage_to_dict(usage_total),
+        "usage": await _usage_with_context(usage_total, ctx, provider),
         "tool_trace": tool_trace,
         "search_mode": mode,
         "safety": {k: sorted(set(v)) for k, v in safety_log.items()},

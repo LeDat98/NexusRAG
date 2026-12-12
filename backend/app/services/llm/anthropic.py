@@ -45,6 +45,9 @@ from app.services.llm.types import (
 )
 from app.services.llm.usage import price_request, record_usage
 
+# model -> max_input_tokens from the Models API (None: the API had no size)
+_WINDOWS: dict[str, int | None] = {}
+
 logger = logging.getLogger(__name__)
 
 
@@ -623,6 +626,20 @@ class AnthropicLLMProvider(LLMProvider):
 
     def supports_native_tools(self) -> bool:
         return True
+
+    async def context_window(self, model: str) -> tuple[int, str] | None:
+        """``max_input_tokens`` from the Models API, asked once per model."""
+        import asyncio
+
+        if model not in _WINDOWS:
+            try:
+                info = await asyncio.wait_for(self._aclient.models.retrieve(model), timeout=5)
+                _WINDOWS[model] = getattr(info, "max_input_tokens", None) or None
+            except Exception as e:
+                logger.info("Models API lookup failed for %s: %s", model, e)
+                return None  # asked again next time
+        size = _WINDOWS[model]
+        return (size, "provider") if size else None
 
 
 def build_tool_result_message(

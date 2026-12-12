@@ -198,6 +198,9 @@ class Settings(BaseSettings):
     # "above"?: {"tokens", "input", "output"}} or "local" (no charge).
     # See app/services/llm/pricing.py.
     NEXUSRAG_MODEL_PRICES: str = ""
+    # Context window of models the provider cannot report, JSON
+    # {"model": tokens}. Wins over the provider's own figure.
+    NEXUSRAG_MODEL_CONTEXT: str = ""
 
     # --- Connectors (L4) ---
     # Server directories that folder connectors may read (comma-separated).
