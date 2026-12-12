@@ -63,7 +63,7 @@ export function slashMatches(skills: readonly Skill[], q: string): Skill[] {
 export const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.xls,.csv,.tsv,.txt,.md,.html,.htm,.eml,.json,.png,.jpg,.jpeg,.mp3,.wav,.m4a,.mp4";
 
 export function Composer({
-  ws, placeholder, running, onSend, onStop, disabled, hint, big, autoFocus, completions = [],
+  ws, placeholder, running, onSend, onStop, disabled, hint, big, autoFocus, completions = [], meter,
 }: {
   ws: number;
   placeholder: string;
@@ -76,6 +76,8 @@ export function Composer({
   autoFocus?: boolean;
   /** Questions the documents can answer, offered as Tab completions. */
   completions?: readonly string[];
+  /** context window meter of the latest answer (08 §10.7) */
+  meter?: React.ReactNode;
 }) {
   const [text, setText] = useState("");
   const [hidden, setHidden] = useState(false); // Esc hides the ghost until the text changes
@@ -272,6 +274,7 @@ export function Composer({
           </span>
         )}
         <span className="grow" />
+        {meter}
         {running ? (
           <button className="btn sec" onClick={onStop}>
             <Ic icon={Square} />

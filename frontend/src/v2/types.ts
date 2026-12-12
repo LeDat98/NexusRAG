@@ -123,6 +123,30 @@ export interface Usage {
   web_search_requests?: number;
   unpriced_requests?: number;
   estimated_cost_usd: number | null;
+  /** context window meter of the turn's largest request (08 §10.7) */
+  context?: ContextMeter;
+}
+
+export type ContextPartKey = "messages" | "results" | "tools" | "mcp" | "skills" | "system" | "reserved" | "free";
+
+export interface ContextMeter {
+  provider: string | null;
+  model: string | null;
+  /** the model's input context; null when unknown */
+  window: number | null;
+  window_source: "provider" | "setting" | "table" | "default" | null;
+  /** size of the largest request; exact when the provider reported it */
+  used: number;
+  exact: boolean;
+  /** present when the window is known; parts then add up to the window */
+  percent?: number;
+  truncated?: boolean;
+  parts: { key: ContextPartKey; label: string; tokens: number }[];
+  tools: { name: string; tokens: number; kind: "tools" | "mcp" | "skills" }[];
+  tool_count: number;
+  history_sent: number;
+  history_dropped: number;
+  requests: number;
 }
 
 export interface BudgetLimit {

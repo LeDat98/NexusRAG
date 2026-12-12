@@ -477,3 +477,41 @@
 .v2 .budget.exceeded .bi{color:var(--danger)}
 .v2 .budget .note{display:block;color:var(--text-3);font-size:12px;margin-top:2px}
 .v2 .budget .x{margin:-4px -4px 0 auto;flex:none}
+/* 08 §10.7 context window meter. Categorical slots 1-6 in fixed order,
+   validated (dataviz validate_palette.js) on --surface-2 in both themes;
+   light slots 2-5 sit under 3:1, so every part is also a labelled row. */
+.v2{--ctx-messages:#257de0;--ctx-results:#f47230;--ctx-tools:#00b894;--ctx-mcp:#f2a600;--ctx-skills:#ee7fac;--ctx-system:#008a17}
+.v2[data-theme=dark]{--ctx-messages:#338ced;--ctx-results:#e76624;--ctx-tools:#00a888;--ctx-mcp:#d28e05;--ctx-skills:#e24d8b;--ctx-system:#0aac23}
+.v2 .k-messages{--k:var(--ctx-messages)}.v2 .k-results{--k:var(--ctx-results)}.v2 .k-tools{--k:var(--ctx-tools)}
+.v2 .k-mcp{--k:var(--ctx-mcp)}.v2 .k-skills{--k:var(--ctx-skills)}.v2 .k-system{--k:var(--ctx-system)}
+.v2 .btn.ctxm{height:28px;padding:0 8px;gap:6px;font-size:12px;font-variant-numeric:tabular-nums}
+.v2 .btn.ctxm.high{color:var(--warning)}.v2 .btn.ctxm.full{color:var(--danger)}
+.v2 .ring .track{fill:none;stroke:var(--c-muted);stroke-width:2.5}
+.v2 .ring .fill{fill:none;stroke:var(--text-2);stroke-width:2.5;stroke-linecap:round}
+.v2 .ring.high .fill{stroke:var(--warning)}.v2 .ring.full .fill{stroke:var(--danger)}
+.v2 .ctxpop{position:fixed;z-index:84;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-2);padding:14px 16px 12px;font-size:13px;line-height:18px;outline:none;max-height:calc(100vh - 16px);overflow:auto}
+.v2 .ctxhd{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.v2 .ctxhd .ttl{font-weight:600;font-size:14px;color:var(--text-1);flex:1}
+.v2 .ctxhd .hl{color:var(--text-2);font-variant-numeric:tabular-nums}
+.v2 .ctxhd .hl.high{color:var(--warning)}.v2 .ctxhd .hl.full{color:var(--danger)}
+.v2 .ctxbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
+.v2 .ctxbar .seg{min-width:2px;background:var(--k)}
+.v2 .ctxbar .seg.k-free{background:var(--c-grid);min-width:0}
+.v2 .ctxbar .seg.k-reserved,.v2 .sw.k-reserved{background:repeating-linear-gradient(135deg,var(--text-3) 0 1.5px,transparent 1.5px 4px)}
+.v2 .ctxamt{color:var(--text-3);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.v2 .ctxrows{width:100%;border-collapse:collapse;border-top:1px solid var(--border)}
+.v2 .ctxrows th{font-weight:400;text-align:left;color:var(--text-1);padding:5px 0;display:flex;align-items:center;gap:8px}
+.v2 .ctxrows td{text-align:right;color:var(--text-2);font-variant-numeric:tabular-nums;padding:5px 0 5px 12px;white-space:nowrap}
+.v2 .ctxrows td.p{color:var(--text-3);width:52px}
+.v2 .ctxrows tr.free th{color:var(--text-2)}
+.v2 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);flex:none}
+.v2 .sw.k-free{background:none;box-shadow:inset 0 0 0 1px var(--border-strong)}
+.v2 .ctxtools{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}
+.v2 .ctxtools .tg{display:flex;align-items:center;gap:8px;width:100%;padding:5px 0;color:var(--text-1);font-size:13px}
+.v2 .ctxtools .tg .n{font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;background:var(--surface-sunken);color:var(--text-2)}
+.v2 .ctxtools .tg .up{transform:rotate(180deg)}
+.v2 .ctxtools ul{list-style:none;max-height:180px;overflow:auto;padding:2px 0 4px}
+.v2 .ctxtools li{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:12px}
+.v2 .ctxtools li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .ctxnotes{list-style:none;border-top:1px solid var(--border);margin-top:6px;padding-top:8px;display:grid;gap:4px;font-size:12px;line-height:17px;color:var(--text-3)}
+.v2 .ctxnotes li.warn{color:var(--warning);font-weight:500}

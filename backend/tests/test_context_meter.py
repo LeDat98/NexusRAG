@@ -390,6 +390,28 @@ async def test_agent_reports_the_context_of_its_largest_request(use_provider, fa
     assert (ctx["history_sent"], ctx["history_dropped"]) == (2, 0)
 
 
+@pytest.mark.parametrize("tool_set", ["search", "all"])
+async def test_results_are_not_counted_as_messages(use_provider, fake_search, monkeypatch, tool_set):
+    """Search results sent back to the model are "Documents & tool results",
+    in the single-search loop and in the loop with every tool."""
+    monkeypatch.setattr(settings, "NEXUSRAG_AGENT_TOOLS", tool_set)
+    use_provider(_Windowed([
+        _with_usage(tool_turn("revenue"), _usage(input_tokens=2_000)),
+        text_turn("Revenue was 10.", usage=_usage(input_tokens=4_000)),
+    ]))
+    ctx = (await run_agent("Revenue?"))["complete"][0]["usage"]["context"]
+    by = {p["key"]: p["tokens"] for p in ctx["parts"]}
+    assert by["results"] > 5 * by["messages"] > 0
+
+
+def test_a_request_reported_without_input_uses_the_estimate():
+    t = ContextTracker()
+    _begin(t, system="", msgs=["m" * 4_000])
+    t.end(_usage(input_tokens=0, output_tokens=50))
+    snap = t.snapshot(None, None)
+    assert snap["exact"] is False and snap["used"] == 1_000
+
+
 async def test_first_request_without_results_has_none(use_provider, fake_search):
     use_provider(_Windowed([text_turn("Hi.", usage=_usage(input_tokens=900))]))
     ctx = (await run_agent("Hello"))["complete"][0]["usage"]["context"]

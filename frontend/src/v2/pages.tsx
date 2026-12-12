@@ -9,6 +9,8 @@ import {
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
 import { BudgetBanner, useBudgetBanner } from "./Budget";
+import { ContextMeterButton } from "./ContextMeter";
+import { latestContext } from "./context";
 import { Answer } from "./Answer";
 import { ACCEPT, Composer, currentMode } from "./Composer";
 import { useThread } from "./ctx";
@@ -277,6 +279,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
       onSend={send}
       onStop={() => stopTurn(liveKey)}
       completions={completions}
+      meter={big ? undefined : <ContextMeterButton ctx={latestContext(messages)} />}
       hint={
         !big && showHint && messages.some((m) => m.provenance?.traces.length) ? (
           <>
