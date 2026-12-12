@@ -177,6 +177,9 @@ async def record_usage(db: AsyncSession, principal: Principal | None, workspace_
         billing=usage.get("billing"), note=note,
     ))
     await db.commit()
+    if float(usage.get("estimated_cost_usd") or 0.0) > 0:
+        from app.services import notify_events
+        await notify_events.budget_spent(db, principal.user_id if principal is not None else user_id, workspace_id)
 
 
 async def usage_report(db: AsyncSession, *, user_id: int | None = None, workspace_id: int | None = None,

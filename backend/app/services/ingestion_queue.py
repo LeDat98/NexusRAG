@@ -431,6 +431,8 @@ class IngestionWorker:
                 )
             )
             await db.commit()
+            from app.services import notify_events
+            await notify_events.ingest_finished(db, job.document_id, ok=True)
 
     async def _fail(self, job: IngestionJob, err: BaseException, *, retryable: bool) -> None:
         message = f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
@@ -476,6 +478,9 @@ class IngestionWorker:
                 .values(status=doc_status, error_message=doc_error[:500])
             )
             await db.commit()
+            if doc_status == DocumentStatus.FAILED:
+                from app.services import notify_events
+                await notify_events.ingest_finished(db, job.document_id, ok=False, error=doc_error)
 
     async def _requeue_interrupted(self, job: IngestionJob) -> None:
         """Shutdown interrupted a job: put it back without spending an attempt."""
@@ -539,8 +544,14 @@ class IngestionWorker:
                     .values(status=doc_status, error_message=doc_error)
                 )
             if stale:
+                failed = [j.document_id for j in stale if j.status == JobStatus.FAILED.value]
                 await db.commit()
                 logger.warning("Recovered %d stale ingestion job(s): %s", len(stale), [j.id for j in stale])
+                if failed:
+                    from app.services import notify_events
+                    for document_id in failed:
+                        await notify_events.ingest_finished(
+                            db, document_id, ok=False, error="Processing stopped responding. Click Analyze to retry.")
             return len(stale)
 
 

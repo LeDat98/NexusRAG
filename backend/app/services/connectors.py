@@ -376,6 +376,9 @@ async def sync_connector(db: AsyncSession, connector: Connector, *, fetch=None) 
     connector.last_sync_at = datetime.utcnow()
     connector.last_stats = stats
     await db.commit()
+    from app.services import notify_events
+    await notify_events.connector_synced(
+        db, connector, error=(connector.last_error or "The sync failed") if connector.last_status == "error" else None)
     if stats["added"] or stats["updated"]:
         wake_workers()
     return stats

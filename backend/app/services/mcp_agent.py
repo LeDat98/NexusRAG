@@ -277,6 +277,8 @@ class McpRunner:
                     s.add(t)
             server.last_checked_at = datetime.utcnow()
             server.last_error = None
+            from app.services import notify_events
+            await notify_events.mcp_synced(s, server, tools, summary)
             await s.commit()
             if summary.changed or summary.gone:
                 logger.warning("MCP server %s changed since review: changed=%s gone=%s",

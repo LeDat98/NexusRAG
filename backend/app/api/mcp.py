@@ -287,6 +287,8 @@ async def refresh_server(workspace_id: int, server_id: int, db: AsyncSession = D
     except mc.McpError as e:
         await db.commit()  # keep last_error
         raise HTTPException(422, f"Could not read the tools: {e}") from None
+    from app.services import notify_events
+    await notify_events.mcp_synced(db, server, tools, summary)
     await db.commit()
     out = server_dict(server, await _tools(db, server.id), owner=True)
     out["sync"] = {"new": summary.new, "changed": summary.changed, "gone": summary.gone}
@@ -300,6 +302,8 @@ async def delete_server(workspace_id: int, server_id: int, db: AsyncSession = De
     server = await _server(db, workspace_id, server_id)
     await db.delete(server)
     await db.commit()
+    from app.services import notifications
+    await notifications.resolve(db, f"mcp:{server_id}")
 
 
 @router.patch("/{workspace_id}/mcp/servers/{server_id}/tools/{tool_id}")
@@ -323,6 +327,8 @@ async def set_policy(workspace_id: int, server_id: int, tool_id: int, body: Poli
     tool.policy = body.policy
     tool.updated_at = datetime.utcnow()
     await db.commit()
+    from app.services import notify_events
+    await notify_events.mcp_reviewed(db, server.id)
     return tool_dict(server, tool)
 
 

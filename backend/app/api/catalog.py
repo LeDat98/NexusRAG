@@ -277,6 +277,8 @@ async def submit(body: SubmissionIn, db: AsyncSession = Depends(get_db),
         raise HTTPException(status.HTTP_409_CONFLICT, "Someone sent the same skill at the same time; try again"
                             ) from None
     await db.refresh(v)
+    from app.services import notify_events
+    await notify_events.catalog_submitted(db, item, v)
     out = _version_dict(v, item)
     out["warnings"] = result.as_dict()["warnings"]
     return out
@@ -354,6 +356,9 @@ async def publish(version_id: int, body: ReviewIn | None = None, db: AsyncSessio
     v.review_note = ((body.note or "").strip() or None) if body else None
     item.published_version_id, item.updated_at = v.id, now
     await db.commit()
+    from app.services import notify_events
+    await notify_events.catalog_reviewed(db, item, v, published=True)
+    await notify_events.catalog_published(db, item, v)
     return _version_dict(v, item)
 
 
@@ -370,6 +375,8 @@ async def reject(version_id: int, body: ReasonIn, db: AsyncSession = Depends(get
         raise HTTPException(422, "Say why, so the submitter can fix it")
     v.status, v.reviewed_by, v.reviewed_at, v.review_note = "rejected", principal.user_id, datetime.utcnow(), reason
     await db.commit()
+    from app.services import notify_events
+    await notify_events.catalog_reviewed(db, item, v, published=False)
     return _version_dict(v, item)
 
 
@@ -386,6 +393,8 @@ async def withdraw(version_id: int, db: AsyncSession = Depends(get_db),
                                                       f"{v.status})")
     v.status, v.reviewed_at, v.review_note = "withdrawn", datetime.utcnow(), "Withdrawn by the submitter"
     await db.commit()
+    from app.services import notify_events
+    await notify_events.catalog_reviewed(db, item, v, published=None)
     return _version_dict(v, item)
 
 
@@ -400,6 +409,8 @@ async def takedown(item_id: int, body: ReasonIn, db: AsyncSession = Depends(get_
     now = datetime.utcnow()
     item.taken_down_at, item.taken_down_by, item.takedown_reason, item.updated_at = now, principal.user_id, reason, now
     await db.commit()
+    from app.services import notify_events
+    await notify_events.catalog_taken_down(db, item, reason)
     return {"id": item.id, "taken_down": True, "takedown_reason": reason}
 
 
