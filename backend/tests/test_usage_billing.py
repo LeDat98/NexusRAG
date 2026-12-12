@@ -410,6 +410,40 @@ async def test_answer_keeps_its_usage(env, fake_search, use_provider):
     assert report["by_model"][0]["billing"] == "paid"
 
 
+def _haiku_60k():
+    """One Haiku 5.5 request below its 100K tier; two of them summed are above it."""
+    return LLMUsage(model="claude-haiku-5-5", input_tokens=60_000)
+
+
+async def _answer_usage(env, ws):
+    hist = (await env.client.get(f"/api/v1/rag/chat/{ws}/history", headers=env.h("alice"))).json()
+    msgs = hist["messages"] if isinstance(hist, dict) else hist
+    (answer,) = [m for m in msgs if m["role"] == "assistant"]
+    return answer["usage"]
+
+
+@pytest.mark.parametrize("path", ["tool loop", "fallback after an empty turn"])
+async def test_each_request_of_a_turn_is_priced_on_its_own(env, fake_search, use_provider, path):
+    """A turn with two model requests costs the sum of two requests, never one
+    request of the summed size (which would cross Haiku's price tier)."""
+    from conftest import tool_turn
+    from app.services.llm.types import StreamChunk
+
+    ws = await _workspace(env, "alice", f"two-requests-{path.split()[0]}")
+    if path == "tool loop":
+        first = tool_turn("revenue")
+        first.insert(-1, StreamChunk(type="usage", usage=_haiku_60k()))
+    else:
+        first = [StreamChunk(type="usage", usage=_haiku_60k()), StreamChunk(type="turn_end", assistant_turn=None)]
+    use_provider(FakeProvider([first, text_turn("answer", usage=_haiku_60k())]))
+    r = await env.client.post(f"/api/v1/rag/chat/{ws}/stream", json={"message": "q"}, headers=env.h("alice"))
+    assert r.status_code == 200
+    usage = await _answer_usage(env, ws)
+    assert usage["input_tokens"] == 120_000
+    assert usage["billing"] == "paid"
+    assert usage["estimated_cost_usd"] == pytest.approx(2 * 60_000 * 0.10 / M)
+
+
 async def test_stopped_turn_is_charged_for_finished_requests(env, fake_search, monkeypatch):
     """The client goes away after the first model request: its tokens are
     still charged (marked "stopped"), and no answer is stored."""
