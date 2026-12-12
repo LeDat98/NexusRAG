@@ -193,8 +193,12 @@ async def usage_report(db: AsyncSession, *, user_id: int | None = None, workspac
         base.append(UsageRecord.user_id == user_id)
     if workspace_id is not None:
         base.append(UsageRecord.workspace_id == workspace_id)
+    # Input counts every token the model read, cached or not, as the answer's usage line does:
+    # with prompt caching most of a long prompt is read from the cache, not sent as new input.
+    tokens_in = (func.coalesce(UsageRecord.input_tokens, 0) + func.coalesce(UsageRecord.cache_read_tokens, 0)
+                 + func.coalesce(UsageRecord.cache_write_tokens, 0))
     cols = (func.count(UsageRecord.id), func.coalesce(func.sum(UsageRecord.cost_usd), 0.0),
-            func.coalesce(func.sum(UsageRecord.input_tokens), 0), func.coalesce(func.sum(UsageRecord.output_tokens), 0))
+            func.coalesce(func.sum(tokens_in), 0), func.coalesce(func.sum(UsageRecord.output_tokens), 0))
     from app.services.llm import pricing
 
     def billing_of(model: str | None, billing: str | None, cost: float, tokens: int) -> str | None:

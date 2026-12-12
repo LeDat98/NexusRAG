@@ -761,6 +761,31 @@ async def test_usage_has_one_row_per_model_and_kind(env):
     assert r["requests"] == 7 and r["total_cost_usd"] == 3.0 and r["unpriced_requests"] == 1
 
 
+async def test_usage_counts_tokens_read_from_the_cache_as_input(env):
+    """With prompt caching most of a prompt is read from the cache: the report
+    counts it as input, as the answer's usage line does, so a long chat does
+    not show "24 tokens in" (live check, README demo)."""
+    from app.models.auth import UsageRecord
+    a = env.users["alice"]
+    async with env.sf() as db:
+        db.add_all([
+            UsageRecord(user_id=a, kind="chat", model="claude-sonnet-5-5", cost_usd=0.05, input_tokens=10,
+                        output_tokens=1700, cache_read_tokens=35850, cache_write_tokens=14693, billing="paid"),
+            UsageRecord(user_id=a, kind="suggestions", model="claude-sonnet-5-5", cost_usd=0.01, input_tokens=4,
+                        output_tokens=200, cache_read_tokens=None, cache_write_tokens=4068, billing="paid"),
+            # only cached tokens: still a priced call with tokens, not "nothing used"
+            UsageRecord(user_id=a, kind="chat", model="claude-haiku-5-5", cost_usd=0.0, input_tokens=0,
+                        output_tokens=0, cache_read_tokens=500, billing=None),
+        ])
+        await db.commit()
+    r = (await env.client.get(f"{API}/me/usage", headers=env.h("alice"))).json()
+    rows = {m["model"]: (m["billing"], m["input_tokens"], m["output_tokens"]) for m in r["by_model"]}
+    assert rows["claude-sonnet-5-5"] == ("paid", 10 + 35850 + 14693 + 4 + 4068, 1900)
+    assert rows["claude-haiku-5-5"] == ("paid", 500, 0)
+    assert r["by_kind"]["chat"]["input_tokens"] == 10 + 35850 + 14693 + 500
+    assert r["by_kind"]["suggestions"]["input_tokens"] == 4 + 4068
+
+
 # ---------------------------------------------------------------------------
 # Schema
 # ---------------------------------------------------------------------------

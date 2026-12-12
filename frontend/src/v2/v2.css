@@ -296,6 +296,8 @@
 .v2 .input{height:32px;border:1px solid var(--control-border);border-radius:6px;padding:0 12px;background:var(--surface-2);color:var(--text-1);width:100%;max-width:440px;font-size:14px}
 .v2 textarea.input{height:auto;padding:8px 12px;line-height:20px;resize:vertical}
 .v2 .sel{position:relative;display:inline-block;width:100%;max-width:440px}
+/* a select beside an input keeps its width: a row would shrink it and cut its text */
+.v2 .row>.sel{flex:none}
 .v2 .sel select{appearance:none;-webkit-appearance:none;height:32px;width:100%;border:1px solid var(--control-border);border-radius:6px;background:var(--surface-2);padding:0 36px 0 12px;font-size:14px;color:var(--text-1)}
 .v2 .sel svg{position:absolute;right:10px;top:8px;pointer-events:none;color:var(--text-2)}
 .v2 .sw{position:relative;width:36px;height:20px;border-radius:10px;background:var(--control-border);flex:none;transition:background 120ms var(--ease)}

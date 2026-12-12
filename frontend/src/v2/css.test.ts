@@ -62,6 +62,11 @@ describe("v2.css", () => {
     expect(base.find(([sel]) => sel === ".v2 .swatch")?.[1].width).toBe("10px");
   });
 
+  it("a select in a row keeps its width instead of shrinking and cutting its text", () => {
+    const rule = topLevelRules(css).find(([sel]) => sel.replace(/\s+/g, "") === ".v2.row>.sel");
+    expect(rule?.[1].flex).toBe("none");
+  });
+
   it("finds a contradiction, allows an addition, and leaves media queries alone", () => {
     const sample = ".v2 .a{width:36px;height:20px}@media (max-width:9px){.v2 .a{width:2px}}"
       + ".v2 .a{gap:4px}.v2 .b,.v2 .a{width:10px}.v2 .a::after{width:1px}";

@@ -456,7 +456,7 @@ function MembersField({ ws }: { ws: number }) {
                   <span style={{ fontWeight: 500 }}>{m.name || m.email}</span>{m.user_id === me?.id && <span className="t3"> (you)</span>}
                   {m.name && <span className="cap" style={{ display: "block" }}>{m.email}</span>}
                 </span>
-                <span className="sel" style={{ width: 120, flex: "none" }}>
+                <span className="sel" style={{ width: 120 }}>
                   <select aria-label={`Role of ${m.email}`} value={m.role} onChange={(e) => run(api.patch(`/workspaces/${ws}/members/${m.user_id}`, { role: e.target.value }), "Could not change the role")}>
                     <option value="viewer">Viewer</option>
                     <option value="editor">Editor</option>
@@ -471,7 +471,7 @@ function MembersField({ ws }: { ws: number }) {
         )}
         <div className="row" style={{ gap: 8, maxWidth: 440 }}>
           <input className="input" type="email" aria-label="Email to add" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <span className="sel" style={{ width: 120, flex: "none" }}>
+          <span className="sel" style={{ width: 120 }}>
             <select aria-label="Role for the new member" value={role} onChange={(e) => setRole(e.target.value as WorkspaceRole)}>
               <option value="viewer">Viewer</option>
               <option value="editor">Editor</option>
