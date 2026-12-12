@@ -16,7 +16,9 @@
 
 NexusRAG combines hybrid retrieval (vectors + BM25 + reranking), a knowledge graph and Claude-Code-style file search with an agent that reads, calculates and writes. Strong models (Claude Sonnet 5.5, Opus 5.5, Fable) can orchestrate multi-agent **Deep Research** runs. Gemini and local Ollama models are supported too.
 
-[Demo](#see-it-in-action) · [Features](#what-you-get) · [Quick Start](#quick-start) · [Deep Dive](#feature-deep-dive) · [Evaluation](#evaluation) · [API](#api)
+**New in v2:** a redesigned workspace with many chats, follow-up questions your documents can answer, saved prompts and <kbd>⌘K</kbd>, reusable **skills**, **connected tools** (MCP) with approvals, an organisation **marketplace**, and costs you can see: a usage line under every answer, budgets with alerts, a context meter and a notification centre.
+
+[Demo](#see-it-in-action) · [What's new](#whats-new-in-v2) · [Features](#what-you-get) · [Quick Start](#quick-start) · [Deep Dive](#feature-deep-dive) · [Evaluation](#evaluation) · [API](#api)
 
 </div>
 
@@ -26,22 +28,45 @@ NexusRAG combines hybrid retrieval (vectors + BM25 + reranking), a knowledge gra
 
 <div align="center">
 
-<a href="showcase/nexusrag_demo.mp4"><img src="showcase/nexusrag_demo.gif" alt="NexusRAG demo: agentic chat with a chart, the knowledge graph, and a Deep Research report with evidence charts" width="100%"/></a>
+<a href="showcase/nexusrag_demo.mp4"><img src="showcase/nexusrag_demo.gif" alt="NexusRAG v2 demo: an agentic answer with a chart and traceable numbers, follow-up questions, a skill, a Deep Research report, notifications and usage" width="100%"/></a>
 
-<sub><b>▶ <a href="showcase/nexusrag_demo.mp4">Watch the full 2-minute demo (MP4)</a></b>. Real run, light mode, Claude Sonnet 5.5 orchestrating Haiku 5.5 workers. No edits except time-lapse while the agents work.</sub>
+<sub><b>▶ <a href="showcase/nexusrag_demo.mp4">Watch the full 3½-minute demo (MP4)</a></b>. Real run of the v2 interface, light mode, Claude Sonnet 5.5 for every step. No edits except time-lapse while the model works.</sub>
 
 </div>
 
-In this demo, one workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a CFO e-mail (EML):
+One workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a CFO e-mail (EML). In the demo:
 
-1. **Agentic chat.** *"What disrupted shipments in Q3 2024 and what did it cost? Chart quarterly revenue and mark the disruption."*
-   - The agent searches, reads the e-mail and the ledger, and sums the quarters.
-   - It answers with citations from **all three documents** and a chart that annotates the shortage.
-2. **Knowledge graph.** 54 entities and 82 relationships were extracted automatically: people, suppliers, products and regions.
-3. **Deep Research.** An executive brief:
-   - The orchestrator plans four sub-questions and runs document workers and a **Python data analyst** in parallel.
-   - It writes a report that opens with KPI tiles, a revenue bridge and margin comparisons.
-   - Every figure is traceable to its source.
+1. **Start.** The new chat offers questions the documents can answer. Typing *"What was Asia…"* shows the rest of a known question; <kbd>Tab</kbd> accepts it.
+2. **Agentic chat.** *"What disrupted shipments in Q3 2024 and what did it cost? Chart quarterly revenue and mark the disruption."*
+   - The agent searches, reads the e-mail and the ledger, and answers from **all three documents** with a chart that marks the shortage.
+   - Every number is underlined: hovering shows its source, clicking opens the exact passage in the side pane. Arithmetic the model did itself is marked *Analysis · not stated in your documents*.
+   - Under the answer: the model, tokens and cost of that answer. The ring in the composer opens the **context meter**: how full the model's context window is, and with what.
+3. **Follow-ups.** Three follow-up questions, each checked against the documents before it is shown. One click asks it.
+4. **Saved prompts.** The first question is saved as a prompt and found again with <kbd>Ctrl/⌘ K</kbd>.
+5. **Documents.** A new memo is uploaded; it is read in the background.
+6. **Skills.** `/board-brief` applies a workspace skill (a short SKILL.md recipe) to *"the decision on a second lidar supplier"*.
+7. **Deep Research.** An executive brief: a plan, parallel document and data workers (Python over the CSV), and a cited report with evidence charts.
+8. **Notifications.** The bell lists what happened while you worked: here, that the uploaded memo is ready to ask about. Budget alerts, failed connectors and finished research land in the same place.
+9. **Settings.** Usage and limits (spend by model and by kind of work against a monthly budget) and notification preferences.
+10. **Connected tools and Marketplace.** An MCP server with per-tool policies, and the organisation's catalogue of reviewed skills and connectors.
+
+---
+
+## What's new in v2
+
+The v2 interface is a new front end over the same API. It is behind a flag while it matures: open the app with **`?ui=v2`** (remembered in the browser), set `localStorage.nexusrag_ui = "v2"`, or build with **`VITE_UI_V2=1`** to make it the default. The classic screens stay available at `/knowledge-bases/:id` and `/admin`.
+
+| | What it does |
+|---|---|
+| 🗂️ **Many chats per workspace** | A sidebar of chats grouped by day, rename and delete, a context pane for sources and documents, <kbd>⌘⇧O</kbd> for a new chat. |
+| 💡 **Grounded suggestions** | Starter questions on a new chat and follow-ups under each answer, written from the documents and kept only if a check finds the answer in them. Typing a known question shows its end; <kbd>Tab</kbd> accepts it. |
+| 🔖 **Saved prompts and ⌘K** | Save any question as a prompt; the questions you ask most are grouped by meaning. <kbd>⌘K</kbd> searches chats, documents, prompts and actions. |
+| 🧩 **Skills** | Short instructions (the open `SKILL.md` format) for a kind of request: picked by the agent when they fit, or called with `/name`. Draft one from a chat or a brief; NexusRAG offers to make one when you keep asking for the same thing. Import and export as `.zip`. |
+| 🔌 **Connected tools (MCP)** | Add remote MCP servers (Streamable HTTP). Each tool is *allowed*, *needs approval* or *off*; tool descriptions are pinned, arguments are checked for leaked document text, and every call is audited. |
+| 🏪 **Marketplace** | An organisation catalogue of reviewed skills and connectors: submit, review, publish, install, update and take down; search the public MCP Registry. |
+| 💸 **Usage, budgets and context** | A usage line under every answer (model, tokens, cost; free for local models), monthly budgets with notices at 50 % and 80 % and a stop or warning at 100 %, and a context meter that shows how full the context window is and with what. |
+| 🔔 **Notifications and Settings** | A bell with live updates (documents ready or failed, connector syncs, connected tools that changed and wait for review, budgets, marketplace submissions and reviews), per-kind preferences, and one Settings page for account, appearance, notifications, usage and the workspace. |
+| 🔎 **Numbers you can check** | Numbers in an answer link to the passage they came from; derived figures are marked as analysis; an answer that the documents do not support says so. |
 
 ---
 
@@ -105,16 +130,50 @@ Twelve analyst chart forms, from KPI tiles and waterfall bridges to slope, scatt
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🧭 A workspace to work in
+- Many chats, a context pane for sources and documents.
+- Starter and follow-up questions the documents can answer; <kbd>Tab</kbd> completes a known question.
+- Saved prompts, frequent questions and <kbd>⌘K</kbd>.
+
+</td>
+<td valign="top">
+
+### 🧩 Skills, tools and a marketplace
+- `SKILL.md` skills: picked by the agent or called with `/name`, drafted from a chat, offered when you repeat yourself.
+- Remote MCP tools with allow / approve / off policies and an argument guard.
+- A reviewed catalogue of skills and connectors for the organisation.
+
+</td>
+<td valign="top">
+
+### 💸 Costs in view
+- Model, tokens and cost under every answer.
+- Monthly budgets per user and workspace, with notices, warnings and a stop.
+- A context meter, and a notification centre with live updates.
+
+</td>
+</tr>
 </table>
 
 <table>
 <tr>
-<td width="50%"><img src="showcase/agentic_chat.jpg" alt="Agentic chat answer citing three documents with an annotated chart"/><br/><sub><b>Agentic chat:</b> a cross-document answer with an annotated chart and citation chips.</sub></td>
-<td width="50%"><img src="showcase/deep_research.jpg" alt="Deep Research executive brief with KPI tiles"/><br/><sub><b>Deep Research:</b> an executive brief with KPI tiles computed in Python.</sub></td>
+<td width="50%"><img src="showcase/v2_chat.jpg" alt="An answer with a quarterly revenue chart that marks the Q3 2024 lidar shortage"/><br/><sub><b>Agentic chat:</b> a cross-document answer with an annotated evidence chart and its sources.</sub></td>
+<td width="50%"><img src="showcase/v2_source.jpg" alt="Answer numbers underlined, with the source e-mail open in the side pane"/><br/><sub><b>Numbers you can check:</b> each figure opens the passage it came from.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="showcase/knowledge_graph.jpg" alt="Knowledge graph view"/><br/><sub><b>Knowledge graph:</b> entities and relationships extracted from every document.</sub></td>
-<td width="50%"><img src="showcase/chart_expanded.jpg" alt="Expanded waterfall chart"/><br/><sub><b>Evidence chart, expanded:</b> a revenue bridge with hover details, table view, CSV and PNG export.</sub></td>
+<td width="50%"><img src="showcase/v2_context.jpg" alt="Context meter popover showing tokens by part and follow-up questions"/><br/><sub><b>Context meter and follow-ups:</b> what fills the context window, and questions the documents can answer.</sub></td>
+<td width="50%"><img src="showcase/v2_skill.jpg" alt="An answer that followed the /board-brief skill, with a key-figures chart"/><br/><sub><b>Skills:</b> <code>/board-brief</code> applies a workspace recipe; the answer shows which skill it followed.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="showcase/v2_research.jpg" alt="Deep Research report with evidence charts"/><br/><sub><b>Deep Research:</b> a cited executive brief with charts computed in Python.</sub></td>
+<td width="50%"><img src="showcase/v2_notifications.jpg" alt="Notification panel listing a document that is ready to ask about"/><br/><sub><b>Notifications:</b> documents, connectors, tools, budgets and reviews, live.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="showcase/v2_usage.jpg" alt="Usage and limits settings: spend by model and by kind of work against a monthly budget"/><br/><sub><b>Usage and limits:</b> spend by model and by kind of work, against the monthly budget.</sub></td>
+<td width="50%"><img src="showcase/v2_tools.jpg" alt="Connected tools page with an MCP server and per-tool policies"/><br/><sub><b>Connected tools:</b> an MCP server's tools, each allowed, behind approval or off.</sub></td>
 </tr>
 </table>
 
@@ -136,6 +195,10 @@ Most RAG systems follow one pipeline: split → embed → retrieve → generate.
 | **Knowledge** | No entity awareness | LightRAG graph: entity extraction, relationship mapping, multi-hop traversal |
 | **Citations** | None or manual | 4-character IDs with page and heading path, which open the document viewer at the right page |
 | **Trust & safety** | Rarely considered | Untrusted-content fencing, link and image sanitising, secret masking, ACL at retrieval, audit, evals in CI |
+| **Next question** | Left to the user | Starter and follow-up questions generated from the documents and kept only if they are answerable from them |
+| **Reuse** | Copy-paste prompts | Saved prompts, frequent questions, and `SKILL.md` skills the agent applies; an organisation catalogue to share them |
+| **Outside tools** | None | MCP servers with per-tool policies, human approval, pinned descriptions, an argument guard and an audit trail |
+| **Cost** | Unknown until the invoice | Per-answer usage, monthly budgets with alerts, a context meter and a usage report by model and kind of work |
 
 ---
 
@@ -186,12 +249,14 @@ Open http://localhost:5174
 
 </details>
 
+> **Try the v2 interface:** open http://localhost:5174/?ui=v2 (the choice is remembered), or build the frontend with `VITE_UI_V2=1` to make it the default.
+
 > **Unlock Deep Research:**
 > 1. Set `LLM_PROVIDER=anthropic` and an `ANTHROPIC_API_KEY`.
 > 2. Optionally enable `NEXUSRAG_WEB_SEARCH_ENABLED` / `NEXUSRAG_CODE_EXECUTION_ENABLED` on the server.
 > 3. Turn them on per workspace in *Governance → Research*.
 >
-> Then toggle **Research** in the chat header.
+> Then pick **Research** in the answer-mode menu of the composer (v2) or toggle it in the chat header (classic).
 
 ---
 
@@ -326,6 +391,82 @@ Every answer is grounded in source documents with **4-character citation IDs** (
 - **Cross-navigation** — Click a citation to jump to the exact section in the document viewer
 - **Image references** — Visual content cited separately as `[IMG-p4f2]` with page tracking
 - **Strict grounding** — The LLM is instructed to only cite sources that directly support claims, max 3 per sentence
+
+</details>
+
+### Work in the workspace (v2)
+
+<details>
+<summary><b>Grounded suggestions and Tab completion</b></summary>
+
+- **Starters.** A new chat lists a few questions the workspace's documents can answer, each with the document it comes from.
+- **Follow-ups.** After each answer, up to three follow-up questions are written from the passages the answer used. A gate keeps only those whose answer is in the documents, so a click does not lead to "not found".
+- **Tab completion.** While you type, the end of a matching starter, follow-up, saved prompt or frequent question appears in grey; <kbd>Tab</kbd> accepts it, <kbd>Esc</kbd> hides it.
+- Suggestions cost one short model call per answer and can be switched off per user (*Settings → Appearance and behaviour*) or for the server (`NEXUSRAG_SUGGESTIONS=false`).
+
+</details>
+
+<details>
+<summary><b>Saved prompts, frequent questions and ⌘K</b></summary>
+
+- Save any question you asked as a prompt (the bookmark beside it) and give it a title; the *Prompts* page lists, edits and deletes them.
+- Questions you ask often are grouped by meaning (bge-m3 embeddings with a calibrated threshold), so *"Q3 revenue?"* and *"What was revenue in Q3?"* count as one (`NEXUSRAG_FREQUENT_QUESTIONS`).
+- <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> searches chats, documents, prompts and actions; picking a prompt puts it in the composer to edit or send.
+
+</details>
+
+<details>
+<summary><b>Skills</b></summary>
+
+A skill is a short instruction for a kind of request, written in the open [`SKILL.md` format](https://agentskills.io): a name, a description that says when to use it, and steps.
+
+- The agent sees each enabled skill's name and description and loads the body with a `use_skill` tool when a request fits; `/name` in the composer forces one. The answer shows which skills it used.
+- Skills belong to a user or, by an owner, to the whole workspace. A linter checks names, descriptions and length before saving.
+- **Draft with AI:** from a chat ("make a skill of how I asked for this") or from a short brief.
+- **Offered when useful:** when you ask for the same thing in several chats, or say "from now on…", NexusRAG offers to turn it into a skill. Nothing is saved without you.
+- Import and export as `SKILL.md` or `.zip` (with extra files). `NEXUSRAG_SKILLS`, `NEXUSRAG_SKILL_SUGGESTIONS`.
+
+</details>
+
+<details>
+<summary><b>Connected tools (MCP client)</b></summary>
+
+Owners connect remote [MCP](https://modelcontextprotocol.io) servers (Streamable HTTP, optional bearer token stored encrypted). Their tools become available to the chat agent next to the built-in ones.
+
+- **Policies per tool:** every tool starts *off*; an owner sets it to *allowed* or *needs approval* (the chat shows an approval card and the call waits up to `NEXUSRAG_MCP_APPROVAL_WAIT` seconds). A minimum role decides who may use a server's tools.
+- **Pinning:** the model sees the tool definition an owner reviewed. If the server later changes a tool's description or schema, or drops it, the tool is held until an owner reviews the change, and owners are notified.
+- **Argument guard:** a call whose arguments carry passages or distinctive numbers from the workspace's documents, or are unusually long, waits for the user's approval even when the tool is allowed, so a poisoned tool description cannot quietly make the agent send document text out.
+- **Outputs are untrusted:** tool results are fenced like document text and scanned for injected instructions.
+- **Addresses and audit:** only https and public addresses by default (`NEXUSRAG_MCP_ALLOW_PRIVATE` for self-hosted servers). The bearer token is stored encrypted and never returned. Every call is logged with its arguments, why approval was asked, the decision, duration and result size.
+
+</details>
+
+<details>
+<summary><b>Marketplace</b></summary>
+
+- An organisation catalogue of **skills** and **connectors**. Members submit; administrators review the exact version (its checks and what changed since the last one) and publish or reject it with a reason.
+- Workspaces install an item; installed skills show when an update is published, with what changed and whether you edited your copy. A takedown hides an item and tells every workspace that installed it why.
+- Connectors can be found in the public [MCP Registry](https://registry.modelcontextprotocol.io) (`NEXUSRAG_MCP_REGISTRY_URL`, empty to turn it off) and probed before they are added.
+
+</details>
+
+<details>
+<summary><b>Usage, budgets and the context meter</b></summary>
+
+- **Per answer:** the model, tokens in and out (cached tokens included) and the estimated cost, from a price table that covers Claude, Gemini and local models (free). Prices can be added or corrected with `NEXUSRAG_MODEL_PRICES`; a model without a price says so instead of showing $0.
+- **Budgets:** monthly limits per user (`monthly_budget_usd`, default `NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD`) and per workspace. A quiet notice from `NEXUSRAG_BUDGET_NOTICE_RATIO` (50 %), a warning from `NEXUSRAG_BUDGET_WARN_RATIO` (80 %), and at 100 % either a stop (402) or a warning only (`NEXUSRAG_BUDGET_ACTION`, or the workspace's own setting). Local models are never blocked. The chat banner says when the budget will run out at the current pace.
+- **Usage report:** *Settings → Usage and limits* shows month-to-date spend by model and by kind of work (chat answers, research, suggestions, skill drafts and more), and owners see the workspace's spend per member.
+- **Context meter:** a ring in the composer shows how full the model's context window was on the last answer; its popover splits it into messages, documents and tool results, built-in and connected tools, skills and the system prompt. Window sizes come from the provider, or `NEXUSRAG_MODEL_CONTEXT`.
+
+</details>
+
+<details>
+<summary><b>Notifications and Settings</b></summary>
+
+- **Notification centre:** a bell with an unseen count and a panel grouped by day. Events: a document is ready or failed (with a plain reason, never a stack trace), a connector sync finished or failed, connected tools changed and wait for review, a budget passed 50 %, 80 % or 100 %, a marketplace submission needs review or was reviewed, an installed item was updated or taken down.
+- **Live:** Postgres `LISTEN/NOTIFY` feeds a server-sent event stream, so every open tab updates at once; nothing is lost if the browser is closed. Old notifications are deleted after `NEXUSRAG_NOTIFICATION_RETENTION_DAYS`.
+- **Preferences:** each kind can be turned off, and pop-ups for new notifications too; a used-up budget is always reported.
+- **Settings:** account and API tokens, appearance and behaviour (theme, default answer mode, suggestions, Tab completion, the usage line, skill offers), notifications, usage and limits, and the workspace (members and roles).
 
 </details>
 
@@ -499,7 +640,7 @@ Administrators act as owners everywhere and alone may create folder connectors (
 
 **Per-workspace model.** Owners pick the chat provider and model of a workspace and may give it its own API key, stored encrypted (Fernet, key derived from `NEXUSRAG_SECRET_KEY`) and never returned by the API.
 
-**Budgets.** Every chat records tokens and estimated cost per user and workspace. Monthly limits per user (`monthly_budget_usd`, default `NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD`) and per workspace: past `NEXUSRAG_BUDGET_WARN_RATIO` the chat stream sends a `budget` warning event, at the limit chat answers **402**. `GET /workspaces/{id}/usage` shows month-to-date spend.
+**Budgets.** Every model call records tokens and estimated cost per user and workspace. Monthly limits per user (`monthly_budget_usd`, default `NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD`) and per workspace: a notice from `NEXUSRAG_BUDGET_NOTICE_RATIO`, a warning from `NEXUSRAG_BUDGET_WARN_RATIO`, and at the limit chat answers **402** (or only warns, per `NEXUSRAG_BUDGET_ACTION`). Each threshold also sends a notification. `GET /me/usage`, `GET /workspaces/{id}/budget` and `GET /workspaces/{id}/usage` show month-to-date spend.
 
 **Audit trail.** Every write request (POST / PUT / PATCH / DELETE, plus SSO sign-ins) is recorded with time, actor, action, path, status, workspace, IP and user agent, including refused and failed ones (wrong passwords, 403s, 404s). Request bodies are never stored. Administrators read `GET /audit` (and the *Administration* page); owners read `GET /workspaces/{id}/audit`.
 
@@ -625,8 +766,18 @@ KG_EMBEDDING_DIMENSION=1024
 
 ### Interface
 
+<details open>
+<summary><b>v2 interface</b></summary>
+
+- **Layout:** a sidebar (workspaces, new chat, search, documents, prompts, skills, connected tools, marketplace, chats by day, settings) that collapses to a rail, the chat in the middle, and a context pane for sources and documents.
+- **Composer:** grows to eight lines, answer modes *Quick*, *Thorough* and *Research*, files, `/` for skills, grey completion with <kbd>Tab</kbd>, the context meter.
+- **Answers:** streamed Markdown with source chips, numbers linked to their passages, analysis blocks marked as such, evidence charts, a status line of the steps taken, copy with sources, retry and the usage line.
+- **Design:** one token set for light and dark themes with contrast computed by the WCAG formula, keyboard access throughout (<kbd>⌘K</kbd>, <kbd>⌘⇧O</kbd>, <kbd>Esc</kbd>), and reduced motion respected. The design process, from audit to specs, is in [`docs/design`](docs/design).
+
+</details>
+
 <details>
-<summary><b>UI / UX</b></summary>
+<summary><b>Classic interface</b></summary>
 
 **Theme & Layout**
 - Dark / Light mode with smooth transition, persisted preference
@@ -657,10 +808,13 @@ KG_EMBEDDING_DIMENSION=1024
 - Top entities ranked by connectivity
 - Per-document chunk breakdown chart
 
-**Micro-interactions**
-- Framer Motion animations throughout (staggered entrances, layout transitions)
-- Loading skeletons, toast notifications, empty state illustrations
-- Keyboard shortcuts: `/` to focus search, `Enter` to send, `Escape` to cancel
+<div align="center">
+
+<img src="showcase/knowledge_graph.jpg" alt="Knowledge graph view in the classic interface" width="80%"/>
+
+<sub>The knowledge graph view of the classic interface.</sub>
+
+</div>
 
 </details>
 
@@ -1080,6 +1234,53 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 
 </details>
 
+<details>
+<summary><b>Chats, suggestions and prompts</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/rag/chat/{workspace_id}/chats` | The caller's chats in a workspace |
+| `PATCH` `DELETE` | `/rag/chat/{workspace_id}/chats/{chat_id}` | Rename or delete a chat |
+| `GET` | `/rag/chat/{workspace_id}/suggestions/starters` | Starter questions the documents can answer |
+| `GET` | `/rag/chat/{workspace_id}/messages/{message_id}/suggestions` | Follow-up questions for an answer |
+| `GET` `POST` | `/rag/chat/{workspace_id}/prompts` | Saved prompts and frequent questions; save one |
+| `PATCH` `DELETE` | `/rag/chat/{workspace_id}/prompts/{prompt_id}` | Edit or delete a saved prompt |
+
+</details>
+
+<details>
+<summary><b>Skills, connected tools and the marketplace</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` `POST` | `/workspaces/{id}/skills` | List skills; create one |
+| `PATCH` `DELETE` | `/workspaces/{id}/skills/{skill_id}` | Edit, enable or delete |
+| `POST` | `/workspaces/{id}/skills/check` · `/import` · `/draft` | Lint, import `SKILL.md` / `.zip`, draft with AI |
+| `GET` | `/workspaces/{id}/skills/{skill_id}/export` | Export as `.zip` |
+| `GET` | `/workspaces/{id}/skills/suggestion` | A skill worth making, if any |
+| `GET` `POST` | `/workspaces/{id}/mcp/servers` | Connected MCP servers; add one |
+| `PATCH` | `/workspaces/{id}/mcp/servers/{server_id}/tools/{tool_id}` | Tool policy: allowed, approval, off |
+| `GET` · `POST` | `/workspaces/{id}/mcp/calls` · `/mcp/calls/{call_id}/decision` | Call log; approve or deny a waiting call |
+| `GET` | `/catalog/skills` · `/catalog/connectors` · `/catalog/registry` | Browse the catalogue; search the MCP Registry |
+| `POST` | `/catalog/submissions` · `/catalog/versions/{id}/publish` · `/reject` | Submit and review |
+| `POST` | `/workspaces/{id}/catalog/skills/{item_id}/install` | Install into a workspace |
+
+</details>
+
+<details>
+<summary><b>Notifications, preferences and usage</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/notifications` · `/notifications/counts` | Notifications (paged, unread filter); unseen and unread counts |
+| `GET` | `/notifications/stream` | Live updates (SSE) |
+| `POST` | `/notifications/seen` · `/notifications/read` | Mark seen or read |
+| `GET` `PATCH` | `/me/preferences` | Notification and interface preferences |
+| `GET` | `/me/usage` | Month-to-date spend by model and kind, with the budget |
+| `GET` | `/workspaces/{id}/budget` | Budget status for the caller in a workspace |
+
+</details>
+
 ---
 
 ## Roadmap
@@ -1089,6 +1290,8 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 - [x] **Enterprise controls**: SSO, roles, document ACL, audit, budgets, PII redaction
 - [x] **Formats & connectors**: Excel/CSV, e-mail, EPUB, images (vision OCR), audio/video transcripts; folder and web sync
 - [x] **Marker PDF parser**: [Marker](https://github.com/datalab-to/marker) as an alternative parser with better LaTeX (via Surya) and a lighter GPU footprint (`NEXUSRAG_DOCUMENT_PARSER=marker`)
+- [x] **v2 interface**: many chats, grounded suggestions, saved prompts and ⌘K, skills, connected MCP tools, a marketplace, usage and budgets, a context meter, notifications and Settings
+- [ ] **Subagent view**: show Deep Research workers and their tool calls as they run
 - [ ] **Multimodal retrieval**: multimodal embeddings to query audio and video content directly
 - [ ] **Scheduled research**: recurring briefs delivered to e-mail or Slack
 
