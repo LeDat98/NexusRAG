@@ -26,6 +26,8 @@ class WorkspaceUpdate(BaseModel):
     chat_api_key: str | None = Field(default=None, max_length=500)  # write-only, stored encrypted
     monthly_budget_usd: float | None = Field(default=None, ge=0)
     clear_budget: bool = False
+    # What a used-up workspace budget does: "block" or "warn"
+    budget_action: Literal["block", "warn"] | None = None
     redact_pii_at_index: bool | None = None
     retention_days: int | None = Field(default=None, ge=0, le=36500)  # 0 = keep forever
     # Deep Research tools (L6)
@@ -34,7 +36,7 @@ class WorkspaceUpdate(BaseModel):
     web_allowed_domains: list[str] | None = Field(default=None, max_length=64)  # [] = any domain
 
     OWNER_FIELDS: ClassVar[tuple[str, ...]] = (
-        "chat_provider", "chat_model", "chat_api_key", "monthly_budget_usd", "redact_pii_at_index",
+        "chat_provider", "chat_model", "chat_api_key", "monthly_budget_usd", "budget_action", "redact_pii_at_index",
         "retention_days", "allow_web_search", "allow_code_execution", "web_allowed_domains")
 
 
@@ -55,6 +57,7 @@ class WorkspaceResponse(BaseModel):
     chat_model: str | None = None
     has_api_key: bool = False
     monthly_budget_usd: float | None = None
+    budget_action: str | None = None
     redact_pii_at_index: bool = False
     retention_days: int | None = None
     allow_web_search: bool = False

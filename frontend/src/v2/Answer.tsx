@@ -24,6 +24,7 @@ import { isOutside, sourceLabel, type V2DocumentInfo } from "./data";
 import { Approvals } from "./Approvals";
 import { Ic } from "./ui";
 import type { V2Message } from "./types";
+import { usageLine } from "./usage";
 
 const CHIP_MAX = 24;
 
@@ -342,8 +343,20 @@ export const Answer = memo(function Answer({ msg, onRetry }: { msg: V2Message; o
               <Ic icon={RotateCcw} />
             </button>
           )}
+          <UsageLine msg={msg} />
         </div>
       )}
     </article>
   );
 });
+
+/** Model, tokens and cost of an answer (08 §10); adapts to paid, local and unpriced models. */
+export function UsageLine({ msg }: { msg: V2Message }) {
+  const line = usageLine(msg.usage);
+  if (!line) return null;
+  return (
+    <span className={`usage ${line.kind ?? ""}`} title={line.title} data-billing={line.kind ?? undefined}>
+      {line.text}
+    </span>
+  );
+}

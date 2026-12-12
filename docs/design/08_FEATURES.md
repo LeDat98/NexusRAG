@@ -870,3 +870,61 @@ Một kịch bản Playwright (`frontend/e2e/journey.cjs`) đi qua cả 5 tính 
 - Câu hỏi về tài liệu mất 33–44 s ở chế độ Quick, câu chỉ dùng tool mất 2–8 s. Phần lớn chênh lệch là reranker cross-encoder chạy trên CPU (24–31 s mỗi câu cho 11 đoạn trên máy này). Đây là giới hạn phần cứng của môi trường thử, có từ L2, không do F1–F5. Máy có GPU, hoặc reranker nhỏ hơn, sẽ khác.
 - Workspace chưa có tài liệu thì không có ô chat, kể cả khi đã có connector. Đúng thiết kế hiện tại; nếu muốn workspace chỉ dùng tool thì cần quyết định sản phẩm riêng.
 - Kịch bản chạy với một tài khoản owner (cũng là admin). Phân quyền giữa nhiều người dùng được kiểm bằng test cô lập, không bằng kịch bản này.
+
+## 10. U · Usage và chi phí, đợt 1 (yêu cầu ngày 2026-12-12)
+
+Người dùng hỏi đã có tính năng usage chưa: model tính phí và model local khác nhau nên giao diện phải tự đổi theo, có cảnh báo khi chạm ngân sách, và hiện mức tiêu hao ngay trên màn chat như Claude. Danh sách đầy đủ (A1–A9 usage, B1–B4 thông báo và Settings, C1–C5 xem subagent) đã gửi người dùng. Thứ tự: **đợt 1 = A1, A9, A2, A3, A6**; đợt 2 = thông báo và Settings; đợt 3 = xem subagent.
+
+**Qua bộ lọc 01 §A.** Định vị nêu "chọn model, kể cả local" và "tự host". Tổ chức có dữ liệu nhạy cảm cần biết ai tiêu bao nhiêu, và cần thấy rõ khi nào câu hỏi không tốn tiền. Mọi con số trên giao diện đều đến từ bảng `usage_records` hoặc từ usage thật của request, không có số ước đoán.
+
+### Hiện trạng trước đợt 1 (kiểm code)
+
+- Mỗi request ghi `usage_records`; hạn mức tháng theo người dùng và workspace; cảnh báo ở 80%, từ chối 402 ở 100%. API báo cáo có, giao diện chỉ có một dòng ở màn classic.
+- **Lỗi:** chỉ model Claude có bảng giá. Model Gemini (mặc định của `LLM_PROVIDER=gemini`) được ghi **$0**, nên hạn mức không bao giờ chặn. Model Ollama cũng ghi $0 nhưng không phân biệt được "miễn phí" với "chưa có giá".
+- **Lỗi:** chi phí model khi nạp tài liệu (tóm tắt ngữ cảnh, đọc ảnh, trích đồ thị tri thức) không được ghi.
+- Người dùng đã chạm hạn mức vì workspace khác vẫn bị chặn ở workspace chạy model local, dù câu hỏi ở đó không tốn tiền.
+
+### Nghiên cứu, tóm tắt
+
+- Claude hiện cảnh báo khi sắp chạm giới hạn ("Approaching session limit / weekly limit") và có trang Settings > Usage cho thấy đã dùng bao nhiêu và khi nào đặt lại ([Claude Help Center](https://support.claude.com/en/articles/12429409), [Claude docs](https://claude.com/docs/government/account/usage)). Bài học: cảnh báo trước khi chặn, nói rõ khi nào đặt lại.
+- Giá Gemini: trang giá của Google (ai.google.dev) không truy cập được từ môi trường này. Kết quả tìm kiếm cho thấy các trang giá Gemini 3.x của Google có giá giới thiệu hết hạn 31/12/2026 và mâu thuẫn nhau giữa Gemini API và Vertex ([Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), [Vertex AI pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing)). Vì vậy chỉ đưa sẵn họ Gemini 2.5 (giá ổn định), đối chiếu với bảng giá cộng đồng của LiteLLM ([model_prices_and_context_window.json](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)). Bảng này cũng khớp từng số với bảng giá Claude đang dùng. Model khác thì quản trị viên khai bằng `NEXUSRAG_MODEL_PRICES`.
+
+### Thiết kế
+
+**Ba loại tính phí cho mỗi request** (`app/services/llm/pricing.py`):
+
+| Loại | Khi nào | Chi phí |
+|---|---|---|
+| `paid` | Model có trong bảng giá (sẵn có hoặc khai thêm) | Tính theo token: vào, ra, đọc cache, ghi cache; có bậc giá theo độ dài prompt (Haiku 5.5 trên 100K, Gemini 2.5 Pro trên 200K) |
+| `local` | Nhà cung cấp Ollama, hoặc model được khai `"local"` | 0, hiển thị "không tính phí" |
+| `unpriced` | Nhà cung cấp tính phí nhưng không có giá | `null`, **không bao giờ hiện $0** |
+
+Tổng của một lượt có thể là `mixed` (có phần tính được, có phần chưa có giá): hiện số tiền tính được và ghi "một phần chưa có giá".
+
+**Dòng usage dưới mỗi câu trả lời**, lưu cùng tin nhắn nên mở lại chat vẫn thấy:
+- `paid`: `Sonnet 5.5 · 12.4k vào · 820 ra · $0.043`, rê chuột thấy token cache.
+- `local`: `gemma3:12b · 1.2k token · ≈14 token/s · local, không tính phí`.
+- `unpriced`: `gemini-3.8-flash · 1.2k token · chưa có bảng giá`.
+
+**Trạng thái ngân sách** (`GET /workspaces/{id}/budget`): model của workspace và loại tính phí của nó; từng hạn mức (người dùng, workspace) với đã dùng, hạn mức, tỷ lệ, mức (`notice` từ 50%, `warn` từ 80%, `exceeded` từ 100%) và ngày dự kiến chạm hạn mức (tốc độ tiêu từ đầu tháng, chỉ tính khi đã qua ít nhất một ngày); ngày đặt lại; số request trong tháng chưa có giá.
+
+**Banner trên màn chat**, nằm trên ô nhập:
+- Ẩn khi model của workspace là local, hoặc chưa tới 50%.
+- 50–79%: một dòng nhạt. 80–99%: màu cảnh báo, kèm dự báo. Từ 100%: chặn hoặc chỉ cảnh báo tuỳ cấu hình.
+- Đóng được; hiện lại khi lên mức mới.
+- Có hạn mức mà có request chưa có giá thì ghi "N request tháng này chưa tính được tiền".
+
+**Chặn hay chỉ cảnh báo:** hạn mức workspace có thêm `budget_action` (`block` mặc định, hoặc `warn`). Hạn mức người dùng theo `NEXUSRAG_BUDGET_ACTION`. Workspace chạy model local không bao giờ bị chặn vì ngân sách, trừ Deep Research (luôn dùng Claude).
+
+**Chi phí nạp tài liệu:** mỗi lần xử lý tài liệu được bọc bằng `track_usage`, ghi một dòng `kind=ingest` cho người tải lên và workspace. Không chặn việc nạp khi hết ngân sách, chỉ ghi lại.
+
+### Tiêu chí nghiệm thu (đặt trước khi làm)
+
+1. Chi phí từng request khớp tính tay trên một bảng ca mẫu: các model Claude, Gemini 2.5, bậc giá theo độ dài prompt, cache đọc và ghi, web search, khai giá thêm, model local, model chưa có giá, model trả về khác model gọi (fallback).
+2. Model chưa có giá không bao giờ ra $0: API trả `null`, giao diện ghi "chưa có bảng giá".
+3. Không có lời 402 nào vì ngân sách ở workspace chạy model local (trừ Deep Research).
+4. Dòng usage được lưu với tin nhắn và hiện lại sau khi tải lại trang; chat cũ không có usage thì không hiện dòng.
+5. Banner đúng ở các trạng thái: không hạn mức, dưới 50%, notice, warn, exceeded có chặn, exceeded chỉ cảnh báo, model local, có request chưa có giá. Dự báo đúng trên dữ liệu mẫu.
+6. Nạp một tài liệu bằng model thật thì có dòng `ingest` đúng người tải và workspace.
+7. Chạy thật: chi phí hiện dưới câu trả lời bằng dòng trong `usage_records` và bằng tính tay từ token Anthropic trả về.
+8. Mỗi phần có test và kiểm chứng test bằng cách cố ý làm hỏng code.

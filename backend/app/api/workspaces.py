@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import Principal, encrypt_secret, get_principal
 from app.core.authz import (ROLE_RANK, accessible_workspace_ids, require_workspace, visible_document_ids,
                             workspace_role)
+from app.core.config import settings
 from app.core.deps import get_db
 from app.models.auth import User, WorkspaceMember
 from app.models.document import Document, DocumentStatus
@@ -66,6 +67,7 @@ async def _enrich_response(db: AsyncSession, kb: KnowledgeBase, principal: Princ
         chat_model=kb.chat_model,
         has_api_key=bool(kb.chat_api_key_enc) if owner else False,
         monthly_budget_usd=kb.monthly_budget_usd if owner else None,
+        budget_action=(kb.budget_action or "block") if owner else None,
         redact_pii_at_index=bool(kb.redact_pii_at_index),
         retention_days=kb.retention_days,
         allow_web_search=bool(kb.allow_web_search),
@@ -173,6 +175,8 @@ async def update_workspace(
         kb.monthly_budget_usd = None
     elif body.monthly_budget_usd is not None:
         kb.monthly_budget_usd = body.monthly_budget_usd or None
+    if body.budget_action is not None:
+        kb.budget_action = body.budget_action
     if body.redact_pii_at_index is not None:
         kb.redact_pii_at_index = body.redact_pii_at_index
     if body.retention_days is not None:
@@ -327,6 +331,38 @@ async def workspace_usage(workspace_id: int, since: datetime | None = None, db: 
     kb = await db.get(KnowledgeBase, workspace_id)
     report["monthly_budget_usd"] = kb.monthly_budget_usd
     return report
+
+
+@router.get("/{workspace_id}/budget")
+async def workspace_budget(workspace_id: int, db: AsyncSession = Depends(get_db),
+                           principal: Principal = Depends(get_principal)):
+    """What the chat screen shows about cost: the workspace's chat model and
+    its billing kind (paid / local / unpriced), and the caller's budgets this
+    month with level, action and forecast. Dollar amounts of the workspace
+    budget are for owners; members see its share and level."""
+    from app.services import budget as bg
+    from app.services.llm import pricing
+
+    kb = await require_workspace(db, principal, workspace_id)
+    role = await workspace_role(db, principal, workspace_id)
+    owner = ROLE_RANK[role] >= ROLE_RANK["owner"]
+    st = await bg.budget_status(db, principal, kb)
+    limits = []
+    for x in st.limits:
+        x = {**x, "ratio": round(x["ratio"], 4)}
+        if x["scope"] == "workspace" and not owner:
+            x["spent_usd"] = x["limit_usd"] = None
+        limits.append(x)
+    unpriced = await bg.unpriced_requests(db, workspace_id=workspace_id,
+                                          user_id=None if owner else principal.user_id)
+    return {
+        "model": pricing.describe(*pricing.workspace_model(kb)),
+        "limits": limits,
+        "blocked": bool(st.exceeded),
+        "resets_at": bg.month_end().isoformat() + "Z",
+        "unpriced_requests": unpriced,
+        "thresholds": {"notice": settings.NEXUSRAG_BUDGET_NOTICE_RATIO, "warn": settings.NEXUSRAG_BUDGET_WARN_RATIO},
+    }
 
 
 @router.get("/{workspace_id}/audit")

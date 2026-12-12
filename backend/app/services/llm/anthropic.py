@@ -322,6 +322,7 @@ class AnthropicLLMProvider(LLMProvider):
     def _usage(self, message, started: float) -> LLMUsage:
         u = getattr(message, "usage", None)
         usage = LLMUsage(
+            provider="anthropic",
             model=getattr(message, "model", None) or self._model,
             input_tokens=getattr(u, "input_tokens", 0) or 0,
             output_tokens=getattr(u, "output_tokens", 0) or 0,

@@ -92,6 +92,7 @@ class OllamaLLMProvider(LLMProvider):
 
     def _record_usage(self, response, started: float) -> LLMUsage:
         usage = LLMUsage(
+            provider="ollama",
             model=self._model,
             input_tokens=getattr(response, "prompt_eval_count", 0) or 0,
             output_tokens=getattr(response, "eval_count", 0) or 0,

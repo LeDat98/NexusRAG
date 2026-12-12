@@ -7,7 +7,6 @@
  * history is refetched and the live copy is dropped.
  */
 import { create } from "zustand";
-import { toast } from "sonner";
 import type { QueryClient } from "@tanstack/react-query";
 import { BASE_URL, authHeaders, toApiError } from "@/lib/api";
 import type { ResearchInfo, ResearchTask } from "@/types";
@@ -202,6 +201,7 @@ export async function sendTurn(a: SendArgs): Promise<void> {
               images: (d.image_refs as V2Message["images"]) || [],
               provenance: (d.provenance as V2Message["provenance"]) || null,
               research: (d.research as ResearchInfo) || m.research,
+              usage: (d.usage as V2Message["usage"]) ?? m.usage ?? null,
               streaming: false,
               elapsedMs: Date.now() - started,
             }));
@@ -219,7 +219,8 @@ export async function sendTurn(a: SendArgs): Promise<void> {
             break;
           }
           case "budget":
-            toast.warning(String(d.warning || "Close to the monthly budget"));
+            // shown by the budget banner above the composer (08 §10)
+            a.qc.invalidateQueries({ queryKey: qk.budget(a.ws) });
             break;
           case "error":
             patch((m) => ({ ...m, streaming: false, error: String(d.message || "The assistant failed to answer") }));
@@ -236,9 +237,12 @@ export async function sendTurn(a: SendArgs): Promise<void> {
       error: aborted ? (m.content ? undefined : "Stopped") : (e as Error).message || "The request failed",
       elapsedMs: Date.now() - started,
     }));
+    // a stopped turn is still charged for what it used; a 402 means a budget ran out
+    a.qc.invalidateQueries({ queryKey: qk.budget(a.ws) });
     if (aborted) return; // keep what was written; the server persists nothing partial
     return;
   }
+  a.qc.invalidateQueries({ queryKey: qk.budget(a.ws) });
   // The persisted turn replaces the live one once it is back.
   if (chatId) {
     await a.qc.refetchQueries({ queryKey: qk.history(a.ws, chatId) });

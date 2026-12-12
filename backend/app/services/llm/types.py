@@ -100,10 +100,32 @@ class LLMUsage:
     # Cost summed request by request, so a total over several models (an
     # orchestrator and its workers) is priced correctly. 0 = not priced.
     cost_usd: float = 0.0
+    # Provider that served the request ("anthropic", "gemini", "ollama").
+    provider: str = ""
+    # Requests per billing kind (app.services.llm.pricing); all 0 = not
+    # classified yet.
+    paid_requests: int = 0
+    local_requests: int = 0
+    unpriced_requests: int = 0
+
+    @property
+    def classified(self) -> bool:
+        return bool(self.paid_requests or self.local_requests or self.unpriced_requests)
+
+    @property
+    def billing(self) -> str | None:
+        from app.services.llm.pricing import combine
+        return combine({"paid": self.paid_requests, "local": self.local_requests,
+                        "unpriced": self.unpriced_requests})
 
     def add(self, other: "LLMUsage") -> None:
         self.web_search_requests += other.web_search_requests
         self.cost_usd += other.cost_usd
+        self.paid_requests += other.paid_requests
+        self.local_requests += other.local_requests
+        self.unpriced_requests += other.unpriced_requests
+        if other.provider:
+            self.provider = other.provider
         self.input_tokens += other.input_tokens
         self.output_tokens += other.output_tokens
         self.cache_read_tokens += other.cache_read_tokens

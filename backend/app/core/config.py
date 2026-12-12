@@ -188,6 +188,16 @@ class Settings(BaseSettings):
     NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD: float = 0.0
     # Share of a budget at which chats carry a warning.
     NEXUSRAG_BUDGET_WARN_RATIO: float = 0.8
+    # Share of a budget from which the chat shows a quiet notice.
+    NEXUSRAG_BUDGET_NOTICE_RATIO: float = 0.5
+    # What a used-up user budget does: "block" (402) or "warn" (answer, keep
+    # warning). Workspace budgets have their own setting (budget_action).
+    NEXUSRAG_BUDGET_ACTION: str = "block"
+    # Extra or corrected model prices, JSON keyed by model name: USD per
+    # million tokens {"input", "output", "cache_read"?, "cache_write"?,
+    # "above"?: {"tokens", "input", "output"}} or "local" (no charge).
+    # See app/services/llm/pricing.py.
+    NEXUSRAG_MODEL_PRICES: str = ""
 
     # --- Connectors (L4) ---
     # Server directories that folder connectors may read (comma-separated).

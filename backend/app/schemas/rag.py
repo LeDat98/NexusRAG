@@ -254,6 +254,9 @@ class PersistedChatMessage(BaseModel):
     provenance: dict | None = None
     # Verified follow-up questions (None until generated)
     suggestions: list[dict] | None = None
+    # LLM usage of an assistant answer: model, tokens, billing kind
+    # (paid | local | unpriced | mixed) and estimated_cost_usd (None = no price)
+    usage: dict | None = None
     chat_id: int | None = None
     created_at: str  # ISO format
 

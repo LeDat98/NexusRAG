@@ -32,6 +32,10 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("skills", "catalog_version_id INTEGER REFERENCES catalog_versions(id) ON DELETE SET NULL"),
     ("skills", "catalog_hash VARCHAR(64)"),
     ("mcp_servers", "catalog_item_id INTEGER REFERENCES catalog_items(id) ON DELETE SET NULL"),
+    # U1: billing kind of a usage record, usage of an answer, workspace budget action
+    ("usage_records", "billing VARCHAR(10)"),
+    ("chat_messages", "usage JSON"),
+    ("knowledge_bases", "budget_action VARCHAR(10)"),
 ]
 
 INDEXES = [
@@ -43,7 +47,7 @@ INDEXES = [
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "f5a1c3e7d204"
+ALEMBIC_HEAD = "a4c7e2f9d118"
 
 
 def startup_tables() -> list:

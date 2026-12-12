@@ -465,3 +465,15 @@
 .v2 .cap.err{color:var(--danger)}
 .v2 .st-rejected{color:var(--danger)}
 .v2 .st-published{color:var(--success)}
+/* 08 §10 usage line and budget banner */
+.v2 .acts{align-items:center}
+.v2 .acts .usage{margin-left:auto;font-size:12px;line-height:16px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%;cursor:default}
+.v2 .acts .usage.unpriced,.v2 .acts .usage.mixed{color:var(--warning)}
+.v2 .budget{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:18px;border:1px solid var(--border);border-radius:10px;padding:8px 10px 8px 12px;margin:0 0 8px;background:var(--surface-2);color:var(--text-2)}
+.v2 .budget.warn{border-color:var(--warning-subtle);background:var(--warning-subtle);color:var(--text-1)}
+.v2 .budget.exceeded{border-color:var(--danger-subtle);background:var(--danger-subtle);color:var(--text-1)}
+.v2 .budget .bi{flex:none;margin-top:1px}
+.v2 .budget.warn .bi{color:var(--warning)}
+.v2 .budget.exceeded .bi{color:var(--danger)}
+.v2 .budget .note{display:block;color:var(--text-3);font-size:12px;margin-top:2px}
+.v2 .budget .x{margin:-4px -4px 0 auto;flex:none}

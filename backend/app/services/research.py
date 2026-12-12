@@ -722,10 +722,14 @@ async def run_research(
     search_mode: str | None = None,
     providers: tuple[object, object] | None = None,
     session_factory: Callable | None = None,
+    usage_sink: LLMUsage | None = None,
 ) -> AsyncGenerator[dict, None]:
     """Run Deep Research and yield chat-agent style events
     (``status``, ``research_plan``, ``research_task``, ``sources``,
-    ``thinking``, ``token``, ``complete``)."""
+    ``thinking``, ``token``, ``complete``).
+
+    ``usage_sink`` receives the usage of every finished model request as it
+    happens, so a caller can charge a run that is stopped half way."""
     from app.core.config import settings
 
     started = time.monotonic()
@@ -764,6 +768,8 @@ async def run_research(
     )
     if plan_usage:
         stage_usage["plan"].add(_priced(plan_usage))
+        if usage_sink is not None:
+            usage_sink.add(plan_usage)
     plan = parse_plan(data, question, kinds, max_tasks, known_ids)
     yield {"event": "research_plan", "data": {
         "objective": plan.objective,
@@ -806,12 +812,18 @@ async def run_research(
                     task.error = "no findings"
             except asyncio.TimeoutError:
                 task.status, task.error = "failed", "timed out"
+            except asyncio.CancelledError:
+                if usage_sink is not None:
+                    usage_sink.add(usage)
+                raise
             except Exception as e:
                 logger.warning("Research task %s (%s) failed: %s", task.id, task.kind, e, exc_info=True)
                 task.status, task.error = "failed", str(e)[:200] or type(e).__name__
             # Every model request of the task (also from a failed or timed-out
             # task) was recorded into ``usage`` by the provider.
             task.usage = usage
+            if usage_sink is not None:
+                usage_sink.add(usage)
             task.ms = int((time.monotonic() - t0) * 1000)
             task.detail = ""
             queue.put_nowait({"event": "research_task", "data": task.public()})
@@ -862,6 +874,8 @@ async def run_research(
                 yield {"event": "thinking", "data": {"text": chunk.text}}
             elif chunk.type == "usage" and chunk.usage:
                 stage_usage["report"].add(_priced(chunk.usage))
+                if usage_sink is not None:
+                    usage_sink.add(chunk.usage)
     if not report.strip():
         report = ("The research could not produce a report: "
                   + ("no sub-question returned findings." if not succeeded else "the report model returned nothing."))

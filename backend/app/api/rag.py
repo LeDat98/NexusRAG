@@ -797,6 +797,7 @@ def _persisted(m) -> PersistedChatMessage:
         agent_steps=m.agent_steps,
         provenance=m.provenance,
         suggestions=(m.suggestions or {}).get("items") if m.suggestions is not None else None,
+        usage=m.usage,
         chat_id=m.chat_id,
         created_at=m.created_at.isoformat() if m.created_at else "",
     )
@@ -1306,6 +1307,7 @@ async def chat_with_documents(
             related_entities=related_entities[:30] if related_entities else None,
             image_refs=[img.model_dump() for img in chat_image_refs] if chat_image_refs else None,
             thinking=thinking_text,
+            usage=usage_to_dict(turn_usage) if turn_usage is not None else None,
             user_id=principal.user_id,
         )
         db.add(assistant_row)

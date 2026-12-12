@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
+import { BudgetBanner, useBudgetBanner } from "./Budget";
 import { Answer } from "./Answer";
 import { ACCEPT, Composer, currentMode } from "./Composer";
 import { useThread } from "./ctx";
@@ -261,14 +262,18 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
     [isNew, starters.data, followups.data, running, library.data],
   );
 
+  const [banner, dismissBanner] = useBudgetBanner(ws);
+  const paused = !!banner?.blocked;
   const composer = (big: boolean) => (
     <Composer
       ws={ws}
       big={big}
       autoFocus
-      placeholder={noDocs ? "Add a document to ask questions" : big ? "Ask about your documents…" : "Ask a follow-up…"}
+      placeholder={
+        noDocs ? "Add a document to ask questions" : paused ? "Monthly budget used up" : big ? "Ask about your documents…" : "Ask a follow-up…"
+      }
       running={running}
-      disabled={noDocs}
+      disabled={noDocs || paused}
       onSend={send}
       onStop={() => stopTurn(liveKey)}
       completions={completions}
@@ -308,6 +313,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
           </div>
           {!noDocs && (
             <div className="col" style={{ padding: "32px 24px 0" }}>
+              <BudgetBanner banner={banner} onDismiss={dismissBanner} />
               {composer(true)}
               <div className="row sm t2" style={{ marginTop: 12, gap: 16, flexWrap: "wrap" }}>
                 {ready.slice(0, 4).map((d) => (
@@ -367,7 +373,10 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
           </div>
         </div>
       </div>
-      <div className="cwrap">{composer(false)}</div>
+      <div className="cwrap">
+        <BudgetBanner banner={banner} onDismiss={dismissBanner} />
+        {composer(false)}
+      </div>
     </main>
   );
 }

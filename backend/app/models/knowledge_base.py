@@ -24,6 +24,8 @@ class KnowledgeBase(Base):
     # Provider API key, Fernet-encrypted with a key derived from NEXUSRAG_SECRET_KEY.
     chat_api_key_enc: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
     monthly_budget_usd: Mapped[float | None] = mapped_column(Float, nullable=True, default=None)
+    # What a used-up workspace budget does: "block" (default) or "warn".
+    budget_action: Mapped[str | None] = mapped_column(String(10), nullable=True, default=None)
     # Mask secrets and PII (e-mail, phone, card, national id) before indexing.
     redact_pii_at_index: Mapped[bool] = mapped_column(Boolean, default=False)
     # Delete chat messages older than this many days (None = keep).

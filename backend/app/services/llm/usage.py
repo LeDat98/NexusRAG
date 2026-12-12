@@ -22,6 +22,7 @@ import threading
 from contextvars import ContextVar
 from typing import Iterator
 
+from app.services.llm import pricing
 from app.services.llm.types import LLMUsage
 
 logger = logging.getLogger(__name__)
@@ -30,23 +31,17 @@ _current: ContextVar[list[LLMUsage] | None] = ContextVar("llm_usage_scopes", def
 _totals_lock = threading.Lock()
 _totals: dict[str, LLMUsage] = {}
 
-# USD per million tokens: (input, output, cache read). 5-minute cache writes
-# are billed at 1.25x the input rate. A cache-read price of None means 0.1x the
-# input rate. Unknown models → no estimate. Claude Haiku 5.5 has a higher rate
-# card above 100K prompt tokens; the estimate uses the base card.
-_PRICES_PER_MTOK: dict[str, tuple[float, float, float | None]] = {
-    "claude-haiku-5-5": (0.10, 0.50, None),
-    "claude-sonnet-5-5": (2.00, 10.00, 0.10),
-    "claude-opus-5-5": (4.00, 20.00, 0.20),
-    "claude-fable-5-2": (8.00, 40.00, 0.20),
-}
-
+# Prices and billing kinds live in app.services.llm.pricing.
 # Web search: $10 per 1,000 searches.
 WEB_SEARCH_USD = 0.01
 
 
 def record_usage(usage: LLMUsage) -> None:
-    """Add one request's usage to every active scope and to process totals."""
+    """Add one request's usage to every active scope and to process totals.
+
+    The request is priced (and its billing kind set) first if the provider
+    has not done so."""
+    price_request(usage)
     scopes = _current.get()
     if scopes:
         for scope in scopes:
@@ -75,45 +70,58 @@ def track_usage() -> Iterator[LLMUsage]:
 
 
 def price_request(usage: LLMUsage) -> LLMUsage:
-    """Set ``usage.cost_usd`` for one request (tokens plus server tools)."""
-    cost = estimate_cost_usd(usage, allow_summed=False)
-    if cost is not None:
-        usage.cost_usd = round(cost + usage.web_search_requests * WEB_SEARCH_USD, 6)
+    """Classify one request (paid / local / unpriced) and set its
+    ``cost_usd`` (tokens plus server tools). A usage already classified (a
+    request priced before, or a total of priced requests) is left as is."""
+    if usage.classified:
+        return usage
+    kind, price = pricing.classify(usage.provider, usage.model)
+    if kind == pricing.PAID:
+        usage.paid_requests = 1
+        usage.cost_usd = round(pricing.request_cost(
+            price, input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
+            cache_read_tokens=usage.cache_read_tokens, cache_write_tokens=usage.cache_write_tokens,
+        ) + usage.web_search_requests * WEB_SEARCH_USD, 6)
+    elif kind == pricing.LOCAL:
+        usage.local_requests = 1
+        usage.cost_usd = 0.0
+    else:
+        usage.unpriced_requests = 1
+        usage.cost_usd = 0.0
     return usage
 
 
 def estimate_cost_usd(usage: LLMUsage, allow_summed: bool = True) -> float | None:
-    """Rough USD cost of ``usage`` for known (Claude) models, else None.
+    """USD cost of ``usage``: 0 for local models, None when nothing in it has
+    a price. For a total that is partly unpriced, the cost of the priced part.
 
-    A total built from priced requests (``cost_usd``) is returned as is, so
-    mixed-model totals stay right."""
-    if allow_summed and usage.cost_usd:
+    A usage that was never classified is priced as one request of its model
+    (``allow_summed`` is kept for callers of the older signature)."""
+    if not usage.classified:
+        if allow_summed and usage.cost_usd:
+            return round(usage.cost_usd, 6)
+        usage = price_request(LLMUsage(**{f: getattr(usage, f) for f in usage.__dataclass_fields__}))
+    if usage.paid_requests:
         return round(usage.cost_usd, 6)
-    prices = _PRICES_PER_MTOK.get(usage.model)
-    if prices is None:
+    if usage.unpriced_requests:
         return None
-    inp, out, cache_read = prices
-    if cache_read is None:
-        cache_read = inp * 0.1
-    cost = (
-        usage.input_tokens * inp
-        + usage.cache_read_tokens * cache_read
-        + usage.cache_write_tokens * inp * 1.25
-        + usage.output_tokens * out
-    ) / 1_000_000
-    return round(cost, 6)
+    return 0.0
 
 
 def usage_to_dict(usage: LLMUsage) -> dict:
     """JSON-friendly summary (used in SSE events and API responses)."""
     return {
         "model": usage.model,
+        "provider": usage.provider or None,
+        "billing": usage.billing if usage.classified else price_request(
+            LLMUsage(**{f: getattr(usage, f) for f in usage.__dataclass_fields__})).billing,
         "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens,
         "cache_read_tokens": usage.cache_read_tokens,
         "cache_write_tokens": usage.cache_write_tokens,
         "latency_ms": usage.latency_ms,
         **({"web_search_requests": usage.web_search_requests} if usage.web_search_requests else {}),
+        **({"unpriced_requests": usage.unpriced_requests} if usage.unpriced_requests else {}),
         "estimated_cost_usd": estimate_cost_usd(usage),
     }
 

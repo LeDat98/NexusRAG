@@ -102,6 +102,48 @@ export interface V2Message {
   approvals?: Approval[];
   /** Follow-up questions saved with the answer; null until they are generated. */
   suggestions?: Suggestion[] | null;
+  /** Model usage of the answer (08 §10); null for answers saved before it existed. */
+  usage?: Usage | null;
+}
+
+/** How a model is billed (backend app/services/llm/pricing.py). */
+export type Billing = "paid" | "local" | "unpriced" | "mixed";
+
+/** Usage of one answer (backend usage_to_dict). estimated_cost_usd is null
+ * when nothing in it has a price: never read that as $0. */
+export interface Usage {
+  model: string | null;
+  provider?: string | null;
+  billing: Billing | null;
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_tokens?: number;
+  cache_write_tokens?: number;
+  latency_ms?: number;
+  web_search_requests?: number;
+  unpriced_requests?: number;
+  estimated_cost_usd: number | null;
+}
+
+export interface BudgetLimit {
+  scope: "user" | "workspace";
+  /** null for a member looking at the workspace budget (owners see amounts) */
+  spent_usd: number | null;
+  limit_usd: number | null;
+  ratio: number;
+  level: "notice" | "warn" | "exceeded" | null;
+  action: "block" | "warn";
+  forecast_at: string | null;
+}
+
+/** GET /workspaces/{id}/budget */
+export interface Budget {
+  model: { provider: string; model: string; billing: Exclude<Billing, "mixed">; price: unknown };
+  limits: BudgetLimit[];
+  blocked: boolean;
+  resets_at: string;
+  unpriced_requests: number;
+  thresholds: { notice: number; warn: number };
 }
 
 /** A question the documents can answer (backend app/services/suggestions.py). */

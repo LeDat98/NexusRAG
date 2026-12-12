@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { ChatImageRef, ChatSourceChunk, Document, KnowledgeBase } from "@/types";
-import type { Chat, Provenance, StatusStep, Suggestion, V2Message } from "./types";
+import type { Budget, Chat, Provenance, StatusStep, Suggestion, Usage, V2Message } from "./types";
 
 export const qk = {
   workspaces: ["workspaces"] as const,
@@ -18,6 +18,7 @@ export const qk = {
   skillSuggestion: (ws: number, message: string) => ["v2", "skill-suggestion", ws, message] as const,
   mcp: (ws: number) => ["v2", "mcp", ws] as const,
   mcpCalls: (ws: number) => ["v2", "mcp-calls", ws] as const,
+  budget: (ws: number) => ["v2", "budget", ws] as const,
 };
 
 /** Sources that are not a document of the workspace: they have no page to open. */
@@ -69,6 +70,7 @@ interface PersistedMessage {
   agent_steps: { step: string; detail: string; skill?: string; research?: V2Message["research"] }[] | null;
   provenance: Provenance | null;
   suggestions?: Suggestion[] | null;
+  usage?: Usage | null;
   created_at: string;
 }
 
@@ -86,7 +88,18 @@ export function toV2Message(m: PersistedMessage): V2Message {
     steps,
     research: m.agent_steps?.find((s) => s.research)?.research,
     suggestions: m.suggestions ?? null,
+    usage: m.usage ?? null,
   };
+}
+
+/** The workspace's chat model and the caller's budgets (08 §10). */
+export function useBudget(ws: number | null) {
+  return useQuery({
+    queryKey: qk.budget(ws ?? 0),
+    queryFn: () => api.get<Budget>(`/workspaces/${ws}/budget`),
+    enabled: !!ws,
+    staleTime: 60_000,
+  });
 }
 
 export function useHistory(ws: number | null, chat: number | null) {

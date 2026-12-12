@@ -45,5 +45,8 @@ class ChatMessage(Base):
     # (app.services.suggestions): {"version", "items", "stats"}; None = not
     # generated yet.
     suggestions: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # LLM usage of an assistant answer (app.services.llm.usage.usage_to_dict):
+    # model, tokens, billing kind and cost. None for older answers.
+    usage: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

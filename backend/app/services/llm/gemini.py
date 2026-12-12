@@ -206,6 +206,7 @@ class GeminiLLMProvider(LLMProvider):
     def _record_usage(self, response, started: float) -> LLMUsage:
         meta = getattr(response, "usage_metadata", None)
         usage = LLMUsage(
+            provider="gemini",
             model=self._model,
             input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
             output_tokens=(getattr(meta, "candidates_token_count", 0) or 0)

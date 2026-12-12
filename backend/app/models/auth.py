@@ -108,4 +108,7 @@ class UsageRecord(Base):
     cache_read_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cache_write_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    # paid | local | unpriced | mixed (app.services.llm.pricing); None = written
+    # before billing kinds existed. cost_usd is 0 for local and unpriced.
+    billing: Mapped[str | None] = mapped_column(String(10), nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)

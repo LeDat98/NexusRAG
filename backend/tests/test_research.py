@@ -176,15 +176,16 @@ async def test_web_worker_retries_once_when_every_search_failed():
 def test_usage_total_over_models_is_priced_per_request():
     from app.services.llm.usage import price_request, usage_to_dict
 
-    a = price_request(LLMUsage(model="claude-haiku-5-5", input_tokens=1_000_000, output_tokens=0))
+    a = price_request(LLMUsage(model="claude-haiku-5-5", input_tokens=90_000, output_tokens=0))
     b = price_request(LLMUsage(model="claude-sonnet-5-5", input_tokens=0, output_tokens=100_000,
                                web_search_requests=2))
     total = LLMUsage()
     total.add(a)
     total.add(b)
     d = usage_to_dict(total)
-    assert d["estimated_cost_usd"] == pytest.approx(0.10 + 1.00 + 0.02)
+    assert d["estimated_cost_usd"] == pytest.approx(0.009 + 1.00 + 0.02)
     assert d["web_search_requests"] == 2
+    assert d["billing"] == "paid"
 
 
 # ---------------------------------------------------------------------------

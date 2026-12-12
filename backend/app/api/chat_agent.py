@@ -663,6 +663,7 @@ async def agent_chat_stream(
     skills: list | None = None,
     chosen_skill=None,
     mcp_runner=None,
+    usage_sink=None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
 
@@ -690,16 +691,19 @@ async def agent_chat_stream(
     ``mcp_runner`` (app.services.mcp_agent.McpRunner) adds the outside MCP
     tools the user may use (full tool set only) and runs their calls.
 
+    ``usage_sink`` (an LLMUsage), when given, is the running usage total of
+    the turn, so the caller can charge a turn that is stopped half way.
+
     Yields dicts with 'event' and 'data' keys for SSE formatting.
     """
     from app.services import skills as sk
     from app.services.llm import get_llm_provider
     from app.services.llm.types import LLMUsage
-    from app.services.llm.usage import usage_to_dict
+    from app.services.llm.usage import price_request, usage_to_dict
     from app.core.config import settings
 
     provider = provider or get_llm_provider()
-    usage_total = LLMUsage()
+    usage_total = usage_sink if usage_sink is not None else LLMUsage()
     system_prompt = system_prompt + safety.SECURITY_PROMPT
     skills_by_name = {s.name: s for s in (skills or [])}
     skills_used: list = []
@@ -978,7 +982,7 @@ async def agent_chat_stream(
             elif chunk.type == "turn_end":
                 assistant_turn = chunk.assistant_turn
             elif chunk.type == "usage" and chunk.usage:
-                usage_total.add(chunk.usage)
+                usage_total.add(price_request(chunk.usage))
             elif chunk.type == "error":
                 refused = chunk.text
             elif chunk.type == "text":
@@ -1131,7 +1135,7 @@ async def agent_chat_stream(
                     thinking_text += chunk.text
                     yield {"event": "thinking", "data": {"text": chunk.text}}
                 elif chunk.type == "usage" and chunk.usage:
-                    usage_total.add(chunk.usage)
+                    usage_total.add(price_request(chunk.usage))
                 elif chunk.type == "text":
                     accumulated_text += chunk.text
                     yield {"event": "token", "data": {"text": chunk.text}}
@@ -1244,7 +1248,7 @@ async def chat_stream_endpoint(
 
     principal = principal or LOCAL_ADMIN
     kb = await require_workspace(db, principal, workspace_id, "viewer")
-    budget = await enforce_budget(db, principal, kb)
+    budget = await enforce_budget(db, principal, kb, research=request.mode == "research")
     # Every search of the turn (vector, files sandbox, list/read document)
     # sees only the documents this caller may read.
     document_ids = scope_document_ids(
@@ -1327,6 +1331,8 @@ async def chat_stream_endpoint(
         final_thinking = None
         final_entities = []
         final_usage = None
+        from app.services.llm.types import LLMUsage
+        spent = LLMUsage()  # running usage of the turn (charged if it stops half way)
         final_skills: list[int] = []
         final_provenance = None
         # known up front so the client can keep pointing at this answer once saved
@@ -1349,6 +1355,7 @@ async def chat_stream_endpoint(
                     db=db, kb=kb, question=request.message, history=history,
                     document_ids=document_ids, depth=request.research_depth,
                     include_web=request.include_web, search_mode=request.search_mode,
+                    usage_sink=spent,
                 )
             else:
                 events = agent_chat_stream(
@@ -1366,6 +1373,7 @@ async def chat_stream_endpoint(
                     skills=skill_refs,
                     chosen_skill=chosen_skill,
                     mcp_runner=mcp_runner,
+                    usage_sink=spent,
                 )
             async for event in events:
                 event_type = event["event"]
@@ -1494,6 +1502,7 @@ async def chat_stream_endpoint(
                         thinking=final_thinking,
                         agent_steps=collected_steps if collected_steps else None,
                         provenance=final_provenance,
+                        usage=final_usage,
                         user_id=principal.user_id,
                     )
                     db.add(assistant_row)
@@ -1508,10 +1517,16 @@ async def chat_stream_endpoint(
                 except Exception as e:
                     logger.warning(f"Failed to count skill use: {e}")
                     await db.rollback()
-            if final_usage:
+            # A turn stopped half way (or that failed) is charged for the
+            # requests that finished.
+            charge, note = final_usage, None
+            if not charge and (spent.input_tokens or spent.output_tokens):
+                from app.services.llm.usage import usage_to_dict
+                charge, note = usage_to_dict(spent), "stopped"
+            if charge:
                 try:
                     await record_usage(db, principal, workspace_id,
-                                       "research" if research_mode else "chat", final_usage)
+                                       "research" if research_mode else "chat", charge, note=note)
                 except Exception as e:
                     logger.warning(f"Failed to record usage: {e}")
                     await db.rollback()
