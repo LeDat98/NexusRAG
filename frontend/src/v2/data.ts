@@ -68,7 +68,15 @@ interface PersistedMessage {
   sources: ChatSourceChunk[] | null;
   image_refs: ChatImageRef[] | null;
   agent_steps:
-    | { step: string; detail: string; skill?: string; at?: number; thinking?: string; research?: V2Message["research"] }[]
+    | {
+        step: string;
+        detail: string;
+        skill?: string;
+        at?: number;
+        thinking?: string;
+        call?: StatusStep["call"];
+        research?: V2Message["research"];
+      }[]
     | null;
   thinking?: string | null;
   provenance: Provenance | null;
@@ -90,6 +98,7 @@ export function toV2Message(m: PersistedMessage): V2Message {
     if (s.skill) out.skill = s.skill;
     if (typeof s.at === "number") out.at = s.at;
     if (s.thinking) out.thinking = s.thinking;
+    if (s.call && typeof s.call === "object") out.call = s.call;
     steps.push(out);
   }
   return {

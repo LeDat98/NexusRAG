@@ -24,7 +24,7 @@ import { Followups, SkillOffer, Starters } from "./Suggest";
 import { LibraryStrip, SaveToggle } from "./Prompts";
 import { draftFromChat } from "./Skills";
 import { completionList } from "./library";
-import { newKey, sendTurn, stopTurn, useStream } from "./stream";
+import { followRun, newKey, sendTurn, stopTurn, useStream } from "./stream";
 import { Ic, MenuButton, PromptDialog, when } from "./ui";
 import type { Mode, V2Message } from "./types";
 
@@ -214,6 +214,16 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
   }, [chatId, hist.data, live, elapsed]);
 
   useEffect(() => setThread({ messages }), [messages, setThread]);
+
+  // A research run of this chat still going (started on a page that went
+  // away, or running in the background): follow it here (08 §13 C3).
+  const histReady = !!hist.data;
+  const checked = useRef<number | null>(null);
+  useEffect(() => {
+    if (!chatId || !histReady || checked.current === chatId) return;
+    checked.current = chatId;
+    void followRun(ws, chatId, qc);
+  }, [chatId, histReady, ws, qc]);
 
   // follow the answer while it streams, unless the user scrolled up
   const pinned = useRef(true);

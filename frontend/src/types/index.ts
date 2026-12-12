@@ -314,7 +314,26 @@ export interface AgentStep {
 // ---------------------------------------------------------------------------
 
 export type ResearchTaskKind = "documents" | "web" | "data";
-export type ResearchTaskStatus = "pending" | "running" | "done" | "failed";
+export type ResearchTaskStatus = "pending" | "running" | "done" | "failed" | "stopped";
+
+/** One finished tool call (backend app/services/activity.py call_record, 08 §13).
+ * args and result are redacted and clipped by the server; result is plain text. */
+export interface ToolCall {
+  id: string;
+  name: string;
+  kind: string; // search, list, read, calculate, skill, files, web, code, outside, tool
+  label?: string;
+  args: Record<string, unknown>;
+  ok: boolean;
+  ms: number;
+  summary: string;
+  result: string;
+  sources: string[];
+  /** Outside (MCP) tools: how the call was allowed */
+  approval?: "auto" | "approved" | "declined" | "expired" | "blocked";
+  /** Deep Research: the worker that made the call */
+  task?: string;
+}
 
 export interface ResearchTask {
   id: string;
@@ -328,6 +347,16 @@ export interface ResearchTask {
   error: string | null;
   ms: number;
   cost_usd?: number | null;
+  // Activity (08 §13), live while the worker runs
+  model?: string;
+  /** ms into the run when the latest attempt started */
+  started_at?: number | null;
+  attempts?: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  step_count?: number;
+  /** the worker's tool calls (live from tool_call events; saved with the report) */
+  steps?: ToolCall[];
 }
 
 export interface ResearchUsage {
@@ -352,6 +381,23 @@ export interface ResearchInfo {
   sources_cited?: number;
   duration_ms?: number;
   cost_breakdown?: Record<string, ResearchUsage>;
+  /** time and cost of planning */
+  plan_ms?: number;
+  plan_cost_usd?: number | null;
+}
+
+/** A Deep Research run (backend app/services/research_runs.py Run.public). */
+export interface ResearchRun {
+  id: string;
+  workspace_id: number;
+  chat_id: number | null;
+  question: string;
+  status: "running" | "done" | "failed" | "stopped";
+  phase: string;
+  background: boolean;
+  /** epoch ms */
+  started_at: number;
+  finished: boolean;
 }
 
 export type ResearchDepth = "quick" | "standard" | "deep";

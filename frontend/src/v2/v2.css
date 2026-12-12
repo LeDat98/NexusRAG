@@ -145,6 +145,46 @@
 .v2 .thought.live.over{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 32px);mask-image:linear-gradient(to bottom,transparent 0,#000 32px)}
 .v2 .tcaret{display:inline-block;width:6px;height:12px;margin-left:3px;vertical-align:-1px;border-radius:1px;background:var(--text-3);animation:v2-blink 1s steps(2,start) infinite}
 @keyframes v2-blink{to{visibility:hidden}}
+/* agent activity (08 §13): tool call details (C2), research workers (C1), controls (C3) */
+.v2 .tcall{margin:2px 0 0 22px;font-size:12.5px;line-height:18px;color:var(--text-3)}
+.v2 .tsum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v2 .tsum .bad,.v2 .bad{color:var(--danger)}
+.v2 .tdet{display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 6px;margin-left:-4px;border-radius:5px;color:var(--text-2);font-size:12px}
+.v2 .tdet:hover{background:var(--hover);color:var(--text-1)}
+.v2 .tdet svg{width:12px;height:12px}
+.v2 .tbody{margin:4px 0 6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text-2)}
+.v2 .tbody p{margin:4px 0 0}
+.v2 .targs{margin:0;display:grid;gap:2px}
+.v2 .targs>div{display:grid;grid-template-columns:minmax(64px,max-content) 1fr;gap:8px}
+.v2 .targs dt{color:var(--text-3)}
+.v2 .targs dd{margin:0;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.v2 .tres{margin:6px 0 0;max-height:200px;overflow:auto;font-size:12px;line-height:18px;background:var(--surface-sunken);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;color:var(--text-2)}
+.v2 .tsrc .mono{font-size:12px}
+.v2 .activity .thead{align-items:center}
+.v2 .workers{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.v2 .worker{border:1px solid var(--border);border-radius:8px;padding:6px 8px 6px 6px;background:var(--surface-2)}
+.v2 .worker.running{border-color:var(--border-strong)}
+.v2 .whead{display:flex;align-items:flex-start;gap:4px}
+.v2 .wtoggle{flex:1;min-width:0;display:flex;align-items:flex-start;gap:6px;text-align:left;padding:2px 4px;border-radius:6px;color:var(--text-1)}
+.v2 .wtoggle:hover{background:var(--hover)}
+.v2 .wtoggle svg{flex:none;margin-top:1px}
+.v2 .wq{flex:1;min-width:0;overflow-wrap:anywhere}
+.v2 .wmeta{margin:2px 0 0 26px;font-size:12px;line-height:17px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.v2 .wstatus{font-weight:500}
+.v2 .wstatus.failed{color:var(--danger)}
+.v2 .wstatus.done{color:var(--success)}
+.v2 .werr{margin:4px 0 0 26px;font-size:12px;color:var(--danger)}
+.v2 .wbody{margin:6px 0 2px 26px}
+.v2 .wbody>p{margin:0 0 4px;font-size:12px}
+.v2 .wsteps{list-style:none;margin:0;padding:0 0 0 10px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.v2 .wsteps .tcall{margin-left:0}
+.v2 .wslabel{font-size:12.5px;color:var(--text-2)}
+.v2 .bgtoggle.on{color:var(--accent-text)}
+.v2 .bgnote{font-size:12px}
+.v2 .rreview{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;background:var(--warning-subtle);font-size:13px;line-height:18px;color:var(--text-1)}
+.v2 .rreview p{margin:0}
+.v2 .rreview ul{margin:4px 0 0;padding-left:18px;font-size:12.5px}
+.v2 .ract{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 @keyframes v2-step-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .v2 .acts{display:flex;gap:4px;margin-top:8px;margin-left:-6px;color:var(--text-3)}
 .v2 .fig{margin:16px 0 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:16px}

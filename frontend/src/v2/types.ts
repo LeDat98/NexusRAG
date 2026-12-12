@@ -1,5 +1,5 @@
 /** Types for the v2 UI: chats (D1) and number provenance (backend app/services/provenance.py). */
-import type { AgentStep, ChatImageRef, ChatSourceChunk } from "@/types";
+import type { AgentStep, ChatImageRef, ChatSourceChunk, ResearchRun, ToolCall } from "@/types";
 
 export interface Chat {
   id: number;
@@ -96,6 +96,16 @@ export interface StatusStep {
   at?: number;
   /** Reasoning the model wrote while this was the latest step. */
   thinking?: string;
+  /** The tool call this step made (08 §13 C2). */
+  call?: ToolCall;
+}
+
+/** Deep Research is waiting for the user: retry the failed questions or write the report. */
+export interface ResearchReview {
+  tasks: string[];
+  wait_seconds: number;
+  /** Date.now() when it arrived, for the countdown */
+  asked_at: number;
 }
 
 /** One message as the v2 thread shows it (persisted or streaming). */
@@ -120,6 +130,9 @@ export interface V2Message {
   suggestions?: Suggestion[] | null;
   /** Model usage of the answer (08 §10); null for answers saved before it existed. */
   usage?: Usage | null;
+  /** The Deep Research run behind a live answer (08 §13 C3). */
+  run?: ResearchRun;
+  review?: ResearchReview | null;
 }
 
 /** How a model is billed (backend app/services/llm/pricing.py). */

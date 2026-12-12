@@ -134,8 +134,10 @@ describe("while the assistant works", () => {
     } as unknown as V2Message["research"];
     render(<StatusLine msg={msg({ streaming: true, startedAt: T0, research })} />);
     expect(screen.getByRole("status").textContent).toContain("Researching · 2 of 3 questions done");
-    const items = within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
-    expect(items.map((li) => li.textContent)).toEqual(["Revenue by region", "Margin by region", "Risks (failed)"]);
+    const items = within(screen.getByRole("list", { name: "Research questions" })).getAllByRole("listitem");
+    expect(items.map((li) => li.querySelector(".wq")?.textContent)).toEqual(["Revenue by region", "Margin by region", "Risks"]);
+    // the state is written out, not shown by colour or icon alone
+    expect(items.map((li) => li.querySelector(".wstatus")?.textContent)).toEqual(["Done", "Working", "Failed"]);
     expect(items[1].querySelector(".spin")).not.toBeNull();
   });
 });

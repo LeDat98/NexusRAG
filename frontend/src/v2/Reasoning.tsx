@@ -9,6 +9,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { Activity, BackgroundToggle, CallDetails, ReviewPrompt } from "./Activity";
 import { isOutside } from "./data";
 import { useUi } from "./prefs";
 import { Ic } from "./ui";
@@ -110,6 +111,7 @@ function Trail({ msg, now }: { msg: V2Message; now: number }) {
               <span className="tlabel">{stepLabel(s, last, writing)}</span>
               {dur !== null && dur >= 0 && <span className="tdur">{fmtMs(dur)}</span>}
             </div>
+            {s.call && <CallDetails call={s.call} />}
             {s.thinking &&
               (running ? (
                 <LiveThought text={s.thinking} />
@@ -121,21 +123,7 @@ function Trail({ msg, now }: { msg: V2Message; now: number }) {
           </li>
         );
       })}
-      {msg.research?.tasks?.map((t) => (
-        <li key={`r${t.id}`} className="tstep">
-          <div className="thead">
-            {t.status === "running" || t.status === "pending" ? (
-              <Ic icon={Loader2} className={(t.status === "running" ? "spin " : "") + "t3"} />
-            ) : (
-              <Ic icon={Check} className="t3" />
-            )}
-            <span className="tlabel">
-              {t.question}
-              {t.status === "failed" ? " (failed)" : ""}
-            </span>
-          </div>
-        </li>
-      ))}
+      <Activity msg={msg} now={now} />
     </ol>
   );
 }
@@ -168,6 +156,7 @@ export function StatusLine({ msg }: { msg: V2Message }) {
           <Ic icon={Loader2} className="spin t3" />
           <span className="slabel">{label}</span>
           {now >= 1000 && <span className="t3">· {fmtMs(now)}</span>}
+          <BackgroundToggle msg={msg} />
           {hasTrail && (
             <button
               className="stoggle"
@@ -180,6 +169,7 @@ export function StatusLine({ msg }: { msg: V2Message }) {
             </button>
           )}
         </div>
+        <ReviewPrompt msg={msg} />
         {hasTrail && (
           <div id={id} className={"fold" + (open ? " open" : "")} inert={!open} aria-hidden={!open}>
             <div>
