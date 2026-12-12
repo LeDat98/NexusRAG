@@ -981,3 +981,81 @@ Nạp tài liệu bằng model thật: hai dòng `kind=ingest` đúng người t
 - Đường "chưa có bảng giá" không kiểm thật được: mọi model Claude còn chạy đều đã có giá (Sonnet 4.5 định dùng làm ca này đã ngừng). Đường này chỉ được phủ bằng test.
 - Lời từ chối an toàn không lặp lại ở lần chạy cuối (bộ lọc không tất định), nên đường hỏi lại không có công cụ bên ngoài mới chỉ được kiểm bằng test.
 - Giá Gemini 3.x chưa xác minh được (xem phần nghiên cứu); khai bằng `NEXUSRAG_MODEL_PRICES` khi dùng.
+
+## 11. B · Thông báo và Settings v2, đợt 2 (2026-12-12)
+
+Đợt 2 gồm B1 (trung tâm thông báo), B2 (các loại sự kiện), B4 (tuỳ chọn) và khung Settings ở v2. B3 (email, webhook, thông báo trình duyệt) để sau.
+
+**Qua bộ lọc 01 §A.** Việc chạy nền (nạp tài liệu, đồng bộ connector, kiểm tra tool MCP, duyệt Marketplace) đã có nhưng không ai được báo khi nó xong hay hỏng: người dùng phải tự vào từng màn để xem. Một tool MCP đổi định nghĩa bị khoá lại (F4) nhưng chủ workspace không biết. Hạn mức chỉ hiện trên màn chat của đúng workspace đó.
+
+### Hiện trạng (kiểm code)
+
+- Không có bảng hay API thông báo. Chỉ có toast tại chỗ và banner hạn mức (đợt 1).
+- Settings v2 chỉ dẫn sang màn classic. Các tuỳ chọn hành vi (chế độ tìm kiếm) nằm trong `localStorage`, không theo người dùng.
+- Worker nạp tài liệu có thể là tiến trình riêng (`python -m app.worker`), nên thông báo phải đi qua cơ sở dữ liệu, không qua bộ nhớ của tiến trình API.
+- Chế độ mặc định `NEXUSRAG_AUTH_MODE=none` không có người dùng (`user_id` rỗng): thông báo và tuỳ chọn phải chạy được cả khi đó.
+- Deep Research chạy trong luồng SSE của câu hỏi, đóng tab là dừng. Thông báo "research chạy nền đã xong" cần chạy nền thật (C3, đợt 3), nên không làm ở đợt này.
+- Duyệt tool MCP là thẻ ngay trong chat của chính người hỏi; thông báo chỉ có ích khi có kênh ngoài app (B3).
+
+### Nghiên cứu, tóm tắt
+
+- Số trên chuông chỉ nên đếm cái người dùng **chưa thấy**; mở bảng là xoá số, còn từng mục vẫn "chưa đọc" tới khi xử lý ([SaaS UI Design](https://www.saasui.design/blog/saas-notification-center-ux-patterns), [SAP Fiori notification center](https://www.sap.com/design-system/fiori-design-web/v1-145/ui-elements/notification-center/usage)). Số lớn hiện "9+" ([Courier](https://www.courier.com/guides/how-to-build-a-notification-center/chapter-3-best-practices-for-notification-centers)); badge chỉ dùng cho số chưa đọc ([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/notifications)).
+- Gộp các sự kiện cùng loại khi nhiều, trừ sự kiện quan trọng; mục gộp đếm là một ([SAP Fiori](https://www.sap.com/design-system/fiori-design-web/v1-145/ui-elements/notification-center/usage), [Visa notification tray](https://design.visa.com/patterns/notification-tray)).
+- Postgres `NOTIFY` chỉ giao khi transaction commit, payload dưới 8000 byte, nên chỉ gửi khoá rồi đọc bản ghi từ bảng ([PostgreSQL NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html)); asyncpg nhận bằng `add_listener` ([asyncpg API](https://magicstack.github.io/asyncpg/current/api/index.html)).
+- `EventSource` không gửi được header `Authorization`, nên client đọc luồng SSE bằng `fetch` như luồng chat ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)).
+
+### Thiết kế
+
+**Bảng `notifications`**: người nhận (`user_id`, rỗng ở chế độ không đăng nhập), workspace (xoá workspace là xoá thông báo của nó), loại, mức (`info`, `success`, `warning`, `error`), tiêu đề, nội dung, đường dẫn trong app, dữ liệu, khoá gộp, số lần gộp, thời điểm tạo, đọc. Bảng `user_preferences` theo khoá chủ (`user:<id>` hoặc `local`): tuỳ chọn thông báo, tuỳ chọn giao diện, thời điểm mở chuông lần cuối.
+
+**Tạo thông báo** (`app/services/notifications.py`): `notify(db, recipients, kind, ...)`.
+- Bỏ qua người đã tắt loại đó. "Hết hạn mức" luôn gửi, vì yêu cầu của họ đang bị từ chối.
+- `once`: không gửi lại khoá đã có (mỗi mức hạn mức một lần một tháng).
+- Gộp: cùng khoá gộp, còn chưa đọc và trong 1 giờ thì tăng số đếm, đổi tiêu đề ("3 tài liệu đã sẵn sàng"), đưa lên đầu.
+- `resolve(key)`: đánh dấu đã đọc cho mọi người khi việc đã được xử lý (tool đổi đã duyệt lại, bài đã được duyệt).
+- Cùng transaction gọi `pg_notify('nexusrag_notifications', '<user>:<id>')`.
+
+**Giao trực tiếp**: mỗi tiến trình API có một kết nối asyncpg `LISTEN`, mở khi có người nghe đầu tiên, tự nối lại khi rớt. `GET /notifications/stream` (SSE) gửi `hello` với số chưa thấy, rồi mỗi thông báo mới (đọc lại từ bảng, lọc theo quyền), và nhịp giữ kết nối 20 giây kèm số chưa thấy (nên vẫn đúng khi `LISTEN` hỏng). Client nối lại với thời gian chờ tăng dần; khi không nối được thì hỏi số chưa thấy mỗi 60 giây.
+
+**Quyền**: chỉ thấy thông báo gửi cho mình, và với thông báo gắn workspace thì phải còn quyền ở workspace đó (bị gỡ khỏi workspace là không thấy nữa). Thông báo không chứa nội dung tài liệu, chỉ tên.
+
+**Loại sự kiện và người nhận**:
+
+| Loại | Khi nào | Người nhận |
+|---|---|---|
+| `budget` | Hạn mức chạm 50% / 80% / 100% (một lần mỗi mức mỗi tháng) | Hạn mức cá nhân: người đó, và quản trị viên khi vượt. Hạn mức workspace: chủ workspace |
+| `ingest.done` | Tài liệu nạp xong (gộp theo workspace) | Người tải lên |
+| `ingest.failed` | Nạp hỏng hẳn (không tính lần thử lại) | Người tải lên; tài liệu từ connector thì chủ workspace |
+| `connector.failed` | Đồng bộ connector lỗi (gộp theo connector) | Chủ workspace |
+| `mcp.changed` | Tool của server MCP đổi hoặc biến mất, cần duyệt lại | Chủ workspace; tự đánh dấu đã đọc khi duyệt xong |
+| `catalog.review` | Có bài gửi lên Marketplace chờ duyệt | Quản trị viên; tự đánh dấu đã đọc khi đã duyệt |
+| `catalog.decision` | Bài của mình được duyệt hoặc bị từ chối | Người gửi |
+| `catalog.update` | Skill đã cài có bản mới, hoặc bị gỡ khỏi Marketplace | Chủ các workspace đã cài |
+
+"Chủ workspace" là thành viên có vai trò owner; workspace không có owner thì gửi quản trị viên.
+
+**Lưu giữ**: thông báo đã đọc xoá sau `NEXUSRAG_NOTIFICATION_RETENTION_DAYS` (mặc định 30), chưa đọc xoá sau 3 lần số đó; chạy cùng vòng lưu giữ hiện có.
+
+**Giao diện v2**:
+- Chuông ở đầu sidebar với số chưa thấy ("9+" khi nhiều hơn 9); mở bảng là xoá số. Bảng nhóm theo Hôm nay, Hôm qua, Cũ hơn; có lọc "Chưa đọc", "Đánh dấu tất cả đã đọc", bấm một mục là đánh dấu đã đọc và mở đường dẫn.
+- Thông báo mới tới khi đang mở app thì hiện toast nhỏ (tắt được), trừ loại đã tắt.
+
+**Settings v2** (`/w/:ws/settings`, các mục bên trái):
+- *Tài khoản*: tên, đổi mật khẩu, API token, đăng xuất mọi nơi.
+- *Giao diện và hành vi*: theme; bật/tắt gợi ý câu tiếp theo, Tab hoàn thành câu, dòng chi phí dưới câu trả lời, gợi ý tạo skill, toast thông báo; chế độ tìm kiếm mặc định. Lưu theo người dùng trên server, nên đổi máy vẫn giữ.
+- *Thông báo*: bật/tắt từng loại, mô tả rõ ai nhận gì.
+- *Usage và hạn mức*: chi phí tháng này của mình theo model và loại việc, hạn mức cá nhân và các mức cảnh báo.
+- *Workspace* (chủ workspace): tên, mô tả, hạn mức và chặn/chỉ cảnh báo, thành viên và vai trò. Model, API key, research, lưu giữ và đồ thị tri thức vẫn ở màn classic, có đường dẫn sang.
+
+### Tiêu chí nghiệm thu (đặt trước khi làm)
+
+1. Mỗi loại sự kiện trong bảng tạo đúng thông báo cho đúng người nhận và không cho ai khác (có test cho từng loại, kể cả người ngoài workspace).
+2. Người bị gỡ khỏi workspace không còn thấy thông báo của workspace đó, kể cả qua luồng trực tiếp.
+3. Hạn mức: mỗi mức chỉ báo một lần mỗi tháng; lần thử lại khi nạp tài liệu không tạo thông báo lỗi; nạp nhiều tài liệu liền nhau gộp thành một mục.
+4. Tắt một loại thì không còn thông báo loại đó; "hết hạn mức" vẫn tới.
+5. Thông báo tạo ở tiến trình khác (worker) tới trình duyệt qua SSE trong vài giây; khi `LISTEN` hỏng thì số chưa thấy vẫn đúng ở nhịp kế tiếp.
+6. Số trên chuông là số chưa thấy và về 0 khi mở bảng; từng mục vẫn chưa đọc tới khi bấm hoặc đánh dấu tất cả.
+7. Lưu giữ xoá đúng thông báo cũ, không đụng cái mới.
+8. Tuỳ chọn trong Settings có tác dụng thật (tắt gợi ý câu tiếp theo thì không gọi API gợi ý; tắt dòng chi phí thì không hiện), giữ sau khi tải lại và trên máy khác.
+9. Chạy thật: nạp tài liệu, làm lỗi connector, đổi tool MCP, gửi và duyệt bài Marketplace, chạm hạn mức; mỗi việc hiện thông báo trên chuông không cần tải lại trang.
+10. Mỗi phần có test và kiểm chứng test bằng cách cố ý làm hỏng code.
