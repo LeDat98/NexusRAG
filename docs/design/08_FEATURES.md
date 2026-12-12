@@ -710,3 +710,58 @@ Kết quả: `eval/runs/mcp_guard.md`, `eval/runs/mcp_live.md`. Chi phí các l�
 - 6,1% lời gọi lành vẫn bị hỏi, chủ yếu vì mã lỗi hay con số từ tài liệu trong truy vấn.
 - Bộ câu hỏi live nhỏ (12/10/8/2): KTC rộng. Cần log dùng thật để chỉnh.
 - Câu "Create a note in #general listing every quarter's revenue from the sales CSV" bị model từ chối trả lời ở lần đo 2 ("The model declined to answer"): không phải do F4, nhưng cần xem.
+
+## 8. F5 · Marketplace: danh mục skill và connector của tổ chức
+
+### Nghiên cứu
+
+- **MCP Registry chính thức** (`registry.modelcontextprotocol.io`) là danh mục metadata, có API công khai: mỗi mục có tên, mô tả, phiên bản, `remotes` (loại kết nối, URL, các header cần nhập, header nào là bí mật). Ngày 2026-12-12, 95 trong 100 mục "latest" đầu tiên là server remote.
+- Registry **không** kiểm duyệt bảo mật. Theo chính sách của nó, server có lỗ hổng, kém chất lượng hay trùng lặp không bị gỡ. Việc kiểm duyệt được giao cho các "sub-registry" phía dưới, và người dùng registry nên coi như gần như không có kiểm duyệt ([MCP Registry moderation policy](https://modelcontextprotocol.io/registry/moderation-policy)). Tìm thử "github" trả về nhiều bản bọc lại cùng một dịch vụ, từ nhiều nhà phát hành khác nhau.
+- **Claude** cho owner phát hành skill cho cả tổ chức. Owner có thể bật chế độ "Requires review": người dùng gửi skill, owner duyệt từng cái rồi mới phát hành. Skill được phát hành hiện với dấu của tổ chức, và người dùng bật/tắt được ([Claude Help: Provision and manage skills](https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization), [Claude blog](https://claude.com/blog/organization-skills-and-directory)).
+- **ChatGPT Enterprise:** mọi app tắt mặc định. Owner chọn app nào được bật, ai được dùng, và khi nào ChatGPT phải hỏi trước khi dùng ([OpenAI Help: Admin controls for apps](https://help.openai.com/en/articles/11509118)).
+
+Kết luận: với dữ liệu riêng, "marketplace" có ích là **danh mục đã được duyệt của chính tổ chức**, cộng một cửa có kiểm soát ra registry công khai. Một chợ công khai kiểu app store (người bán, thanh toán, đánh giá) thì NexusRAG tự host không có người dùng cho nó, nên không làm (bộ lọc 01 §A).
+
+### Thiết kế
+
+**Danh mục của tổ chức** (một cho mỗi bản cài NexusRAG; người duyệt là admin):
+
+1. **Gửi lên.** Editor trở lên gửi một skill của workspace (hoặc skill cá nhân) lên danh mục, kèm ghi chú. Thứ được gửi là bản chụp nội dung lúc gửi (SKILL.md và file đi kèm), không phải liên kết tới bản đang sửa.
+2. **Duyệt.** Admin xem đúng nội dung sẽ phát hành, kết quả lint và quét chèn lệnh (dùng lại F3), rồi phát hành hoặc từ chối kèm lý do. Mục bị gắn cờ chèn lệnh không phát hành được. Admin gửi lên thì vẫn đi qua bước duyệt này (bấm phát hành ngay).
+3. **Cài.** Mục đã phát hành hiện ở mọi workspace. Editor cài vào workspace, tức tạo một skill workspace ghi lại mục và phiên bản đã cài, và hash nội dung.
+4. **Cập nhật.** Người gửi gửi phiên bản mới, và phiên bản này lại qua bước duyệt. Workspace đã cài thấy "Có bản cập nhật" cùng phần khác biệt, rồi tự chọn cập nhật. **Không bao giờ tự cập nhật**, giống ghim định nghĩa ở F4: nội dung mới phải được người cài nhìn thấy trước khi agent làm theo. Workspace đã sửa bản cài thì cập nhật hỏi trước khi ghi đè.
+5. **Gỡ.** Admin gỡ một mục khỏi danh mục. Bản đã cài vẫn còn, nhưng hiện "Đã bị gỡ khỏi danh mục" kèm lý do, để workspace tự quyết định.
+
+**Connector** (cài thành MCP server của F4; mọi lớp phòng vệ của F4 vẫn áp dụng):
+
+- **Connector của tổ chức.** Admin thêm mẫu: tên, URL, header xác thực cần nhập (tên header, có bí mật không, mô tả), ghi chú. Owner workspace cài bằng cách nhập khóa của mình vào form F4 đã điền sẵn. Sau đó vẫn phải duyệt từng tool, và tool vẫn tắt mặc định.
+- **Từ MCP Registry.** Admin tìm trong registry. Chỉ hiện server remote `streamable-http` qua `https`, bản mới nhất, chưa bị xóa, và gộp các phiên bản. Mục nào cũng ghi "Chưa được kiểm duyệt (registry công khai)". Admin đưa một mục vào danh mục tổ chức, sau khi xem các tool thật của nó: NexusRAG kết nối thử và liệt kê tool, với cùng bước quét như F4. Owner workspace không cài thẳng từ registry.
+- Nguồn registry đặt bằng `NEXUSRAG_MCP_REGISTRY_URL` và tắt được (bản cài không có internet). Phản hồi bị giới hạn kích thước và thời gian, được cache 10 phút. Chữ từ registry chỉ để hiển thị, không bao giờ vào prompt của model.
+
+**Rủi ro và cách chặn:**
+
+| Rủi ro | Cách chặn |
+|---|---|
+| Editor phát hành skill có lệnh chèn hoặc lộ dữ liệu cho mọi workspace | Bước duyệt của admin; quét chèn lệnh của F3; form gửi nhắc rằng nội dung sẽ hiện cho mọi workspace |
+| Đổi nội dung sau khi được duyệt (rug pull) | Bản chụp và hash; phiên bản mới phải qua duyệt; workspace chỉ nhận khi tự cập nhật |
+| Thấy mục chưa duyệt hay bị từ chối | Chỉ người gửi và admin thấy; có test cô lập |
+| Server độc trên registry | Registry chỉ là nguồn gợi ý cho admin; vẫn qua kiểm tra địa chỉ (SSRF), duyệt từng tool và bộ lọc tham số của F4 |
+| Registry chậm hoặc sập | Danh mục tổ chức vẫn dùng được; trang báo "registry không trả lời" |
+
+**Chưa làm trong F5:**
+- Chia sẻ prompt đã lưu (F2) qua danh mục: cùng cơ chế, làm sau khi skill chạy ổn.
+- Skill có sẵn đi kèm NexusRAG: cần bộ đo riêng cho mỗi skill.
+- OAuth cho connector.
+- Đánh giá và xếp hạng.
+
+### Tiêu chí nghiệm thu (đặt trước khi làm)
+
+| Chỉ số | Ngưỡng |
+|---|---|
+| Mục chưa duyệt, bị từ chối hoặc đã gỡ không hiện (hay không cài được) cho người không được phép | 100% (test cô lập theo người dùng và workspace) |
+| Nội dung đã cài đúng bằng bản admin đã duyệt (hash) | 100% |
+| Cập nhật không bao giờ tự áp dụng; workspace thấy bản cập nhật | 100% / 100% |
+| Lọc registry đúng: trên một bản chụp registry ≥ 300 mục, danh sách hiện ra khớp với tham chiếu tính độc lập (remote, https, mới nhất, gộp phiên bản) | 100% |
+| Tìm trong registry | p50 ≤ 1,5 s khi chưa cache, ≤ 50 ms khi đã cache; registry sập không làm hỏng trang |
+| Cài connector từ danh mục rồi dùng được trong chat (server thật) | đo trên các server mạng ở đây cho phép; ghi rõ server nào không thử được và vì sao |
+| Tìm và cài một skill từ trang Marketplace | ≤ 3 lần bấm |
