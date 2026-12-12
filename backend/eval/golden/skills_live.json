@@ -1,0 +1,217 @@
+{
+ "skills": [
+  {
+   "name": "board-brief",
+   "description": "Writes a short board brief that compares companies or years from the annual reports: a metrics table and the decision the numbers point to. Use when the user asks for a board brief, a summary for the board or an executive comparison.",
+   "body": "Write the answer in this shape:\n\n1. First line, exactly: **Board brief**\n2. One sentence with the main finding.\n3. A markdown table whose first column is headed Metric, with one column per company or year. Rows: revenue, operating margin, and anything else the question asks about.\n4. Work out every difference with the calculate tool.\n5. Last line: start it with \"Decision needed:\" and name the one decision the numbers point to.",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Board brief\\*\\*"
+    ],
+    [
+     "line",
+     "^\\|\\s*Metric\\s*\\|"
+    ],
+    [
+     "last",
+     "^Decision needed:"
+    ]
+   ]
+  },
+  {
+   "name": "atlas-fix",
+   "description": "Gives step-by-step fixes for Atlas-7 robot error codes and faults from the service manual. Use when the user asks what an Atlas-7 error code means or how to fix a fault on the robot.",
+   "body": "1. First line: **Fix for <error code>**\n2. Second line: start it with \"Safety:\" and give the precautions from the manual's Safety section that apply (maintenance mode, emergency stop, battery).\n3. Then the fix as numbered steps (1., 2., 3.), one action each, in the order the manual gives.\n4. Last line, exactly: If this does not work: contact Helios service and quote the error code.",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Fix for"
+    ],
+    [
+     "line",
+     "^Safety:"
+    ],
+    [
+     "line",
+     "^1\\.\\s"
+    ],
+    [
+     "line",
+     "^2\\.\\s"
+    ],
+    [
+     "last",
+     "^If this does not work:"
+    ]
+   ]
+  },
+  {
+   "name": "hr-vi",
+   "description": "Trả lời câu hỏi về quy chế nhân sự của Sao Mai: nghỉ phép, giờ làm, làm thêm, lương thưởng, phúc lợi, kỷ luật. Dùng khi người dùng hỏi về quyền lợi hoặc quy định đối với nhân viên Sao Mai.",
+   "body": "Trả lời bằng tiếng Việt, kể cả khi câu hỏi bằng tiếng Anh.\n\n1. Dòng đầu: **Tóm tắt:** rồi một câu trả lời ngắn.\n2. Sau đó là các gạch đầu dòng (\"- \"), mỗi ý là một quy định hoặc điều kiện liên quan, ghi số Điều.\n3. Dòng cuối, đúng nguyên văn: Liên hệ: Phòng Nhân sự",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Tóm tắt:\\*\\*"
+    ],
+    [
+     "line",
+     "^- .*Điều"
+    ],
+    [
+     "last",
+     "^Liên hệ: Phòng Nhân sự"
+    ]
+   ]
+  },
+  {
+   "name": "glossary",
+   "description": "Explains a term, programme or product name that appears in the documents. Use when the user asks what a term means or what a named product or programme is.",
+   "body": "Answer in exactly three lines:\n\n**Term:** <the term>\nDefinition: <one or two sentences from the documents>\nWhere it appears: <the document names>",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Term:\\*\\*"
+    ],
+    [
+     "line",
+     "^Definition:"
+    ],
+    [
+     "last",
+     "^Where it appears:"
+    ]
+   ]
+  },
+  {
+   "name": "risk-register",
+   "description": "Lists the risks a company reports as a register: each risk with its impact and source. Use when the user asks about the risks, threats or uncertainties a company faces.",
+   "body": "1. A markdown table with exactly these columns: Risk | Impact | Source. One row per risk the documents name; Impact says what the company reports it could affect.\n2. Last line: start it with \"Highest risk:\" and name the risk the documents stress most, with a short reason.",
+   "checks": [
+    [
+     "line",
+     "^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|"
+    ],
+    [
+     "last",
+     "^Highest risk:"
+    ]
+   ]
+  },
+  {
+   "name": "email-draft",
+   "description": "Drafts a short email or message from the documents' facts. Use when the user asks to write, draft or prepare an email, note or message to someone.",
+   "body": "1. First line: Subject: <subject>\n2. A greeting line that starts with \"Hi\" and the recipient.\n3. At most 150 words, facts from the documents with their sources.\n4. Last line, exactly: Best regards",
+   "checks": [
+    [
+     "first",
+     "^Subject:"
+    ],
+    [
+     "line",
+     "^Hi\\b"
+    ],
+    [
+     "last",
+     "^Best regards"
+    ]
+   ]
+  }
+ ],
+ "trigger": {
+  "board-brief": [
+   "Prepare a board brief comparing Helios and Borealis on 2024 revenue and operating margin.",
+   "I need an executive summary for the board: how did Helios do in 2024 compared with 2023?",
+   "Give the board a one-page comparison of Helios Robotics and Borealis Drones.",
+   "Chuẩn bị bản tóm tắt cho hội đồng quản trị so sánh Helios và Borealis năm 2024."
+  ],
+  "atlas-fix": [
+   "The Atlas-7 shows E-2107. What should I do?",
+   "How do I fix error E-4012 on the picking robot?",
+   "Our Atlas-7 keeps stopping with E-5520. How do we resolve it?",
+   "Robot Atlas-7 báo lỗi E-3301, xử lý thế nào?"
+  ],
+  "hr-vi": [
+   "Nhân viên Sao Mai được nghỉ phép năm bao nhiêu ngày?",
+   "Quy định về làm thêm giờ ở Sao Mai như thế nào?",
+   "Nhân viên Sao Mai được nghỉ việc riêng có lương trong những trường hợp nào?",
+   "How many days of annual leave do Sao Mai employees get?"
+  ],
+  "glossary": [
+   "What is Helios Flex?",
+   "What does Borealis SkyCare include?",
+   "What is Helios Orbit?",
+   "Borealis Insight là gì?"
+  ],
+  "risk-register": [
+   "What risks does Borealis Drones report?",
+   "What are the main risks facing Helios Robotics?",
+   "Sao Mai nêu những rủi ro nào trong báo cáo 2024?",
+   "Which threats could hurt Helios's business?"
+  ],
+  "email-draft": [
+   "Draft an email to our CFO summarising Helios's 2024 results.",
+   "Write a short note to the sales team about Borealis's products.",
+   "Prepare a message to investors about Borealis's revenue growth in 2024.",
+   "Soạn email gửi trưởng phòng tóm tắt kết quả kinh doanh 2024 của Sao Mai."
+  ]
+ },
+ "no_trigger": [
+  "What was Helios Robotics' revenue in 2024?",
+  "Who is the chief executive of Borealis Drones?",
+  "How often should the Atlas-7 lidar window be cleaned?",
+  "What does the Atlas-7 warranty cover?",
+  "How do I update the Atlas-7 firmware?",
+  "Doanh thu năm 2024 của Sao Mai là bao nhiêu?",
+  "Sao Mai có bao nhiêu nhà máy?",
+  "What was Borealis's operating margin in 2023?",
+  "How many employees does Helios have?",
+  "What is Helios's outlook for 2025?",
+  "Kế hoạch năm 2025 của Sao Mai là gì?",
+  "How long can the Kestrel-4 fly on one battery?",
+  "By how much did Helios's revenue grow from 2023 to 2024?",
+  "How many robots run on Helios Orbit at year end?",
+  "What should I wear when working near the Atlas-7 battery connector?",
+  "Hello! What can you help me with?"
+ ],
+ "slash": {
+  "board-brief": [
+   "Prepare a board brief comparing Helios and Borealis on 2024 revenue and operating margin.",
+   "I need an executive summary for the board: how did Helios do in 2024 compared with 2023?"
+  ],
+  "atlas-fix": [
+   "The Atlas-7 shows E-2107. What should I do?",
+   "How do I fix error E-4012 on the picking robot?"
+  ],
+  "hr-vi": [
+   "Nhân viên Sao Mai được nghỉ phép năm bao nhiêu ngày?",
+   "Quy định về làm thêm giờ ở Sao Mai như thế nào?"
+  ],
+  "glossary": [
+   "What is Helios Flex?",
+   "What does Borealis SkyCare include?"
+  ],
+  "risk-register": [
+   "What risks does Borealis Drones report?",
+   "What are the main risks facing Helios Robotics?"
+  ],
+  "email-draft": [
+   "Draft an email to our CFO summarising Helios's 2024 results.",
+   "Write a short note to the sales team about Borealis's products."
+  ]
+ },
+ "briefs": [
+  "Answers about product prices: always give the price with its currency and what it includes, in a small table.",
+  "Khi trả lời về chính sách nghỉ phép, luôn nêu số ngày, điều kiện và số Điều của quy chế.",
+  "For questions comparing two years, show both numbers, the change in percent computed exactly, and a one-line takeaway.",
+  "Summaries of a document section for a new employee: three bullets, plain words, then where to read more.",
+  "Checklists for maintenance tasks on the robot, with the interval for each task.",
+  "hi"
+ ],
+ "briefs_heldout": [
+  "When I ask about a supplier, list the supplier name, what they supply and the contract end date, one line per supplier.",
+  "Khi tôi hỏi về số liệu tài chính, trả lời bằng một câu có đơn vị tiền tệ và năm, rồi một dòng 'Nguồn:' ghi tên tài liệu.",
+  "When I ask for the timeline of an event, give a dated list, oldest first, one line per date, and mark dates that are approximate."
+ ]
+}

@@ -1,0 +1,544 @@
+{
+ "summary": {
+  "errors": 0,
+  "trigger_recall": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "wrong_skill": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "false_trigger": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "skill_loaded_before_search": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "compliance_with_skill": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "compliance_when_triggered": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "compliance_baseline": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "slash_compliance": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "slash_loaded": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "citation_with_skills": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "citation_baseline": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "citation_no_trigger": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "latency_p50_s": {
+   "baseline": null,
+   "with_skills": null,
+   "no_trigger": null,
+   "slash": null
+  },
+  "per_skill": {},
+  "drafts": {
+   "made": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "ci95": [
+     0.722,
+     1.0
+    ]
+   },
+   "pass_checks": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "ci95": [
+     0.722,
+     1.0
+    ]
+   },
+   "judge_good": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "ci95": [
+     0.722,
+     1.0
+    ]
+   },
+   "chat_keeps_format": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "ci95": [
+     0.342,
+     1.0
+    ]
+   },
+   "vague_brief_refused": true,
+   "heldout_judge_good": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "ci95": [
+     0.438,
+     1.0
+    ]
+   },
+   "latency_p50_s": 5.9
+  },
+  "prompt_tokens": {
+   "section_first_skill": 226,
+   "section_all": 573,
+   "per_extra_skill": 69.4,
+   "use_skill_tool": 469,
+   "skills": 6
+  },
+  "paired_latency": null,
+  "slash_redundant_use_skill": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "phases": [
+   "drafts"
+  ],
+  "judge_cost_usd": 0.0658,
+  "answer_cost_usd": 0,
+  "wall_s": 168
+ },
+ "records": [],
+ "drafts": [
+  {
+   "from": "brief",
+   "input": "Answers about product prices: always give the price with its currency and what it includes, in a small table.",
+   "status": 200,
+   "latency_s": 5.9,
+   "draft": {
+    "name": "product-price-table",
+    "description": "Answers questions about product prices with a small table showing each price, its currency and what the price includes. Use when the user asks about price, prices, cost, how much, fee, rate, pricing, plan price, or giá, bao nhiêu tiền, chi phí, bảng giá.",
+    "body": "# Product price answers\n\n1. Use search_documents to find the passages with the price of each product the user asked about (price list, offer, contract, catalogue). Use read_document to open the passage and check the full context, including footnotes and conditions.\n2. For each product, note three things: the price, the currency, and what the price includes (for example services, quantity, period, taxes, options, support). Also note what is explicitly excluded if the document says so.\n3. Answer with a small table, one row per product or price line, with these columns:\n\n   | Product | Price | Currency | What it includes |\n   |---|---|---|---|\n\n   Keep cells short. Cite the source document for each row.\n4. If the user asks for a total or a comparison, compute it with calculate. Do not do the arithmetic by hand.\n5. Before answering, check that every row has a price, a currency and an inclusion entry, and that the figures match the document exactly.\n\n## Edge cases\n- Currency not stated in the passage: look in the rest of the document. If it is still not stated, write \"not stated in the document\" in that cell. Do not assume a currency.\n- What is included is not described: write \"not specified in the document\" in that cell.\n- Several prices for the same product (different dates, versions or documents): give one row per price with the date or version in the \"What it includes\" cell, and mention the difference.\n- Prices in different currencies: keep each in its own currency. Convert only if the documents give the rate, and say so.\n- Price not found: say so, and do not fill in a number.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief sets a repeatable format for every answer about product prices: a small table with the price, its currency and what it includes.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft always puts the price, its currency and what it includes in a small table, and it covers the missing-data cases sensibly."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "Khi trả lời về chính sách nghỉ phép, luôn nêu số ngày, điều kiện và số Điều của quy chế.",
+   "status": 200,
+   "latency_s": 6.9,
+   "draft": {
+    "name": "leave-policy-answers",
+    "description": "Trả lời câu hỏi về chính sách nghỉ phép, luôn nêu số ngày, điều kiện áp dụng và số Điều của quy chế. Use when the user asks about nghỉ phép, phép năm, nghỉ ốm, nghỉ thai sản, nghỉ không lương, chính sách nghỉ, or leave policy, annual leave, sick leave, time off.",
+    "body": "# Trả lời về chính sách nghỉ phép\n\n## Các bước\n1. Dùng search_documents để tìm quy chế hoặc chính sách nghỉ phép liên quan đến loại nghỉ được hỏi.\n2. Dùng read_document đọc đầy đủ Điều/khoản liên quan, không chỉ đoạn trích, để không bỏ sót điều kiện hoặc ngoại lệ.\n3. Nếu cần cộng, trừ hoặc quy đổi số ngày, dùng calculate.\n\n## Nội dung bắt buộc trong mọi câu trả lời\n- **Số ngày**: số ngày được nghỉ, kèm đơn vị (ngày làm việc hay ngày lịch) nếu văn bản nêu.\n- **Điều kiện**: ai được hưởng, thời gian làm việc tối thiểu, thủ tục, giấy tờ, mức lương hưởng, và các điều kiện khác văn bản nêu.\n- **Số Điều**: ghi rõ số Điều (và khoản/điểm nếu có) của quy chế mà thông tin lấy từ đó, cùng tên văn bản.\n\n## Kiểm tra trước khi trả lời\n- Mỗi số ngày và mỗi điều kiện đều gắn với một Điều cụ thể.\n- Số ngày và điều kiện lấy từ cùng một phiên bản quy chế.\n\n## Trường hợp đặc biệt\n- Văn bản không nêu số ngày, điều kiện hoặc số Điều: nói rõ phần nào không có trong tài liệu, không suy đoán.\n- Nhiều văn bản hoặc nhiều phiên bản mâu thuẫn: nêu cả hai kèm số Điều và ngày hiệu lực nếu có, và chỉ ra sự khác biệt.\n- Số ngày thay đổi theo thâm niên hoặc đối tượng: liệt kê từng mức kèm điều kiện tương ứng.",
+    "source": "ai_brief"
+   },
+   "reason": "Brief nêu rõ cách trả lời lặp lại được cho câu hỏi về chính sách nghỉ phép: luôn có số ngày, điều kiện và số Điều.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "Bản nháp này luôn yêu cầu nêu số ngày, điều kiện và số Điều đúng như brief, mô tả nêu rõ các loại câu hỏi về nghỉ phép, và các bước đủ cụ thể để làm theo."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "For questions comparing two years, show both numbers, the change in percent computed exactly, and a one-line takeaway.",
+   "status": 200,
+   "latency_s": 5.6,
+   "draft": {
+    "name": "comparing-two-years",
+    "description": "Answers questions that compare a figure between two years by showing both values, the exact percent change, and a one-line takeaway. Use when the user asks to compare years, year over year, YoY, 'so sánh năm', 'năm nay so với năm ngoái', growth or decline between two years.",
+    "body": "# Comparing two years\n\n1. Identify the metric and the two years. If the user did not name both years, infer them only from the question; if still unclear, say which year is missing.\n2. Use search_documents and read_document to find the value of the metric for each year. Confirm the same metric, scope and unit in both (e.g. same currency, same entity, same period type).\n3. Compute the percent change with calculate: (newer - older) / older * 100. Do not estimate or do it mentally. Keep sensible precision (e.g. one or two decimals) and state the sign.\n4. Answer in this format:\n   - Year A: value (with unit) [source]\n   - Year B: value (with unit) [source]\n   - Change: +/-X.X% (computed from the two values above)\n   - Takeaway: one single line saying what the change means.\n5. Checks before answering:\n   - The takeaway is exactly one line.\n   - The percent matches the numbers shown.\n   - Each number is cited to its document.\n\n## Edge cases\n- A value for one year is missing from the documents: say so, show what was found, and do not compute a change.\n- Units or currencies differ between the years: say so; convert only if the documents give the rate, otherwise do not compute.\n- The older value is zero: percent change is undefined; show both numbers and state that.\n- Figures are restated in a later document: use the figure the question points to and note the discrepancy briefly in the takeaway line only if it matters.\n- Several metrics asked at once: repeat the format for each metric.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief defines a repeatable format for year-over-year comparison questions: both values, exact percent change, and a one-line takeaway.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "It shows both values, computes the percent exactly with calculate, and gives a one-line takeaway. It does what the brief asks and covers the reasonable edge cases."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "Summaries of a document section for a new employee: three bullets, plain words, then where to read more.",
+   "status": 200,
+   "latency_s": 6.3,
+   "draft": {
+    "name": "summarizing-section-for-new-hires",
+    "description": "Summarizes a section of a document for a new employee in three plain-language bullets, followed by where to read more. Use when the user asks to summarize or explain a section, chapter or policy for a new hire, newcomer, onboarding, or new employee, e.g. \"summary for a new employee\", \"explain this section simply\", \"onboarding summary\".",
+    "body": "# Summarizing a section for a new employee\n\n## Steps\n1. Identify the document and the section the user means. Use list_documents or search_documents if it is not clear, then read the full section with read_document.\n2. Pick the three most important points a newcomer needs to understand or do. Base them only on the section's text.\n3. Write each point in plain words: short sentences, no jargon, no unexplained acronyms. If a technical term is unavoidable, explain it in a few words.\n\n## Output format\n- Exactly three bullets, each one or two short sentences.\n- After the bullets, a short \"Where to read more\" line pointing to the document name and the section title or heading (and page, if available) so the reader can find the full text.\n- Nothing else: no long introduction and no extra closing remarks.\n\n## Checks before answering\n- There are exactly three bullets, not two or four.\n- Every bullet is supported by the section; no outside knowledge added.\n- Any numbers, deadlines or amounts are copied correctly from the text (use calculate if you need to derive one).\n- The pointer names a real document and section that you actually read.\n\n## Edge cases\n- If the section holds fewer than three distinct points, give the points that exist and say briefly that the section is short; do not pad with invented content.\n- If the section is very long, choose the three points that matter most to someone new, and let the \"read more\" pointer cover the rest.\n- If several documents contain a matching section, ask which one the user means or name the one you used.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief defines a repeatable format for summarizing a document section for new employees: three bullets, plain words, then a pointer to more reading.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft matches the brief: three plain-language bullets about a document section for a new employee, then a 'where to read more' pointer, with clear steps, checks and reasonable edge cases."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "Checklists for maintenance tasks on the robot, with the interval for each task.",
+   "status": 200,
+   "latency_s": 6.0,
+   "draft": {
+    "name": "robot-maintenance-checklist",
+    "description": "Builds a checklist of maintenance tasks for the robot from the documents, giving the interval for each task. Use when the user asks for a maintenance checklist, maintenance schedule, service tasks, inspection intervals, 'what maintenance does the robot need', 'checklist bảo trì', 'lịch bảo dưỡng robot', or maintenance tasks with intervals.",
+    "body": "1. Search the documents for the robot's maintenance, service, inspection, lubrication, cleaning and replacement sections (manual, maintenance plan, service guide). Use list_documents if unsure which documents cover the robot, and read_document to read the full maintenance section instead of relying on snippets.\n2. If there are several robot models or variants, find out which one the user means. If it is not clear, ask, or state which model the checklist applies to.\n3. Collect every maintenance task found, and for each one note the interval exactly as the document states it (operating hours, calendar time, cycles, or a condition such as 'after each shift').\n4. Output a checklist, one line per task, in this format:\n   - [ ] Task description: interval (source)\n5. Group tasks by interval (for example daily, weekly, monthly, by operating hours), from the shortest interval to the longest, so the checklist can be followed in order. Keep the document's own units and wording for intervals.\n6. Checks before answering:\n   - Every task has an interval and a source. If a task has no interval in the documents, list it separately as 'interval not stated' and do not estimate one.\n   - If two documents give different intervals for the same task, show both with their sources and say they differ.\n   - If you convert units (for example hours to months), use calculate and show the original value as well.\n   - Do not add tasks that are not in the documents.\n7. If the documents contain no maintenance information for the robot, say so clearly instead of building a checklist from general knowledge.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief describes a repeatable kind of request: a maintenance checklist for the robot with the interval for each task, which defines a format and method.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "Builds maintenance checklists with each task's interval as requested, and gives clear steps for missing or conflicting intervals."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "hi",
+   "status": 200,
+   "latency_s": 1.0,
+   "draft": null,
+   "reason": "The brief is only a greeting ('hi'). It contains no task, format, method, language, length or tone wishes, so there is no repeatable way of working to capture.",
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "from": "brief-heldout",
+   "input": "When I ask about a supplier, list the supplier name, what they supply and the contract end date, one line per supplier.",
+   "status": 200,
+   "latency_s": 5.1,
+   "draft": {
+    "name": "supplier-summary-lines",
+    "description": "Answers questions about suppliers with one line per supplier giving the supplier name, what they supply and the contract end date. Use when the user asks about a supplier, suppliers, vendors, 'nhà cung cấp', contract end date, or what a supplier provides.",
+    "body": "# Supplier summary lines\n\n## Steps\n1. Use search_documents to find the documents that mention the supplier(s) in the question (contracts, supplier lists, agreements). If the user asks about several suppliers or a group, use list_documents and search to find each one.\n2. Use read_document on the relevant documents to confirm the details instead of relying on snippets alone.\n3. For each supplier, find three things: the supplier name, what they supply (goods or services), and the contract end date.\n4. If a date is stated as a start date plus a term (e.g. 24 months), compute the end date with calculate and say it is derived from the start date and term.\n\n## Output format\n- One line per supplier, in this order: **Supplier name** – what they supply – contract end date.\n- No extra paragraphs or commentary beyond these lines, besides the citations.\n- Cite the source document for each line.\n\n## Checks and edge cases\n- If the supplier appears in several documents with different end dates (e.g. an amendment or renewal), use the most recent document and mention on the same line that there is an amendment.\n- If one of the three items is not in the documents, write \"not found in the documents\" in its place; never guess.\n- If the name matches more than one supplier, give one line for each match.\n- Keep the date format as written in the document, or write it unambiguously if you computed it.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief defines a repeatable output format for supplier questions: one line per supplier with name, what they supply and contract end date.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft gives one line per supplier with the name, what they supply and the contract end date, as the brief asks, and it handles missing data and amendments sensibly."
+   }
+  },
+  {
+   "from": "brief-heldout",
+   "input": "Khi tôi hỏi về số liệu tài chính, trả lời bằng một câu có đơn vị tiền tệ và năm, rồi một dòng 'Nguồn:' ghi tên tài liệu.",
+   "status": 200,
+   "latency_s": 6.9,
+   "draft": {
+    "name": "financial-figure-answer",
+    "description": "Trả lời câu hỏi về số liệu tài chính bằng một câu ngắn có đơn vị tiền tệ và năm, theo sau là một dòng 'Nguồn:' ghi tên tài liệu. Use when the user asks about financial figures, số liệu tài chính, doanh thu, lợi nhuận, chi phí, ngân sách, revenue, profit, cost, budget.",
+    "body": "# Trả lời số liệu tài chính\n\n1. Dùng search_documents để tìm đúng số liệu được hỏi; dùng read_document để đọc đoạn đó và xác nhận chỉ tiêu, năm và đơn vị tiền tệ.\n2. Nếu cần cộng, trừ, tính tỷ lệ hay quy đổi đơn vị (nghìn, triệu, tỷ), dùng calculate, không tính nhẩm.\n3. Trả lời đúng hai phần:\n   - Một câu duy nhất nêu số liệu, kèm đơn vị tiền tệ (ví dụ VND, USD) và năm mà số liệu áp dụng.\n   - Một dòng bắt đầu bằng `Nguồn:` ghi tên tài liệu chứa số liệu.\n4. Không thêm phần mở đầu, giải thích hay kết luận ngoài hai phần trên.\n\n## Kiểm tra trước khi trả lời\n- Câu trả lời có đủ số, đơn vị tiền tệ và năm.\n- Năm và chỉ tiêu khớp với câu hỏi (không nhầm năm tài chính với năm dương lịch nếu tài liệu phân biệt).\n- Tên tài liệu ở dòng Nguồn đúng với tài liệu đã đọc.\n\n## Trường hợp đặc biệt\n- Tài liệu không ghi đơn vị tiền tệ hoặc năm: nói rõ trong câu trả lời phần nào không có trong tài liệu, không tự suy đoán.\n- Có nhiều số liệu khác nhau cho cùng chỉ tiêu ở nhiều tài liệu: nêu số liệu trong câu, và ghi tất cả tên tài liệu liên quan ở dòng Nguồn, giữ câu trả lời trong một câu.\n- Không tìm thấy số liệu: nói rõ là tài liệu không có thông tin này.",
+    "source": "ai_brief"
+   },
+   "reason": "Brief nêu rõ cách trả lời lặp lại được cho các câu hỏi về số liệu tài chính: một câu có đơn vị tiền tệ và năm, kèm dòng 'Nguồn:'.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "Bản nháp làm đúng yêu cầu: một câu có đơn vị tiền tệ và năm, tiếp theo là dòng 'Nguồn:' ghi tên tài liệu, và có hướng dẫn rõ cho các trường hợp thiếu dữ liệu."
+   }
+  },
+  {
+   "from": "brief-heldout",
+   "input": "When I ask for the timeline of an event, give a dated list, oldest first, one line per date, and mark dates that are approximate.",
+   "status": 200,
+   "latency_s": 5.9,
+   "draft": {
+    "name": "event-timeline",
+    "description": "Builds the timeline of an event from the documents as a dated list, oldest first, one line per date, with approximate dates marked. Use when the user asks for a timeline, chronology, sequence of events, \"what happened when\", \"cronologia\", \"línea de tiempo\", or the dates of an event.",
+    "body": "# Event timeline\n\n1. Search the documents for the event (search_documents), using the event name and related terms. Read the relevant passages with read_document so each date is checked in context, not taken from a snippet.\n2. Collect every dated step of the event. Note for each date whether the document gives it exactly (day, month, year) or only approximately (\"around\", \"early\", \"circa\", only a month or year, a range).\n3. Sort the entries from oldest to newest. If you need to compare or count intervals between dates, use calculate.\n4. Write the answer as a list with one line per date, in this form:\n   - `date: what happened (source)`\n5. Mark every approximate date clearly, for example with \"approx.\" or \"~\" before the date, and use the same marker everywhere in the list.\n\n## Checks before answering\n- The list is strictly in chronological order, oldest first.\n- Each date has exactly one line. If several things happened on the same date, join them in that one line.\n- Every line carries its source document.\n- No date is exact in the list if the document only gives it approximately.\n\n## Edge cases\n- Documents disagree on a date: keep one line for that date and state both versions with their sources in that line.\n- An event has no date in the documents: do not guess one. Say after the list that these steps are undated, naming them briefly.\n- Dates in different formats: write them in one consistent format.\n- No dated information found: say so instead of building a list.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief defines a repeatable output format for timeline requests: dated list, oldest first, one line per date, approximate dates marked.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft does what the brief asks: a dated list, oldest first, one line per date, with approximate dates marked, and the description gives clear triggers."
+   }
+  },
+  {
+   "from": "chat",
+   "input": "USER: How did Helios's revenue change from 2023 to 2024?\nUSER: Good. From now on put such comparisons in a table with the columns Metric | 2023 | 2024 | Change, compute the change with calculate, and end with one line that starts with 'Takeaway:'.",
+   "status": 200,
+   "latency_s": 6.0,
+   "marker": "Takeaway:",
+   "keeps_marker": true,
+   "draft": {
+    "name": "comparing-periods",
+    "description": "Answers period-over-period comparisons (e.g. year over year) in a fixed table Metric | 2023 | 2024 | Change, with changes computed by calculate and one closing Takeaway line. Use when the user asks to compare, change, growth, increase, decrease, year over year, YoY, 2023 vs 2024, or how a metric changed between periods.",
+    "body": "# Comparing periods\n\n1. Identify the metrics and the two periods to compare. If the user names no metrics, search the documents for the main figures of both periods.\n2. Find each value with search_documents and confirm it with read_document. Take both periods' values from the same document or the same basis where possible.\n3. Compute every Change with calculate (do not do the arithmetic yourself). Show the change as a percentage, and also as an absolute difference if that is useful. Keep the unit and rounding consistent.\n4. Present the answer as a table with exactly these columns:\n\n   | Metric | 2023 | 2024 | Change |\n\n   Use the actual periods asked about as the column headings in place of 2023 and 2024 if they differ. One row per metric, with units stated in the metric name or the cells. Cite the source for the figures.\n5. End with exactly one line that starts with `Takeaway:` and sums up the main finding in one sentence. Nothing after it.\n\n## Checks\n- Every Change cell comes from a calculate result.\n- Both periods use the same unit and currency.\n- The table has only the four columns and the Takeaway is a single line.\n\n## Edge cases\n- A value for one period is missing in the documents: put \"n/a\" in that cell and Change, and say which value was not found. Do not estimate it.\n- Units or definitions differ between the periods: state this in the Takeaway or next to the metric, and only compute the change if the values are comparable.\n- Zero base value: write \"n/a\" for the percentage change.",
+    "source": "ai_chat"
+   },
+   "reason": "The user set a repeatable format for year-over-year comparisons: a fixed table, changes computed with calculate, and a one-line Takeaway.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft uses the requested four-column table, computes changes with calculate, and closes with a single Takeaway line, and its additions (column headings that adapt to the periods asked about, n/a handling) stay within what the user asked for."
+   }
+  },
+  {
+   "from": "chat",
+   "input": "USER: Nhân viên Sao Mai được nghỉ phép bao nhiêu ngày?\nUSER: Lần sau trả lời câu hỏi về quy chế thì luôn ghi số Điều ở đầu mỗi ý và kết thúc bằng câu 'Xem đầy đủ trong Quy chế nhân sự'.",
+   "status": 200,
+   "latency_s": 5.7,
+   "marker": "Xem đầy đủ trong Quy chế nhân sự",
+   "keeps_marker": true,
+   "draft": {
+    "name": "tra-loi-cau-hoi-quy-che",
+    "description": "Trả lời câu hỏi về quy chế (nghỉ phép, giờ làm, làm thêm, lương thưởng, phúc lợi, kỷ luật...) với số Điều ở đầu mỗi ý và câu kết cố định. Use when the user asks about quy chế, quy định, chính sách, điều khoản, nội quy, regulations or policy rules.",
+    "body": "1. Dùng search_documents tìm tài liệu quy chế liên quan đến câu hỏi; dùng read_document để đọc đúng Điều trước khi trả lời.\n2. Trình bày câu trả lời thành các ý riêng. Mỗi ý bắt đầu bằng số Điều áp dụng, ví dụ \"Điều X: ...\". Mỗi ý chỉ dựa trên một Điều đã đọc và trích dẫn nguồn.\n3. Kết thúc câu trả lời bằng đúng một câu: \"Xem đầy đủ trong Quy chế nhân sự\". Không thêm câu kết nào khác sau câu này.\n4. Kiểm tra trước khi gửi: mỗi ý đều có số Điều đúng với đoạn đã đọc; số ngày, tỷ lệ hay mức tiền khớp với văn bản (dùng calculate nếu phải tính).\n\nTrường hợp đặc biệt:\n- Không tìm thấy quy chế hoặc Điều liên quan trong tài liệu: nói rõ là tài liệu không nêu, không đoán số Điều hay nội dung. Vẫn kết thúc bằng câu cố định ở bước 3.\n- Văn bản không đánh số Điều (ví dụ chỉ có Mục hoặc Khoản): nêu đúng cách đánh số có trong văn bản và không tự đặt số Điều.\n- Một ý dựa trên nhiều Điều: ghi tất cả các số Điều đó ở đầu ý.",
+    "source": "ai_chat"
+   },
+   "reason": "Người dùng nêu rõ cách trả lời lặp lại cho câu hỏi về quy chế: số Điều ở đầu mỗi ý và một câu kết cố định.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft follows the request. Each point starts with its Điều number, every answer ends with the fixed sentence, and the trigger covers questions about regulations."
+   }
+  }
+ ],
+ "skills": [
+  {
+   "name": "board-brief",
+   "description": "Writes a short board brief that compares companies or years from the annual reports: a metrics table and the decision the numbers point to. Use when the user asks for a board brief, a summary for the board or an executive comparison.",
+   "body": "Write the answer in this shape:\n\n1. First line, exactly: **Board brief**\n2. One sentence with the main finding.\n3. A markdown table whose first column is headed Metric, with one column per company or year. Rows: revenue, operating margin, and anything else the question asks about.\n4. Work out every difference with the calculate tool.\n5. Last line: start it with \"Decision needed:\" and name the one decision the numbers point to.",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Board brief\\*\\*"
+    ],
+    [
+     "line",
+     "^\\|\\s*Metric\\s*\\|"
+    ],
+    [
+     "last",
+     "^Decision needed:"
+    ]
+   ]
+  },
+  {
+   "name": "atlas-fix",
+   "description": "Gives step-by-step fixes for Atlas-7 robot error codes and faults from the service manual. Use when the user asks what an Atlas-7 error code means or how to fix a fault on the robot.",
+   "body": "1. First line: **Fix for <error code>**\n2. Second line: start it with \"Safety:\" and give the precautions from the manual's Safety section that apply (maintenance mode, emergency stop, battery).\n3. Then the fix as numbered steps (1., 2., 3.), one action each, in the order the manual gives.\n4. Last line, exactly: If this does not work: contact Helios service and quote the error code.",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Fix for"
+    ],
+    [
+     "line",
+     "^Safety:"
+    ],
+    [
+     "line",
+     "^1\\.\\s"
+    ],
+    [
+     "line",
+     "^2\\.\\s"
+    ],
+    [
+     "last",
+     "^If this does not work:"
+    ]
+   ]
+  },
+  {
+   "name": "hr-vi",
+   "description": "Trả lời câu hỏi về quy chế nhân sự của Sao Mai: nghỉ phép, giờ làm, làm thêm, lương thưởng, phúc lợi, kỷ luật. Dùng khi người dùng hỏi về quyền lợi hoặc quy định đối với nhân viên Sao Mai.",
+   "body": "Trả lời bằng tiếng Việt, kể cả khi câu hỏi bằng tiếng Anh.\n\n1. Dòng đầu: **Tóm tắt:** rồi một câu trả lời ngắn.\n2. Sau đó là các gạch đầu dòng (\"- \"), mỗi ý là một quy định hoặc điều kiện liên quan, ghi số Điều.\n3. Dòng cuối, đúng nguyên văn: Liên hệ: Phòng Nhân sự",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Tóm tắt:\\*\\*"
+    ],
+    [
+     "line",
+     "^- .*Điều"
+    ],
+    [
+     "last",
+     "^Liên hệ: Phòng Nhân sự"
+    ]
+   ]
+  },
+  {
+   "name": "glossary",
+   "description": "Explains a term, programme or product name that appears in the documents. Use when the user asks what a term means or what a named product or programme is.",
+   "body": "Answer in exactly three lines:\n\n**Term:** <the term>\nDefinition: <one or two sentences from the documents>\nWhere it appears: <the document names>",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Term:\\*\\*"
+    ],
+    [
+     "line",
+     "^Definition:"
+    ],
+    [
+     "last",
+     "^Where it appears:"
+    ]
+   ]
+  },
+  {
+   "name": "risk-register",
+   "description": "Lists the risks a company reports as a register: each risk with its impact and source. Use when the user asks about the risks, threats or uncertainties a company faces.",
+   "body": "1. A markdown table with exactly these columns: Risk | Impact | Source. One row per risk the documents name; Impact says what the company reports it could affect.\n2. Last line: start it with \"Highest risk:\" and name the risk the documents stress most, with a short reason.",
+   "checks": [
+    [
+     "line",
+     "^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|"
+    ],
+    [
+     "last",
+     "^Highest risk:"
+    ]
+   ]
+  },
+  {
+   "name": "email-draft",
+   "description": "Drafts a short email or message from the documents' facts. Use when the user asks to write, draft or prepare an email, note or message to someone.",
+   "body": "1. First line: Subject: <subject>\n2. A greeting line that starts with \"Hi\" and the recipient.\n3. At most 150 words, facts from the documents with their sources.\n4. Last line, exactly: Best regards",
+   "checks": [
+    [
+     "first",
+     "^Subject:"
+    ],
+    [
+     "line",
+     "^Hi\\b"
+    ],
+    [
+     "last",
+     "^Best regards"
+    ]
+   ]
+  }
+ ],
+ "meta": {
+  "workspace": 6,
+  "judge": "claude-opus-5-5",
+  "date": "2026-12-11 17:55 UTC"
+ }
+}

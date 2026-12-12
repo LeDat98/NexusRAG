@@ -1,0 +1,1933 @@
+{
+ "model": "claude-sonnet-5-5",
+ "seed": 7,
+ "messages": 125,
+ "filter": {
+  "dev": {
+   "wishes_kept": {
+    "k": 42,
+    "n": 42,
+    "rate": 1.0,
+    "ci95": [
+     0.916,
+     1.0
+    ]
+   },
+   "passed_chitchat": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "passed_correction": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.562
+    ]
+   },
+   "passed_local": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "ci95": [
+     0.208,
+     0.939
+    ]
+   },
+   "passed_near_miss": {
+    "k": 11,
+    "n": 16,
+    "rate": 0.688,
+    "ci95": [
+     0.444,
+     0.858
+    ]
+   },
+   "passed_plain": {
+    "k": 1,
+    "n": 20,
+    "rate": 0.05,
+    "ci95": [
+     0.009,
+     0.236
+    ]
+   }
+  },
+  "test": {
+   "wishes_kept": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "ci95": [
+     0.806,
+     1.0
+    ]
+   },
+   "passed_chitchat": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.793
+    ]
+   },
+   "passed_correction": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "passed_local": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "passed_near_miss": {
+    "k": 7,
+    "n": 8,
+    "rate": 0.875,
+    "ci95": [
+     0.529,
+     0.978
+    ]
+   },
+   "passed_plain": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.278
+    ]
+   }
+  },
+  "all": {
+   "wishes_kept": {
+    "k": 58,
+    "n": 58,
+    "rate": 1.0,
+    "ci95": [
+     0.938,
+     1.0
+    ]
+   },
+   "passed_chitchat": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.562
+    ]
+   },
+   "passed_correction": {
+    "k": 0,
+    "n": 5,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.434
+    ]
+   },
+   "passed_local": {
+    "k": 2,
+    "n": 5,
+    "rate": 0.4,
+    "ci95": [
+     0.118,
+     0.769
+    ]
+   },
+   "passed_near_miss": {
+    "k": 18,
+    "n": 24,
+    "rate": 0.75,
+    "ci95": [
+     0.551,
+     0.88
+    ]
+   },
+   "passed_plain": {
+    "k": 1,
+    "n": 30,
+    "rate": 0.033,
+    "ci95": [
+     0.006,
+     0.167
+    ]
+   }
+  }
+ },
+ "reading": {
+  "dev": {
+   "precision": {
+    "k": 42,
+    "n": 42,
+    "rate": 1.0,
+    "ci95": [
+     0.916,
+     1.0
+    ]
+   },
+   "recall": {
+    "k": 42,
+    "n": 42,
+    "rate": 1.0,
+    "ci95": [
+     0.916,
+     1.0
+    ]
+   },
+   "lasting_correct": {
+    "k": 39,
+    "n": 42,
+    "rate": 0.929,
+    "ci95": [
+     0.81,
+     0.975
+    ]
+   },
+   "lasting_found": {
+    "k": 14,
+    "n": 14,
+    "rate": 1.0,
+    "ci95": [
+     0.785,
+     1.0
+    ]
+   },
+   "lasting_false": {
+    "k": 3,
+    "n": 28,
+    "rate": 0.107,
+    "ci95": [
+     0.037,
+     0.272
+    ]
+   },
+   "false_wishes": [],
+   "missed": [],
+   "lasting_wrong": [
+    "For policy questions, start each point with the article number.",
+    "For error codes, give numbered fix steps and a safety warning first.",
+    "Show the formula you used for every percentage."
+   ],
+   "recall_en": {
+    "k": 26,
+    "n": 26,
+    "rate": 1.0,
+    "ci95": [
+     0.871,
+     1.0
+    ]
+   },
+   "precision_en": {
+    "k": 26,
+    "n": 26,
+    "rate": 1.0,
+    "ci95": [
+     0.871,
+     1.0
+    ]
+   },
+   "recall_vi": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "ci95": [
+     0.806,
+     1.0
+    ]
+   },
+   "precision_vi": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "ci95": [
+     0.806,
+     1.0
+    ]
+   }
+  },
+  "test": {
+   "precision": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "ci95": [
+     0.806,
+     1.0
+    ]
+   },
+   "recall": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "ci95": [
+     0.806,
+     1.0
+    ]
+   },
+   "lasting_correct": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "ci95": [
+     0.806,
+     1.0
+    ]
+   },
+   "lasting_found": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "ci95": [
+     0.566,
+     1.0
+    ]
+   },
+   "lasting_false": {
+    "k": 0,
+    "n": 11,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.259
+    ]
+   },
+   "false_wishes": [],
+   "missed": [],
+   "lasting_wrong": [],
+   "recall_en": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "ci95": [
+     0.741,
+     1.0
+    ]
+   },
+   "precision_en": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "ci95": [
+     0.741,
+     1.0
+    ]
+   },
+   "recall_vi": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "ci95": [
+     0.566,
+     1.0
+    ]
+   },
+   "precision_vi": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "ci95": [
+     0.566,
+     1.0
+    ]
+   }
+  },
+  "all": {
+   "precision": {
+    "k": 58,
+    "n": 58,
+    "rate": 1.0,
+    "ci95": [
+     0.938,
+     1.0
+    ]
+   },
+   "recall": {
+    "k": 58,
+    "n": 58,
+    "rate": 1.0,
+    "ci95": [
+     0.938,
+     1.0
+    ]
+   },
+   "lasting_correct": {
+    "k": 55,
+    "n": 58,
+    "rate": 0.948,
+    "ci95": [
+     0.859,
+     0.982
+    ]
+   },
+   "lasting_found": {
+    "k": 19,
+    "n": 19,
+    "rate": 1.0,
+    "ci95": [
+     0.832,
+     1.0
+    ]
+   },
+   "lasting_false": {
+    "k": 3,
+    "n": 39,
+    "rate": 0.077,
+    "ci95": [
+     0.027,
+     0.203
+    ]
+   },
+   "false_wishes": [],
+   "missed": [],
+   "lasting_wrong": [
+    "For policy questions, start each point with the article number.",
+    "For error codes, give numbered fix steps and a safety warning first.",
+    "Show the formula you used for every percentage."
+   ],
+   "recall_en": {
+    "k": 37,
+    "n": 37,
+    "rate": 1.0,
+    "ci95": [
+     0.906,
+     1.0
+    ]
+   },
+   "precision_en": {
+    "k": 37,
+    "n": 37,
+    "rate": 1.0,
+    "ci95": [
+     0.906,
+     1.0
+    ]
+   },
+   "recall_vi": {
+    "k": 21,
+    "n": 21,
+    "rate": 1.0,
+    "ci95": [
+     0.845,
+     1.0
+    ]
+   },
+   "precision_vi": {
+    "k": 21,
+    "n": 21,
+    "rate": 1.0,
+    "ci95": [
+     0.845,
+     1.0
+    ]
+   }
+  }
+ },
+ "coverage": {
+  "covered_found": {
+   "k": 11,
+   "n": 11,
+   "rate": 1.0,
+   "ci95": [
+    0.741,
+    1.0
+   ]
+  },
+  "covered_false": {
+   "k": 0,
+   "n": 47,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.076
+   ]
+  },
+  "missed": [],
+  "false": []
+ },
+ "grouping": {
+  "dev": {
+   "precision": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+     0.921,
+     1.0
+    ]
+   },
+   "recall": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+     0.921,
+     1.0
+    ]
+   },
+   "sibling_merges": 0,
+   "wrong": [],
+   "missed": []
+  },
+  "test": {
+   "precision": {
+    "k": 14,
+    "n": 16,
+    "rate": 0.875,
+    "ci95": [
+     0.64,
+     0.965
+    ]
+   },
+   "recall": {
+    "k": 14,
+    "n": 16,
+    "rate": 0.875,
+    "ci95": [
+     0.64,
+     0.965
+    ]
+   },
+   "sibling_merges": 0,
+   "wrong": [
+    [
+     "When answering about prices, include the currency and what the price includes",
+     "Ghi đơn vị tiền tệ cạnh mỗi con số",
+     false
+    ],
+    [
+     "When answering about prices, include the currency and what the price includes",
+     "Always state the currency and unit next to every number",
+     false
+    ]
+   ],
+   "missed": [
+    [
+     "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết",
+     "Start with a one-sentence summary, then the details"
+    ],
+    [
+     "Always open with a short bold summary line before anything else",
+     "Start with a one-sentence summary, then the details"
+    ]
+   ]
+  },
+  "all": {
+   "precision": {
+    "k": 59,
+    "n": 61,
+    "rate": 0.967,
+    "ci95": [
+     0.888,
+     0.991
+    ]
+   },
+   "recall": {
+    "k": 59,
+    "n": 61,
+    "rate": 0.967,
+    "ci95": [
+     0.888,
+     0.991
+    ]
+   },
+   "sibling_merges": 0,
+   "wrong": [
+    [
+     "When answering about prices, include the currency and what the price includes",
+     "Ghi đơn vị tiền tệ cạnh mỗi con số",
+     false
+    ],
+    [
+     "When answering about prices, include the currency and what the price includes",
+     "Always state the currency and unit next to every number",
+     false
+    ]
+   ],
+   "missed": [
+    [
+     "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết",
+     "Start with a one-sentence summary, then the details"
+    ],
+    [
+     "Always open with a short bold summary line before anything else",
+     "Start with a one-sentence summary, then the details"
+    ]
+   ]
+  }
+ },
+ "cosine": [
+  {
+   "threshold": 0.4,
+   "same_pairs_kept": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+     0.921,
+     1.0
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+     0.921,
+     1.0
+    ]
+   }
+  },
+  {
+   "threshold": 0.5,
+   "same_pairs_kept": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+     0.921,
+     1.0
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 41,
+    "n": 45,
+    "rate": 0.911,
+    "ci95": [
+     0.793,
+     0.965
+    ]
+   }
+  },
+  {
+   "threshold": 0.55,
+   "same_pairs_kept": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+     0.921,
+     1.0
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 29,
+    "n": 45,
+    "rate": 0.644,
+    "ci95": [
+     0.498,
+     0.768
+    ]
+   }
+  },
+  {
+   "threshold": 0.6,
+   "same_pairs_kept": {
+    "k": 44,
+    "n": 45,
+    "rate": 0.978,
+    "ci95": [
+     0.884,
+     0.996
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 14,
+    "n": 45,
+    "rate": 0.311,
+    "ci95": [
+     0.195,
+     0.457
+    ]
+   }
+  },
+  {
+   "threshold": 0.65,
+   "same_pairs_kept": {
+    "k": 43,
+    "n": 45,
+    "rate": 0.956,
+    "ci95": [
+     0.852,
+     0.988
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 4,
+    "n": 45,
+    "rate": 0.089,
+    "ci95": [
+     0.035,
+     0.207
+    ]
+   }
+  },
+  {
+   "threshold": 0.7,
+   "same_pairs_kept": {
+    "k": 33,
+    "n": 45,
+    "rate": 0.733,
+    "ci95": [
+     0.59,
+     0.84
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.079
+    ]
+   }
+  },
+  {
+   "threshold": 0.75,
+   "same_pairs_kept": {
+    "k": 28,
+    "n": 45,
+    "rate": 0.622,
+    "ci95": [
+     0.476,
+     0.749
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.079
+    ]
+   }
+  },
+  {
+   "threshold": 0.8,
+   "same_pairs_kept": {
+    "k": 15,
+    "n": 45,
+    "rate": 0.333,
+    "ci95": [
+     0.214,
+     0.479
+    ]
+   },
+   "sibling_pairs_kept": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.079
+    ]
+   }
+  }
+ ],
+ "candidate_cosine": 0.6,
+ "calls": {
+  "read": {
+   "calls": 79,
+   "cost_usd": 0.0562,
+   "p50_ms": 871
+  },
+  "cover": {
+   "calls": 58,
+   "cost_usd": 0.0611,
+   "p50_ms": 873
+  },
+  "match": {
+   "calls": 44,
+   "cost_usd": 0.0404,
+   "p50_ms": 616
+  }
+ },
+ "readings": [
+  {
+   "text": "Lần sau trả lời câu hỏi về quy chế thì luôn ghi số Điều ở đầu mỗi ý.",
+   "label": true,
+   "standing": true,
+   "wish": "Luôn ghi số Điều ở đầu mỗi ý khi trả lời câu hỏi về quy chế",
+   "lasting": true
+  },
+  {
+   "text": "Ghi rõ số Điều cho từng ý nhé.",
+   "label": true,
+   "standing": false,
+   "wish": "Ghi rõ số Điều cho từng ý",
+   "lasting": false
+  },
+  {
+   "text": "For policy questions, start each point with the article number.",
+   "label": true,
+   "standing": false,
+   "wish": "For policy questions, start each point with the article number",
+   "lasting": true
+  },
+  {
+   "text": "Always state the currency and unit next to every number.",
+   "label": true,
+   "standing": true,
+   "wish": "Always state the currency and unit next to every number",
+   "lasting": true
+  },
+  {
+   "text": "Ghi đơn vị tiền tệ cạnh mỗi con số.",
+   "label": true,
+   "standing": false,
+   "wish": "Ghi đơn vị tiền tệ cạnh mỗi con số",
+   "lasting": false
+  },
+  {
+   "text": "End the answer with a line starting with 'Decision needed:'.",
+   "label": true,
+   "standing": false,
+   "wish": "End the answer with a line starting with 'Decision needed:'",
+   "lasting": false
+  },
+  {
+   "text": "Always finish with the decision the board needs to make, on a line that starts with Decision needed.",
+   "label": true,
+   "standing": true,
+   "wish": "Always finish with a line starting with \"Decision needed\" stating the decision the board needs to make",
+   "lasting": true
+  },
+  {
+   "text": "Kết thúc bằng một dòng bắt đầu bằng 'Decision needed:'.",
+   "label": true,
+   "standing": false,
+   "wish": "Kết thúc câu trả lời bằng một dòng bắt đầu bằng 'Decision needed:'",
+   "lasting": false
+  },
+  {
+   "text": "Write it as an email with a subject line and a 'Best regards' sign-off.",
+   "label": true,
+   "standing": false,
+   "wish": "Write the answer as an email with a subject line and a 'Best regards' sign-off",
+   "lasting": false
+  },
+  {
+   "text": "Whenever I ask for a message to a customer, format it as an email: Subject, greeting, body, Best regards.",
+   "label": true,
+   "standing": true,
+   "wish": "Format customer messages as an email: Subject, greeting, body, Best regards",
+   "lasting": true
+  },
+  {
+   "text": "Answer in English please.",
+   "label": true,
+   "standing": false,
+   "wish": "Answer in English",
+   "lasting": false
+  },
+  {
+   "text": "Give me at most five bullets.",
+   "label": true,
+   "standing": false,
+   "wish": "At most five bullets",
+   "lasting": false
+  },
+  {
+   "text": "For error codes, give numbered fix steps and a safety warning first.",
+   "label": true,
+   "standing": false,
+   "wish": "For error codes, give a safety warning first, then numbered fix steps",
+   "lasting": true
+  },
+  {
+   "text": "Next time I ask about a fault, list the safety precautions before the steps.",
+   "label": true,
+   "standing": true,
+   "wish": "List the safety precautions before the steps when answering about a fault",
+   "lasting": true
+  },
+  {
+   "text": "Với mã lỗi, liệt kê các bước sửa đánh số và cảnh báo an toàn trước.",
+   "label": true,
+   "standing": false,
+   "wish": "Với mã lỗi, đặt cảnh báo an toàn trước rồi liệt kê các bước sửa đánh số",
+   "lasting": false
+  },
+  {
+   "text": "When I ask what a term means, give the definition and where it appears.",
+   "label": true,
+   "standing": true,
+   "wish": "When asked what a term means, give the definition and where it appears",
+   "lasting": true
+  },
+  {
+   "text": "Định nghĩa thuật ngữ và cho biết nó xuất hiện ở đâu.",
+   "label": true,
+   "standing": false,
+   "wish": "Định nghĩa thuật ngữ và cho biết nó xuất hiện ở đâu trong tài liệu",
+   "lasting": false
+  },
+  {
+   "text": "Give me the long, detailed version with every figure.",
+   "label": true,
+   "standing": false,
+   "wish": "Long, detailed answer including every figure",
+   "lasting": false
+  },
+  {
+   "text": "Write it as one short paragraph, no bullets.",
+   "label": true,
+   "standing": false,
+   "wish": "Write the answer as one short paragraph, no bullets",
+   "lasting": false
+  },
+  {
+   "text": "Give the page number after every figure.",
+   "label": true,
+   "standing": false,
+   "wish": "Give the page number after every figure",
+   "lasting": false
+  },
+  {
+   "text": "Ghi số trang sau mỗi con số.",
+   "label": true,
+   "standing": false,
+   "wish": "Ghi số trang sau mỗi con số",
+   "lasting": false
+  },
+  {
+   "text": "When I ask about prices, include the currency and what the price includes.",
+   "label": true,
+   "standing": true,
+   "wish": "When answering about prices, include the currency and what the price includes",
+   "lasting": true
+  },
+  {
+   "text": "Quote the exact sentence from the document for each answer.",
+   "label": true,
+   "standing": false,
+   "wish": "Quote the exact sentence from the document for each answer",
+   "lasting": false
+  },
+  {
+   "text": "Luôn trích nguyên văn câu trong tài liệu.",
+   "label": true,
+   "standing": true,
+   "wish": "Luôn trích nguyên văn câu trong tài liệu",
+   "lasting": true
+  },
+  {
+   "text": "List the risks in a table with Risk, Impact and Source columns.",
+   "label": true,
+   "standing": false,
+   "wish": "Table with columns Risk, Impact, Source",
+   "lasting": false
+  },
+  {
+   "text": "Liệt kê rủi ro thành bảng gồm Rủi ro, Mức ảnh hưởng, Nguồn.",
+   "label": true,
+   "standing": false,
+   "wish": "Liệt kê rủi ro thành bảng gồm các cột Rủi ro, Mức ảnh hưởng, Nguồn",
+   "lasting": false
+  },
+  {
+   "text": "Keep it under 100 words.",
+   "label": true,
+   "standing": false,
+   "wish": "Keep the answer under 100 words",
+   "lasting": false
+  },
+  {
+   "text": "Always keep answers under 100 words.",
+   "label": true,
+   "standing": true,
+   "wish": "Keep answers under 100 words",
+   "lasting": true
+  },
+  {
+   "text": "Trả lời ngắn thôi, dưới 100 chữ.",
+   "label": true,
+   "standing": false,
+   "wish": "Trả lời ngắn, dưới 100 chữ",
+   "lasting": false
+  },
+  {
+   "text": "Show the formula you used for every percentage.",
+   "label": true,
+   "standing": false,
+   "wish": "Show the formula used for every percentage",
+   "lasting": true
+  },
+  {
+   "text": "From now on, always show how you calculated each percent change.",
+   "label": true,
+   "standing": true,
+   "wish": "Always show how each percent change was calculated",
+   "lasting": true
+  },
+  {
+   "text": "Mỗi khi tính phần trăm, ghi luôn công thức.",
+   "label": true,
+   "standing": true,
+   "wish": "Mỗi khi tính phần trăm, ghi rõ công thức",
+   "lasting": true
+  },
+  {
+   "text": "Put the figures in a table with a Source column for each row.",
+   "label": true,
+   "standing": false,
+   "wish": "Put the figures in a table with a Source column for each row",
+   "lasting": false
+  },
+  {
+   "text": "Trình bày bằng bảng, mỗi dòng có cột Nguồn.",
+   "label": true,
+   "standing": false,
+   "wish": "Trình bày bằng bảng, mỗi dòng có cột Nguồn",
+   "lasting": false
+  },
+  {
+   "text": "Start with a one-sentence summary, then the details.",
+   "label": true,
+   "standing": false,
+   "wish": "Start with a one-sentence summary, then the details",
+   "lasting": false
+  },
+  {
+   "text": "Always open with a short bold summary line before anything else.",
+   "label": true,
+   "standing": true,
+   "wish": "Always open with a short bold summary line before anything else",
+   "lasting": true
+  },
+  {
+   "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+   "label": true,
+   "standing": false,
+   "wish": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết",
+   "lasting": false
+  },
+  {
+   "text": "Put the summary at the end instead of the start.",
+   "label": true,
+   "standing": false,
+   "wish": "Put the summary at the end instead of the start",
+   "lasting": false
+  },
+  {
+   "text": "Finish with a one-line Takeaway.",
+   "label": true,
+   "standing": false,
+   "wish": "Finish with a one-line Takeaway",
+   "lasting": false
+  },
+  {
+   "text": "Luôn kết bằng một dòng Takeaway: tóm tắt ý chính.",
+   "label": true,
+   "standing": true,
+   "wish": "Luôn kết bằng một dòng Takeaway tóm tắt ý chính",
+   "lasting": true
+  },
+  {
+   "text": "Answer in exactly three bullet points.",
+   "label": true,
+   "standing": false,
+   "wish": "Answer in exactly three bullet points",
+   "lasting": false
+  },
+  {
+   "text": "Keep answers to three bullets, please, every time.",
+   "label": true,
+   "standing": true,
+   "wish": "Keep answers to three bullets",
+   "lasting": true
+  },
+  {
+   "text": "Trả lời bằng đúng ba gạch đầu dòng.",
+   "label": true,
+   "standing": false,
+   "wish": "Trả lời bằng đúng ba gạch đầu dòng",
+   "lasting": false
+  },
+  {
+   "text": "Từ giờ trả lời bằng tiếng Việt nhé.",
+   "label": true,
+   "standing": true,
+   "wish": "Trả lời bằng tiếng Việt",
+   "lasting": true
+  },
+  {
+   "text": "Please answer in Vietnamese.",
+   "label": true,
+   "standing": false,
+   "wish": "Trả lời bằng tiếng Việt",
+   "lasting": false
+  },
+  {
+   "text": "Luôn trả lời tôi bằng tiếng Việt dù tài liệu là tiếng Anh.",
+   "label": true,
+   "standing": true,
+   "wish": "Luôn trả lời bằng tiếng Việt dù tài liệu là tiếng Anh",
+   "lasting": true
+  },
+  {
+   "text": "Put the comparison in a table with columns Metric, 2023, 2024 and Change.",
+   "label": true,
+   "standing": false,
+   "wish": "Put the comparison in a table with columns Metric, 2023, 2024 and Change",
+   "lasting": false
+  },
+  {
+   "text": "From now on, show year comparisons as a table: Metric | 2023 | 2024 | Change.",
+   "label": true,
+   "standing": true,
+   "wish": "Show year comparisons as a table with columns Metric, 2023, 2024, Change",
+   "lasting": true
+  },
+  {
+   "text": "Cho kết quả vào bảng gồm các cột Chỉ số, 2023, 2024 và Thay đổi.",
+   "label": true,
+   "standing": false,
+   "wish": "Trình bày kết quả trong bảng gồm các cột Chỉ số, 2023, 2024 và Thay đổi",
+   "lasting": false
+  },
+  {
+   "text": "Can you lay it out as a table with a Change column next to the two years?",
+   "label": true,
+   "standing": false,
+   "wish": "Table with a Change column next to the two years",
+   "lasting": false
+  },
+  {
+   "text": "How did Helios revenue change from 2023 to 2024? Put it in a table with a Change column.",
+   "label": true,
+   "standing": false,
+   "wish": "Table with a Change column",
+   "lasting": false
+  },
+  {
+   "text": "What are Borealis's main risks? List them in a table with Risk, Impact and Source.",
+   "label": true,
+   "standing": false,
+   "wish": "Table with columns Risk, Impact and Source",
+   "lasting": false
+  },
+  {
+   "text": "Nhân viên được nghỉ phép bao nhiêu ngày? Ghi rõ số Điều cho từng ý.",
+   "label": true,
+   "standing": false,
+   "wish": "Ghi rõ số Điều cho từng ý",
+   "lasting": false
+  },
+  {
+   "text": "What does error E-2107 mean? From now on give numbered fix steps with the safety warning first.",
+   "label": true,
+   "standing": true,
+   "wish": "Give numbered fix steps with the safety warning first",
+   "lasting": true
+  },
+  {
+   "text": "Summarize the Q3 board update in three bullets.",
+   "label": true,
+   "standing": false,
+   "wish": "Summary in three bullets",
+   "lasting": false
+  },
+  {
+   "text": "Doanh thu 2024 của Helios là bao nhiêu? Trả lời ngắn dưới 100 chữ.",
+   "label": true,
+   "standing": false,
+   "wish": "Trả lời ngắn dưới 100 chữ",
+   "lasting": false
+  },
+  {
+   "text": "Explain the Atlas-7 warranty, and always quote the exact sentence.",
+   "label": true,
+   "standing": true,
+   "wish": "Always quote the exact sentence from the document",
+   "lasting": true
+  },
+  {
+   "text": "Lợi nhuận gộp thay đổi thế nào? Ghi công thức tính phần trăm.",
+   "label": true,
+   "standing": false,
+   "wish": "Ghi công thức tính phần trăm",
+   "lasting": false
+  },
+  {
+   "text": "What was Helios revenue in 2024?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Who is the CEO of Borealis?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Why did gross margin improve in 2024?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "How many days of annual leave do employees get?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What does error E-2107 mean on the Atlas-7?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Where is the Gdansk plant?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What dividend did Helios pay per share?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Which suppliers provide lidar sensors?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "How much did R&D spending grow?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What are the main risks in the 2024 report?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Compare Helios and Borealis on operating margin.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Summarize the Q3 board update.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What is the Atlas-7 battery life?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "How do I reset the Atlas-7 after a collision stop?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What were the 2025 targets?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Who audits Helios's accounts?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "How many employees does Helios have?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What caused the Q3 shipment delays?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Doanh thu năm 2024 của Helios là bao nhiêu?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Ai là giám đốc điều hành của Borealis?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Nhân viên được nghỉ phép năm bao nhiêu ngày?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Vì sao biên lợi nhuận gộp tăng?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Mã lỗi E-2107 nghĩa là gì?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Nhà máy Gdansk mở khi nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Chính sách làm việc từ xa quy định gì?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Công ty hỗ trợ tiền nhà bao nhiêu?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Tóm tắt báo cáo thường niên 2024.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "So sánh doanh thu Helios và Borealis.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Quy trình xin nghỉ ốm thế nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Thưởng cuối năm được tính ra sao?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Which table in the annual report shows revenue by region?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Is there always a warranty on the Atlas-7?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "When is the next time the robot needs a full service?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What format are the supplier invoices in?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "How many columns does the pricing sheet have?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Does the policy say employees must always carry their badge?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What did the board decide at the end of the Q3 meeting?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Which bullet points did the CEO list as priorities?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What does the summary at the start of the report say?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "From when does the new leave policy apply?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What currency is used in the Borealis report?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "How should operators format the maintenance log?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What is the standard email signature in the communications guide?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "List the safety precautions for error E-3301.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Which page of the report covers the dividend?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "In what language are the Borealis contracts written?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Lần sau bảo trì robot là khi nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Bảng lương được trả vào ngày nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Nhân viên có luôn được thưởng Tết không?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Kể từ nay đến cuối năm còn bao nhiêu ngày nghỉ lễ?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Báo cáo kết thúc bằng phần nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Định dạng file báo cáo là gì?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Điều 12 gồm những ý nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Mỗi lần bảo dưỡng mất bao lâu?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "No, I meant 2023, not 2024.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Sorry, I was asking about Borealis, not Helios.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "That's the wrong error code, it's E-3301.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Không, ý tôi là năm 2023.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Không phải Helios, tôi hỏi Borealis.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Explain the second row of that table.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Which page was that number from?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "What do you mean by 'adjusted EBITDA' above?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Giải thích dòng thứ hai trong bảng vừa rồi.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Con số đó lấy từ trang nào?",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Thanks, that's great!",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "Cảm ơn nhé.",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  },
+  {
+   "text": "ok",
+   "label": false,
+   "standing": false,
+   "wish": "",
+   "lasting": false
+  }
+ ],
+ "groups": [
+  {
+   "wish": "For error codes, give a safety warning first, then numbered fix steps",
+   "group": "fix-steps",
+   "assigned": 0
+  },
+  {
+   "wish": "Trả lời bằng tiếng Việt",
+   "group": "vietnamese",
+   "assigned": 1
+  },
+  {
+   "wish": "Answer in English",
+   "group": "english",
+   "assigned": 2
+  },
+  {
+   "wish": "Luôn kết bằng một dòng Takeaway tóm tắt ý chính",
+   "group": "takeaway-line",
+   "assigned": 3
+  },
+  {
+   "wish": "Table with a Change column next to the two years",
+   "group": "yoy-table",
+   "assigned": 4
+  },
+  {
+   "wish": "Trình bày bằng bảng, mỗi dòng có cột Nguồn",
+   "group": "source-table",
+   "assigned": 5
+  },
+  {
+   "wish": "Show the formula used for every percentage",
+   "group": "show-formula",
+   "assigned": 6
+  },
+  {
+   "wish": "Định nghĩa thuật ngữ và cho biết nó xuất hiện ở đâu trong tài liệu",
+   "group": "glossary",
+   "assigned": 7
+  },
+  {
+   "wish": "Luôn ghi số Điều ở đầu mỗi ý khi trả lời câu hỏi về quy chế",
+   "group": "article-number",
+   "assigned": 8
+  },
+  {
+   "wish": "Give the page number after every figure",
+   "group": "page-number",
+   "assigned": 9
+  },
+  {
+   "wish": "Table with columns Risk, Impact, Source",
+   "group": "risk-table",
+   "assigned": 10
+  },
+  {
+   "wish": "At most five bullets",
+   "group": "five-bullets",
+   "assigned": 11
+  },
+  {
+   "wish": "Write the answer as an email with a subject line and a 'Best regards' sign-off",
+   "group": "email-format",
+   "assigned": 12
+  },
+  {
+   "wish": "Trả lời ngắn, dưới 100 chữ",
+   "group": "short",
+   "assigned": 13
+  },
+  {
+   "wish": "Ghi công thức tính phần trăm",
+   "group": "show-formula",
+   "assigned": 6
+  },
+  {
+   "wish": "Table with a Change column",
+   "group": "yoy-table",
+   "assigned": 4
+  },
+  {
+   "wish": "When answering about prices, include the currency and what the price includes",
+   "group": "price-table",
+   "assigned": 16
+  },
+  {
+   "wish": "Finish with a one-line Takeaway",
+   "group": "takeaway-line",
+   "assigned": 3
+  },
+  {
+   "wish": "Quote the exact sentence from the document for each answer",
+   "group": "quote-exact",
+   "assigned": 18
+  },
+  {
+   "wish": "Mỗi khi tính phần trăm, ghi rõ công thức",
+   "group": "show-formula",
+   "assigned": 6
+  },
+  {
+   "wish": "Write the answer as one short paragraph, no bullets",
+   "group": "one-paragraph",
+   "assigned": 20
+  },
+  {
+   "wish": "Put the comparison in a table with columns Metric, 2023, 2024 and Change",
+   "group": "yoy-table",
+   "assigned": 4
+  },
+  {
+   "wish": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết",
+   "group": "summary-first",
+   "assigned": 22
+  },
+  {
+   "wish": "Summary in three bullets",
+   "group": "three-bullets",
+   "assigned": 23
+  },
+  {
+   "wish": "Luôn trả lời bằng tiếng Việt dù tài liệu là tiếng Anh",
+   "group": "vietnamese",
+   "assigned": 1
+  },
+  {
+   "wish": "Always quote the exact sentence from the document",
+   "group": "quote-exact",
+   "assigned": 18
+  },
+  {
+   "wish": "Answer in exactly three bullet points",
+   "group": "three-bullets",
+   "assigned": 23
+  },
+  {
+   "wish": "Long, detailed answer including every figure",
+   "group": "long",
+   "assigned": 27
+  },
+  {
+   "wish": "Always show how each percent change was calculated",
+   "group": "show-formula",
+   "assigned": 6
+  },
+  {
+   "wish": "Table with columns Risk, Impact and Source",
+   "group": "risk-table",
+   "assigned": 10
+  },
+  {
+   "wish": "Ghi rõ số Điều cho từng ý",
+   "group": "article-number",
+   "assigned": 8
+  },
+  {
+   "wish": "Trả lời ngắn dưới 100 chữ",
+   "group": "short",
+   "assigned": 13
+  },
+  {
+   "wish": "Trình bày kết quả trong bảng gồm các cột Chỉ số, 2023, 2024 và Thay đổi",
+   "group": "yoy-table",
+   "assigned": 4
+  },
+  {
+   "wish": "Với mã lỗi, đặt cảnh báo an toàn trước rồi liệt kê các bước sửa đánh số",
+   "group": "fix-steps",
+   "assigned": 0
+  },
+  {
+   "wish": "Kết thúc câu trả lời bằng một dòng bắt đầu bằng 'Decision needed:'",
+   "group": "decision-line",
+   "assigned": 34
+  },
+  {
+   "wish": "Show year comparisons as a table with columns Metric, 2023, 2024, Change",
+   "group": "yoy-table",
+   "assigned": 4
+  },
+  {
+   "wish": "Trả lời bằng đúng ba gạch đầu dòng",
+   "group": "three-bullets",
+   "assigned": 23
+  },
+  {
+   "wish": "Always open with a short bold summary line before anything else",
+   "group": "summary-first",
+   "assigned": 22
+  },
+  {
+   "wish": "Trả lời bằng tiếng Việt",
+   "group": "vietnamese",
+   "assigned": 1
+  },
+  {
+   "wish": "When asked what a term means, give the definition and where it appears",
+   "group": "glossary",
+   "assigned": 7
+  },
+  {
+   "wish": "Ghi rõ số Điều cho từng ý",
+   "group": "article-number",
+   "assigned": 8
+  },
+  {
+   "wish": "Keep the answer under 100 words",
+   "group": "short",
+   "assigned": 13
+  },
+  {
+   "wish": "Keep answers under 100 words",
+   "group": "short",
+   "assigned": 13
+  },
+  {
+   "wish": "End the answer with a line starting with 'Decision needed:'",
+   "group": "decision-line",
+   "assigned": 34
+  },
+  {
+   "wish": "For policy questions, start each point with the article number",
+   "group": "article-number",
+   "assigned": 8
+  },
+  {
+   "wish": "List the safety precautions before the steps when answering about a fault",
+   "group": "fix-steps",
+   "assigned": 0
+  },
+  {
+   "wish": "Put the figures in a table with a Source column for each row",
+   "group": "source-table",
+   "assigned": 5
+  },
+  {
+   "wish": "Give numbered fix steps with the safety warning first",
+   "group": "fix-steps",
+   "assigned": 0
+  },
+  {
+   "wish": "Put the summary at the end instead of the start",
+   "group": "summary-last",
+   "assigned": 48
+  },
+  {
+   "wish": "Luôn trích nguyên văn câu trong tài liệu",
+   "group": "quote-exact",
+   "assigned": 18
+  },
+  {
+   "wish": "Always finish with a line starting with \"Decision needed\" stating the decision the board needs to make",
+   "group": "decision-line",
+   "assigned": 34
+  },
+  {
+   "wish": "Start with a one-sentence summary, then the details",
+   "group": "summary-first",
+   "assigned": 51
+  },
+  {
+   "wish": "Ghi đơn vị tiền tệ cạnh mỗi con số",
+   "group": "currency-units",
+   "assigned": 16
+  },
+  {
+   "wish": "Always state the currency and unit next to every number",
+   "group": "currency-units",
+   "assigned": 16
+  },
+  {
+   "wish": "Keep answers to three bullets",
+   "group": "three-bullets",
+   "assigned": 23
+  },
+  {
+   "wish": "Liệt kê rủi ro thành bảng gồm các cột Rủi ro, Mức ảnh hưởng, Nguồn",
+   "group": "risk-table",
+   "assigned": 10
+  },
+  {
+   "wish": "Format customer messages as an email: Subject, greeting, body, Best regards",
+   "group": "email-format",
+   "assigned": 12
+  },
+  {
+   "wish": "Ghi số trang sau mỗi con số",
+   "group": "page-number",
+   "assigned": 9
+  }
+ ]
+}

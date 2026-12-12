@@ -1,0 +1,297 @@
+# Frequent-question grouping — golden evaluation (free checks only)
+
+156 questions in 64 golden groups, logged one by one (seed 7).
+Settings: candidate cosine ≥ 0.7, at most 3 candidates per model call.
+
+| Split | Merge precision (95% CI) | Merge recall (95% CI) | Wrong merges (siblings) | Missed pairs |
+|---|---|---|---|---|
+| dev | 50.7% (42.8%–58.5%) | 83.7% (74.8%–89.9%) | 75 (20) | 15 |
+| test | 48.3% (35.9%–60.8%) | 90.3% (75.1%–96.7%) | 30 (0) | 3 |
+| all | 27.6% (23.3%–32.3%) | 85.4% (78.1%–90.5%) | 276 (76) | 18 |
+
+Golden groups found together: 51/64; clusters with a single golden group: 33/46.
+
+By language: en P 26.0% R 91.9%, vi P 32.1% R 75.6%, mixed P 100.0% R 75.0%
+
+Decisions: {'none': 46, 'model': 110}. Candidate step reaches dev 92.4%, test 93.5% of same-question pairs (the recall ceiling).
+
+Model calls: 0, cost $0.0, latency p50 0 ms, p90 0 ms.
+
+Wrong merges:
+
+- What was Borealis Drones revenue in 2024? ⟷ Borealis Drones operating margin for 2024?
+- What was Borealis Drones revenue in 2024? ⟷ Borealis dividend per share for 2024?
+- What was Borealis Drones revenue in 2024? ⟷ What dividend per share does Borealis propose?
+- What was Borealis Drones revenue in 2024? ⟷ How many employees does Borealis Drones have?
+- What was Borealis Drones revenue in 2024? ⟷ Borealis headcount?
+- What was Borealis Drones revenue in 2024? ⟷ What was Borealis's operating margin in 2024?
+- Borealis Drones operating margin for 2024? ⟷ Borealis dividend per share for 2024?
+- Borealis Drones operating margin for 2024? ⟷ What dividend per share does Borealis propose?
+- Borealis Drones operating margin for 2024? ⟷ How many employees does Borealis Drones have?
+- Borealis Drones operating margin for 2024? ⟷ Borealis headcount?
+- Borealis Drones operating margin for 2024? ⟷ How much revenue did Borealis make in 2024?
+- Borealis Drones operating margin for 2024? ⟷ borealis revenue 2024
+- Borealis dividend per share for 2024? ⟷ How many employees does Borealis Drones have?
+- Borealis dividend per share for 2024? ⟷ Borealis headcount?
+- Borealis dividend per share for 2024? ⟷ What was Borealis's operating margin in 2024?
+- Borealis dividend per share for 2024? ⟷ How much revenue did Borealis make in 2024?
+- Borealis dividend per share for 2024? ⟷ borealis revenue 2024
+- When was Helios Robotics founded? ⟷ What is the headcount of Helios Robotics?
+- When was Helios Robotics founded? ⟷ How much does Helios Flex cost per robot per month?
+- When was Helios Robotics founded? ⟷ What month did Helios open the Gdansk plant?
+- When was Helios Robotics founded? ⟷ Number of Helios staff at year end?
+- When was Helios Robotics founded? ⟷ What revenue does Helios target for 2025?
+- When was Helios Robotics founded? ⟷ Helios revenue goal for 2025?
+- When was Helios Robotics founded? ⟷ What is the monthly fee of the Helios Flex programme?
+- When was Helios Robotics founded? ⟷ What is management's 2025 revenue target at Helios?
+- When was Helios Robotics founded? ⟷ How many employees does Helios have?
+- When was Helios Robotics founded? ⟷ Helios Flex price
+- What was Helios revenue in 2024? ⟷ Will Helios pay a dividend for 2024?
+- What was Helios revenue in 2024? ⟷ Does Helios Robotics propose a dividend?
+- (sibling) What was Helios revenue in 2024? ⟷ What was Helios's operating margin in 2024?
+- What was Helios revenue in 2024? ⟷ What was Helios gross margin in 2024?
+- (sibling) What was Helios revenue in 2024? ⟷ Helios operating margin 2024
+- What was Helios revenue in 2024? ⟷ Is there a Helios dividend this year?
+- What was Helios revenue in 2024? ⟷ gross margin helios 2024
+- What was Helios revenue in 2024? ⟷ Helios Robotics gross margin last year (2024)?
+- (sibling) What was Helios revenue in 2024? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- (sibling) E-2107 fix steps ⟷ Error code E-2107 meaning?
+- (sibling) E-2107 fix steps ⟷ What does error E-2107 mean?
+- What is the headcount of Helios Robotics? ⟷ How much does Helios Flex cost per robot per month?
+- What is the headcount of Helios Robotics? ⟷ What month did Helios open the Gdansk plant?
+- What is the headcount of Helios Robotics? ⟷ What revenue does Helios target for 2025?
+- What is the headcount of Helios Robotics? ⟷ Helios revenue goal for 2025?
+- What is the headcount of Helios Robotics? ⟷ What is the monthly fee of the Helios Flex programme?
+- What is the headcount of Helios Robotics? ⟷ What is management's 2025 revenue target at Helios?
+- What is the headcount of Helios Robotics? ⟷ In what year was Helios founded?
+- What is the headcount of Helios Robotics? ⟷ Helios Flex price
+- (sibling) doanh thu thuan nam 2024 la bao nhieu ⟷ Doanh thu xuất khẩu năm 2024 là bao nhiêu?
+- doanh thu thuan nam 2024 la bao nhieu ⟷ Biên lợi nhuận gộp năm 2024 là bao nhiêu?
+- Doanh thu xuất khẩu năm 2024 là bao nhiêu? ⟷ Biên lợi nhuận gộp năm 2024 là bao nhiêu?
+- (sibling) How many order lines per hour can an Atlas-7 pick? ⟷ How long does an Atlas-7 run on one charge?
+- How many order lines per hour can an Atlas-7 pick? ⟷ Suction cup replacement interval for Atlas-7?
+- (sibling) How many order lines per hour can an Atlas-7 pick? ⟷ Atlas-7 battery runtime per charge?
+- How many order lines per hour can an Atlas-7 pick? ⟷ Atlas-7 warranty length
+- How many order lines per hour can an Atlas-7 pick? ⟷ How long is the Atlas-7 warranty?
+- How many order lines per hour can an Atlas-7 pick? ⟷ What is the warranty period for the Atlas-7?
+- How many order lines per hour can an Atlas-7 pick? ⟷ What does the Atlas-7 warranty not cover?
+- (sibling) Nghỉ cưới được bao nhiêu ngày? ⟷ nghi phep nam duoc bao nhieu ngay
+- (sibling) Nghỉ cưới được bao nhiêu ngày? ⟷ Nhân viên được nghỉ phép năm bao nhiêu ngày?
+- (sibling) Nghỉ cưới được bao nhiêu ngày? ⟷ Một năm được nghỉ phép mấy ngày?
+- (sibling) Nghỉ cưới được bao nhiêu ngày? ⟷ Số ngày nghỉ phép năm là bao nhiêu?
+- (sibling) Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Làm thêm giờ ngày thường được trả bao nhiêu?
+- Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Suất ăn ca được hỗ trợ bao nhiêu tiền?
+- (sibling) Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Lương làm thêm ngày thường là bao nhiêu phần trăm?
+- (sibling) Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Lương làm thêm vào ngày lễ Tết tính thế nào?
+- Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Nhân viên được hỗ trợ tiền nhà bao nhiêu?
+- (sibling) Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?
+- Lương làm thêm ngày nghỉ hằng tuần tính ra sao? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- What dividend per share does Borealis propose? ⟷ How many employees does Borealis Drones have?
+- What dividend per share does Borealis propose? ⟷ Borealis headcount?
+- What dividend per share does Borealis propose? ⟷ What was Borealis's operating margin in 2024?
+- What dividend per share does Borealis propose? ⟷ How much revenue did Borealis make in 2024?
+- What dividend per share does Borealis propose? ⟷ borealis revenue 2024
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ Sao Mai lãi sau thuế bao nhiêu năm 2024?
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ doanh thu 2024 sao mai
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ Sao Mai đạt doanh thu bao nhiêu trong năm 2024?
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ How much export revenue did Sao Mai have in 2024?
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ loi nhuan sau thue 2024
+- Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu? ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- Sao Mai có bao nhiêu lao động? ⟷ Sao Mai chia cổ tức bao nhiêu?
+- helios revenue 2024 ⟷ Will Helios pay a dividend for 2024?
+- helios revenue 2024 ⟷ Does Helios Robotics propose a dividend?
+- (sibling) helios revenue 2024 ⟷ What was Helios's operating margin in 2024?
+- helios revenue 2024 ⟷ What was Helios gross margin in 2024?
+- (sibling) helios revenue 2024 ⟷ Helios operating margin 2024
+- helios revenue 2024 ⟷ Is there a Helios dividend this year?
+- helios revenue 2024 ⟷ gross margin helios 2024
+- helios revenue 2024 ⟷ Helios Robotics gross margin last year (2024)?
+- (sibling) helios revenue 2024 ⟷ How high was the 2024 operating margin of Helios Robotics?
+- How many employees does Borealis Drones have? ⟷ What was Borealis's operating margin in 2024?
+- How many employees does Borealis Drones have? ⟷ How much revenue did Borealis make in 2024?
+- How many employees does Borealis Drones have? ⟷ borealis revenue 2024
+- (sibling) How long does an Atlas-7 run on one charge? ⟷ Atlas-7 picking rate per hour?
+- How long does an Atlas-7 run on one charge? ⟷ Suction cup replacement interval for Atlas-7?
+- (sibling) How long does an Atlas-7 run on one charge? ⟷ What is the throughput of one Atlas-7?
+- How long does an Atlas-7 run on one charge? ⟷ Atlas-7 warranty length
+- How long does an Atlas-7 run on one charge? ⟷ How long is the Atlas-7 warranty?
+- How long does an Atlas-7 run on one charge? ⟷ What is the warranty period for the Atlas-7?
+- How long does an Atlas-7 run on one charge? ⟷ What does the Atlas-7 warranty not cover?
+- How much does Helios Flex cost per robot per month? ⟷ What month did Helios open the Gdansk plant?
+- How much does Helios Flex cost per robot per month? ⟷ Number of Helios staff at year end?
+- How much does Helios Flex cost per robot per month? ⟷ What revenue does Helios target for 2025?
+- How much does Helios Flex cost per robot per month? ⟷ Helios revenue goal for 2025?
+- How much does Helios Flex cost per robot per month? ⟷ What is management's 2025 revenue target at Helios?
+- How much does Helios Flex cost per robot per month? ⟷ How many employees does Helios have?
+- How much does Helios Flex cost per robot per month? ⟷ In what year was Helios founded?
+- (sibling) nghi phep nam duoc bao nhieu ngay ⟷ Nhân viên kết hôn được nghỉ mấy ngày?
+- (sibling) Sao Mai lãi sau thuế bao nhiêu năm 2024? ⟷ doanh thu 2024 sao mai
+- (sibling) Sao Mai lãi sau thuế bao nhiêu năm 2024? ⟷ Sao Mai đạt doanh thu bao nhiêu trong năm 2024?
+- (sibling) Sao Mai lãi sau thuế bao nhiêu năm 2024? ⟷ Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?
+- Sao Mai lãi sau thuế bao nhiêu năm 2024? ⟷ How much export revenue did Sao Mai have in 2024?
+- Sao Mai lãi sau thuế bao nhiêu năm 2024? ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- What month did Helios open the Gdansk plant? ⟷ Number of Helios staff at year end?
+- What month did Helios open the Gdansk plant? ⟷ What revenue does Helios target for 2025?
+- What month did Helios open the Gdansk plant? ⟷ Helios revenue goal for 2025?
+- What month did Helios open the Gdansk plant? ⟷ What is the monthly fee of the Helios Flex programme?
+- What month did Helios open the Gdansk plant? ⟷ What is management's 2025 revenue target at Helios?
+- What month did Helios open the Gdansk plant? ⟷ How many employees does Helios have?
+- What month did Helios open the Gdansk plant? ⟷ In what year was Helios founded?
+- What month did Helios open the Gdansk plant? ⟷ Helios Flex price
+- Will Helios pay a dividend for 2024? ⟷ How much revenue did Helios Robotics make in 2024?
+- Will Helios pay a dividend for 2024? ⟷ Helios Robotics 2024 revenue?
+- Will Helios pay a dividend for 2024? ⟷ What was Helios's operating margin in 2024?
+- Will Helios pay a dividend for 2024? ⟷ What was Helios gross margin in 2024?
+- Will Helios pay a dividend for 2024? ⟷ Helios operating margin 2024
+- Will Helios pay a dividend for 2024? ⟷ gross margin helios 2024
+- Will Helios pay a dividend for 2024? ⟷ Helios Robotics gross margin last year (2024)?
+- Will Helios pay a dividend for 2024? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- How much revenue did Helios Robotics make in 2024? ⟷ Does Helios Robotics propose a dividend?
+- (sibling) How much revenue did Helios Robotics make in 2024? ⟷ What was Helios's operating margin in 2024?
+- How much revenue did Helios Robotics make in 2024? ⟷ What was Helios gross margin in 2024?
+- (sibling) How much revenue did Helios Robotics make in 2024? ⟷ Helios operating margin 2024
+- How much revenue did Helios Robotics make in 2024? ⟷ Is there a Helios dividend this year?
+- How much revenue did Helios Robotics make in 2024? ⟷ gross margin helios 2024
+- How much revenue did Helios Robotics make in 2024? ⟷ Helios Robotics gross margin last year (2024)?
+- (sibling) How much revenue did Helios Robotics make in 2024? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- (sibling) How many robots a year can the Gdansk plant build? ⟷ When did the Gdansk factory open?
+- Làm thêm giờ ngày thường được trả bao nhiêu? ⟷ Suất ăn ca được hỗ trợ bao nhiêu tiền?
+- (sibling) Làm thêm giờ ngày thường được trả bao nhiêu? ⟷ Lương làm thêm vào ngày lễ Tết tính thế nào?
+- Làm thêm giờ ngày thường được trả bao nhiêu? ⟷ Nhân viên được hỗ trợ tiền nhà bao nhiêu?
+- (sibling) Làm thêm giờ ngày thường được trả bao nhiêu? ⟷ Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?
+- (sibling) Làm thêm giờ ngày thường được trả bao nhiêu? ⟷ Làm thêm vào cuối tuần được trả bao nhiêu?
+- Làm thêm giờ ngày thường được trả bao nhiêu? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- Borealis headcount? ⟷ What was Borealis's operating margin in 2024?
+- Borealis headcount? ⟷ How much revenue did Borealis make in 2024?
+- Borealis headcount? ⟷ borealis revenue 2024
+- (sibling) doanh thu 2024 sao mai ⟷ Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?
+- (sibling) doanh thu 2024 sao mai ⟷ How much export revenue did Sao Mai have in 2024?
+- (sibling) doanh thu 2024 sao mai ⟷ loi nhuan sau thue 2024
+- doanh thu 2024 sao mai ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu? ⟷ Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?
+- Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu? ⟷ Mục tiêu lợi nhuận năm 2025 của Sao Mai?
+- Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu? ⟷ Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?
+- Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu? ⟷ Mục tiêu doanh thu 2025 của Sao Mai?
+- Suất ăn ca được hỗ trợ bao nhiêu tiền? ⟷ Lương làm thêm ngày thường là bao nhiêu phần trăm?
+- Suất ăn ca được hỗ trợ bao nhiêu tiền? ⟷ Lương làm thêm vào ngày lễ Tết tính thế nào?
+- (sibling) Suất ăn ca được hỗ trợ bao nhiêu tiền? ⟷ Nhân viên được hỗ trợ tiền nhà bao nhiêu?
+- Suất ăn ca được hỗ trợ bao nhiêu tiền? ⟷ Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?
+- Suất ăn ca được hỗ trợ bao nhiêu tiền? ⟷ Làm thêm vào cuối tuần được trả bao nhiêu?
+- (sibling) Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu? ⟷ Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?
+- (sibling) Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu? ⟷ Mục tiêu doanh thu 2025 của Sao Mai?
+- Helios Robotics 2024 revenue? ⟷ Does Helios Robotics propose a dividend?
+- (sibling) Helios Robotics 2024 revenue? ⟷ What was Helios's operating margin in 2024?
+- Helios Robotics 2024 revenue? ⟷ What was Helios gross margin in 2024?
+- (sibling) Helios Robotics 2024 revenue? ⟷ Helios operating margin 2024
+- Helios Robotics 2024 revenue? ⟷ Is there a Helios dividend this year?
+- Helios Robotics 2024 revenue? ⟷ gross margin helios 2024
+- Helios Robotics 2024 revenue? ⟷ Helios Robotics gross margin last year (2024)?
+- (sibling) Helios Robotics 2024 revenue? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- Does Helios Robotics propose a dividend? ⟷ What was Helios's operating margin in 2024?
+- Does Helios Robotics propose a dividend? ⟷ What was Helios gross margin in 2024?
+- Does Helios Robotics propose a dividend? ⟷ Helios operating margin 2024
+- Does Helios Robotics propose a dividend? ⟷ gross margin helios 2024
+- Does Helios Robotics propose a dividend? ⟷ Helios Robotics gross margin last year (2024)?
+- Does Helios Robotics propose a dividend? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- (sibling) Nhân viên kết hôn được nghỉ mấy ngày? ⟷ Nhân viên được nghỉ phép năm bao nhiêu ngày?
+- (sibling) Nhân viên kết hôn được nghỉ mấy ngày? ⟷ Một năm được nghỉ phép mấy ngày?
+- (sibling) Nhân viên kết hôn được nghỉ mấy ngày? ⟷ Số ngày nghỉ phép năm là bao nhiêu?
+- (sibling) Mục tiêu lợi nhuận năm 2025 của Sao Mai? ⟷ Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?
+- (sibling) Mục tiêu lợi nhuận năm 2025 của Sao Mai? ⟷ Mục tiêu doanh thu 2025 của Sao Mai?
+- (sibling) Sao Mai đạt doanh thu bao nhiêu trong năm 2024? ⟷ Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?
+- (sibling) Sao Mai đạt doanh thu bao nhiêu trong năm 2024? ⟷ How much export revenue did Sao Mai have in 2024?
+- (sibling) Sao Mai đạt doanh thu bao nhiêu trong năm 2024? ⟷ loi nhuan sau thue 2024
+- Sao Mai đạt doanh thu bao nhiêu trong năm 2024? ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- (sibling) What is the capacity of the Gdansk factory? ⟷ When did the Gdansk factory open?
+- Atlas-7 picking rate per hour? ⟷ Suction cup replacement interval for Atlas-7?
+- (sibling) Atlas-7 picking rate per hour? ⟷ Atlas-7 battery runtime per charge?
+- Atlas-7 picking rate per hour? ⟷ Atlas-7 warranty length
+- Atlas-7 picking rate per hour? ⟷ How long is the Atlas-7 warranty?
+- Atlas-7 picking rate per hour? ⟷ What is the warranty period for the Atlas-7?
+- Atlas-7 picking rate per hour? ⟷ What does the Atlas-7 warranty not cover?
+- What was Borealis's operating margin in 2024? ⟷ How much revenue did Borealis make in 2024?
+- What was Borealis's operating margin in 2024? ⟷ borealis revenue 2024
+- (sibling) Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu? ⟷ Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?
+- (sibling) Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu? ⟷ How much export revenue did Sao Mai have in 2024?
+- (sibling) Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu? ⟷ loi nhuan sau thue 2024
+- Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu? ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- (sibling) Lương làm thêm ngày thường là bao nhiêu phần trăm? ⟷ Lương làm thêm vào ngày lễ Tết tính thế nào?
+- Lương làm thêm ngày thường là bao nhiêu phần trăm? ⟷ Nhân viên được hỗ trợ tiền nhà bao nhiêu?
+- (sibling) Lương làm thêm ngày thường là bao nhiêu phần trăm? ⟷ Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?
+- (sibling) Lương làm thêm ngày thường là bao nhiêu phần trăm? ⟷ Làm thêm vào cuối tuần được trả bao nhiêu?
+- Lương làm thêm ngày thường là bao nhiêu phần trăm? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- Suction cup replacement interval for Atlas-7? ⟷ What is the throughput of one Atlas-7?
+- Suction cup replacement interval for Atlas-7? ⟷ Atlas-7 battery runtime per charge?
+- Suction cup replacement interval for Atlas-7? ⟷ Atlas-7 warranty length
+- Suction cup replacement interval for Atlas-7? ⟷ How long is the Atlas-7 warranty?
+- Suction cup replacement interval for Atlas-7? ⟷ What is the warranty period for the Atlas-7?
+- Suction cup replacement interval for Atlas-7? ⟷ What does the Atlas-7 warranty not cover?
+- Lương làm thêm vào ngày lễ Tết tính thế nào? ⟷ Nhân viên được hỗ trợ tiền nhà bao nhiêu?
+- (sibling) Lương làm thêm vào ngày lễ Tết tính thế nào? ⟷ Làm thêm vào cuối tuần được trả bao nhiêu?
+- Lương làm thêm vào ngày lễ Tết tính thế nào? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- (sibling) What is the throughput of one Atlas-7? ⟷ Atlas-7 battery runtime per charge?
+- What is the throughput of one Atlas-7? ⟷ Atlas-7 warranty length
+- What is the throughput of one Atlas-7? ⟷ How long is the Atlas-7 warranty?
+- What is the throughput of one Atlas-7? ⟷ What is the warranty period for the Atlas-7?
+- What is the throughput of one Atlas-7? ⟷ What does the Atlas-7 warranty not cover?
+- (sibling) What was Helios's operating margin in 2024? ⟷ What was Helios gross margin in 2024?
+- What was Helios's operating margin in 2024? ⟷ Is there a Helios dividend this year?
+- (sibling) What was Helios's operating margin in 2024? ⟷ gross margin helios 2024
+- (sibling) What was Helios's operating margin in 2024? ⟷ Helios Robotics gross margin last year (2024)?
+- Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu? ⟷ How much export revenue did Sao Mai have in 2024?
+- Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu? ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- Nhân viên được hỗ trợ tiền nhà bao nhiêu? ⟷ Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?
+- Nhân viên được hỗ trợ tiền nhà bao nhiêu? ⟷ Làm thêm vào cuối tuần được trả bao nhiêu?
+- (sibling) Nhân viên được hỗ trợ tiền nhà bao nhiêu? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- (sibling) Gdansk factory capacity? ⟷ When did the Gdansk factory open?
+- How much export revenue did Sao Mai have in 2024? ⟷ loi nhuan sau thue 2024
+- How much export revenue did Sao Mai have in 2024? ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- Number of Helios staff at year end? ⟷ What revenue does Helios target for 2025?
+- Number of Helios staff at year end? ⟷ Helios revenue goal for 2025?
+- Number of Helios staff at year end? ⟷ What is the monthly fee of the Helios Flex programme?
+- Number of Helios staff at year end? ⟷ What is management's 2025 revenue target at Helios?
+- Number of Helios staff at year end? ⟷ In what year was Helios founded?
+- Number of Helios staff at year end? ⟷ Helios Flex price
+- Atlas-7 battery runtime per charge? ⟷ Atlas-7 warranty length
+- Atlas-7 battery runtime per charge? ⟷ How long is the Atlas-7 warranty?
+- Atlas-7 battery runtime per charge? ⟷ What is the warranty period for the Atlas-7?
+- Atlas-7 battery runtime per charge? ⟷ What does the Atlas-7 warranty not cover?
+- What revenue does Helios target for 2025? ⟷ What is the monthly fee of the Helios Flex programme?
+- What revenue does Helios target for 2025? ⟷ How many employees does Helios have?
+- What revenue does Helios target for 2025? ⟷ In what year was Helios founded?
+- What revenue does Helios target for 2025? ⟷ Helios Flex price
+- (sibling) Atlas-7 warranty length ⟷ What does the Atlas-7 warranty not cover?
+- Helios revenue goal for 2025? ⟷ What is the monthly fee of the Helios Flex programme?
+- Helios revenue goal for 2025? ⟷ How many employees does Helios have?
+- Helios revenue goal for 2025? ⟷ In what year was Helios founded?
+- Helios revenue goal for 2025? ⟷ Helios Flex price
+- loi nhuan sau thue 2024 ⟷ Số lao động của Sao Mai năm 2024 là bao nhiêu?
+- (sibling) How long is the Atlas-7 warranty? ⟷ What does the Atlas-7 warranty not cover?
+- What is the monthly fee of the Helios Flex programme? ⟷ What is management's 2025 revenue target at Helios?
+- What is the monthly fee of the Helios Flex programme? ⟷ How many employees does Helios have?
+- What is the monthly fee of the Helios Flex programme? ⟷ In what year was Helios founded?
+- (sibling) Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương? ⟷ Làm thêm vào cuối tuần được trả bao nhiêu?
+- Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- Làm thêm vào cuối tuần được trả bao nhiêu? ⟷ Tiền ăn ca mỗi suất là bao nhiêu?
+- (sibling) What was Helios gross margin in 2024? ⟷ Helios operating margin 2024
+- What was Helios gross margin in 2024? ⟷ Is there a Helios dividend this year?
+- (sibling) What was Helios gross margin in 2024? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- (sibling) What is the warranty period for the Atlas-7? ⟷ What does the Atlas-7 warranty not cover?
+- (sibling) What does error E-3301 mean? ⟷ E-3301 error fix
+- Helios operating margin 2024 ⟷ Is there a Helios dividend this year?
+- (sibling) Helios operating margin 2024 ⟷ gross margin helios 2024
+- (sibling) Helios operating margin 2024 ⟷ Helios Robotics gross margin last year (2024)?
+- (sibling) E-3301 error fix ⟷ Meaning of the E-3301 error
+- Is there a Helios dividend this year? ⟷ gross margin helios 2024
+- Is there a Helios dividend this year? ⟷ Helios Robotics gross margin last year (2024)?
+- Is there a Helios dividend this year? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- (sibling) gross margin helios 2024 ⟷ How high was the 2024 operating margin of Helios Robotics?
+- What is management's 2025 revenue target at Helios? ⟷ How many employees does Helios have?
+- What is management's 2025 revenue target at Helios? ⟷ In what year was Helios founded?
+- What is management's 2025 revenue target at Helios? ⟷ Helios Flex price
+- (sibling) Helios Robotics gross margin last year (2024)? ⟷ How high was the 2024 operating margin of Helios Robotics?
+- How many employees does Helios have? ⟷ In what year was Helios founded?
+- How many employees does Helios have? ⟷ Helios Flex price
+- In what year was Helios founded? ⟷ Helios Flex price

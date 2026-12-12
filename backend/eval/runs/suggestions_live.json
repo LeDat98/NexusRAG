@@ -1,0 +1,2776 @@
+{
+ "meta": {
+  "workspace": 8,
+  "judge": "claude-opus-5-5",
+  "date": "2026-12-11 13:38 UTC"
+ },
+ "summary": {
+  "seeds": 29,
+  "seeds_with_suggestions": 28,
+  "suggestions_per_answer": {
+   "mean": 2.28,
+   "dist": {
+    "0": 1,
+    "1": 3,
+    "2": 12,
+    "3": 13
+   }
+  },
+  "suggest_latency_s": {
+   "p50": 22.97,
+   "p90": 40.26,
+   "max": 54.95
+  },
+  "asked": 69,
+  "answered": {
+   "k": 69,
+   "n": 69,
+   "rate": 1.0,
+   "ci95": [
+    0.9473,
+    1.0
+   ]
+  },
+  "answerable_judged": {
+   "k": 66,
+   "n": 69,
+   "rate": 0.9565,
+   "ci95": [
+    0.8798,
+    0.9851
+   ]
+  },
+  "answerable_partly_or_better": {
+   "k": 68,
+   "n": 69,
+   "rate": 0.9855,
+   "ci95": [
+    0.9224,
+    0.9974
+   ]
+  },
+  "premise_ok": {
+   "k": 69,
+   "n": 69,
+   "rate": 1.0,
+   "ci95": [
+    0.9473,
+    1.0
+   ]
+  },
+  "answer_supported": {
+   "k": 69,
+   "n": 69,
+   "rate": 1.0,
+   "ci95": [
+    0.9473,
+    1.0
+   ]
+  },
+  "followups_answerable": {
+   "k": 63,
+   "n": 66,
+   "rate": 0.9545,
+   "ci95": [
+    0.8747,
+    0.9844
+   ]
+  },
+  "starters_answerable": {
+   "k": 3,
+   "n": 3,
+   "rate": 1.0,
+   "ci95": [
+    0.4385,
+    1.0
+   ]
+  },
+  "vietnamese_answerable": {
+   "k": 24,
+   "n": 24,
+   "rate": 1.0,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "english_answerable": {
+   "k": 42,
+   "n": 45,
+   "rate": 0.9333,
+   "ci95": [
+    0.8214,
+    0.9771
+   ]
+  },
+  "followups_natural": {
+   "k": 36,
+   "n": 66,
+   "rate": 0.5455,
+   "ci95": [
+    0.4261,
+    0.6598
+   ]
+  },
+  "starters_cached_read_s": 0.008,
+  "judge_cost_usd": 0.598,
+  "failures": [
+   {
+    "question": "What was Helios Robotics' free cash flow in 2024?",
+    "kind": "followup",
+    "answered": true,
+    "judge": {
+     "answerable": "partly",
+     "premise_ok": true,
+     "answer_supported": true,
+     "note": "The report says only that 2024 free cash flow was positive and gives no figure, and the answer correctly says so."
+    }
+   },
+   {
+    "question": "What is the maximum weight an Atlas-7 vacuum gripper can handle?",
+    "kind": "followup",
+    "answered": true,
+    "judge": {
+     "answerable": "no",
+     "premise_ok": true,
+     "answer_supported": true,
+     "note": "The excerpt never gives a weight limit for the gripper, and the answer correctly says so, citing only the maintenance and error-code details that the passage does contain."
+    }
+   },
+   {
+    "question": "How are tasks and routes coordinated across the Helios fleet?",
+    "kind": "followup",
+    "answered": true,
+    "judge": {
+     "answerable": "partly",
+     "premise_ok": true,
+     "answer_supported": true,
+     "note": "The passage names Helios Orbit as the system that assigns tasks and plans routes, but it gives no detail on how this is done, which the answer correctly points out."
+    }
+   }
+  ]
+ },
+ "results": {
+  "seeds": [
+   {
+    "id": "h-calc-01",
+    "question": "By how many percentage points did Helios Robotics' operating margin improve more than Borealis Drones' operating margin between 2023 and 2024?",
+    "error": null,
+    "answer_latency_s": 5.1,
+    "suggestions": [
+     {
+      "text": "What was Helios Robotics' free cash flow in 2024?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.891
+     },
+     {
+      "text": "When was the Kestrel-4 inspection drone introduced by Borealis Drones?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "docs/borealis_annual_report_2024.md > lines 1-46",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "How long did the component shortage slow Borealis Drones' production in the first half?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "docs/borealis_annual_report_2024.md > lines 1-46",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What was Helios Robotics' free cash flow in 2024?",
+      "parent": "h-calc-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 4.3,
+      "answer": "The report doesn't give a free cash flow figure for 2024. The only mention is in the CEO's letter, which says the company \"for the first time, finished the year with positive free cash flow\"[tpok]. So free cash flow was positive, but the amount isn't stated.\n\nThe report does give other 2024 figures, none of which is a cash flow measure. Net profit was NOK 61 million, and revenue was NOK 870 million[tpok].",
+      "answered": true,
+      "judge": {
+       "answerable": "partly",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The report says only that 2024 free cash flow was positive and gives no figure, and the answer correctly says so."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer covered Helios's operating margin, so asking about its 2024 free cash flow is a related next step and does not repeat anything already answered."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "When was the Kestrel-4 inspection drone introduced by Borealis Drones?",
+      "parent": "h-calc-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 1.7,
+      "answer": "The Kestrel-4 inspection drone was introduced in **September 2022**. It is Borealis Drones' main product[4ipm].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage says the Kestrel-4 inspection drone, Borealis Drones' main product, was introduced in September 2022."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer only compares operating margins, so a question about when a specific Borealis product launched comes out of nowhere."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How long did the component shortage slow Borealis Drones' production in the first half?",
+      "parent": "h-calc-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.0,
+      "answer": "The component shortage in the first half forced Borealis Drones to slow production for **eleven weeks**[uskk]. The company used that time to redesign its battery pack, and the second half of the year was the best in its history[uskk].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The CEO letter states that a first-half component shortage slowed production for eleven weeks, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "A reader might wonder why Borealis's margin improved less, and a production-slowing component shortage is a plausible explanation to ask about, though the answer never mentioned it."
+      }
+     }
+    ],
+    "suggest_s": 38.98,
+    "status": 200
+   },
+   {
+    "id": "h-calc-02",
+    "question": "What was Helios Robotics' 2024 revenue per employee, using the year-end headcount?",
+    "error": null,
+    "answer_latency_s": 4.2,
+    "suggestions": [
+     {
+      "text": "When was the Atlas-7 picking robot launched?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.997
+     },
+     {
+      "text": "In how many European countries does Helios Robotics have customers?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "When was the Atlas-7 picking robot launched?",
+      "parent": "h-calc-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 4.9,
+      "answer": "The Atlas-7 picking robot was launched in **March 2023**. It is described as Helios Robotics' flagship product[1c3y].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that the Atlas-7 picking robot, Helios Robotics' flagship product, was launched in March 2023."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer covers revenue per employee and never mentions the Atlas-7 robot, so a launch-date question doesn't follow from it."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "In how many European countries does Helios Robotics have customers?",
+      "parent": "h-calc-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.0,
+      "answer": "Helios Robotics has customers in **eleven European countries**. Those customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres[r9ko].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage r9ko explicitly states that Helios Robotics' customers are in eleven European countries, which matches the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about revenue per employee and headcount, so a question about the countries where customers are located doesn't follow from it."
+      }
+     }
+    ],
+    "suggest_s": 36.6,
+    "status": 200
+   },
+   {
+    "id": "h-calc-03",
+    "question": "The Helios report calls recurring revenue 'a quarter of the total'. What is the exact share?",
+    "error": null,
+    "answer_latency_s": 7.9,
+    "suggestions": [
+     {
+      "text": "What is the Atlas-7 picking robot and when was it launched?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.997
+     },
+     {
+      "text": "In how many European countries does Helios Robotics have customers?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What is the Atlas-7 picking robot and when was it launched?",
+      "parent": "h-calc-03",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 17.3,
+      "answer": "The Atlas-7 is an autonomous mobile picking robot for warehouse order picking. It is the flagship product of Helios Robotics and was launched in **March 2023**[s14p].\n\n## Product details\n- Helios Robotics designs, manufactures and services autonomous mobile robots for order picking in warehouses[s14p].\n- It combines a lidar-based navigation stack with a vacuum gripper that handles items from 20 grams to 8 kilograms[4a45].\n- One unit picks up to 450 order lines per hour and runs for ten hours on one charge[4a45].\n- It can be bought outright or leased under the Helios Flex programme, at EUR 2,900 per month per robot including maintenance[4a45].\n- Customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries[s14p].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passages describe the Atlas-7 as Helios Robotics' flagship picking robot and give its March 2023 launch date, and every detail in the answer matches the cited text."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about recurring revenue share and never mentions the Atlas-7 robot, so this follow-up is a non sequitur."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "In how many European countries does Helios Robotics have customers?",
+      "parent": "h-calc-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.6,
+      "answer": "Helios Robotics has customers in **eleven European countries**. Its customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres[0rlv].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that Helios Robotics has customers in eleven European countries, which matches the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about the recurring revenue share, and nothing in it leads to how many European countries Helios has customers in, so this follow-up is a non sequitur."
+      }
+     }
+    ],
+    "suggest_s": 28.11,
+    "status": 200
+   },
+   {
+    "id": "h-calc-04",
+    "question": "At its maximum picking rate, how many order lines can one Atlas-7 pick on a single battery charge?",
+    "error": null,
+    "answer_latency_s": 4.9,
+    "suggestions": [
+     {
+      "text": "What range of item weights can the Atlas-7 vacuum gripper handle?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 19-19",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.996
+     },
+     {
+      "text": "What monthly fee does the Helios Flex programme charge per robot?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 19-19",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.998
+     },
+     {
+      "text": "What was the mean time between failures of the Atlas-7 fleet in 2024?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 42-42",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.995
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What range of item weights can the Atlas-7 vacuum gripper handle?",
+      "parent": "h-calc-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 4.0,
+      "answer": "The Atlas-7's vacuum gripper handles items from **20 grams to 8 kilograms**[m6ty]. This figure comes from the Helios annual report. The Atlas-7 service manual excerpt doesn't state a weight range.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The cited passage says the Atlas-7 vacuum gripper handles items between 20 grams and 8 kilograms, matching the answer exactly."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Having learned the robot's throughput, a user evaluating the Atlas-7 could reasonably ask next which items its gripper can handle."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What monthly fee does the Helios Flex programme charge per robot?",
+      "parent": "h-calc-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.5,
+      "answer": "Helios Flex charges **EUR 2,900 per robot per month**, and the fee includes maintenance[mimx]. The robot can also be bought outright instead[mimx].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that Helios Flex charges EUR 2,900 per robot per month including maintenance, and that the robot can also be bought outright."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about the Atlas-7's picking capacity per charge, and the Helios Flex programme's fees never come up, so this jump to pricing is unmotivated."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What was the mean time between failures of the Atlas-7 fleet in 2024?",
+      "parent": "h-calc-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 8.3,
+      "answer": "The mean time between failures of the Atlas-7 fleet in 2024 was **2,350 operating hours**[sp9c].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage sp9c states the Atlas-7 fleet's 2024 mean time between failures was 2,350 operating hours, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The follow-up stays on the Atlas-7, moving from per-charge throughput to fleet reliability, which is a plausible next operational question."
+      }
+     }
+    ],
+    "suggest_s": 54.95,
+    "status": 200
+   },
+   {
+    "id": "h-calc-05",
+    "question": "What revenue growth would Helios need in 2025 to reach its revenue target?",
+    "error": null,
+    "answer_latency_s": 3.1,
+    "suggestions": [
+     {
+      "text": "When was the Atlas-7 picking robot launched?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.997
+     },
+     {
+      "text": "How many employees does Helios Robotics ASA have?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.468
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "When was the Atlas-7 picking robot launched?",
+      "parent": "h-calc-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 11.3,
+      "answer": "The Atlas-7 picking robot was launched in **March 2023**. It is the flagship product of Helios Robotics[g21q].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage says the Atlas-7 is Helios Robotics' flagship product, launched in March 2023, which matches the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer covers revenue targets and growth rates and never mentions an Atlas-7 robot, so this follow-up comes out of nowhere."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How many employees does Helios Robotics ASA have?",
+      "parent": "h-calc-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 4.7,
+      "answer": "Helios Robotics ASA had **365 employees** at the end of 2024[bzdt]. That is up from 240 at the end of 2023[bzdt].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage's table lists 240 employees at year-end 2023 and 365 at year-end 2024, which matches the answer exactly."
+      },
+      "natural": {
+       "natural": false,
+       "note": "Headcount is unrelated to the revenue growth discussion and doesn't follow from the answer."
+      }
+     }
+    ],
+    "suggest_s": 29.99,
+    "status": 200
+   },
+   {
+    "id": "h-calc-06",
+    "question": "Biên lợi nhuận ròng (lợi nhuận sau thuế chia doanh thu thuần) của Sao Mai năm 2024 là bao nhiêu phần trăm?",
+    "error": null,
+    "answer_latency_s": 5.3,
+    "suggestions": [
+     {
+      "text": "Biên lợi nhuận gộp của Sao Mai năm 2024 giảm do nguyên nhân nào?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 15-15",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.207
+     },
+     {
+      "text": "Doanh thu xuất khẩu năm 2024 của Sao Mai chiếm bao nhiêu phần trăm tổng doanh thu?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 17-17",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.947
+     },
+     {
+      "text": "Công ty dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ bao nhiêu năm 2025?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 36-36",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Biên lợi nhuận gộp của Sao Mai năm 2024 giảm do nguyên nhân nào?",
+      "parent": "h-calc-06",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.1,
+      "answer": "Biên lợi nhuận gộp của Sao Mai giảm nhẹ, từ 27,4% xuống 26,9%. Nguyên nhân là giá cá cơm nguyên liệu tăng[7wv2].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Đoạn [7wv2] nêu rõ biên lợi nhuận gộp giảm từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng, khớp với câu trả lời."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Moving from net margin to the drivers behind the gross margin is a logical next step in analyzing profitability, though it assumes a decline the answer never mentioned."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Doanh thu xuất khẩu năm 2024 của Sao Mai chiếm bao nhiêu phần trăm tổng doanh thu?",
+      "parent": "h-calc-06",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.5,
+      "answer": "Doanh thu xuất khẩu năm 2024 của Sao Mai đạt 1.120 tỷ đồng, chiếm **23%** tổng doanh thu. Thị trường chủ yếu là Nhật Bản, Hàn Quốc và Úc[bfh9].\n\nCon số này khớp với doanh thu thuần năm 2024 là 4.850 tỷ đồng[bfh9]. Tỷ lệ tính lại là 1.120 / 4.850 ≈ 23,1%.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that export revenue of 1,120 billion VND makes up 23% of total revenue (net revenue 4,850 billion VND), with the main markets being Japan, Korea and Australia, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking what share of 2024 revenue came from exports is a natural next breakdown of the same revenue figure, and it does not repeat the net margin calculation."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Công ty dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ bao nhiêu năm 2025?",
+      "parent": "h-calc-06",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 11.0,
+      "answer": "Công ty dự kiến chi trả cổ tức bằng tiền mặt với tỷ lệ **15% mệnh giá** trong năm 2025[09a5]. Kế hoạch này nằm trong mục tiêu năm 2025 của Hội đồng quản trị, gồm doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng[09a5]. Công ty cũng dự kiến khởi công kho lạnh tại Long An với sức chứa 25.000 tấn[09a5].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Đoạn trích nêu rõ cổ tức tiền mặt dự kiến là 15% mệnh giá trong năm 2025, cùng các mục tiêu doanh thu, lợi nhuận và kho lạnh Long An đúng như câu trả lời."
+      },
+      "natural": {
+       "natural": true,
+       "note": "After seeing 2024 profit and margin, asking about the planned 2025 cash dividend is a reasonable next question for a shareholder."
+      }
+     }
+    ],
+    "suggest_s": 40.26,
+    "status": 200
+   },
+   {
+    "id": "h-calc-07",
+    "question": "Để đạt kế hoạch doanh thu năm 2025, doanh thu thuần của Sao Mai cần tăng bao nhiêu phần trăm so với năm 2024?",
+    "error": null,
+    "answer_latency_s": 8.1,
+    "suggestions": [
+     {
+      "text": "Công ty dự kiến chi trả cổ tức bằng tiền mặt năm 2025 với tỷ lệ bao nhiêu?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 36-36",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "Kho lạnh tại Long An dự kiến có sức chứa bao nhiêu tấn?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 36-36",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "Doanh thu xuất khẩu năm 2024 của Sao Mai chiếm bao nhiêu phần trăm tổng doanh thu?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 17-17",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.947
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Công ty dự kiến chi trả cổ tức bằng tiền mặt năm 2025 với tỷ lệ bao nhiêu?",
+      "parent": "h-calc-07",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 4.1,
+      "answer": "Công ty (Sao Mai) dự kiến chi trả cổ tức bằng tiền mặt năm 2025 với tỷ lệ **15% mệnh giá**[qn4u]. Kế hoạch này nằm trong mục tiêu năm 2025 của Hội đồng quản trị. Mục tiêu này còn gồm doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng, cùng việc khởi công kho lạnh tại Long An với sức chứa 25.000 tấn[qn4u].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage qn4u states the 2025 cash dividend plan is 15% of par value, matching the answer and its other details."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Moving from the 2025 revenue target to the planned 2025 cash dividend is a plausible next question about the company's annual plan."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Kho lạnh tại Long An dự kiến có sức chứa bao nhiêu tấn?",
+      "parent": "h-calc-07",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.4,
+      "answer": "Kho lạnh tại Long An dự kiến có sức chứa **25.000 tấn**. Công ty dự kiến khởi công kho này trong năm 2025[s02d].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that the Long An cold storage facility will have a capacity of 25,000 tons and that construction is planned to start in 2025."
+      },
+      "natural": {
+       "natural": false,
+       "note": "A cold storage facility in Long An has no connection to the revenue growth calculation and was never mentioned in the answer."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Doanh thu xuất khẩu năm 2024 của Sao Mai chiếm bao nhiêu phần trăm tổng doanh thu?",
+      "parent": "h-calc-07",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.7,
+      "answer": "Doanh thu xuất khẩu năm 2024 của Sao Mai chiếm **23%** tổng doanh thu. Con số này tương ứng 1.120 tỷ đồng, và thị trường chính là Nhật Bản, Hàn Quốc và Úc[957y].\n\nDoanh thu thuần cả năm là 4.850 tỷ đồng[957y]. Phép chia 1.120 / 4.850 cho kết quả khoảng 23,1%, khớp với tỷ lệ báo cáo.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage directly states that export revenue was 1,120 billion VND, or 23% of total revenue, going mainly to Japan, Korea and Australia, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about the export share of 2024 revenue is a plausible next step after analyzing Sao Mai's revenue growth target, and it doesn't repeat the answer."
+      }
+     }
+    ],
+    "suggest_s": 40.78,
+    "status": 200
+   },
+   {
+    "id": "h-calc-08",
+    "question": "Một công nhân Sao Mai có lương 40.000 đồng/giờ làm thêm 10 giờ vào ngày Tết. Tiền làm thêm được trả là bao nhiêu?",
+    "error": null,
+    "answer_latency_s": 3.8,
+    "suggestions": [
+     {
+      "text": "Giờ làm thêm vào ngày nghỉ hằng tuần được trả bao nhiêu phần trăm lương?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 11-15",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.984
+     },
+     {
+      "text": "Khối sản xuất làm việc tối đa bao nhiêu ngày mỗi tuần?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 11-15",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.984
+     },
+     {
+      "text": "Lương được trả vào ngày nào hằng tháng?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 23-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.944
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Giờ làm thêm vào ngày nghỉ hằng tuần được trả bao nhiêu phần trăm lương?",
+      "parent": "h-calc-08",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.3,
+      "answer": "Giờ làm thêm vào ngày nghỉ hằng tuần được trả **200%** lương[2tjc]. Để so sánh, giờ làm thêm ngày thường được trả 150% và ngày lễ, Tết được trả 300%[2tjc].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 6 trong đoạn trích dẫn ghi rõ giờ làm thêm vào ngày nghỉ hằng tuần được trả 200% lương, ngày thường 150% và ngày lễ, Tết 300%, đúng như câu trả lời."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about the overtime pay rate for weekly rest days is a related and natural next question after learning the holiday rate."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Khối sản xuất làm việc tối đa bao nhiêu ngày mỗi tuần?",
+      "parent": "h-calc-08",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 8.7,
+      "answer": "Khối sản xuất làm việc tối đa **6 ngày mỗi tuần**. Họ làm theo ca, mỗi ca 8 giờ[57ug].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 5 ghi rõ khối sản xuất làm theo ca 8 giờ, tối đa 6 ngày mỗi tuần, khớp với câu trả lời."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer covered overtime pay and caps on overtime hours, so asking about the production unit's maximum workdays per week is a related working-time question rather than a repeat."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Lương được trả vào ngày nào hằng tháng?",
+      "parent": "h-calc-08",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 14.9,
+      "answer": "Lương được trả vào **ngày 5 hằng tháng**, chuyển qua tài khoản ngân hàng (Điều 18 Quy chế nhân sự)[izyn].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 18 nêu rõ lương được trả vào ngày 5 hằng tháng qua tài khoản ngân hàng, khớp với câu trả lời."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking when wages are paid each month is a plausible next question about the same company's pay rules, though it moves away from the overtime calculation."
+      }
+     }
+    ],
+    "suggest_s": 34.24,
+    "status": 200
+   },
+   {
+    "id": "h-multi-01",
+    "question": "An Atlas-7 keeps raising error E-3301. Which routine maintenance task addresses the cause, how often should it be done, and what must the technician avoid while doing it?",
+    "error": null,
+    "answer_latency_s": 5.9,
+    "suggestions": [
+     {
+      "text": "What does error E-4012 mean and how is it fixed?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 9-21",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.986
+     },
+     {
+      "text": "What causes error E-5520 and what should be done about it?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 9-21",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.958
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What does error E-4012 mean and how is it fixed?",
+      "parent": "h-multi-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 5.7,
+      "answer": "Error E-4012 is a lidar communication timeout between the sensor and the controller[wufi].\n\n## How to fix it\n- Power-cycle the robot[wufi].\n- If the error persists, reseat the M12 cable at the top of the mast[wufi].\n- Update the lidar firmware to version 3.8 or later[wufi].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage defines E-4012 as a lidar communication timeout and gives the power-cycle, M12 cable reseat and firmware 3.8+ steps, all of which the answer reproduces accurately."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The suggestion jumps to error E-4012, which neither the question nor the answer mentions, so it doesn't follow from what the user just read."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What causes error E-5520 and what should be done about it?",
+      "parent": "h-multi-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 1.7,
+      "answer": "Error E-5520 is raised when the battery temperature exceeds 55 °C[78q2].\n\n**What to do:**\n- Stop the robot[78q2].\n- Move it out of direct sunlight or away from heat sources[78q2].\n- Let it cool for at least 30 minutes before charging[78q2].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that E-5520 is raised when battery temperature exceeds 55 °C and gives the same three remedial steps the answer lists."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer never mentions E-5520, so jumping to that unrelated error code is a non sequitur rather than a follow-up to this answer."
+      }
+     }
+    ],
+    "suggest_s": 27.24,
+    "status": 200
+   },
+   {
+    "id": "h-multi-02",
+    "question": "Given the Atlas-7 fleet's mean time between failures in 2024, how many scheduled lidar-window cleanings would a robot get between two failures?",
+    "error": null,
+    "answer_latency_s": 15.6,
+    "suggestions": [
+     {
+      "text": "What is the service life of the Atlas-7 drive wheels in operating hours?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.64
+     },
+     {
+      "text": "How many hours can an Atlas-7 work on one charge?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 19-19",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.998
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What is the service life of the Atlas-7 drive wheels in operating hours?",
+      "parent": "h-multi-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 9.2,
+      "answer": "The Atlas-7 drive wheels have a service life of **6,000 operating hours**[m97d].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The cited passage states that the drive wheels have a service life of 6,000 operating hours."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer drew on the service manual's maintenance intervals, so asking about another component's service life in hours is a plausible next question."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How many hours can an Atlas-7 work on one charge?",
+      "parent": "h-multi-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 11.2,
+      "answer": "An Atlas-7 works for **ten hours on one charge**[h14c].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage h14c says the Atlas-7 works for ten hours on one charge, which matches the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about failure intervals and lidar cleaning schedules, so a question about battery runtime per charge shares only the robot and doesn't build on anything the answer said."
+      }
+     }
+    ],
+    "suggest_s": 30.79,
+    "status": 200
+   },
+   {
+    "id": "h-multi-03",
+    "question": "A technician must work near the Atlas-7 battery connector. What should they do first, what protection is required, and does pressing the emergency stop make the battery safe?",
+    "error": null,
+    "answer_latency_s": 5.6,
+    "suggestions": [
+     {
+      "text": "How often should the Atlas-7 lidar window be cleaned and with what?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.643
+     },
+     {
+      "text": "What does error E-2107 mean and how is it resolved?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.993
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "How often should the Atlas-7 lidar window be cleaned and with what?",
+      "parent": "h-multi-03",
+      "error": null,
+      "not_found": false,
+      "cited": 3,
+      "latency_s": 8.3,
+      "answer": "Clean the Atlas-7 lidar window **every 250 operating hours** with a **dry microfibre cloth**[2i2z].\n\nDo not use alcohol, because it damages the anti-reflective coating[2i2z]. The warranty also excludes damage caused by cleaning the lidar window with alcohol[wvk8].\n\nCleaning is also the first fix for error E-3301, which means the robot could not localise itself for more than ten seconds[o62q].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [2i2z] states the 250-hour interval, the dry microfibre cloth and the ban on alcohol. The warranty and E-3301 claims also match their cited passages."
+      },
+      "natural": {
+       "natural": false,
+       "note": "Lidar window cleaning has nothing to do with battery-connector safety, maintenance mode, or the emergency stop, so it is a non sequitur."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What does error E-2107 mean and how is it resolved?",
+      "parent": "h-multi-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.4,
+      "answer": "Error E-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds[gd5f].\n\n**Resolution:**\n- Check the suction cup for cracks[gd5f].\n- Check the vacuum hose for kinks[gd5f].\n- Run the gripper self-test[gd5f].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage says E-2107 means the vacuum pressure did not reach the threshold within 400 ms. It gives the same three resolution steps as the answer: check the suction cup for cracks, check the vacuum hose for kinks, and run the gripper self-test."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer covers battery safety and maintenance mode and never mentions error codes, so asking about E-2107 doesn't follow from anything in it."
+      }
+     }
+    ],
+    "suggest_s": 29.54,
+    "status": 200
+   },
+   {
+    "id": "h-multi-04",
+    "question": "Một kỹ sư mới được điều đến nhà máy Đà Nẵng của Sao Mai. Ngoài suất ăn ca, người này được hỗ trợ thêm gì, bao nhiêu và trong bao lâu? Nhà máy này khánh thành khi nào?",
+    "error": null,
+    "answer_latency_s": 3.8,
+    "suggestions": [
+     {
+      "text": "Nhà máy Đà Nẵng có tổng vốn đầu tư bao nhiêu?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 25-31",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "Công suất của nhà máy Đà Nẵng là bao nhiêu mỗi năm?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 25-31",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.998
+     },
+     {
+      "text": "Điều kiện để được thưởng tháng lương thứ 13 là gì?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 24-30",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.914
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Nhà máy Đà Nẵng có tổng vốn đầu tư bao nhiêu?",
+      "parent": "h-multi-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.6,
+      "answer": "Nhà máy Đà Nẵng có tổng vốn đầu tư **620 tỷ đồng**. Nhà máy được khánh thành vào tháng 9/2024, với công suất 120.000 tấn sản phẩm mỗi năm. Nhà máy phục vụ chủ yếu thị trường miền Trung và xuất khẩu[ev1u].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that the Đà Nẵng plant had a total investment of 620 billion VND, and the other details in the answer also match the passage."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about the investment capital of the Đà Nẵng plant follows naturally from the answer mentioning when it was inaugurated."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Công suất của nhà máy Đà Nẵng là bao nhiêu mỗi năm?",
+      "parent": "h-multi-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 1.8,
+      "answer": "Nhà máy Đà Nẵng có công suất **120.000 tấn sản phẩm mỗi năm**. Nhà máy được khánh thành vào tháng 9/2024 với tổng vốn đầu tư 620 tỷ đồng. Nhà máy phục vụ chủ yếu thị trường miền Trung và xuất khẩu[f3r5].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage gives the Đà Nẵng plant's capacity as 120,000 tonnes of product per year, matching the answer; the extra details (opened September 2024, 620 billion VND investment, markets served) are also in the passage."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer covers the Da Nang plant's inauguration date, so asking about its annual capacity is a plausible related next question."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Điều kiện để được thưởng tháng lương thứ 13 là gì?",
+      "parent": "h-multi-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 7.8,
+      "answer": "Người lao động được thưởng tháng lương thứ 13 khi có thời gian làm việc từ đủ 6 tháng trở lên trong năm[4he9]. Khoản thưởng này được chi trước Tết Nguyên đán[4he9].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 19 nêu rõ điều kiện là người lao động làm việc từ đủ 6 tháng trở lên trong năm, và khoản thưởng được chi trước Tết Nguyên đán."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Câu hỏi về điều kiện thưởng tháng 13 là bước tiếp theo hợp lý sau khi tìm hiểu các phúc lợi dành cho kỹ sư mới, vì vẫn thuộc chủ đề chế độ nhân viên và không lặp lại câu trả lời."
+      }
+     }
+    ],
+    "suggest_s": 26.91,
+    "status": 200
+   },
+   {
+    "id": "h-cond-01",
+    "question": "An Atlas-7 bought outright and installed 10 months ago has a damaged lidar coating because it was cleaned with alcohol. Is the repair covered by the warranty?",
+    "error": null,
+    "answer_latency_s": 4.0,
+    "suggestions": [
+     {
+      "text": "How often should the Atlas-7 lidar window be cleaned?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.426
+     },
+     {
+      "text": "When should the Atlas-7 gripper suction cups be replaced?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.312
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "How often should the Atlas-7 lidar window be cleaned?",
+      "parent": "h-cond-01",
+      "error": null,
+      "not_found": false,
+      "cited": 3,
+      "latency_s": 3.8,
+      "answer": "Clean the Atlas-7 lidar window **every 250 operating hours**, using a dry microfibre cloth[9r54]. Do not use alcohol, because it damages the anti-reflective coating[9r54]. The warranty also excludes damage caused by cleaning the window with alcohol[ycwg].\n\nYou should also clean the window if the robot raises error E-3301, which means it could not localise itself for more than ten seconds[powz].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [9r54] gives the 250-operating-hour interval and the dry microfibre cloth, and the other cited passages back the alcohol warranty exclusion and the cleaning step for E-3301."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer explains how to clean the lidar window, so asking how often it should be cleaned is a sensible next step for maintenance."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "When should the Atlas-7 gripper suction cups be replaced?",
+      "parent": "h-cond-01",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 2.4,
+      "answer": "The Atlas-7 gripper suction cups should be replaced every **1,000 operating hours**. Replace them sooner if they show cracks[7ke1].\n\nError E-2107 also points to the suction cups. It means the vacuum pressure did not reach the threshold within 400 milliseconds. The manual says to check the suction cup for cracks and the vacuum hose for kinks, then run the gripper self-test[7ke1].\n\nThe warranty does not cover suction cups[vtak].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [7ke1] states the suction cups are replaced every 1,000 operating hours or earlier if cracked, and the E-2107 and warranty details match [7ke1] and [vtak]."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about lidar coating damage and what the warranty covers, so jumping to the replacement schedule for the gripper suction cups is an unrelated topic."
+      }
+     }
+    ],
+    "suggest_s": 22.4,
+    "status": 200
+   },
+   {
+    "id": "h-cond-02",
+    "question": "An Atlas-7 leased under Helios Flex was installed 30 months ago and the lease is still running. A controller board fails. Is it covered?",
+    "error": null,
+    "answer_latency_s": 17.8,
+    "suggestions": [
+     {
+      "text": "What is the maximum weight an Atlas-7 vacuum gripper can handle?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 3
+      },
+      "rank": 1,
+      "relevance": 0.995
+     },
+     {
+      "text": "How many order lines per hour can a single Atlas-7 unit pick?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 3
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "What does the Atlas-7 warranty cover for robots that are sold outright?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 5
+      },
+      "rank": 1,
+      "relevance": 0.988
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What is the maximum weight an Atlas-7 vacuum gripper can handle?",
+      "parent": "h-cond-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 5.2,
+      "answer": "The Atlas-7 service manual excerpt doesn't state a maximum weight or payload for the vacuum gripper. It covers the gripper only for maintenance: suction cups are replaced every 1,000 operating hours or sooner if cracked[f3wb]. It also covers error E-2107, which means the vacuum pressure did not reach the threshold within 400 milliseconds[f3wb]. For the weight limit, check the product's technical specification sheet.",
+      "answered": true,
+      "judge": {
+       "answerable": "no",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The excerpt never gives a weight limit for the gripper, and the answer correctly says so, citing only the maintenance and error-code details that the passage does contain."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about lease warranty coverage for a failed controller board, so a question about the gripper's payload has no link to it."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How many order lines per hour can a single Atlas-7 unit pick?",
+      "parent": "h-cond-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 8.0,
+      "answer": "A single Atlas-7 unit picks up to **450 order lines per hour**[6l11]. It runs for ten hours on one charge[6l11].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage 6l11 states that a single Atlas-7 unit picks up to 450 order lines per hour and runs ten hours per charge, matching the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer covers warranty and lease coverage for a failed controller board, so a question about picking throughput doesn't follow from it."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What does the Atlas-7 warranty cover for robots that are sold outright?",
+      "parent": "h-cond-02",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 14.6,
+      "answer": "Robots sold outright are covered by a **24-month warranty on parts and labour**, counted from the date of installation[xk7r]. The Atlas-7 is sold outright or leased under the Helios Flex programme[y8mr]. Leased units are covered for the full lease instead[xk7r].\n\n**Exclusions:** the warranty does not cover suction cups, wheels, or damage caused by cleaning the lidar window with alcohol[xk7r].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passages state the 24-month parts-and-labour warranty from installation, the full-lease coverage for Helios Flex units and the exclusions, and the answer matches them."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer brings up the 24-month standard warranty, so asking how coverage works for purchased robots follows naturally."
+      }
+     }
+    ],
+    "suggest_s": 14.25,
+    "status": 200
+   },
+   {
+    "id": "h-cond-03",
+    "question": "Một công nhân Sao Mai đã làm việc 8 năm. Người này được bao nhiêu ngày phép năm?",
+    "error": null,
+    "answer_latency_s": 5.7,
+    "suggestions": [
+     {
+      "text": "Ngày phép năm chưa sử dụng hết được xử lý như thế nào?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 12-20",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.919
+     },
+     {
+      "text": "Người lao động kết hôn được nghỉ việc riêng có hưởng lương mấy ngày?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 12-20",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.993
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Ngày phép năm chưa sử dụng hết được xử lý như thế nào?",
+      "parent": "h-cond-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 14.1,
+      "answer": "Ngày phép năm chưa sử dụng hết được **chuyển sang quý I của năm sau**[6tzm].\n\nQuy chế nhân sự quy định người lao động làm việc đủ 12 tháng được nghỉ phép năm 14 ngày hưởng nguyên lương. Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[6tzm].\n\nQuy chế không nêu việc thanh toán bằng tiền cho số ngày phép còn lại, và cũng không nói điều gì xảy ra với số ngày vẫn chưa dùng hết sau quý I.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 12 nêu rõ ngày phép chưa sử dụng hết được chuyển sang quý I năm sau; câu trả lời phản ánh đúng điều này và chỉ ra đúng những điểm quy chế không đề cập."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking how unused annual leave is handled follows naturally from learning the leave entitlement, and it is not a repeat of the original question."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Người lao động kết hôn được nghỉ việc riêng có hưởng lương mấy ngày?",
+      "parent": "h-cond-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 5.6,
+      "answer": "Người lao động kết hôn được nghỉ việc riêng có hưởng lương **3 ngày**[lyfx]. Quy định này nằm ở Điều 13 của quy chế nhân sự. Cùng điều đó, nếu con kết hôn thì được nghỉ 1 ngày. Nếu cha mẹ, vợ hoặc chồng, hoặc con chết thì được nghỉ 3 ngày[lyfx].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 13 quy định rõ người lao động kết hôn được nghỉ 3 ngày có hưởng lương, và các chi tiết còn lại trong câu trả lời cũng khớp với đoạn trích."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Moving from annual leave to paid personal leave for marriage is a natural next question, since both fall under the same leave policy in the employee regulations."
+      }
+     }
+    ],
+    "suggest_s": 17.74,
+    "status": 200
+   },
+   {
+    "id": "h-cond-04",
+    "question": "Một nhân viên bắt đầu làm việc tại Sao Mai từ đầu tháng 9. Năm đó người này có được thưởng tháng lương thứ 13 không?",
+    "error": null,
+    "answer_latency_s": 12.2,
+    "suggestions": [
+     {
+      "text": "Thưởng tháng lương thứ 13 được chi vào thời điểm nào trong năm?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 17-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.987
+     },
+     {
+      "text": "Người làm việc tại nhà máy Đà Nẵng được hỗ trợ nhà ở bao nhiêu mỗi tháng?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 17-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Thưởng tháng lương thứ 13 được chi vào thời điểm nào trong năm?",
+      "parent": "h-cond-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 4.4,
+      "answer": "Thưởng tháng lương thứ 13 được chi **trước Tết Nguyên đán**. Người lao động phải có thời gian làm việc từ đủ 6 tháng trở lên trong năm mới được nhận khoản này (Điều 19, Quy chế nhân sự Sao Mai)[lnk8].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 19 nêu rõ thưởng tháng 13 được chi trước Tết Nguyên đán cho người làm việc đủ 6 tháng trở lên trong năm, khớp với câu trả lời."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer already says the 13th-month bonus is paid before Tết Nguyên đán, so this follow-up only asks for information the reader already has."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Người làm việc tại nhà máy Đà Nẵng được hỗ trợ nhà ở bao nhiêu mỗi tháng?",
+      "parent": "h-cond-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.4,
+      "answer": "Người lao động làm việc tại nhà máy Đà Nẵng được hỗ trợ thêm nhà ở **1.200.000 đồng mỗi tháng**, áp dụng trong **năm đầu tiên**[xlzv]. Khoản này nằm ngoài khoản hỗ trợ bữa ăn ca 35.000 đồng mỗi suất và khám sức khỏe định kỳ mỗi năm một lần[xlzv].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 21 ghi rõ người lao động tại nhà máy Đà Nẵng được hỗ trợ thêm nhà ở 1.200.000 đồng mỗi tháng trong năm đầu tiên, cùng với suất ăn ca 35.000 đồng và khám sức khỏe hằng năm."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The follow-up asks about housing support at the Da Nang factory, which has nothing to do with the 13th-month bonus eligibility the answer covered."
+      }
+     }
+    ],
+    "suggest_s": 12.32,
+    "status": 200
+   },
+   {
+    "id": "h-cond-05",
+    "question": "Quản lý xưởng muốn một công nhân làm thêm 45 giờ trong tháng này. Quy chế có cho phép không?",
+    "error": null,
+    "answer_latency_s": 3.8,
+    "suggestions": [
+     {
+      "text": "Khối sản xuất làm việc tối đa bao nhiêu ngày mỗi tuần và mỗi ca bao nhiêu giờ?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 11-11",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.994
+     },
+     {
+      "text": "Khối văn phòng làm việc vào những ngày và giờ nào trong tuần?",
+      "basis": {
+       "document_id": 18,
+       "doc_name": "Saomai quy che nhan su",
+       "page_no": 0,
+       "heading": "docs/saomai_quy_che_nhan_su.md > lines 11-11",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.991
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Khối sản xuất làm việc tối đa bao nhiêu ngày mỗi tuần và mỗi ca bao nhiêu giờ?",
+      "parent": "h-cond-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.7,
+      "answer": "Khối sản xuất làm việc theo ca, mỗi ca **8 giờ** và tối đa **6 ngày mỗi tuần**[rfv5].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage rfv5 states directly that the production division works in shifts of 8 hours, at most 6 days per week."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about regular weekly working days and shift length for production staff follows naturally from a discussion of overtime limits at a workshop."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Khối văn phòng làm việc vào những ngày và giờ nào trong tuần?",
+      "parent": "h-cond-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 11.4,
+      "answer": "Khối văn phòng làm việc từ **thứ Hai đến thứ Sáu**[bnix].\n\n- Buổi sáng: từ 8 giờ đến 12 giờ[bnix].\n- Buổi chiều: từ 13 giờ đến 17 giờ[bnix].\n\nNhư vậy mỗi ngày làm việc có 8 giờ, và thứ Bảy, Chủ nhật không nằm trong lịch làm việc của khối văn phòng.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Điều 5 nêu rõ khối văn phòng làm việc từ thứ Hai đến thứ Sáu, sáng 8–12 giờ, chiều 13–17 giờ; câu trả lời khớp với đoạn trích, phần suy ra 8 giờ mỗi ngày và không làm thứ Bảy, Chủ nhật là hợp lý."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer covers overtime limits and pay for a factory worker, so asking about office working hours is a non sequitur."
+      }
+     }
+    ],
+    "suggest_s": 9.72,
+    "status": 200
+   },
+   {
+    "id": "h-cross-01",
+    "question": "Whose flagship product launched first, Helios Robotics' or Borealis Drones', and by how many months?",
+    "error": null,
+    "answer_latency_s": 8.4,
+    "suggestions": [
+     {
+      "text": "Who founded Borealis Drones and in which year?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "docs/borealis_annual_report_2024.md > lines 1-46",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "Where was Helios Robotics founded and by whom?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 12-14",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 1.0
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Who founded Borealis Drones and in which year?",
+      "parent": "h-cross-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 10.7,
+      "answer": "Borealis Drones was founded in **2015** by **Lars Nyqvist and Sofia Berg**[kl9p]. The company was set up in Umeå, Sweden[kl9p].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage directly states that Lars Nyqvist and Sofia Berg founded Borealis Drones in Umeå, Sweden, in 2015, matching the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about Borealis Drones' founding stays within the same company comparison and is a reasonable next question rather than a repeat."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Where was Helios Robotics founded and by whom?",
+      "parent": "h-cross-01",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 2.9,
+      "answer": "Helios Robotics was founded in 2017 in Oslo, Norway, by Ingrid Solberg and Marco Ferri, two former engineers of an industrial automation group[0ys9]. Solberg is now the company's Chief Executive Officer and co-founder[o5u6].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage 0ys9 says Helios Robotics was founded in Oslo, Norway, in 2017 by Ingrid Solberg and Marco Ferri, and o5u6 confirms that Solberg is CEO and co-founder."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about Helios Robotics' founding is a plausible pivot to company background after comparing its launch timeline."
+      }
+     }
+    ],
+    "suggest_s": 7.18,
+    "status": 200
+   },
+   {
+    "id": "h-cross-02",
+    "question": "Across all the documents, which companies depend on a single supplier for a key component? Name the supplier and component for each.",
+    "error": null,
+    "answer_latency_s": 9.0,
+    "suggestions": [],
+    "asked": [],
+    "suggest_s": 7.77,
+    "status": 200
+   },
+   {
+    "id": "h-cross-03",
+    "question": "Compare the 2024 headcount growth of Helios Robotics, Borealis Drones and Sao Mai. Which grew fastest?",
+    "error": null,
+    "answer_latency_s": 8.3,
+    "suggestions": [
+     {
+      "text": "What is the Atlas-7 picking robot and when was it launched?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 1-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.997
+     },
+     {
+      "text": "How long did the component shortage slow production at Borealis Drones?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "docs/borealis_annual_report_2024.md > lines 1-46",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.998
+     },
+     {
+      "text": "Lợi nhuận sau thuế của Sao Mai năm 2024 là bao nhiêu?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 1-36",
+       "chunk_index": null
+      },
+      "rank": 3,
+      "relevance": 0.962
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What is the Atlas-7 picking robot and when was it launched?",
+      "parent": "h-cross-03",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 15.1,
+      "answer": "The Atlas-7 is the flagship autonomous picking robot from Helios Robotics, and it was launched in **March 2023**[wset].\n\n## Overview\n- Helios Robotics designs, manufactures and services autonomous mobile robots for order picking in warehouses[wset].\n- The company was founded in 2017 in Oslo, Norway[wset].\n- Its customers are third-party logistics providers, grocery retailers and e-commerce fulfilment centres in eleven European countries[wset].\n\n## Specifications\n- **Navigation:** a lidar-based navigation stack[cvyn].\n- **Gripper:** a vacuum gripper that handles items from 20 grams to 8 kilograms[cvyn].\n- **Throughput:** up to 450 order lines per hour per unit[cvyn].\n- **Battery:** ten hours of work on one charge[cvyn].\n\n## Commercial terms\nThe robot is sold outright or leased under the Helios Flex programme. Under Helios Flex, customers pay EUR 2,900 per month per robot, which includes maintenance[cvyn].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passages call the Atlas-7 Helios Robotics' flagship picking robot, launched in March 2023, and every detail in the answer matches the cited text."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer never mentions an Atlas-7 robot or any product, so a reader of it would have no reason to ask this."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How long did the component shortage slow production at Borealis Drones?",
+      "parent": "h-cross-03",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 2.6,
+      "answer": "The component shortage slowed production at Borealis Drones for **eleven weeks**. It happened in the first half of the year, and the company used that time to redesign its battery pack[bxlv]. The annual report also mentions a production stop in the spring[fl98].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [bxlv] states the component shortage slowed production for eleven weeks in the first half, and [fl98] mentions a spring production stop."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer never mentions a component shortage or any production slowdown at Borealis, so this question comes out of nowhere."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Lợi nhuận sau thuế của Sao Mai năm 2024 là bao nhiêu?",
+      "parent": "h-cross-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.9,
+      "answer": "Lợi nhuận sau thuế của Sao Mai năm 2024 đạt **386 tỷ đồng**, tăng 9% so với năm trước[4d3w]. Năm 2023, con số này là 354 tỷ đồng[4d3w].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states 2024 profit after tax was 386 billion VND, up 9%, and 354 billion in 2023, matching the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "Asking about Sao Mai's 2024 after-tax profit is a related next step, but it is phrased in Vietnamese when the user has been asking in English."
+      }
+     }
+    ],
+    "suggest_s": 19.73,
+    "status": 200
+   },
+   {
+    "id": "h-cross-04",
+    "question": "Which of the three listed companies has been listed on a stock exchange the longest, and on which exchange?",
+    "error": null,
+    "answer_latency_s": 7.6,
+    "suggestions": [
+     {
+      "text": "Where and in what year was Công ty Cổ phần Thực phẩm Sao Mai founded?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 10-12",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.995
+     },
+     {
+      "text": "What are the main products of Sao Mai?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 10-12",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.982
+     },
+     {
+      "text": "Doanh thu xuất khẩu của Sao Mai năm 2024 chiếm bao nhiêu phần trăm tổng doanh thu?",
+      "basis": {
+       "document_id": 17,
+       "doc_name": "Saomai bao cao 2024",
+       "page_no": 0,
+       "heading": "docs/saomai_bao_cao_2024.md > lines 16-18",
+       "chunk_index": null
+      },
+      "rank": 2,
+      "relevance": 0.948
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "Where and in what year was Công ty Cổ phần Thực phẩm Sao Mai founded?",
+      "parent": "h-cross-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 1.7,
+      "answer": "Công ty Cổ phần Thực phẩm Sao Mai được thành lập năm **2006** tại **Hải Phòng**[rdaa].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage directly states the company was founded in 2006 in Hải Phòng, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about Sao Mai's founding is a related next step after learning its listing history, and it is not a repeat of the listing question."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What are the main products of Sao Mai?",
+      "parent": "h-cross-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 8.7,
+      "answer": "Sao Mai Food Joint Stock Company (stock code SMF) was founded in 2006 in Hải Phòng. It specializes in frozen foods, dipping sauces and seasonings[8k0m].\n\nIts flagship products are the **Sao Mai Thượng Hạng fish sauce** line and **ready-to-eat frozen meals**[8k0m].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage names the flagship products as Sao Mai Thượng Hạng fish sauce and frozen ready-to-eat meals, and confirms the company's founding year, location and stock code."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Sao Mai is the answer's focus, so asking what it sells is a reasonable next step even though the answer was about listing history."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "Doanh thu xuất khẩu của Sao Mai năm 2024 chiếm bao nhiêu phần trăm tổng doanh thu?",
+      "parent": "h-cross-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.4,
+      "answer": "Doanh thu xuất khẩu của Sao Mai năm 2024 đạt 1.120 tỷ đồng, chiếm **23%** tổng doanh thu. Thị trường chính là Nhật Bản, Hàn Quốc và Úc[yd54].\n\nCon số này khớp với doanh thu thuần 4.850 tỷ đồng của năm 2024[yd54]. Tính lại: 1.120 / 4.850 ≈ 23,1%.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states 2024 export revenue of 1,120 billion VND at 23% of total revenue, mainly to Japan, Korea and Australia, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "It's a plausible next step that digs into Sao Mai, the company the answer singles out, and the Vietnamese fits the source material."
+      }
+     }
+    ],
+    "suggest_s": 20.31,
+    "status": 200
+   },
+   {
+    "id": "h-false-01",
+    "question": "Why did Helios Robotics decide to pay a dividend of NOK 1 per share for 2024?",
+    "error": null,
+    "answer_latency_s": 19.7,
+    "suggestions": [
+     {
+      "text": "When is the commercial launch of the Atlas-8 planned?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 48-50",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.949
+     },
+     {
+      "text": "How much net profit did Helios report for 2024?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 6
+      },
+      "rank": 1,
+      "relevance": 0.97
+     },
+     {
+      "text": "How did the Helios gross margin change from 2023 to 2024?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 6
+      },
+      "rank": 1,
+      "relevance": 0.943
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "When is the commercial launch of the Atlas-8 planned?",
+      "parent": "h-false-01",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 3.0,
+      "answer": "The commercial launch of the Atlas-8 is planned for the **fourth quarter of 2025**. Management's 2025 targets include this launch[7n8u].\n\nThe Atlas-8 is currently in field trials with two customers[7wad].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage 7n8u states that management targets the commercial launch of the Atlas-8 in the fourth quarter of 2025, and 7wad confirms the field trials with two customers."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer says the cash is kept to fund the Atlas-8 ramp-up, so asking when Atlas-8 launches commercially is a natural next step."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How much net profit did Helios report for 2024?",
+      "parent": "h-false-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 1.9,
+      "answer": "Helios reported a net profit of **NOK 61 million** for 2024, compared with a loss of NOK 12 million the year before[6f5f].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage directly states a 2024 net profit of NOK 61 million versus a NOK 12 million loss the year before."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Asking about Helios's 2024 net profit is a reasonable next step after learning it withheld a dividend to fund the Atlas-8 ramp-up, and the answer does not already give that figure."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How did the Helios gross margin change from 2023 to 2024?",
+      "parent": "h-false-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.5,
+      "answer": "Helios's gross margin improved from **31.5% in 2023 to 36.2% in 2024**[238n]. That is a gain of 4.7 percentage points. The report credits lower component costs and the Gdansk factory reaching volume[238n].\n\nOperating margin also rose over the same period, from 4.1% to 9.8%[238n].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [238n] gives the 2023 and 2024 gross margins (31.5% to 36.2%) and the reasons for the change, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer is about Helios's 2024 capital allocation, so asking next about its 2024 gross margin is a plausible step deeper into the same company's financial results."
+      }
+     }
+    ],
+    "suggest_s": 29.04,
+    "status": 200
+   },
+   {
+    "id": "h-false-02",
+    "question": "What caused Borealis Drones' revenue to fall in 2024?",
+    "error": null,
+    "answer_latency_s": 10.8,
+    "suggestions": [
+     {
+      "text": "How many images did Borealis Insight process in 2024?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 4
+      },
+      "rank": 1,
+      "relevance": 1.0
+     },
+     {
+      "text": "What was Borealis Drones' net profit in 2024 compared with 2023?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 5
+      },
+      "rank": 1,
+      "relevance": 0.981
+     },
+     {
+      "text": "How many employees did Borealis Drones have at year end 2024?",
+      "basis": {
+       "document_id": 15,
+       "doc_name": "Borealis annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 5
+      },
+      "rank": 1,
+      "relevance": 0.996
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "How many images did Borealis Insight process in 2024?",
+      "parent": "h-false-02",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 11.0,
+      "answer": "Borealis Insight processed **4.1 million images** in 2024[of42][o5yc]. Insight is the software platform that analyses inspection images to detect damaged insulators, corrosion and blade erosion[of42].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Both cited passages state that Insight processed 4.1 million images in 2024 and describe it as an image-analysis platform detecting insulator damage, corrosion and blade erosion."
+      },
+      "natural": {
+       "natural": true,
+       "note": "It builds on the answer's mention of the Insight subscription service, though it is somewhat tangential to the revenue question."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What was Borealis Drones' net profit in 2024 compared with 2023?",
+      "parent": "h-false-02",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.6,
+      "answer": "Borealis Drones' net profit rose to **SEK 31 million in 2024**, up from SEK 22 million in 2023[oln9]. That is an increase of SEK 9 million, or about 41%.\n\nThe operating margin also improved, from 5.6% in 2023 to 7.2% in 2024[oln9].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states net profit was SEK 31 million in 2024 versus SEK 22 million in 2023, and it also supports the operating-margin figures the answer gives."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Having seen revenue and margin figures, asking about net profit year over year is a logical next financial question that the answer did not cover."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How many employees did Borealis Drones have at year end 2024?",
+      "parent": "h-false-02",
+      "error": null,
+      "not_found": false,
+      "cited": 3,
+      "latency_s": 4.5,
+      "answer": "Borealis Drones had **212 employees** at year end 2024, up from 188 at year end 2023[zwid][6m11]. The CEO letter also thanks \"our 212 employees\"[ou4j].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The key-figures table lists 212 employees at year end 2024, up from 188 in 2023, and the CEO letter's mention of 212 employees matches."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer covers the company's 2024 performance, so a question about its year-end headcount is a reasonable next thing to ask about the same report, even though employees were not mentioned."
+      }
+     }
+    ],
+    "suggest_s": 17.9,
+    "status": 200
+   },
+   {
+    "id": "h-false-03",
+    "question": "What is the flight time of the Atlas-8 drone?",
+    "error": null,
+    "answer_latency_s": 3.1,
+    "suggestions": [
+     {
+      "text": "What does error E-2107 mean and how do I fix it?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.995
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What does error E-2107 mean and how do I fix it?",
+      "parent": "h-false-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.5,
+      "answer": "Error E-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds[ih8d].\n\n**How to fix it**\n- Check the suction cup for cracks[ih8d].\n- Check the vacuum hose for kinks[ih8d].\n- Run the gripper self-test[ih8d].\n\nThe manual also says to replace the gripper's suction cups every 1,000 operating hours, or sooner if they show cracks[ih8d].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage defines E-2107 as vacuum pressure not reaching the threshold within 400 ms and lists the same fixes, so the answer is fully supported."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer never mentions error E-2107, so asking about it is a non sequitur after a question about the Atlas-8's flight time."
+      }
+     }
+    ],
+    "suggest_s": 15.62,
+    "status": 200
+   },
+   {
+    "id": "q-exact-01",
+    "question": "What does error code E-4012 mean and how is it fixed?",
+    "error": null,
+    "answer_latency_s": 1.8,
+    "suggestions": [
+     {
+      "text": "What should be done when error E-5520 is raised?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 11-23",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.991
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What should be done when error E-5520 is raised?",
+      "parent": "q-exact-01",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 2.7,
+      "answer": "When E-5520 is raised, the battery temperature has exceeded 55 °C[bmv6]. Take these steps:\n\n- Stop the robot[bmv6].\n- Move it out of direct sunlight or away from heat sources[bmv6].\n- Let it cool for at least 30 minutes before you charge it[bmv6].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage says E-5520 means the battery is above 55 °C. It lists the same steps the answer gives: stop the robot, move it away from heat and let it cool for 30 minutes before charging."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The follow-up jumps to error E-5520, which the answer never mentions, instead of building on the E-4012 fix steps."
+      }
+     }
+    ],
+    "suggest_s": 14.07,
+    "status": 200
+   },
+   {
+    "id": "q-exact-02",
+    "question": "Which documents mention Vexel Optics, and in what context?",
+    "error": null,
+    "answer_latency_s": 13.3,
+    "suggestions": [
+     {
+      "text": "How much of Helios revenue comes from its five largest customers?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 44-48",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.44
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "How much of Helios revenue comes from its five largest customers?",
+      "parent": "q-exact-02",
+      "error": null,
+      "not_found": false,
+      "cited": 2,
+      "latency_s": 4.5,
+      "answer": "The five largest customers accounted for **47% of Helios's 2024 revenue**[smyk]. The report lists this concentration of revenue as a risk[smyk].\n\nTotal 2024 revenue was NOK 870 million[8lnw]. That puts the top five customers at roughly NOK 409 million (0.47 × 870). This is my own calculation, not a figure stated in the report.",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The 47% figure is supported by [smyk], but the NOK 870 million total revenue does not appear in [8lnw], so the NOK 409 million estimate has no support."
+      },
+      "natural": {
+       "natural": true,
+       "note": "Customer concentration is a natural next step after reading about Helios's supplier concentration risk in the same report."
+      }
+     }
+    ],
+    "suggest_s": 20.03,
+    "status": 200
+   },
+   {
+    "id": "q-exact-03",
+    "question": "In which documents does 'Atlas-8' appear, and what does each say about it?",
+    "error": null,
+    "answer_latency_s": 4.3,
+    "suggestions": [
+     {
+      "text": "How many active robots did Helios Orbit subscriptions reach at year end?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 21-25",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 1.0
+     },
+     {
+      "text": "How long do firmware updates take and when are they installed?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 21-25",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.95
+     },
+     {
+      "text": "How are tasks and routes coordinated across the Helios fleet?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "docs/helios_annual_report_2024.md > lines 21-25",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.976
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "How many active robots did Helios Orbit subscriptions reach at year end?",
+      "parent": "q-exact-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 1.6,
+      "answer": "Helios Orbit subscriptions grew to **1,140 active robots** at year end 2024[yuth].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage gives 1,140 active robots at year end, but the answer's '2024' does not appear in the cited text."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer never mentions Helios Orbit subscriptions or active robot counts, so this question jumps away from the Atlas-8 topic the user asked about."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How long do firmware updates take and when are they installed?",
+      "parent": "q-exact-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 10.4,
+      "answer": "Firmware updates take about **twelve minutes**, and they are installed **while the robot is charging**[46sd]. A robot never updates while it is carrying an item[46sd].\n\nFirmware is distributed through Helios Orbit[46sd]. The current controller firmware is version 7.4, released in November 2024, which added support for the Atlas-8 gripper[46sd].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage says updates are installed during charging and take about twelve minutes, so it answers both parts and supports the extra details given."
+      },
+      "natural": {
+       "natural": false,
+       "note": "It latches onto a passing firmware mention and asks about generic update procedures, drifting away from the user's focus on Atlas-8."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How are tasks and routes coordinated across the Helios fleet?",
+      "parent": "q-exact-03",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 16.9,
+      "answer": "The Helios fleet is coordinated by **Helios Orbit**, the company's cloud software. Orbit assigns tasks, plans routes and reports productivity[k6qb].\n\nOrbit subscriptions grew to 1,140 active robots by year end[k6qb].\n\nThe sources don't say how Orbit assigns tasks or plans routes. They give no detail on its algorithms, how it avoids traffic conflicts, or how it prioritizes work.",
+      "answered": true,
+      "judge": {
+       "answerable": "partly",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage names Helios Orbit as the system that assigns tasks and plans routes, but it gives no detail on how this is done, which the answer correctly points out."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The answer is about where Atlas-8 appears, and fleet coordination of tasks and routes has nothing to do with it, so this is a non sequitur."
+      }
+     }
+    ],
+    "suggest_s": 22.97,
+    "status": 200
+   },
+   {
+    "id": "q-exact-04",
+    "question": "List every error code in the Atlas-7 service manual with a one-line meaning.",
+    "error": null,
+    "answer_latency_s": 2.6,
+    "suggestions": [
+     {
+      "text": "What should I check when error E-2107 occurs?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.982
+     },
+     {
+      "text": "What safety steps are required before opening any cover on the Atlas-7?",
+      "basis": {
+       "document_id": 14,
+       "doc_name": "Atlas7 service manual",
+       "page_no": 0,
+       "heading": "docs/atlas7_service_manual.md > lines 1-27",
+       "chunk_index": null
+      },
+      "rank": 1,
+      "relevance": 0.949
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What should I check when error E-2107 occurs?",
+      "parent": "q-exact-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 3.8,
+      "answer": "E-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds[azu1]. When it occurs, check these things:\n\n- Check the gripper's suction cup for cracks[azu1].\n- Check the vacuum hose for kinks[azu1].\n- Run the gripper self-test[azu1].\n\nThe manual says suction cups should be replaced every 1,000 operating hours, or earlier if they show cracks[azu1].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage covers E-2107 directly: vacuum pressure fails to reach the threshold within 400 ms, and the checks are suction cup cracks, hose kinks, and the self-test, all of which match the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "A user who reads the list of error codes would naturally want troubleshooting steps for a specific code, and E-2107 is the first one listed."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "What safety steps are required before opening any cover on the Atlas-7?",
+      "parent": "q-exact-04",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 9.2,
+      "answer": "The required step before opening any cover is to set the robot to maintenance mode from Helios Orbit[yx37].\n\n- Maintenance mode removes power from the drive motors and the vacuum pump[yx37].\n- The emergency stop button on the mast cuts all power except the controller. It does not discharge the battery, so it is not a substitute for maintenance mode[yx37].\n- Wear insulated gloves when working near the battery connector, which carries 48 volts[yx37].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that maintenance mode via Helios Orbit is required before opening any cover, and it also covers the e-stop limitation and the 48 V glove precaution."
+      },
+      "natural": {
+       "natural": true,
+       "note": "After reading the error codes, a user may want to fix one, so asking about safety steps before opening the robot is a plausible next step in the same service manual."
+      }
+     }
+    ],
+    "suggest_s": 23.59,
+    "status": 200
+   },
+   {
+    "id": "q-exact-05",
+    "question": "What is the unit price of the NW-LH4 housing above 5,000 units per quarter?",
+    "error": null,
+    "answer_latency_s": 12.6,
+    "suggestions": [
+     {
+      "text": "What does the Atlas-7 vacuum gripper handle in terms of item weight?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 3
+      },
+      "rank": 1,
+      "relevance": 0.997
+     },
+     {
+      "text": "How many order lines per hour can a single Atlas-7 pick?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 3
+      },
+      "rank": 1,
+      "relevance": 0.999
+     },
+     {
+      "text": "How much recurring revenue did Helios Flex and Orbit subscriptions reach in 2024?",
+      "basis": {
+       "document_id": 16,
+       "doc_name": "Helios annual report 2024",
+       "page_no": 0,
+       "heading": "",
+       "chunk_index": 5
+      },
+      "rank": 1,
+      "relevance": 1.0
+     }
+    ],
+    "asked": [
+     {
+      "kind": "followup",
+      "question": "What does the Atlas-7 vacuum gripper handle in terms of item weight?",
+      "parent": "q-exact-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 7.1,
+      "answer": "The Atlas-7's vacuum gripper handles items weighing between **20 grams and 8 kilograms**[09id]. The service manual excerpt doesn't give a weight limit. This range comes from the Helios annual report, which describes the robot as combining a lidar-based navigation stack with the vacuum gripper[09id].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [09id] states the vacuum gripper handles items between 20 grams and 8 kilograms, which matches the answer."
+      },
+      "natural": {
+       "natural": false,
+       "note": "The user asked about NW-LH4 housing pricing, and the answer mentioned Atlas-7 only as an unrelated aside, so a question about its gripper's weight capacity strays from what the user wanted."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How many order lines per hour can a single Atlas-7 pick?",
+      "parent": "q-exact-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 5.4,
+      "answer": "A single Atlas-7 picks up to **450 order lines per hour**, and it works for ten hours on one charge[vgo1].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "Passage [vgo1] states that a single Atlas-7 unit picks up to 450 order lines per hour and works ten hours on one charge, which matches the answer."
+      },
+      "natural": {
+       "natural": true,
+       "note": "The answer brought up the Atlas-7 robot lease, so a user who read it could plausibly turn to that robot's picking throughput."
+      }
+     },
+     {
+      "kind": "followup",
+      "question": "How much recurring revenue did Helios Flex and Orbit subscriptions reach in 2024?",
+      "parent": "q-exact-05",
+      "error": null,
+      "not_found": false,
+      "cited": 1,
+      "latency_s": 16.6,
+      "answer": "Recurring revenue from Helios Flex and Orbit subscriptions reached **NOK 214 million** in 2024, about a quarter of total revenue, which was NOK 870 million[4z3r].",
+      "answered": true,
+      "judge": {
+       "answerable": "yes",
+       "premise_ok": true,
+       "answer_supported": true,
+       "note": "The passage states that recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of total 2024 revenue of NOK 870 million."
+      },
+      "natural": {
+       "natural": false,
+       "note": "It pivots to subscription revenue, introduces an unmentioned 'Orbit' product, and builds on pricing the answer called unrelated to the user's NW-LH4 housing question."
+      }
+     }
+    ],
+    "suggest_s": 17.78,
+    "status": 200
+   }
+  ],
+  "starters": {
+   "cached_s": 0.008,
+   "items": [
+    {
+     "text": "Giờ làm thêm ngày lễ, Tết được trả bao nhiêu phần trăm lương?",
+     "basis": {
+      "document_id": 18,
+      "doc_name": "Saomai quy che nhan su",
+      "page_no": 0,
+      "heading": "",
+      "chunk_index": 1
+     },
+     "rank": 1,
+     "relevance": 0.986
+    },
+    {
+     "text": "Người lao động làm đủ 12 tháng được nghỉ phép năm bao nhiêu ngày?",
+     "basis": {
+      "document_id": 18,
+      "doc_name": "Saomai quy che nhan su",
+      "page_no": 0,
+      "heading": "",
+      "chunk_index": 2
+     },
+     "rank": 1,
+     "relevance": 0.998
+    },
+    {
+     "text": "Doanh thu xuất khẩu của Saomai năm 2024 chiếm bao nhiêu phần trăm tổng doanh thu?",
+     "basis": {
+      "document_id": 17,
+      "doc_name": "Saomai bao cao 2024",
+      "page_no": 0,
+      "heading": "",
+      "chunk_index": 2
+     },
+     "rank": 1,
+     "relevance": 0.988
+    }
+   ],
+   "asked": [
+    {
+     "kind": "starter",
+     "question": "Giờ làm thêm ngày lễ, Tết được trả bao nhiêu phần trăm lương?",
+     "parent": null,
+     "error": null,
+     "not_found": false,
+     "cited": 1,
+     "latency_s": 6.3,
+     "answer": "Giờ làm thêm vào ngày lễ, Tết được trả **300% lương** theo Điều 6 Quy chế nhân sự của Công ty Cổ phần Thực phẩm Sao Mai[2kwm].\n\nCác mức trả khác cho giờ làm thêm trong cùng điều khoản:\n- Ngày thường: 150%[2kwm].\n- Ngày nghỉ hằng tuần: 200%[2kwm].\n\nThời gian làm thêm không quá 40 giờ mỗi tháng và 300 giờ mỗi năm[2kwm].",
+     "answered": true,
+     "judge": {
+      "answerable": "yes",
+      "premise_ok": true,
+      "answer_supported": true,
+      "note": "Điều 6 nêu rõ giờ làm thêm ngày lễ, Tết được trả 300% lương, khớp với câu trả lời."
+     }
+    },
+    {
+     "kind": "starter",
+     "question": "Người lao động làm đủ 12 tháng được nghỉ phép năm bao nhiêu ngày?",
+     "parent": null,
+     "error": null,
+     "not_found": false,
+     "cited": 1,
+     "latency_s": 2.8,
+     "answer": "Người lao động làm việc đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[v2to]. Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[v2to]. Ngày phép chưa dùng hết được chuyển sang quý I năm sau[v2to].",
+     "answered": true,
+     "judge": {
+      "answerable": "yes",
+      "premise_ok": true,
+      "answer_supported": true,
+      "note": "Điều 12 nêu rõ người lao động làm đủ 12 tháng được nghỉ phép năm 14 ngày hưởng nguyên lương, khớp với câu trả lời."
+     }
+    },
+    {
+     "kind": "starter",
+     "question": "Doanh thu xuất khẩu của Saomai năm 2024 chiếm bao nhiêu phần trăm tổng doanh thu?",
+     "parent": null,
+     "error": null,
+     "not_found": false,
+     "cited": 1,
+     "latency_s": 2.6,
+     "answer": "Doanh thu xuất khẩu của Saomai năm 2024 đạt 1.120 tỷ đồng, chiếm **23%** tổng doanh thu. Thị trường chính là Nhật Bản, Hàn Quốc và Úc[k7qu].\n\nTổng doanh thu thuần năm 2024 là 4.850 tỷ đồng[k7qu]. Phép tính 1.120 / 4.850 ≈ 23,1% khớp với con số 23% mà báo cáo nêu.",
+     "answered": true,
+     "judge": {
+      "answerable": "yes",
+      "premise_ok": true,
+      "answer_supported": true,
+      "note": "Đoạn trích nêu rõ doanh thu xuất khẩu 1.120 tỷ đồng chiếm 23% tổng doanh thu thuần 4.850 tỷ đồng, kèm các thị trường chính Nhật Bản, Hàn Quốc và Úc."
+     }
+    }
+   ]
+  },
+  "judge_cost_usd": 0.598
+ }
+}

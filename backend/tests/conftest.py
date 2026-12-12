@@ -20,6 +20,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 # Deterministic settings, independent of any local .env
 os.environ.setdefault("LLM_PROVIDER", "gemini")
 os.environ.setdefault("GOOGLE_AI_API_KEY", "test-key")
+os.environ.setdefault("NEXUSRAG_WARM_MODELS", "false")  # never load real models in tests
 
 # The vector store imports chromadb, which the light test environment does not
 # install; tests never talk to Chroma, so a stub module is enough.

@@ -1,7 +1,10 @@
 """
 Config status endpoint — expose active LLM/embedding provider info to frontend.
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from app.core.auth import Principal, get_principal
+from app.core.authz import require_admin
 
 from app.core.config import settings
 
@@ -30,8 +33,9 @@ async def get_config_status():
 
 
 @router.get("/usage")
-async def get_llm_usage():
-    """Process-wide LLM token usage per model since the backend started."""
+async def get_llm_usage(principal: Principal = Depends(get_principal)):
+    """Process-wide LLM token usage per model since the backend started (admins)."""
+    require_admin(principal)
     from app.services.llm.usage import get_totals
 
     return {"models": get_totals()}

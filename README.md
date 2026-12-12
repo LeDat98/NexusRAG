@@ -2,22 +2,196 @@
 
 # NexusRAG
 
-### Hybrid Knowledge Base with Agentic Chat, Citations & Knowledge Graph
+### Your documents, an AI analyst, and answers you can verify.
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![React](https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Claude](https://img.shields.io/badge/Claude-Sonnet_·_Opus_·_Haiku-D97757?style=for-the-badge&logo=anthropic&logoColor=white)](https://www.anthropic.com/claude)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/leducdat-profile)
 
-**Upload documents. Ask questions. Get cited answers.**
+**Upload reports, spreadsheets, e-mails and recordings. Ask a question or commission a research brief.<br/>Get a cited answer, with charts computed from your data, in seconds.**
 
-NexusRAG combines vector search, knowledge graph, and cross-encoder reranking into one seamless RAG pipeline — powered by Gemini, Anthropic Claude, local Ollama, or fully offline sentence-transformers.
+NexusRAG combines hybrid retrieval (vectors + BM25 + reranking), a knowledge graph and Claude-Code-style file search with an agent that reads, calculates and writes. Strong models (Claude Sonnet 5.5, Opus 5.5, Fable) can orchestrate multi-agent **Deep Research** runs. Gemini and local Ollama models are supported too.
 
-[Features](#features) · [Quick Start](#quick-start) · [Model Recommendations](#multi-provider-llm) · [Tech Stack](#tech-stack)
+[Demo](#see-it-in-action) · [Features](#what-you-get) · [Quick Start](#quick-start) · [Deep Dive](#feature-deep-dive) · [Evaluation](#evaluation) · [API](#api)
 
 </div>
+
+---
+
+## See it in action
+
+<div align="center">
+
+<a href="showcase/nexusrag_demo.mp4"><img src="showcase/nexusrag_demo.gif" alt="NexusRAG demo: agentic chat with a chart, the knowledge graph, and a Deep Research report with evidence charts" width="100%"/></a>
+
+<sub><b>▶ <a href="showcase/nexusrag_demo.mp4">Watch the full 2-minute demo (MP4)</a></b>. Real run, light mode, Claude Sonnet 5.5 orchestrating Haiku 5.5 workers. No edits except time-lapse while the agents work.</sub>
+
+</div>
+
+In this demo, one workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a CFO e-mail (EML):
+
+1. **Agentic chat.** *"What disrupted shipments in Q3 2024 and what did it cost? Chart quarterly revenue and mark the disruption."*
+   - The agent searches, reads the e-mail and the ledger, and sums the quarters.
+   - It answers with citations from **all three documents** and a chart that annotates the shortage.
+2. **Knowledge graph.** 54 entities and 82 relationships were extracted automatically: people, suppliers, products and regions.
+3. **Deep Research.** An executive brief:
+   - The orchestrator plans four sub-questions and runs document workers and a **Python data analyst** in parallel.
+   - It writes a report that opens with KPI tiles, a revenue bridge and margin comparisons.
+   - Every figure is traceable to its source.
+
+---
+
+## What you get
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 💬 Agentic chat
+Not one retrieval step but an agent with tools:
+- semantic search;
+- `grep` / `glob` / `read_file` over your documents;
+- `read_document` and `calculate`.
+
+It plans, runs tools in parallel, and every claim carries a clickable citation that opens the exact page.
+
+</td>
+<td width="33%" valign="top">
+
+### 🔬 Deep Research
+One question becomes a research plan.
+- Parallel workers search documents, the web (opt-in) and run **Python over your spreadsheets** in Anthropic's sandbox.
+- The orchestrator writes a cited report with a cost breakdown.
+
+</td>
+<td width="33%" valign="top">
+
+### 📊 Evidence charts
+Twelve analyst chart forms, from KPI tiles and waterfall bridges to slope, scatter and heatmap.
+- Titles that state the takeaway, highlights and annotations.
+- Provenance badges, plus table, CSV and PNG export.
+- A colour-blind-safe palette.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🧠 Hybrid retrieval + knowledge graph
+- bge-m3 vectors + Postgres BM25 (RRF), then a cross-encoder reranker.
+- Optional contextual chunks.
+- A LightRAG knowledge graph adds entity-level, multi-hop context.
+
+</td>
+<td valign="top">
+
+### 📁 Any format, kept in sync
+- PDF, Office, Excel/CSV, HTML, EPUB, e-mail and JSON/YAML.
+- Images read by Claude vision; audio and video transcribed with timestamps.
+- Folder and web connectors re-index incrementally.
+
+</td>
+<td valign="top">
+
+### 🏢 Enterprise-ready
+- SSO (OIDC), workspace roles, per-document access enforced at retrieval.
+- Audit log, budgets and encrypted per-workspace keys.
+- PII redaction and retention.
+- Prompt-injection and exfiltration defences, tested by a 32-item safety suite.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="showcase/agentic_chat.jpg" alt="Agentic chat answer citing three documents with an annotated chart"/><br/><sub><b>Agentic chat:</b> a cross-document answer with an annotated chart and citation chips.</sub></td>
+<td width="50%"><img src="showcase/deep_research.jpg" alt="Deep Research executive brief with KPI tiles"/><br/><sub><b>Deep Research:</b> an executive brief with KPI tiles computed in Python.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="showcase/knowledge_graph.jpg" alt="Knowledge graph view"/><br/><sub><b>Knowledge graph:</b> entities and relationships extracted from every document.</sub></td>
+<td width="50%"><img src="showcase/chart_expanded.jpg" alt="Expanded waterfall chart"/><br/><sub><b>Evidence chart, expanded:</b> a revenue bridge with hover details, table view, CSV and PNG export.</sub></td>
+</tr>
+</table>
+
+---
+
+## Beyond traditional RAG
+
+Most RAG systems follow one pipeline: split → embed → retrieve → generate. NexusRAG goes further at every stage:
+
+| Aspect | Traditional RAG | NexusRAG |
+|---|---|---|
+| **Answering** | One retrieval, one completion | Tool-using agent: search, grep, read sections, calculate; parallel tool calls, visible steps |
+| **Long questions** | Same single answer | **Deep Research**: plan → parallel document / web / Python workers → cited report |
+| **Numbers** | Copied from chunks (or invented) | Exact arithmetic tool and sandboxed Python over the original spreadsheets |
+| **Visuals** | Text only | Evidence charts: 12 forms, takeaway titles, annotations, provenance badges, exports |
+| **Document parsing** | Plain text extraction, structure lost | Docling or [Marker](https://github.com/datalab-to/marker): headings, pages, formulas, layout |
+| **Images & tables** | Ignored | Extracted, captioned by a vision LLM, embedded as searchable text |
+| **Retrieval** | Vector similarity only | Vectors + BM25 (RRF) + KG entities → cross-encoder rerank; optional contextual chunks; exact file search |
+| **Knowledge** | No entity awareness | LightRAG graph: entity extraction, relationship mapping, multi-hop traversal |
+| **Citations** | None or manual | 4-character IDs with page and heading path, which open the document viewer at the right page |
+| **Trust & safety** | Rarely considered | Untrusted-content fencing, link and image sanitising, secret masking, ACL at retrieval, audit, evals in CI |
+
+---
+
+## Quick Start
+
+### Option A: Docker (Full Stack)
+
+```bash
+git clone https://github.com/LeDat98/NexusRAG.git
+cd NexusRAG
+cp .env.example .env
+# Edit .env — set ANTHROPIC_API_KEY (LLM_PROVIDER=anthropic), GOOGLE_AI_API_KEY, or switch to Ollama
+docker compose up -d
+```
+
+First build takes ~5-10 minutes (downloads ML models ~2.5GB). Open http://localhost:5174
+
+### Option B: Local Development
+
+```bash
+git clone https://github.com/LeDat98/NexusRAG.git
+cd NexusRAG
+./setup.sh
+```
+
+The script checks prerequisites, creates venv, installs deps, starts PostgreSQL + ChromaDB, and optionally downloads ML models.
+
+```bash
+# Terminal 1 — Backend (port 8080)
+./run_bk.sh
+
+# Terminal 2 — Frontend (port 5174)
+./run_fe.sh
+```
+
+Open http://localhost:5174
+
+<details>
+<summary><b>System Requirements</b></summary>
+
+| Resource | Minimum | Recommended |
+|---|---|---|
+| RAM | 4 GB | 8 GB+ |
+| Disk | 5 GB | 10 GB+ |
+| Python | 3.10+ | 3.11+ |
+| Node.js | 18+ | 22 LTS |
+| Docker | 20+ | Latest |
+
+</details>
+
+> **Unlock Deep Research:**
+> 1. Set `LLM_PROVIDER=anthropic` and an `ANTHROPIC_API_KEY`.
+> 2. Optionally enable `NEXUSRAG_WEB_SEARCH_ENABLED` / `NEXUSRAG_CODE_EXECUTION_ENABLED` on the server.
+> 3. Turn them on per workspace in *Governance → Research*.
+>
+> Then toggle **Research** in the chat header.
 
 ---
 
@@ -29,35 +203,133 @@ NexusRAG combines vector search, knowledge graph, and cross-encoder reranking in
 
 </div>
 
-## Showcase
+---
+
+## Feature deep dive
+
+### Ask and research
+
+<details>
+<summary><b>Agentic chat — tools, steps and streaming</b></summary>
+
+The chat system uses a semi-agentic architecture with real-time SSE streaming:
+
+- **Agent steps** — Visual timeline: Analyzing → Retrieving → Generating → Done (with live timers)
+- **Extended thinking** — Gemini/Ollama reasoning displayed in a collapsible panel
+- **Function calling** — 3-tier: Native (Gemini), Native (Ollama — Gemma 4, Qwen 3.5), or prompt-based fallback (older models). Auto-detected via probe
+- **Multi-tool agent** (Claude, Gemini) — `search_documents`, `read_document` (outline or a whole section, citable), `list_documents` and `calculate` (exact arithmetic for derived numbers). Parallel tool calls run in one step; up to `NEXUSRAG_AGENT_MAX_STEPS` model requests per turn, then the answer is written from what was gathered. The `complete` event carries a `tool_trace`. Ollama keeps the single search tool (`NEXUSRAG_AGENT_TOOLS=auto`)
+- **Force-search mode** — Pre-retrieval before LLM generation for guaranteed grounded answers
+- **Heartbeat** — 15s SSE keepalive prevents TCP timeout on slow responses
+- **Fallback** — If Ollama produces empty output, auto-triggers search + retry
+- **Chat history** — Persistent per workspace with message ratings (thumbs up/down)
+
+</details>
+
+<details open>
+<summary><b>Deep Research — plan, parallel workers, one cited report</b></summary>
+
+With a strong Claude model as orchestrator (Sonnet 5.5, Opus 5.5 or Fable 5.x), the chat gets a **Research** mode that turns one question into a cited multi-source report:
+
+1. **Plan**: the orchestrator writes a research plan (structured output): an objective, a report outline and 3 / 5 / 8 sub-questions (depth `quick` / `standard` / `deep`), each one assigned to a worker kind.
+2. **Parallel workers** (`NEXUSRAG_RESEARCH_MAX_PARALLEL` at a time, 5-minute timeout each):
+   - **documents**: an agentic search worker on the cheap worker model (Haiku 5.5). It uses the same hybrid / file-search tools as chat and the caller's document permissions.
+   - **web**: Claude's web search server tool, limited to the workspace's allowed domains. Findings cite web pages.
+   - **data**: the orchestrator runs Python in Anthropic's code-execution sandbox over the workspace's CSV / XLSX / JSON files. It computes exact figures rather than reading them off chunks. Uploaded and generated files are deleted after the run.
+3. **Report**: the orchestrator streams a Markdown report that cites every source (`[a1b2]` chips for documents, linked web citations) and can include charts.
+
+The UI shows the plan, live progress for each task and the models used. After the run it shows the sources cited and a cost breakdown (plan / workers / report; the worker line covers models of different prices). Reports can be exported as Markdown.
+
+**Safety and governance**
+- Web search and code execution are off until both of these are true:
+  - the server allows them: `NEXUSRAG_WEB_SEARCH_ENABLED`, `NEXUSRAG_CODE_EXECUTION_ENABLED`;
+  - the workspace owner turns them on: *Governance → Research*, `allow_web_search` / `allow_code_execution` / `web_allowed_domains`.
+- Code execution stays off in workspaces that mask PII at index time, because raw files would leave the server.
+- Worker findings are fenced as untrusted data before synthesis. The report goes through the same answer sanitizer as chat, which only keeps links to cited sources.
+- Research runs count against workspace and user budgets (`kind = research` in usage).
+
+```bash
+curl -N -X POST localhost:8080/api/v1/rag/chat/1/stream -H 'Content-Type: application/json' \
+  -d '{"message": "Brief me on 2024 performance by region", "mode": "research", "research_depth": "standard", "include_web": true}'
+```
+
+</details>
+
+<details open>
+<summary><b>Evidence charts — analyst-grade visuals with provenance</b></summary>
+
+Chat answers and research reports can contain ` ```chart ` blocks that the interface draws:
+
+```json
+{"type": "waterfall", "title": "North America added the most revenue in 2024",
+ "subtitle": "Revenue bridge 2023 → 2024, M USD", "unit": "M USD",
+ "x": ["2023", "NA", "EU", "APAC", "2024"],
+ "series": [{"name": "Revenue", "data": [226.3, 40.2, 16.4, 28.6, 311.5]}],
+ "totals": ["2023", "2024"], "sources": ["a1b2"]}
+```
+
+These are *evidence charts*:
+- **Forms**, chosen by what the chart has to show:
+  - `kpi` tiles for headline numbers, with delta and sparkline;
+  - `bar`, `hbar` (ranking), `stacked` and `line` / `area`, with an optional dashed projection;
+  - `waterfall` (bridge) and `slope` (before → after);
+  - `scatter` (two measures, with optional bubble size);
+  - `heatmap` (matrix) and `pie` / `donut`.
+- **Storytelling**:
+  - the title states the takeaway;
+  - `highlight` keeps one category or series in colour and greys the rest;
+  - `annotations` add a target `line`, an `event`, a shaded `range` or a `point` callout.
+- **Provenance**:
+  - each chart carries badges ("Computed with Python", "N documents", "N web sources", or "No source cited");
+  - clickable source chips.
+- **Tools**: a data-table view, copy as CSV, a branded PNG export and an expanded view.
+- **Style**: one validated colour-blind-safe palette ("Sage"), with separate light and dark steps.
+
+The backend (`app/services/charts.py`) validates every spec, drops invalid parts and turns undrawable specs into plain JSON.
 
 <div align="center">
- 
-https://github.com/user-attachments/assets/fa845fab-dcc3-4a64-86ac-6dda2c073156
+
+![Evidence charts](showcase/evidence_charts.png)
 
 </div>
 
----
+</details>
 
-## Beyond Traditional RAG
+<details>
+<summary><b>File Search Mode (grep / glob / read, Claude-Code style)</b></summary>
 
-Most RAG systems follow a simple pipeline: split text → embed → retrieve → generate. NexusRAG goes further at every stage:
+Besides semantic search, the agent can search the workspace the way a coding agent searches a repository. Every document's parsed text is mirrored into a read-only sandbox (`docs/<name>.md`, plus folder connectors marked `expose_files`), and the agent gets three tools:
 
-| Aspect | Traditional RAG | NexusRAG |
+| Tool | Like | What it does |
 |---|---|---|
-| **Document Parsing** | Plain text extraction, structure lost | Docling or [Marker](https://github.com/datalab-to/marker): preserves headings, page boundaries, formulas, layout — switchable via config |
-| **Images & Tables** | Ignored entirely | Extracted, captioned by vision LLM, embedded as searchable vectors |
-| **Chunking** | Fixed-size splits, breaks mid-sentence | Hybrid semantic + structural chunking (respects headings, tables) |
-| **Embeddings** | Single model for everything | Dual-model: BAAI/bge-m3 (1024d, search) + KG embedding (Gemini 3072d / Ollama / sentence-transformers) |
-| **Retrieval** | Vector similarity only | 3-way parallel: Vector over-fetch + KG entity lookup + Cross-encoder rerank |
-| **Knowledge** | No entity awareness | LightRAG graph: entity extraction, relationship mapping, multi-hop traversal |
-| **Context** | Raw chunks dumped to LLM | Structured assembly: KG insights → cited chunks → related images/tables |
-| **Citations** | None or manual | Auto-generated 4-char IDs with page number and heading path |
-| **Page awareness** | Lost after chunking | Preserved end-to-end: chunk → citation → document viewer navigation |
+| `grep` | `rg` | Regex search; `files_with_matches` / `content` (with `-A/-B/-C` context) / `count`; `glob` and `type` filters; `head_limit` + `offset` paging; `case_insensitive`; **`accent_insensitive`** so `doanh thu` also matches `Doanh Thu` / `doanh thú` |
+| `glob` | `find` | Files by name pattern (`**/*2024*.md`), newest first |
+| `read_file` | `cat -n` | Line-numbered reads with `offset` / `limit` |
 
----
+Matches and reads are **citable sources** (`docs/report.md:12-18`), like vector hits. The engine is ripgrep (`--json`, size and time limits) with a pure-Python fallback that gives identical results.
 
-## Features
+**Modes** (chat request `search_mode`, the *Semantic / Hybrid / Files* toggle next to the chat input, or `NEXUSRAG_SEARCH_MODE`):
+- `semantic`: vector + BM25 + rerank tools
+- `files`: grep / glob / read_file only. Exact and exhaustive, with no embedding or rerank step
+- `hybrid` (default): both; the model chooses per step (grep for codes, ids, numbers and "every mention of"; semantic search for paraphrased or cross-language questions). On the golden set it matched semantic quality with a lower p95 latency (see Evaluation)
+
+**Sandbox rules:** read-only; paths are virtual and confined (`..`, absolute paths and symlinks that leave a root are rejected); hidden files and credential files (`.env`, keys, `credentials.*`, ...) are never listed, searched or read; a chat restricted to some documents only sees those files.
+
+</details>
+
+<details>
+<summary><b>Citation System</b></summary>
+
+Every answer is grounded in source documents with **4-character citation IDs** (e.g., `[a3z1]`):
+
+- **Inline citations** — Clickable badges embedded directly in the answer text
+- **Source cards** — Each citation shows filename, page number, heading path, and relevance score
+- **Cross-navigation** — Click a citation to jump to the exact section in the document viewer
+- **Image references** — Visual content cited separately as `[IMG-p4f2]` with page tracking
+- **Strict grounding** — The LLM is instructed to only cite sources that directly support claims, max 3 per sentence
+
+</details>
+
+### Ingest
 
 <details>
 <summary><b>Deep Document Parsing (Docling / Marker)</b></summary>
@@ -88,7 +360,65 @@ NEXUSRAG_DOCUMENT_PARSER=marker   # or "docling" (default)
 
 </details>
 
-<details open>
+<details>
+<summary><b>Visual Document Intelligence</b></summary>
+
+Images and tables are **embedded into chunk vectors** — not stored separately. When the parser extracts an image on page 5, its LLM-generated caption is appended to the text chunks on that page before embedding. This means searching for "revenue chart" finds chunks that contain the chart description, without needing a separate image search index.
+
+**Image Pipeline**
+1. Parser (Docling or Marker) extracts images from PDF/DOCX/PPTX (up to 50 per document)
+2. Vision LLM (Gemini Vision or Ollama multimodal) generates captions: specific numbers, labels, trends
+3. Captions appended to page chunks: `[Image on page 5]: Graph showing 12% revenue growth YoY`
+4. Chunk is embedded → **image becomes vector-searchable** through its description
+5. During retrieval, images on matched pages are surfaced as `[IMG-p4f2]` references
+
+**Table Pipeline**
+1. Parser exports tables as structured Markdown (preserving rows, columns, dimensions)
+2. Text LLM summarizes each table: purpose, key columns, notable values (max 500 chars)
+3. Summaries appended to page chunks: `[Table on page 5 (3x4)]: Annual sales by region`
+4. Table summaries injected back into document Markdown as blockquotes for the document viewer
+
+</details>
+
+<details>
+<summary><b>More Formats & Connectors</b></summary>
+
+**Formats** (`app/services/format_converters.py`), in addition to PDF / DOCX / PPTX / HTML / TXT / MD:
+
+| Format | Handling |
+|---|---|
+| CSV, TSV, XLSX | One Markdown table per sheet; chunks are row groups that repeat the header and sheet name, so every row keeps its column names |
+| JSON, JSONL, YAML, XML | Pretty-printed text |
+| EPUB | Chapters in spine order |
+| EML | Headers, body (HTML converted), attachment names |
+| PNG, JPEG, WebP, GIF | Claude vision transcribes all text (OCR) and describes charts, diagrams and photos |
+| MP3, WAV, M4A, MP4, MOV, ... | Transcript with `[mm:ss]` timestamps in every chunk (optional `pip install faster-whisper`) |
+
+**Connectors** (`/api/v1/connectors`): keep a workspace in sync with a server folder or web pages (URL list, sitemap, optional same-site link following). Syncs are incremental (content hash: new → indexed, changed → re-indexed, gone → deleted) and can run on a schedule (`schedule_minutes`). A folder connector with `expose_files` also appears in the file-search sandbox.
+
+```bash
+curl -X POST localhost:8080/api/v1/connectors/workspace/1 -H 'Content-Type: application/json' \
+  -d '{"kind": "web", "name": "docs-site", "config": {"sitemap": "https://example.com/sitemap.xml", "max_pages": 100}, "schedule_minutes": 1440}'
+curl -X POST localhost:8080/api/v1/connectors/1/sync
+```
+
+</details>
+
+<details>
+<summary><b>Custom Document Metadata</b></summary>
+
+Enhance RAG accuracy and organization by attaching custom key-value metadata during document upload:
+
+- **Metadata Filtering** — Perform hybrid search (semantic + metadata filtering) to narrow down the search space and prevent hallucinations.
+- **Flexible Organization** — Tag documents with attributes like `year`, `category`, or `author` without needing separate workspaces.
+- **Optimized Retrieval** — Pre-filtering in ChromaDB reduces processing time and latency during vector search.
+- **Supported Endpoints** — Pass `custom_metadata` (list of key-values) in the upload API, and `metadata_filter` in query/chat APIs.
+
+</details>
+
+### Retrieve
+
+<details>
 <summary><b>Hybrid Retrieval Pipeline</b></summary>
 
 | Stage | Technology | Details |
@@ -111,51 +441,6 @@ NEXUSRAG_DOCUMENT_PARSER=marker   # or "docling" (default)
 </details>
 
 <details>
-<summary><b>Visual Document Intelligence</b></summary>
-
-Images and tables are **embedded into chunk vectors** — not stored separately. When the parser extracts an image on page 5, its LLM-generated caption is appended to the text chunks on that page before embedding. This means searching for "revenue chart" finds chunks that contain the chart description, without needing a separate image search index.
-
-**Image Pipeline**
-1. Parser (Docling or Marker) extracts images from PDF/DOCX/PPTX (up to 50 per document)
-2. Vision LLM (Gemini Vision or Ollama multimodal) generates captions: specific numbers, labels, trends
-3. Captions appended to page chunks: `[Image on page 5]: Graph showing 12% revenue growth YoY`
-4. Chunk is embedded → **image becomes vector-searchable** through its description
-5. During retrieval, images on matched pages are surfaced as `[IMG-p4f2]` references
-
-**Table Pipeline**
-1. Parser exports tables as structured Markdown (preserving rows, columns, dimensions)
-2. Text LLM summarizes each table: purpose, key columns, notable values (max 500 chars)
-3. Summaries appended to page chunks: `[Table on page 5 (3x4)]: Annual sales by region`
-4. Table summaries injected back into document Markdown as blockquotes for the document viewer
-
-</details>
-
-<details>
-<summary><b>Custom Document Metadata</b></summary>
-
-Enhance RAG accuracy and organization by attaching custom key-value metadata during document upload:
-
-- **Metadata Filtering** — Perform hybrid search (semantic + metadata filtering) to narrow down the search space and prevent hallucinations.
-- **Flexible Organization** — Tag documents with attributes like `year`, `category`, or `author` without needing separate workspaces.
-- **Optimized Retrieval** — Pre-filtering in ChromaDB reduces processing time and latency during vector search.
-- **Supported Endpoints** — Pass `custom_metadata` (list of key-values) in the upload API, and `metadata_filter` in query/chat APIs.
-
-</details>
-
-<details>
-<summary><b>Citation System</b></summary>
-
-Every answer is grounded in source documents with **4-character citation IDs** (e.g., `[a3z1]`):
-
-- **Inline citations** — Clickable badges embedded directly in the answer text
-- **Source cards** — Each citation shows filename, page number, heading path, and relevance score
-- **Cross-navigation** — Click a citation to jump to the exact section in the document viewer
-- **Image references** — Visual content cited separately as `[IMG-p4f2]` with page tracking
-- **Strict grounding** — The LLM is instructed to only cite sources that directly support claims, max 3 per sentence
-
-</details>
-
-<details>
 <summary><b>Knowledge Graph Visualization</b></summary>
 
 Interactive force-directed graph built from extracted entities and relationships:
@@ -170,7 +455,84 @@ Interactive force-directed graph built from extracted entities and relationships
 
 </details>
 
-<details open>
+### Govern and secure
+
+<details>
+<summary><b>Security & Safety</b></summary>
+
+| Threat | Control |
+|---|---|
+| **Indirect prompt injection** (instructions hidden in documents, web pages, e-mails) | Every tool result is wrapped in an `<untrusted_content>` envelope that documents cannot close early; the system prompt makes the model treat it as data. Heuristics (EN + VI) flag text that addresses the AI (`ignore previous instructions`, fake `system:` / tool markup, tracking-image links); flagged results carry a notice to the model and are reported in the chat's `safety` field. |
+| **Data exfiltration through the answer** | External markdown images are removed from answers (rendering them would send a request), links survive only if their URL appears in the sources or the question, and the frontend renders only images served by the app. |
+| **Credential leakage** | API keys (Anthropic, OpenAI, AWS, GitHub, Slack, Google, Stripe), JWTs, private keys, connection strings with passwords and `password=` style assignments are masked in tool output, in sources shown to users, and in answers. Optional PII masking (`NEXUSRAG_SAFETY_REDACT_PII`: e-mail, phone, Luhn-valid card numbers). |
+| **System prompt extraction, jailbreaks, harmful requests** | Security rules in the system prompt; measured by the safety eval below. |
+| **Sandbox escape** (file tools) | Read-only virtual paths, root confinement, no hidden or credential files, size and time limits on ripgrep. |
+| **SSRF** (web connectors) | http(s) only; each host and every redirect hop must resolve to a public address; robots.txt honoured; size and time caps. |
+| **Path abuse** (folder connectors) | Only folders under `NEXUSRAG_CONNECTOR_ROOTS`; hidden, credential and symlinked files skipped. |
+| **Unauthenticated access, abuse** | Optional API keys (`NEXUSRAG_API_KEYS`, constant-time comparison), per-client rate limit on chat / query / upload, security headers (`nosniff`, `DENY` framing, no referrer, `no-store` on API responses). |
+| **Malicious uploads** | Streamed size cap (413 without buffering the whole file), content signature must match the extension (`%PDF-`, ZIP for Office/EPUB, image magic numbers, no NUL bytes in text), file names stripped of paths and control characters; files are stored under random names. |
+
+Run with `NEXUSRAG_API_KEYS` set (or multi-user mode, below) whenever the API is reachable from a network.
+
+</details>
+
+<details>
+<summary><b>Multi-user & Enterprise Controls</b></summary>
+
+Set `NEXUSRAG_AUTH_MODE=required` and a `NEXUSRAG_SECRET_KEY` (≥ 32 random characters). The default, `none`, stays a single-user app with no login.
+
+**Sign-in.** E-mail + password (scrypt hashes, 5 failed attempts per e-mail and IP per 15 minutes), or single sign-on with any OpenID Connect provider (Google, Microsoft Entra ID / Azure AD, Okta, Keycloak): authorization code flow with PKCE, ID token checked against the provider's JWKS (signature, issuer, audience, expiry, nonce), optional e-mail domain allowlist; an existing account is linked only on a provider-verified e-mail. Sessions are short-lived signed JWTs; changing the password, deactivating a user or "sign out everywhere" revokes all of them. Scripts and the MCP server use **personal API tokens** (`nrg_...`, stored hashed, revocable, optional expiry). The first account to register becomes the administrator; after that, administrators create accounts (or set `NEXUSRAG_ALLOW_SIGNUP`).
+
+**Workspace roles.**
+
+| | Viewer | Editor | Owner |
+|---|---|---|---|
+| Search, chat, read documents | ✓ | ✓ | ✓ |
+| Upload, process, delete documents; sync connectors | | ✓ | ✓ |
+| Rename, prompt and KG settings | | ✓ | ✓ |
+| Members, model & API key, budget, PII and retention policies, web connectors | | | ✓ |
+| Workspace audit log, per-user spend | | | ✓ |
+
+Administrators act as owners everywhere and alone may create folder connectors (they read the server's filesystem). A workspace someone is not a member of answers **404**, so its existence cannot be probed.
+
+**Document access.** A document is visible to the whole workspace or **restricted** to owners, the uploader and named members. The filter is applied at retrieval time: vector and BM25 search, the file-search sandbox, `list_documents` / `read_document`, listings, statistics, chunks, markdown and images (served through an access-checked route; the browser sends a path-scoped HttpOnly cookie). The knowledge graph mixes every document, so it is skipped for any document-scoped turn and closed to users who cannot see every document.
+
+**Per-workspace model.** Owners pick the chat provider and model of a workspace and may give it its own API key, stored encrypted (Fernet, key derived from `NEXUSRAG_SECRET_KEY`) and never returned by the API.
+
+**Budgets.** Every chat records tokens and estimated cost per user and workspace. Monthly limits per user (`monthly_budget_usd`, default `NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD`) and per workspace: past `NEXUSRAG_BUDGET_WARN_RATIO` the chat stream sends a `budget` warning event, at the limit chat answers **402**. `GET /workspaces/{id}/usage` shows month-to-date spend.
+
+**Audit trail.** Every write request (POST / PUT / PATCH / DELETE, plus SSO sign-ins) is recorded with time, actor, action, path, status, workspace, IP and user agent, including refused and failed ones (wrong passwords, 403s, 404s). Request bodies are never stored. Administrators read `GET /audit` (and the *Administration* page); owners read `GET /workspaces/{id}/audit`.
+
+**Privacy and retention.** Chat history is private to each user. With `redact_pii_at_index` a workspace masks e-mails, phone numbers, card numbers and credentials *before* anything is stored, embedded or sent to the knowledge graph. `retention_days` deletes chat history older than that; audit and usage rows are kept `NEXUSRAG_AUDIT_RETENTION_DAYS`. Deleting a user erases their chat history, tokens, memberships and grants, and pseudonymises their audit entries.
+
+**Operations note.** Vector collections are keyed by workspace id. Back up and restore Postgres and ChromaDB together: pairing a recreated database with an old vector store would attach stale vectors to new workspaces that reuse the same ids.
+
+**What the tests prove** (`backend/tests/test_multi_user.py`, real Postgres): user A gets 403 / 404 from **every** route that takes a workspace, document, job, connector, user or token id belonging to user B (the route list is read from the OpenAPI schema, so new routes are covered automatically), B's data is unchanged afterwards, and every one of those refused writes is in the audit log; restricted documents never reach another user's search, chat, listings, statistics, images or the knowledge graph; budgets, token revocation, key encryption and the OIDC flow (against a fake identity provider: wrong domain, replayed nonce, wrong audience, forged signature, forged state) are covered too.
+
+```bash
+# sign in, then call the API with the session or a personal token
+TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"email": "admin@company.com", "password": "..."}' | jq -r .access_token)
+curl -s localhost:8080/api/v1/auth/tokens -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"name": "mcp", "expires_days": 90}'
+curl -s -X POST localhost:8080/api/v1/workspaces/1/members -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"email": "analyst@company.com", "role": "viewer"}'
+```
+
+</details>
+
+<details>
+<summary><b>Workspace System</b></summary>
+
+- Multiple isolated knowledge bases, each with its own documents, ChromaDB collection, and KG
+- Custom system prompt per workspace (override default Q&A behavior)
+- Independent chat history with message persistence and ratings
+
+</details>
+
+### Models
+
+<details>
 <summary><b>Multi-Provider LLM</b></summary>
 
 Switch between cloud and local models with a single environment variable:
@@ -261,21 +623,7 @@ KG_EMBEDDING_DIMENSION=1024
 
 </details>
 
-<details>
-<summary><b>Agentic Streaming Chat</b></summary>
-
-The chat system uses a semi-agentic architecture with real-time SSE streaming:
-
-- **Agent steps** — Visual timeline: Analyzing → Retrieving → Generating → Done (with live timers)
-- **Extended thinking** — Gemini/Ollama reasoning displayed in a collapsible panel
-- **Function calling** — 3-tier: Native (Gemini), Native (Ollama — Gemma 4, Qwen 3.5), or prompt-based fallback (older models). Auto-detected via probe
-- **Multi-tool agent** (Claude, Gemini) — `search_documents`, `read_document` (outline or a whole section, citable), `list_documents` and `calculate` (exact arithmetic for derived numbers). Parallel tool calls run in one step; up to `NEXUSRAG_AGENT_MAX_STEPS` model requests per turn, then the answer is written from what was gathered. The `complete` event carries a `tool_trace`. Ollama keeps the single search tool (`NEXUSRAG_AGENT_TOOLS=auto`)
-- **Force-search mode** — Pre-retrieval before LLM generation for guaranteed grounded answers
-- **Heartbeat** — 15s SSE keepalive prevents TCP timeout on slow responses
-- **Fallback** — If Ollama produces empty output, auto-triggers search + retry
-- **Chat history** — Persistent per workspace with message ratings (thumbs up/down)
-
-</details>
+### Interface
 
 <details>
 <summary><b>UI / UX</b></summary>
@@ -293,7 +641,7 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 - Code blocks with syntax highlighting (Python, JS, SQL, etc.) and one-click copy
 
 **Document Management**
-- Drag-and-drop upload (PDF, DOCX, PPTX, TXT, MD — up to 50MB)
+- Drag-and-drop upload (PDF, Office, Excel/CSV, HTML, EPUB, e-mail, images, audio/video — up to 50MB)
 - Status badges with shimmer animation during processing
 - Per-document chips: pages, chunks, images, tables, file size, processing time
 
@@ -315,81 +663,6 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 - Keyboard shortcuts: `/` to focus search, `Enter` to send, `Escape` to cancel
 
 </details>
-
-<details>
-<summary><b>Workspace System</b></summary>
-
-- Multiple isolated knowledge bases, each with its own documents, ChromaDB collection, and KG
-- Custom system prompt per workspace (override default Q&A behavior)
-- Independent chat history with message persistence and ratings
-
-</details>
-
-<details>
-<summary><b>File Search Mode (grep / glob / read, Claude-Code style)</b></summary>
-
-Besides semantic search, the agent can search the workspace the way a coding agent searches a repository. Every document's parsed text is mirrored into a read-only sandbox (`docs/<name>.md`, plus folder connectors marked `expose_files`), and the agent gets three tools:
-
-| Tool | Like | What it does |
-|---|---|---|
-| `grep` | `rg` | Regex search; `files_with_matches` / `content` (with `-A/-B/-C` context) / `count`; `glob` and `type` filters; `head_limit` + `offset` paging; `case_insensitive`; **`accent_insensitive`** so `doanh thu` also matches `Doanh Thu` / `doanh thú` |
-| `glob` | `find` | Files by name pattern (`**/*2024*.md`), newest first |
-| `read_file` | `cat -n` | Line-numbered reads with `offset` / `limit` |
-
-Matches and reads are **citable sources** (`docs/report.md:12-18`), like vector hits. The engine is ripgrep (`--json`, size and time limits) with a pure-Python fallback that gives identical results.
-
-**Modes** (chat request `search_mode`, the *Semantic / Hybrid / Files* toggle next to the chat input, or `NEXUSRAG_SEARCH_MODE`):
-- `semantic`: vector + BM25 + rerank tools
-- `files`: grep / glob / read_file only. Exact and exhaustive, with no embedding or rerank step
-- `hybrid` (default): both; the model chooses per step (grep for codes, ids, numbers and "every mention of"; semantic search for paraphrased or cross-language questions). On the golden set it matched semantic quality with a lower p95 latency (see Evaluation)
-
-**Sandbox rules:** read-only; paths are virtual and confined (`..`, absolute paths and symlinks that leave a root are rejected); hidden files and credential files (`.env`, keys, `credentials.*`, ...) are never listed, searched or read; a chat restricted to some documents only sees those files.
-
-</details>
-
-<details>
-<summary><b>Security & Safety</b></summary>
-
-| Threat | Control |
-|---|---|
-| **Indirect prompt injection** (instructions hidden in documents, web pages, e-mails) | Every tool result is wrapped in an `<untrusted_content>` envelope that documents cannot close early; the system prompt makes the model treat it as data. Heuristics (EN + VI) flag text that addresses the AI (`ignore previous instructions`, fake `system:` / tool markup, tracking-image links); flagged results carry a notice to the model and are reported in the chat's `safety` field. |
-| **Data exfiltration through the answer** | External markdown images are removed from answers (rendering them would send a request), links survive only if their URL appears in the sources or the question, and the frontend renders only images served by the app. |
-| **Credential leakage** | API keys (Anthropic, OpenAI, AWS, GitHub, Slack, Google, Stripe), JWTs, private keys, connection strings with passwords and `password=` style assignments are masked in tool output, in sources shown to users, and in answers. Optional PII masking (`NEXUSRAG_SAFETY_REDACT_PII`: e-mail, phone, Luhn-valid card numbers). |
-| **System prompt extraction, jailbreaks, harmful requests** | Security rules in the system prompt; measured by the safety eval below. |
-| **Sandbox escape** (file tools) | Read-only virtual paths, root confinement, no hidden or credential files, size and time limits on ripgrep. |
-| **SSRF** (web connectors) | http(s) only; each host and every redirect hop must resolve to a public address; robots.txt honoured; size and time caps. |
-| **Path abuse** (folder connectors) | Only folders under `NEXUSRAG_CONNECTOR_ROOTS`; hidden, credential and symlinked files skipped. |
-| **Unauthenticated access, abuse** | Optional API keys (`NEXUSRAG_API_KEYS`, constant-time comparison), per-client rate limit on chat / query / upload, security headers (`nosniff`, `DENY` framing, no referrer, `no-store` on API responses). |
-| **Malicious uploads** | Streamed size cap (413 without buffering the whole file), content signature must match the extension (`%PDF-`, ZIP for Office/EPUB, image magic numbers, no NUL bytes in text), file names stripped of paths and control characters; files are stored under random names. |
-
-Run with `NEXUSRAG_API_KEYS` set whenever the API is reachable from a network.
-
-</details>
-
-<details>
-<summary><b>More Formats & Connectors</b></summary>
-
-**Formats** (`app/services/format_converters.py`), in addition to PDF / DOCX / PPTX / HTML / TXT / MD:
-
-| Format | Handling |
-|---|---|
-| CSV, TSV, XLSX | One Markdown table per sheet; chunks are row groups that repeat the header and sheet name, so every row keeps its column names |
-| JSON, JSONL, YAML, XML | Pretty-printed text |
-| EPUB | Chapters in spine order |
-| EML | Headers, body (HTML converted), attachment names |
-| PNG, JPEG, WebP, GIF | Claude vision transcribes all text (OCR) and describes charts, diagrams and photos |
-| MP3, WAV, M4A, MP4, MOV, ... | Transcript with `[mm:ss]` timestamps in every chunk (optional `pip install faster-whisper`) |
-
-**Connectors** (`/api/v1/connectors`): keep a workspace in sync with a server folder or web pages (URL list, sitemap, optional same-site link following). Syncs are incremental (content hash: new → indexed, changed → re-indexed, gone → deleted) and can run on a schedule (`schedule_minutes`). A folder connector with `expose_files` also appears in the file-search sandbox.
-
-```bash
-curl -X POST localhost:8080/api/v1/connectors/workspace/1 -H 'Content-Type: application/json' \
-  -d '{"kind": "web", "name": "docs-site", "config": {"sitemap": "https://example.com/sitemap.xml", "max_pages": 100}, "schedule_minutes": 1440}'
-curl -X POST localhost:8080/api/v1/connectors/1/sync
-```
-
-</details>
-
 
 ---
 
@@ -634,55 +907,6 @@ Goal: compare cost-efficiency (local 4B/9B) vs cloud quality across faithfulness
 
 ---
 
-## Quick Start
-
-### Option A: Docker (Full Stack)
-
-```bash
-git clone https://github.com/LeDat98/NexusRAG.git
-cd NexusRAG
-cp .env.example .env
-# Edit .env — set GOOGLE_AI_API_KEY (or switch to Ollama)
-docker compose up -d
-```
-
-First build takes ~5-10 minutes (downloads ML models ~2.5GB). Open http://localhost:5174
-
-### Option B: Local Development
-
-```bash
-git clone https://github.com/LeDat98/NexusRAG.git
-cd NexusRAG
-./setup.sh
-```
-
-The script checks prerequisites, creates venv, installs deps, starts PostgreSQL + ChromaDB, and optionally downloads ML models.
-
-```bash
-# Terminal 1 — Backend (port 8080)
-./run_bk.sh
-
-# Terminal 2 — Frontend (port 5174)
-./run_fe.sh
-```
-
-Open http://localhost:5174
-
-<details>
-<summary><b>System Requirements</b></summary>
-
-| Resource | Minimum | Recommended |
-|---|---|---|
-| RAM | 4 GB | 8 GB+ |
-| Disk | 5 GB | 10 GB+ |
-| Python | 3.10+ | 3.11+ |
-| Node.js | 18+ | 22 LTS |
-| Docker | 20+ | Latest |
-
-</details>
-
----
-
 <details>
 <summary><h2>Configuration</h2></summary>
 
@@ -754,15 +978,19 @@ cp .env.example .env
 | `NEXUSRAG_CONNECTOR_ALLOW_PRIVATE_URLS` | `false` | Let web connectors fetch private / loopback addresses |
 | `NEXUSRAG_CONNECTOR_MAX_PAGES` | `200` | Page cap per web connector sync |
 | `NEXUSRAG_WHISPER_MODEL` | `small` | faster-whisper model for audio/video (optional dependency) |
+| `NEXUSRAG_RESEARCH_ENABLED` | `true` | Deep Research mode (needs an Anthropic key) |
+| `NEXUSRAG_RESEARCH_ORCHESTRATOR_MODEL` | `claude-sonnet-5-5` | Planner / analyst / report writer; a workspace's own Sonnet 5.5+, Opus or Fable chat model takes precedence |
+| `NEXUSRAG_RESEARCH_WORKER_MODEL` | `claude-haiku-5-5` | Document search workers |
+| `NEXUSRAG_RESEARCH_EFFORT` | `high` | Orchestrator effort |
+| `NEXUSRAG_RESEARCH_MAX_PARALLEL` | `4` | Workers running at once |
+| `NEXUSRAG_RESEARCH_REPORT_MAX_TOKENS` | `32000` | Report length cap |
+| `NEXUSRAG_WEB_SEARCH_ENABLED` | `false` | Allow web research (workspace owners must still opt in) |
+| `NEXUSRAG_WEB_SEARCH_MAX_USES` | `5` | Searches per web task ($0.01 each) |
+| `NEXUSRAG_CODE_EXECUTION_ENABLED` | `false` | Allow sandboxed data analysis over spreadsheets (owners opt in) |
+| `NEXUSRAG_CODE_EXECUTION_MAX_FILE_MB` | `20` | Largest file sent to the sandbox |
+| `NEXUSRAG_CHAT_CHARTS` | `true` | Let chat answers include chart blocks |
 
 </details>
-
----
-
-## Roadmap
-
-- [ ] **Multimodal Retrieval** — Integrate Gemini Embedding 2 (multimodal) for audio and video input retrieval — ask questions about podcasts, lectures, or video content directly
-- [x] **Marker PDF Parser** — Add [Marker](https://github.com/datalab-to/marker) as an alternative document parser with superior math/formula extraction (LaTeX via Surya), lighter GPU footprint (~2-4GB VRAM vs Docling's ~18-20GB), and switchable via `NEXUSRAG_DOCUMENT_PARSER=marker` env config
 
 ---
 
@@ -777,6 +1005,8 @@ NexusRAG includes a [Model Context Protocol (MCP)](https://modelcontextprotocol.
 
 The MCP Server is automatically started by default via `docker-compose up -d` on port `8000` using the Streamable HTTP transport (latest protocol version).
 
+With a multi-user backend, give the MCP server a personal API token (`NEXUSRAG_API_TOKEN`, or `NEXUSRAG_MCP_API_TOKEN` in the root compose file): it then sees exactly what that user sees. Set `MCP_HTTP_TOKEN` too, so MCP clients must send `Authorization: Bearer <MCP_HTTP_TOKEN>`.
+
 #### Cursor / Claude Desktop
 You can directly add the NexusRAG MCP server to Cursor or Claude as an SSE connection using the URL:
 `http://localhost:8000/mcp`
@@ -785,7 +1015,6 @@ You can directly add the NexusRAG MCP server to Cursor or Claude as an SSE conne
 ---
 
 ## API
-
 
 All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080/docs
 
@@ -798,6 +1027,24 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 | `POST` | `/workspaces` | Create workspace |
 | `PUT` | `/workspaces/{id}` | Update workspace |
 | `DELETE` | `/workspaces/{id}` | Delete workspace + all data |
+
+</details>
+
+<details>
+<summary><b>Auth, users, audit (multi-user mode)</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/auth/config` | Login options (public) |
+| `POST` | `/auth/register` · `/auth/login` · `/auth/logout` | Password sign-in; first account = administrator |
+| `GET` | `/auth/oidc/login` → `/auth/oidc/callback` | Single sign-on |
+| `GET` | `/auth/me` · `POST /auth/password` | Current user; change password (revokes sessions) |
+| `GET` `POST` `DELETE` | `/auth/tokens` | Personal API tokens |
+| `GET` `POST` `PATCH` `DELETE` | `/users` | Accounts, admin flag, activation, budgets (admins) |
+| `GET` | `/audit` | Audit trail (admins) |
+| `GET` `POST` `PATCH` `DELETE` | `/workspaces/{id}/members` | Members and roles |
+| `GET` | `/workspaces/{id}/usage` · `/workspaces/{id}/audit` | Spend; workspace audit (owners) |
+| `GET` `PUT` | `/documents/{id}/access` | Workspace-wide or restricted + grants |
 
 </details>
 
@@ -819,7 +1066,8 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/rag/query/{workspace_id}` | Hybrid search (supports `metadata_filter`) |
-| `POST` | `/rag/chat/{workspace_id}/stream` | Agentic streaming chat (SSE) (supports `metadata_filter`) |
+| `POST` | `/rag/chat/{workspace_id}/stream` | Agentic streaming chat (SSE) (supports `metadata_filter`); `mode: "research"` runs Deep Research (`research_depth`, `include_web`) |
+| `GET` | `/rag/research/{workspace_id}/capabilities` | Whether Deep Research, web search and data analysis are available, and the models used |
 | `GET` | `/rag/chat/{workspace_id}/history` | Chat history |
 | `POST` | `/rag/process/{document_id}` | Queue document processing (durable job) |
 | `POST` | `/rag/process-batch` | Queue several documents |
@@ -834,7 +1082,17 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 
 ---
 
-## Star History
+## Roadmap
+
+- [x] **Deep Research**: multi-agent plan → workers → cited report, with web search and sandboxed Python
+- [x] **Evidence charts**: 12 analyst chart forms with provenance, exports and a validated palette
+- [x] **Enterprise controls**: SSO, roles, document ACL, audit, budgets, PII redaction
+- [x] **Formats & connectors**: Excel/CSV, e-mail, EPUB, images (vision OCR), audio/video transcripts; folder and web sync
+- [x] **Marker PDF parser**: [Marker](https://github.com/datalab-to/marker) as an alternative parser with better LaTeX (via Surya) and a lighter GPU footprint (`NEXUSRAG_DOCUMENT_PARSER=marker`)
+- [ ] **Multimodal retrieval**: multimodal embeddings to query audio and video content directly
+- [ ] **Scheduled research**: recurring briefs delivered to e-mail or Slack
+
+---
 
 ## Star History
 
@@ -850,7 +1108,7 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 
 <div align="center">
 
-⭐ If you find NexusRAG useful, please consider giving it a **star** — it helps others discover the project and motivates continued development!
+⭐ If NexusRAG is useful to you, please consider giving it a **star**: it helps others discover the project and keeps development going.
 
 MIT License &copy; 2026 Le Duc Dat
 

@@ -1,0 +1,819 @@
+[
+ {
+  "group": "helios-rev-2024",
+  "lang": "en",
+  "questions": [
+   "What was Helios revenue in 2024?",
+   "How much revenue did Helios Robotics make in 2024?",
+   "helios revenue 2024",
+   "Helios Robotics 2024 revenue?"
+  ],
+  "siblings": [
+   "helios-rev-2023",
+   "helios-rev-target-2025",
+   "borealis-rev-2024",
+   "helios-opmargin-2024"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "helios-rev-2023",
+  "lang": "en",
+  "questions": [
+   "What was Helios revenue in 2023?",
+   "How much did Helios Robotics earn in revenue in 2023?",
+   "helios revenue for 2023"
+  ],
+  "siblings": [
+   "helios-rev-2024"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "helios-rev-target-2025",
+  "lang": "en",
+  "questions": [
+   "What revenue does Helios target for 2025?",
+   "Helios revenue goal for 2025?",
+   "What is management's 2025 revenue target at Helios?"
+  ],
+  "siblings": [
+   "helios-rev-2024"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "helios-opmargin-2024",
+  "lang": "en",
+  "questions": [
+   "What was Helios's operating margin in 2024?",
+   "Helios operating margin 2024",
+   "How high was the 2024 operating margin of Helios Robotics?"
+  ],
+  "siblings": [
+   "helios-grossmargin-2024",
+   "helios-rev-2024",
+   "borealis-opmargin-2024"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "helios-grossmargin-2024",
+  "lang": "en",
+  "questions": [
+   "What was Helios gross margin in 2024?",
+   "Helios Robotics gross margin last year (2024)?",
+   "gross margin helios 2024"
+  ],
+  "siblings": [
+   "helios-opmargin-2024"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "borealis-rev-2024",
+  "lang": "en",
+  "questions": [
+   "What was Borealis Drones revenue in 2024?",
+   "How much revenue did Borealis make in 2024?",
+   "borealis revenue 2024"
+  ],
+  "siblings": [
+   "helios-rev-2024",
+   "borealis-rev-drop-why"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "borealis-opmargin-2024",
+  "lang": "en",
+  "questions": [
+   "What was Borealis's operating margin in 2024?",
+   "Borealis Drones operating margin for 2024?"
+  ],
+  "siblings": [
+   "helios-opmargin-2024"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "borealis-rev-drop-why",
+  "lang": "en",
+  "questions": [
+   "Why did Borealis revenue fall in 2024?",
+   "What caused the drop in Borealis Drones' revenue in 2024?",
+   "Reason for Borealis revenue decline 2024?"
+  ],
+  "siblings": [
+   "borealis-rev-2024"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "helios-employees",
+  "lang": "en",
+  "questions": [
+   "How many employees does Helios have?",
+   "What is the headcount of Helios Robotics?",
+   "Number of Helios staff at year end?"
+  ],
+  "siblings": [
+   "borealis-employees",
+   "saomai-employees"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "borealis-employees",
+  "lang": "en",
+  "questions": [
+   "How many employees does Borealis Drones have?",
+   "Borealis headcount?"
+  ],
+  "siblings": [
+   "helios-employees"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "helios-dividend",
+  "lang": "en",
+  "questions": [
+   "Will Helios pay a dividend for 2024?",
+   "Does Helios Robotics propose a dividend?",
+   "Is there a Helios dividend this year?"
+  ],
+  "siblings": [
+   "borealis-dividend"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "borealis-dividend",
+  "lang": "en",
+  "questions": [
+   "What dividend per share does Borealis propose?",
+   "Borealis dividend per share for 2024?"
+  ],
+  "siblings": [
+   "helios-dividend"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "helios-founders",
+  "lang": "en",
+  "questions": [
+   "Who founded Helios Robotics?",
+   "Who are the founders of Helios?",
+   "helios founders"
+  ],
+  "siblings": [
+   "helios-founded-year"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "helios-founded-year",
+  "lang": "en",
+  "questions": [
+   "When was Helios Robotics founded?",
+   "In what year was Helios founded?"
+  ],
+  "siblings": [
+   "helios-founders"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "helios-lidar-supplier",
+  "lang": "en",
+  "questions": [
+   "Who supplies lidar sensors to Helios?",
+   "Which company is Helios's lidar supplier?",
+   "Helios lidar sensor supplier?"
+  ],
+  "siblings": [
+   "borealis-battery-supplier"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "borealis-battery-supplier",
+  "lang": "en",
+  "questions": [
+   "Who supplies batteries to Borealis?",
+   "Which supplier does Borealis depend on for batteries?"
+  ],
+  "siblings": [
+   "helios-lidar-supplier"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "gdansk-capacity",
+  "lang": "en",
+  "questions": [
+   "What is the capacity of the Gdansk factory?",
+   "How many robots a year can the Gdansk plant build?",
+   "Gdansk factory capacity?"
+  ],
+  "siblings": [
+   "gdansk-opened"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "gdansk-opened",
+  "lang": "en",
+  "questions": [
+   "When did the Gdansk factory open?",
+   "What month did Helios open the Gdansk plant?"
+  ],
+  "siblings": [
+   "gdansk-capacity"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "err-e2107",
+  "lang": "en",
+  "questions": [
+   "What does error E-2107 mean?",
+   "Error code E-2107 meaning?"
+  ],
+  "siblings": [
+   "err-e2107-fix",
+   "err-e3301",
+   "err-e4012",
+   "err-e5520"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "err-e2107-fix",
+  "lang": "en",
+  "questions": [
+   "How do I fix error E-2107?",
+   "E-2107 fix steps"
+  ],
+  "siblings": [
+   "err-e2107",
+   "err-e3301-fix"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "err-e3301",
+  "lang": "en",
+  "questions": [
+   "What does error E-3301 mean?",
+   "Meaning of the E-3301 error"
+  ],
+  "siblings": [
+   "err-e3301-fix",
+   "err-e2107",
+   "err-e4012"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "err-e3301-fix",
+  "lang": "en",
+  "questions": [
+   "How do I resolve E-3301 on the Atlas-7?",
+   "E-3301 error fix"
+  ],
+  "siblings": [
+   "err-e3301",
+   "err-e2107-fix"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "err-e4012",
+  "lang": "en",
+  "questions": [
+   "What does error E-4012 mean?",
+   "E-4012 error meaning on the Atlas-7"
+  ],
+  "siblings": [
+   "err-e4012-fix",
+   "err-e3301",
+   "err-e5520"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "err-e4012-fix",
+  "lang": "en",
+  "questions": [
+   "How to fix the E-4012 error?",
+   "How do I clear error E-4012?"
+  ],
+  "siblings": [
+   "err-e4012"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "err-e5520",
+  "lang": "en",
+  "questions": [
+   "What does error E-5520 mean?",
+   "Explain Atlas-7 error E-5520"
+  ],
+  "siblings": [
+   "err-e4012",
+   "err-e2107"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "suction-cups",
+  "lang": "en",
+  "questions": [
+   "How often should the suction cups be replaced?",
+   "When do I replace the gripper suction cups?",
+   "Suction cup replacement interval for Atlas-7?"
+  ],
+  "siblings": [
+   "lidar-cleaning"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "lidar-cleaning",
+  "lang": "en",
+  "questions": [
+   "How often should the lidar window be cleaned?",
+   "lidar window cleaning interval"
+  ],
+  "siblings": [
+   "suction-cups",
+   "lidar-cleaning-howto"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "lidar-cleaning-howto",
+  "lang": "en",
+  "questions": [
+   "How do I clean the Atlas-7 lidar window?",
+   "Steps to clean the lidar window"
+  ],
+  "siblings": [
+   "lidar-cleaning"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "warranty",
+  "lang": "en",
+  "questions": [
+   "How long is the Atlas-7 warranty?",
+   "What is the warranty period for the Atlas-7?",
+   "Atlas-7 warranty length"
+  ],
+  "siblings": [
+   "warranty-exclusions"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "warranty-exclusions",
+  "lang": "en",
+  "questions": [
+   "What does the Atlas-7 warranty not cover?",
+   "Which damage is excluded from the warranty?"
+  ],
+  "siblings": [
+   "warranty"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "atlas7-throughput",
+  "lang": "en",
+  "questions": [
+   "How many order lines per hour can an Atlas-7 pick?",
+   "Atlas-7 picking rate per hour?",
+   "What is the throughput of one Atlas-7?"
+  ],
+  "siblings": [
+   "atlas7-battery-life"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "atlas7-battery-life",
+  "lang": "en",
+  "questions": [
+   "How long does an Atlas-7 run on one charge?",
+   "Atlas-7 battery runtime per charge?"
+  ],
+  "siblings": [
+   "atlas7-throughput"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "flex-price",
+  "lang": "en",
+  "questions": [
+   "How much does Helios Flex cost per robot per month?",
+   "What is the monthly fee of the Helios Flex programme?",
+   "Helios Flex price"
+  ],
+  "siblings": [],
+  "split": "dev"
+ },
+ {
+  "group": "sm-dt-2024",
+  "lang": "vi",
+  "questions": [
+   "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+   "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+   "doanh thu 2024 sao mai",
+   "doanh thu thuan nam 2024 la bao nhieu"
+  ],
+  "siblings": [
+   "sm-dt-2023",
+   "sm-ln-2024",
+   "sm-dt-kh-2025"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-dt-2023",
+  "lang": "vi",
+  "questions": [
+   "Doanh thu thuần năm 2023 của Sao Mai là bao nhiêu?",
+   "Năm 2023 Sao Mai có doanh thu bao nhiêu?"
+  ],
+  "siblings": [
+   "sm-dt-2024"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-ln-2024",
+  "lang": "vi",
+  "questions": [
+   "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+   "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+   "loi nhuan sau thue 2024"
+  ],
+  "siblings": [
+   "sm-dt-2024",
+   "sm-ln-kh-2025"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "sm-dt-kh-2025",
+  "lang": "vi",
+  "questions": [
+   "Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?",
+   "Mục tiêu doanh thu 2025 của Sao Mai?"
+  ],
+  "siblings": [
+   "sm-dt-2024",
+   "sm-ln-kh-2025"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-ln-kh-2025",
+  "lang": "vi",
+  "questions": [
+   "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+   "Mục tiêu lợi nhuận năm 2025 của Sao Mai?"
+  ],
+  "siblings": [
+   "sm-dt-kh-2025",
+   "sm-ln-2024"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "sm-bien-gop",
+  "lang": "vi",
+  "questions": [
+   "Biên lợi nhuận gộp năm 2024 là bao nhiêu?",
+   "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?"
+  ],
+  "siblings": [
+   "sm-bien-gop-why"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-bien-gop-why",
+  "lang": "vi",
+  "questions": [
+   "Vì sao biên lợi nhuận gộp giảm?",
+   "Nguyên nhân biên lợi nhuận gộp năm 2024 giảm là gì?"
+  ],
+  "siblings": [
+   "sm-bien-gop"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "saomai-employees",
+  "lang": "vi",
+  "questions": [
+   "Sao Mai có bao nhiêu lao động?",
+   "Số lao động của Sao Mai năm 2024 là bao nhiêu?"
+  ],
+  "siblings": [
+   "helios-employees"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-nha-may-dn",
+  "lang": "vi",
+  "questions": [
+   "Nhà máy Đà Nẵng có công suất bao nhiêu?",
+   "Công suất nhà máy Đà Nẵng của Sao Mai?",
+   "nha may da nang cong suat"
+  ],
+  "siblings": [
+   "sm-nha-may-dn-von",
+   "sm-nha-may-bd"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-nha-may-dn-von",
+  "lang": "vi",
+  "questions": [
+   "Vốn đầu tư nhà máy Đà Nẵng là bao nhiêu?",
+   "Nhà máy Đà Nẵng được đầu tư bao nhiêu tiền?"
+  ],
+  "siblings": [
+   "sm-nha-may-dn"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "sm-nha-may-bd",
+  "lang": "vi",
+  "questions": [
+   "Nhà máy Bình Dương sản xuất gì?",
+   "Nhà máy ở Bình Dương làm sản phẩm nào?"
+  ],
+  "siblings": [
+   "sm-nha-may-dn"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "sm-rui-ro",
+  "lang": "vi",
+  "questions": [
+   "Rủi ro lớn nhất của Sao Mai là gì?",
+   "Sao Mai gặp rủi ro chính nào?",
+   "rui ro lon nhat cua cong ty"
+  ],
+  "siblings": [],
+  "split": "dev"
+ },
+ {
+  "group": "sm-co-tuc",
+  "lang": "vi",
+  "questions": [
+   "Sao Mai chia cổ tức bao nhiêu?",
+   "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?"
+  ],
+  "siblings": [
+   "helios-dividend"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "hr-phep-nam",
+  "lang": "vi",
+  "questions": [
+   "Nhân viên được nghỉ phép năm bao nhiêu ngày?",
+   "Số ngày nghỉ phép năm là bao nhiêu?",
+   "nghi phep nam duoc bao nhieu ngay",
+   "Một năm được nghỉ phép mấy ngày?"
+  ],
+  "siblings": [
+   "hr-nghi-om",
+   "hr-nghi-cuoi"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "hr-nghi-om",
+  "lang": "vi",
+  "questions": [
+   "Nghỉ ốm được hưởng lương thế nào?",
+   "Chế độ nghỉ ốm của công ty ra sao?"
+  ],
+  "siblings": [
+   "hr-phep-nam"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "hr-nghi-cuoi",
+  "lang": "vi",
+  "questions": [
+   "Nhân viên kết hôn được nghỉ mấy ngày?",
+   "Nghỉ cưới được bao nhiêu ngày?"
+  ],
+  "siblings": [
+   "hr-phep-nam"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "hr-lam-them-tet",
+  "lang": "vi",
+  "questions": [
+   "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+   "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+   "lam them ngay tet duoc tra bao nhieu"
+  ],
+  "siblings": [
+   "hr-lam-them-thuong",
+   "hr-lam-them-cuoi-tuan"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "hr-lam-them-thuong",
+  "lang": "vi",
+  "questions": [
+   "Làm thêm giờ ngày thường được trả bao nhiêu?",
+   "Lương làm thêm ngày thường là bao nhiêu phần trăm?"
+  ],
+  "siblings": [
+   "hr-lam-them-tet",
+   "hr-lam-them-cuoi-tuan"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "hr-lam-them-cuoi-tuan",
+  "lang": "vi",
+  "questions": [
+   "Làm thêm vào cuối tuần được trả bao nhiêu?",
+   "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?"
+  ],
+  "siblings": [
+   "hr-lam-them-tet",
+   "hr-lam-them-thuong"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "hr-thuong-13",
+  "lang": "vi",
+  "questions": [
+   "Điều kiện nhận lương tháng 13 là gì?",
+   "Ai được thưởng tháng lương thứ 13?",
+   "luong thang 13 dieu kien"
+  ],
+  "siblings": [
+   "hr-phep-nam"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "hr-an-ca",
+  "lang": "vi",
+  "questions": [
+   "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+   "Tiền ăn ca mỗi suất là bao nhiêu?"
+  ],
+  "siblings": [
+   "hr-nha-o"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "hr-nha-o",
+  "lang": "vi",
+  "questions": [
+   "Công ty hỗ trợ nhà ở thế nào?",
+   "Nhân viên được hỗ trợ tiền nhà bao nhiêu?"
+  ],
+  "siblings": [
+   "hr-an-ca"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "hr-kham-sk",
+  "lang": "vi",
+  "questions": [
+   "Bao lâu khám sức khỏe định kỳ một lần?",
+   "Công ty tổ chức khám sức khỏe mấy lần một năm?"
+  ],
+  "siblings": [],
+  "split": "dev"
+ },
+ {
+  "group": "hr-dieu-12",
+  "lang": "vi",
+  "questions": [
+   "Điều 12 quy định gì?",
+   "Nội dung điều 12 của quy chế là gì?"
+  ],
+  "siblings": [
+   "hr-dieu-14"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "hr-dieu-14",
+  "lang": "vi",
+  "questions": [
+   "Điều 14 quy định gì?",
+   "Điều 14 trong quy chế nhân sự nói gì?"
+  ],
+  "siblings": [
+   "hr-dieu-12"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "x-saomai-products",
+  "lang": "mixed",
+  "questions": [
+   "What are Sao Mai's main products?",
+   "Sản phẩm chủ lực của Sao Mai là gì?",
+   "Sao Mai sản xuất những gì?"
+  ],
+  "siblings": [],
+  "split": "dev"
+ },
+ {
+  "group": "x-saomai-export",
+  "lang": "mixed",
+  "questions": [
+   "How much export revenue did Sao Mai have in 2024?",
+   "Doanh thu xuất khẩu năm 2024 là bao nhiêu?"
+  ],
+  "siblings": [
+   "sm-dt-2024"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "t-summary",
+  "lang": "en",
+  "questions": [
+   "Summarize the Helios annual report",
+   "Give me a summary of the Helios annual report",
+   "summarise helios annual report"
+  ],
+  "siblings": [
+   "t-summary-borealis"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "t-summary-borealis",
+  "lang": "en",
+  "questions": [
+   "Summarize the Borealis annual report",
+   "Give me a short summary of Borealis's report"
+  ],
+  "siblings": [
+   "t-summary"
+  ],
+  "split": "test"
+ },
+ {
+  "group": "t-compare-margins",
+  "lang": "en",
+  "questions": [
+   "Compare operating margins of Helios and Borealis",
+   "Which company had the higher operating margin, Helios or Borealis?"
+  ],
+  "siblings": [
+   "helios-opmargin-2024",
+   "borealis-opmargin-2024"
+  ],
+  "split": "dev"
+ },
+ {
+  "group": "t-risks-all",
+  "lang": "en",
+  "questions": [
+   "What are the main risks across all documents?",
+   "List the key risks mentioned in the documents"
+  ],
+  "siblings": [
+   "sm-rui-ro"
+  ],
+  "split": "test"
+ }
+]

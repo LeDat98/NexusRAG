@@ -279,6 +279,9 @@ async def test_parallel_tool_calls_run_and_are_answered_together(use_provider, f
     assert [t["name"] for t in done["tool_trace"]] == ["search_documents", "search_documents", "calculate"]
     assert all(t["ok"] for t in done["tool_trace"])
     assert len(done["sources"]) == 4
+    # inputs of number provenance and of the "not found" notice
+    assert done["calculations"] == ["870 / 640 = 1.359375"]
+    assert done["searched"] == ["Helios revenue", "Borealis revenue"]
     details = [s["detail"] for s in events["status"]]
     assert any(d.startswith("Calculating: 870 / 640") for d in details)
     assert {"step": "tool", "detail": "Calculating: 870 / 640"} in events["status"]
@@ -298,6 +301,7 @@ async def test_tool_errors_are_reported_to_the_model(use_provider, fake_search):
     assert "Unknown tool 'delete_everything'" in results[1].text
     assert "integer document_id" in results[2].text
     assert [t["ok"] for t in events["complete"][0]["tool_trace"]] == [False, False, False]
+    assert events["complete"][0]["calculations"] == []  # failed calculations are not evidence
     assert events["complete"][0]["answer"] == "done"
 
 

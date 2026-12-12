@@ -215,21 +215,45 @@ class FileToolRunner:
         if name == GREP_TOOL.name:
             pattern = str(args.get("pattern") or "")
             ctx = _int(args, "context", 0) or 0
+            before, after = _int(args, "before", ctx) or 0, _int(args, "after", ctx) or 0
+            # Context lines only mean something next to matching lines: a call
+            # that asks for them wants content (like ``rg -C``), not file names.
+            # Without this the model saw file names, repeated the same call and
+            # ran out of steps.
+            mode = str(args.get("output_mode") or ("content" if before or after else "files_with_matches"))
             res = await asyncio.to_thread(
                 sb.grep, pattern,
                 path=args.get("path") or None,
                 glob=args.get("glob") or None,
                 file_type=args.get("type") or None,
-                output_mode=str(args.get("output_mode") or "files_with_matches"),
+                output_mode=mode,
                 case_insensitive=_bool(args, "case_insensitive") or _bool(args, "-i"),
                 accent_insensitive=_bool(args, "accent_insensitive"),
-                before=_int(args, "before", ctx) or 0,
-                after=_int(args, "after", ctx) or 0,
+                before=before,
+                after=after,
                 multiline=_bool(args, "multiline"),
                 head_limit=_int(args, "head_limit", DEFAULT_HEAD_LIMIT),
                 offset=_int(args, "offset", 0) or 0,
             )
             detail = f"Grep: {pattern[:70]}"
+            if not res.total and (args.get("path") or args.get("glob") or args.get("type")):
+                # A search narrowed to the file the question seems to be about
+                # found nothing; the model then answered "not in the documents"
+                # although another document had it. Say where it does match.
+                elsewhere = await asyncio.to_thread(
+                    sb.grep, pattern, output_mode="files_with_matches", head_limit=5,
+                    case_insensitive=_bool(args, "case_insensitive") or _bool(args, "-i"),
+                    accent_insensitive=_bool(args, "accent_insensitive"), multiline=_bool(args, "multiline"))
+                if elsewhere.total:
+                    files = [x.strip() for x in elsewhere.text.splitlines()[1:] if x.strip()]
+                    return FileToolOutput(
+                        f"No matches for /{pattern}/ in the files searched, but {elsewhere.total} other file(s) "
+                        f"match: {', '.join(files)}. Search them (without path/glob) before concluding the "
+                        "documents do not say.", detail=detail)
+            if res.mode == "files_with_matches" and res.total:
+                return FileToolOutput(
+                    res.text + "\n(File names only. To see the matching lines, call grep again with "
+                    "output_mode='content', or read_file one of these files.)", detail=detail)
             if res.mode != "content":
                 return FileToolOutput(res.text, detail=detail)
             if not res.hunks:

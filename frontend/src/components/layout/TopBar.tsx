@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { ChevronRight, Cpu, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { UserMenu } from "@/components/auth/UserMenu";
 
 interface ConfigStatus {
   llm_provider: string;
@@ -35,6 +36,8 @@ export const TopBar = memo(function TopBar({ actions, className }: TopBarProps) 
     segments.push({ label: "Knowledge Bases", active: true });
   } else if (location.pathname.startsWith("/knowledge-bases/")) {
     segments.push({ label: "Workspace", active: true });
+  } else if (location.pathname.startsWith("/admin")) {
+    segments.push({ label: "Administration", active: true });
   }
 
   return (
@@ -89,6 +92,7 @@ export const TopBar = memo(function TopBar({ actions, className }: TopBarProps) 
           </div>
         )}
         {actions}
+        <UserMenu />
       </div>
     </div>
   );

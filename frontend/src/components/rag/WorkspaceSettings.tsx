@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import type { KnowledgeBase, UpdateWorkspace } from "@/types";
+import { WorkspaceGovernance } from "@/components/rag/WorkspaceGovernance";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -230,6 +231,11 @@ export function WorkspaceSettings({
           <p className="text-[10px] text-muted-foreground">
             Entity types for Knowledge Graph extraction. Press Enter or comma to add. Empty = server default.
           </p>
+        </div>
+
+        {/* Members, model, budget, data policies */}
+        <div className="border-t pt-3">
+          <WorkspaceGovernance workspace={workspace} onSave={onSave} />
         </div>
 
         {/* Info box */}

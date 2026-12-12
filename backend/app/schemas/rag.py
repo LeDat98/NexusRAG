@@ -186,6 +186,17 @@ class ChatRequest(BaseModel):
     force_search: bool = False  # Pre-search before LLM call; injects sources as context directly
     # semantic | files (grep/glob/read_file sandbox) | hybrid; None = server default
     search_mode: Literal["semantic", "files", "hybrid", "auto"] | None = None
+    # Deep Research (L6): a planner, parallel workers and a cited report.
+    mode: Literal["chat", "research"] = "chat"
+    research_depth: Literal["quick", "standard", "deep"] = "standard"
+    include_web: bool = False  # web workers, when the workspace allows web search
+    # Many chats per workspace (D1): the chat this turn belongs to, or a new
+    # one. Neither: the caller's most recent chat (older clients).
+    chat_id: int | None = None
+    new_chat: bool = False
+    # the client can show approval requests for outside tools (F4); without
+    # it, tools that need approval are refused for this turn
+    can_approve: bool = False
 
 
 class ChatSourceChunk(BaseModel):
@@ -202,7 +213,9 @@ class ChatSourceChunk(BaseModel):
     page_no: int = 0
     heading_path: list[str] = []
     score: float = 0.0
-    source_type: str = "vector"  # "vector" | "kg" | "section" | "file"
+    source_type: str = "vector"  # "vector" | "kg" | "section" | "file" | "web" | "data"
+    url: str | None = None  # web sources (Deep Research)
+    title: str | None = None
 
 
 class ChatImageRef(BaseModel):
@@ -238,14 +251,40 @@ class PersistedChatMessage(BaseModel):
     image_refs: list[ChatImageRef] | None = None
     thinking: str | None = None
     agent_steps: list | None = None
+    provenance: dict | None = None
+    # Verified follow-up questions (None until generated)
+    suggestions: list[dict] | None = None
+    # LLM usage of an assistant answer: model, tokens, billing kind
+    # (paid | local | unpriced | mixed) and estimated_cost_usd (None = no price)
+    usage: dict | None = None
+    chat_id: int | None = None
     created_at: str  # ISO format
 
     model_config = {"from_attributes": True}
 
 
+class ChatSummary(BaseModel):
+    id: int
+    workspace_id: int
+    title: str
+    title_source: str = "auto"
+    created_at: str
+    updated_at: str
+
+
+class ChatListResponse(BaseModel):
+    workspace_id: int
+    chats: list[ChatSummary]
+
+
+class ChatRename(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+
+
 class ChatHistoryResponse(BaseModel):
     """Response for GET chat history."""
     workspace_id: int
+    chat: ChatSummary | None = None  # the chat shown; None when there is none yet
     messages: list[PersistedChatMessage]
     total: int
 

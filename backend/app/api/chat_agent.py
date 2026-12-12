@@ -50,6 +50,7 @@ from app.services.agent_tools import (
 from app.services import safety
 from app.services.file_search import FileSearchError
 from app.services.file_tools import FILE_TOOL_NAMES, FILE_TOOLS, FileToolRunner, file_tools_prompt
+from app.services.llm.context import ContextTracker, window_for
 from app.services.llm.types import LLMImagePart, LLMMessage, ToolCallResult, ToolSpec
 
 logger = logging.getLogger(__name__)
@@ -257,7 +258,9 @@ Answer only from tool results and cite each claim with its source id, like \
 "Doanh thu đạt 4.850 tỷ VNĐ[a3x9]"; for a computed number, cite the sources of \
 its inputs. Never reuse citation ids from earlier answers. If the question rests \
 on something the documents contradict, say so. If the documents do not contain \
-the answer after searching, say that plainly instead of guessing. Include \
+the answer after searching all of them (not only the one the question seems to be \
+about), say that plainly instead of guessing. Reply in the language of the user's \
+latest message, whatever the language of the documents. Include \
 relevant images [IMG-xxxx], tables, formulas and code from the sources. Greetings, \
 thanks and other small talk need no tools.
 """
@@ -282,7 +285,9 @@ Answer only from tool results and cite each claim with its source id, like \
 "Doanh thu đạt 4.850 tỷ VNĐ[a3x9]"; for a computed number, cite the sources of \
 its inputs. Never reuse citation ids from earlier answers. If the question rests \
 on something the documents contradict, say so. If the documents do not contain \
-the answer after searching, say that plainly instead of guessing. Greetings, \
+the answer after searching all of them (not only the one the question seems to be \
+about), say that plainly instead of guessing. Reply in the language of the user's \
+latest message, whatever the language of the documents. Greetings, \
 thanks and other small talk need no tools.
 """
 
@@ -642,6 +647,25 @@ def _parse_alternative_queries(args: dict) -> list[str]:
     return [str(a).strip() for a in alts if str(a).strip()][:3]
 
 
+async def _usage_with_context(usage_total, ctx: "ContextTracker", provider) -> dict:
+    """The turn's usage, with the context meter of its largest request."""
+    from app.core.config import settings
+    from app.services.llm.usage import usage_to_dict
+
+    out = usage_to_dict(usage_total)
+    provider_name, model = ctx.model
+    if ctx.used is None:
+        return out
+    window, source = await window_for(provider, model, provider_name)
+    # Ollama's num_ctx holds the prompt and the answer; Claude's and Gemini's
+    # input limits do not include the answer
+    reserved = settings.LLM_MAX_OUTPUT_TOKENS if provider_name == "ollama" else None
+    snapshot = ctx.snapshot(window, source, reserved_output=reserved)
+    if snapshot:
+        out["context"] = snapshot
+    return out
+
+
 async def agent_chat_stream(
     workspace_id: int,
     message: str,
@@ -653,6 +677,13 @@ async def agent_chat_stream(
     document_ids: list[int] | None = None,
     metadata_filter: dict | None = None,
     search_mode: str | None = None,
+    provider=None,
+    existing_ids: set[str] | None = None,
+    include_related: bool = True,
+    skills: list | None = None,
+    chosen_skill=None,
+    mcp_runner=None,
+    usage_sink=None,
 ) -> AsyncGenerator[dict, None]:
     """Semi-agentic chat loop with streaming.
 
@@ -660,6 +691,10 @@ async def agent_chat_stream(
     / read_file over the workspace sandbox) or ``hybrid``.
 
     ``document_ids`` / ``metadata_filter`` restrict every search of the turn.
+    ``provider`` overrides the global chat provider (per-workspace model).
+    ``existing_ids`` shares citation ids with concurrent runs (Deep Research
+    workers), so ids stay unique across them; ``include_related=False``
+    skips the knowledge-graph entity lookup.
 
     - force_search=True: pre-search before calling LLM, inject sources as context.
       Guarantees retrieval for every query regardless of model tool-calling ability.
@@ -669,18 +704,38 @@ async def agent_chat_stream(
       prompt-based ``<tool_call>`` tags. Each provider builds its own
       tool-call history via ``provider.build_tool_turn``.
 
+    ``skills`` (app.services.skills.SkillRef) are offered to the model with
+    the ``use_skill`` tool (full tool set only); ``chosen_skill``, picked by
+    the user with ``/name``, is followed for this turn with any provider.
+
+    ``mcp_runner`` (app.services.mcp_agent.McpRunner) adds the outside MCP
+    tools the user may use (full tool set only) and runs their calls.
+
+    ``usage_sink`` (an LLMUsage), when given, is the running usage total of
+    the turn, so the caller can charge a turn that is stopped half way.
+
     Yields dicts with 'event' and 'data' keys for SSE formatting.
     """
+    from app.services import skills as sk
     from app.services.llm import get_llm_provider
     from app.services.llm.types import LLMUsage
-    from app.services.llm.usage import usage_to_dict
+    from app.services.llm.usage import price_request, usage_to_dict
     from app.core.config import settings
 
-    provider = get_llm_provider()
-    usage_total = LLMUsage()
+    provider = provider or get_llm_provider()
+    usage_total = usage_sink if usage_sink is not None else LLMUsage()
     system_prompt = system_prompt + safety.SECURITY_PROMPT
+    skills_by_name = {s.name: s for s in (skills or [])}
+    skills_used: list = []
+    skill_texts: list[str] = []  # skill text in the system prompt, for the context meter
+    if chosen_skill is not None:
+        skill_texts.append(sk.chosen_section(chosen_skill))
+        system_prompt += skill_texts[-1]
+        skills_used.append(chosen_skill)
+        yield {"event": "status", "data": {"step": "skill", "detail": f"Using skill: {chosen_skill.name}",
+                                           "skill": chosen_skill.name}}
 
-    existing_ids: set[str] = set()
+    existing_ids = existing_ids if existing_ids is not None else set()
     all_sources: list[ChatSourceChunk] = []
     all_images: list[ChatImageRef] = []
     all_image_parts: list[dict] = []
@@ -691,6 +746,24 @@ async def agent_chat_stream(
         role = "user" if msg["role"] == "user" else "assistant"
         messages.append(LLMMessage(role=role, content=msg["content"]))
     messages.append(LLMMessage(role="user", content=message))
+    # Context meter (08 §10.7): what each request is made of, and its size
+    ctx = ContextTracker(history_total=len(history), history_sent=len(history[-10:]))
+    base_count = len(messages)
+    ctx_results: list[str] = []  # documents and tool results sent back to the model
+    ctx_images = 0
+
+    def _ctx_begin(system: str, tool_list, msgs: list[str], results: list[str], images: int) -> None:
+        from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT_TEXT
+
+        ctx.begin(system=system, tools=tool_list, messages=msgs, results=results, images=images,
+                  skill_texts=skill_texts, mcp_texts=[MCP_PROMPT_TEXT],
+                  is_mcp=lambda n: mcp_runner is not None and mcp_runner.handles(n),
+                  is_skill=lambda n: n == sk.USE_SKILL_TOOL.name)
+
+    if mcp_runner is not None:
+        mcp_runner.seen.user = [m["content"] for m in history if m["role"] == "user"] + [message]
+    # earlier answers carry document text too: the argument guard counts them as read
+    history_answers = [m["content"] for m in history[-10:] if m["role"] != "user"]
 
     search_opts: dict = {}
     if document_ids:
@@ -700,6 +773,7 @@ async def agent_chat_stream(
 
     async def _search(query: str, top_k: int, extra_queries: list[str] | None = None):
         """Run retrieval, record results; returns (context, img_parts, events)."""
+        searched.append(query)
         opts = dict(search_opts)
         if extra_queries:
             opts["extra_queries"] = extra_queries
@@ -732,6 +806,8 @@ async def agent_chat_stream(
     tool_mode = agent_tool_mode(provider) if not force_search else "search"
     tool_trace: list[dict] = []
     gathered: list[str] = []  # tool outputs, for the no-answer fallback
+    calculations: list[str] = []  # calculate outputs ("<expr> = <value>"), for number traces
+    searched: list[str] = []  # what was looked for, for the "not found" notice
     redact_pii = settings.NEXUSRAG_SAFETY_REDACT_PII
     safety_log: dict[str, list[str]] = {"injection_flags": [], "redactions": [], "answer": []}
     mode = resolve_search_mode(search_mode) if tool_mode == "all" else "semantic"
@@ -809,7 +885,17 @@ async def agent_chat_stream(
                 }})
                 text = agent_tools.calculate(expression)
                 gathered.append(text)
+                calculations.append(text)
+            elif name == sk.USE_SKILL_TOOL.name and skills_by_name:
+                text, ref, is_error = sk.use_skill_text(skills_by_name, args)
+                if ref is not None and not is_error:
+                    if not args.get("file") and all(u.name != ref.name for u in skills_used):
+                        skills_used.append(ref)
+                        events.append({"event": "status", "data": {
+                            "step": "skill", "detail": f"Using skill: {ref.name}", "skill": ref.name}})
             elif name in FILE_TOOL_NAMES and file_runner is not None:
+                if name == "grep" and args.get("pattern"):
+                    searched.append(str(args["pattern"]))
                 out = await file_runner.run(name, args, _new_cid)
                 events.append({"event": "status", "data": {"step": "retrieving", "detail": out.detail}})
                 text = _guard(out.text, name)
@@ -851,10 +937,23 @@ async def agent_chat_stream(
                 context, message, img_parts, rich_content_note=False,
             )
             messages.append(LLMMessage(role="user", content=text, images=images))
+            ctx_results.append(text)
+            ctx_images += len(images)
         # tools remain None — model answers directly with provided context
     elif provider.supports_native_tools() and tool_mode == "all":
         tools = list(agent_tools_list)
         effective_system_prompt = system_prompt + (FILES_TOOL_SYSTEM if mode == "files" else AGENT_TOOL_SYSTEM)
+        if settings.NEXUSRAG_CHAT_CHARTS:
+            from app.services.charts import CHART_GUIDANCE
+            effective_system_prompt += CHART_GUIDANCE
+        if skills_by_name:
+            tools.append(sk.USE_SKILL_TOOL)
+            skill_texts.append(sk.prompt_section(list(skills_by_name.values())))
+            effective_system_prompt += skill_texts[-1]
+        if mcp_runner is not None and mcp_runner.refs:
+            from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+            tools.extend(mcp_runner.specs)
+            effective_system_prompt += MCP_PROMPT
         if file_runner is not None:
             try:
                 overview = await file_runner.overview()
@@ -864,6 +963,13 @@ async def agent_chat_stream(
                 mode, file_runner = "semantic", None
                 tools = list(AGENT_TOOLS)
                 effective_system_prompt = system_prompt + AGENT_TOOL_SYSTEM
+                if skills_by_name:
+                    tools.append(sk.USE_SKILL_TOOL)
+                    effective_system_prompt += sk.prompt_section(list(skills_by_name.values()))
+                if mcp_runner is not None and mcp_runner.refs:
+                    from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+                    tools.extend(mcp_runner.specs)
+                    effective_system_prompt += MCP_PROMPT
     elif provider.supports_native_tools():
         tools = [SEARCH_DOCUMENTS_TOOL]
         effective_system_prompt = system_prompt + TOOL_SYSTEM_PROMPTS.get(
@@ -879,6 +985,10 @@ async def agent_chat_stream(
             content=messages[-1].content + OLLAMA_TOOL_REMINDER,
         )
 
+    if mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools):
+        # read the outside tool lists while the model thinks (F4)
+        mcp_runner.prefetch()
+
     yield {"event": "status", "data": {"step": "analyzing", "detail": "Analyzing your question..."}}
 
     accumulated_text = ""
@@ -888,11 +998,18 @@ async def agent_chat_stream(
     if tool_mode == "all" and tools:
         max_steps = max(2, settings.NEXUSRAG_AGENT_MAX_STEPS)
 
+    outside_dropped = False
+    model_error = ""  # the provider's reason when the last request failed
+    declined = None  # the safety category when the last request was refused
     for iteration in range(max_steps):
         function_calls: list[dict] = []
         assistant_turn = None
         tokens_yielded = False
+        refused = ""
+        declined = None
 
+        _ctx_begin(effective_system_prompt, tools, [m.content for m in messages[:base_count]],
+                   ctx_results, ctx_images)
         async for chunk in provider.astream(
             messages,
             temperature=0.1,
@@ -909,13 +1026,46 @@ async def agent_chat_stream(
             elif chunk.type == "turn_end":
                 assistant_turn = chunk.assistant_turn
             elif chunk.type == "usage" and chunk.usage:
-                usage_total.add(chunk.usage)
+                usage_total.add(price_request(chunk.usage))
+                ctx.end(chunk.usage)
+            elif chunk.type == "error":
+                refused = chunk.text
+            elif chunk.type == "refusal":
+                declined = chunk.text or "unspecified"
             elif chunk.type == "text":
                 # Speculative streaming — send tokens if no tool call seen yet
                 if not function_calls:
                     accumulated_text += chunk.text
                     tokens_yielded = True
                     yield {"event": "token", "data": {"text": chunk.text}}
+
+        model_error = refused
+        if (declined and not function_calls and not outside_dropped
+                and mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools)):
+            # A safety filter can stop the whole request over one outside tool's
+            # description (an approved tool that gives orders, say): the user still
+            # gets an answer from the documents, without outside tools (F4, U4).
+            logger.warning("Model refused a request with outside tools (%s); asking again without them", declined)
+            if tokens_yielded:
+                yield {"event": "token_rollback", "data": {}}
+            accumulated_text = ""
+            tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
+            from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+            effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            outside_dropped = True
+            yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools left out of this answer"}}
+            continue
+        if (refused and not accumulated_text and not function_calls and not outside_dropped
+                and mcp_runner is not None and tools and any(mcp_runner.handles(t.name) for t in tools)):
+            # One outside tool the provider cannot take (its schema, say) must not
+            # cost the user the whole answer: ask again without outside tools (F4).
+            logger.warning("Model request with outside tools failed (%s); asking again without them", refused[:200])
+            tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
+            from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
+            effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            outside_dropped = True
+            yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools unavailable for this answer"}}
+            continue
 
         if not function_calls:
             # No tool call from model — answer is in accumulated_text, done.
@@ -935,6 +1085,26 @@ async def agent_chat_stream(
             results: list[ToolCallResult] = []
             for fc in function_calls:
                 # Sequential: tools share the request's DB session.
+                if mcp_runner is not None and mcp_runner.handles(fc.get("name")):
+                    started = time.monotonic()
+                    private = history_answers + gathered + [s.content for s in all_sources
+                                                            if s.source_type != "tool"]
+                    out = None
+                    async for ev in mcp_runner.run(fc, _new_cid, private):
+                        if ev["event"] == "_result":
+                            out = ev["data"]
+                        else:
+                            yield ev
+                    result = out["result"]
+                    if out["source"] is not None:
+                        all_sources.append(out["source"])
+                        gathered.append(result.text)
+                    safety_log["injection_flags"].extend(out["flags"])
+                    tool_trace.append({"name": fc.get("name"), "args": fc.get("args") or {},
+                                       "ok": not result.is_error,
+                                       "ms": int((time.monotonic() - started) * 1000)})
+                    results.append(result)
+                    continue
                 result, events = await _run_tool(fc)
                 results.append(result)
                 for ev in events:
@@ -942,6 +1112,9 @@ async def agent_chat_stream(
             if iteration == max_steps - 2 and results:
                 results[-1].text += _LAST_STEP_NOTE
             messages.extend(provider.build_tool_results(assistant_turn, results))
+            for r in results:
+                ctx_results.append(json.dumps(r.call.get("args") or {}, ensure_ascii=False) + r.text)
+                ctx_images += len(r.images)
             yield {"event": "status", "data": {
                 "step": "generating", "detail": "Generating answer..."
             }}
@@ -971,6 +1144,8 @@ async def agent_chat_stream(
         messages.extend(provider.build_tool_turn(
             assistant_turn, function_calls, result_text, result_images,
         ))
+        ctx_results.append(result_text)
+        ctx_images += len(result_images or [])
         if not provider.keep_system_prompt_in_tool_loop:
             # Remove tool instructions so the model answers with the sources
             # instead of calling the tool again (tools stay declared).
@@ -985,7 +1160,9 @@ async def agent_chat_stream(
     # Small models (e.g. qwen3.5:4b) may output thinking about needing to
     # search but never produce a tool call or any text. Auto-search and
     # retry once to avoid "Unable to generate a response."
-    if not accumulated_text and (not all_sources or gathered):
+    # A request the provider rejected (a retired model, a bad key) fails
+    # again on retry: skip it and tell the user why instead (U4).
+    if not accumulated_text and (not all_sources or gathered) and not (model_error and not gathered):
         context = "\n\n---\n\n".join(gathered)
         if not context:
             logger.warning(
@@ -1016,6 +1193,8 @@ async def agent_chat_stream(
                 "step": "generating", "detail": "Generating answer..."
             }}
 
+            _ctx_begin(system_prompt, None, [m["content"] for m in history[-6:]], [fallback_content],
+                       len(fallback_msgs[-1].images or []))
             async for chunk in provider.astream(
                 fallback_msgs,
                 temperature=0.1,
@@ -1028,14 +1207,23 @@ async def agent_chat_stream(
                     thinking_text += chunk.text
                     yield {"event": "thinking", "data": {"text": chunk.text}}
                 elif chunk.type == "usage" and chunk.usage:
-                    usage_total.add(chunk.usage)
+                    usage_total.add(price_request(chunk.usage))
+                    ctx.end(chunk.usage)
+                elif chunk.type == "error":
+                    model_error = chunk.text
+                elif chunk.type == "refusal":
+                    declined = chunk.text or "unspecified"
                 elif chunk.type == "text":
                     accumulated_text += chunk.text
                     yield {"event": "token", "data": {"text": chunk.text}}
 
     # Extract related entities from KG (best-effort)
     related_entities: list[str] = []
+    # The knowledge graph spans every document of the workspace and cannot be
+    # filtered per document, so a scoped turn never consults it.
     try:
+        if document_ids or not include_related:
+            raise LookupError("scoped turn")
         from app.api.rag import _get_kg_service
         kg = await _get_kg_service(workspace_id)
         entities = await kg.get_entities(limit=200)
@@ -1058,6 +1246,9 @@ async def agent_chat_stream(
             logger.warning("Answer sanitised | workspace=%s removed=%s", workspace_id, cleaned.kinds)
             safety_log["answer"].extend(cleaned.kinds)
             accumulated_text = cleaned.text
+        if settings.NEXUSRAG_CHAT_CHARTS and "```chart" in accumulated_text:
+            from app.services.charts import normalize_chart_blocks
+            accumulated_text, _ = normalize_chart_blocks(accumulated_text)
 
     if not usage_total.model:
         usage_total.model = settings.active_llm_model
@@ -1067,17 +1258,84 @@ async def agent_chat_stream(
         usage_total.output_tokens, usage_total.cache_read_tokens, usage_total.latency_ms,
     )
 
+    failure = None
+    if not accumulated_text and model_error:
+        failure = {"message": provider_reason(model_error),
+                   "provider": getattr(provider, "name", None) or usage_total.provider or None,
+                   "model": getattr(provider, "_model", None) or usage_total.model or None}
+        logger.warning("Answer failed at the provider | workspace=%s model=%s: %s",
+                       workspace_id, usage_total.model, failure["message"])
+
     yield {"event": "complete", "data": {
-        "answer": accumulated_text or "Unable to generate a response.",
+        "answer": accumulated_text or (f"The model could not answer: {failure['message']}" if failure
+                                       else "Unable to generate a response."),
+        "model_error": failure,
+        "declined": {"category": declined} if declined and accumulated_text else None,
         "sources": [s.model_dump() for s in all_sources],
         "image_refs": [i.model_dump() for i in all_images],
         "thinking": thinking_text or None,
         "related_entities": related_entities[:30],
-        "usage": usage_to_dict(usage_total),
+        "usage": await _usage_with_context(usage_total, ctx, provider),
         "tool_trace": tool_trace,
         "search_mode": mode,
         "safety": {k: sorted(set(v)) for k, v in safety_log.items()},
+        "calculations": calculations,
+        "searched": list(dict.fromkeys(searched)),
+        "skills_used": [{"id": u.id, "name": u.name} for u in skills_used],
     }}
+
+
+# ---------------------------------------------------------------------------
+# Number provenance
+# ---------------------------------------------------------------------------
+
+_REASON = re.compile(r"""['"]message['"]\s*:\s*(['"])(.+?)\1""")
+
+
+def provider_reason(error: str) -> str:
+    """A short, readable reason from a provider error (the SDK's text holds
+    the HTTP body; its ``message`` field is what a person needs)."""
+    text = (error or "").strip()
+    m = _REASON.search(text)
+    if m:
+        text = m.group(2)
+    text = re.sub(r"\s*(See|Visit) https?://\S+\s*$", "", text).strip() or "the provider returned an error"
+    if len(text) > 240:
+        text = text[:239].rstrip() + "…"
+    return text if text.endswith((".", "…")) else text + "."
+
+
+async def _answer_provenance(db: AsyncSession, workspace_id: int, data: dict) -> dict | None:
+    """Traces and the "not found" notice for a finished answer; never raises.
+
+    Best-effort: an answer without provenance still renders (no underlines)."""
+    from app.services.provenance import build_provenance, not_found_signal
+    answer = data.get("answer") or ""
+    sources = data.get("sources") or []
+    try:
+        if data.get("model_error") or data.get("declined"):
+            # Nothing was answered: no traces, and not a miss in the documents.
+            prov = build_provenance("", [], None)
+            for key in ("model_error", "declined"):
+                if data.get(key):
+                    prov[key] = data[key]
+            return prov
+        prov = build_provenance(answer, sources, data.get("calculations"))
+        miss = not_found_signal(answer, sources, data.get("searched"))
+        if miss is not None:
+            from sqlalchemy import func
+            from app.models.document import Document, DocumentStatus
+            miss["indexing_documents"] = int(await db.scalar(
+                select(func.count()).select_from(Document).where(
+                    Document.workspace_id == workspace_id,
+                    Document.status.notin_([DocumentStatus.INDEXED, DocumentStatus.FAILED]),
+                )
+            ) or 0)
+            prov["not_found"] = miss
+        return prov
+    except Exception as e:
+        logger.warning("Provenance failed | workspace=%s: %s", workspace_id, e, exc_info=True)
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -1088,21 +1346,33 @@ async def chat_stream_endpoint(
     workspace_id: int,
     request: ChatRequest,
     db: AsyncSession,
+    principal=None,
 ):
     """SSE streaming chat endpoint.
 
     Called from rag.py router — not a standalone router to avoid circular imports.
     """
-    # Verify workspace
-    result = await db.execute(
-        select(KnowledgeBase).where(KnowledgeBase.id == workspace_id)
-    )
-    kb = result.scalar_one_or_none()
-    if not kb:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Knowledge base not found",
-        )
+    from app.core.auth import LOCAL_ADMIN
+    from app.core.authz import require_workspace, scope_document_ids, visible_document_ids
+    from app.services.budget import enforce_budget, record_usage
+    from app.services.llm import get_chat_provider
+
+    principal = principal or LOCAL_ADMIN
+    kb = await require_workspace(db, principal, workspace_id, "viewer")
+    budget = await enforce_budget(db, principal, kb, research=request.mode == "research")
+    # Every search of the turn (vector, files sandbox, list/read document)
+    # sees only the documents this caller may read.
+    document_ids = scope_document_ids(
+        request.document_ids, await visible_document_ids(db, principal, workspace_id))
+    research_mode = request.mode == "research"
+    if research_mode:
+        from app.services.research import research_capabilities
+        caps = await research_capabilities(db, kb, document_ids)
+        if not caps.available:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, caps.reason)
+        provider = None
+    else:
+        provider = get_chat_provider(kb)
 
     # Build system prompt
     from app.api.chat_prompt import DEFAULT_SYSTEM_PROMPT, HARD_SYSTEM_PROMPT
@@ -1111,14 +1381,53 @@ async def chat_stream_endpoint(
     # Build history
     history = [{"role": m.role, "content": m.content} for m in request.history]
 
+    # Skills (F3): those the caller may use here; "/name" at the start picks one
+    skill_refs: list = []
+    chosen_skill = None
+    model_message = request.message
+    from app.core.config import settings
+    if not research_mode and settings.NEXUSRAG_SKILLS:
+        from app.services import skills as sk
+        try:
+            skill_refs = await sk.usable(db, principal.user_id, workspace_id)
+        except Exception as e:   # skills are optional: answer without them
+            logger.warning("Could not load skills | workspace=%s: %s", workspace_id, e)
+        chosen_skill, rest = sk.split_slash(request.message, {s.name: s for s in skill_refs})
+        if chosen_skill is not None and rest:
+            model_message = rest
+
+    # The chat this turn belongs to (D1); an unknown chat_id is a 404 here,
+    # before anything streams.
+    from app.services import chats as chat_svc
+    chat, chat_created = await chat_svc.resolve_chat(
+        db, workspace_id, principal.user_id, request.chat_id, request.new_chat, request.message)
+    chat_info = chat_svc.chat_dict(chat)
+    chat_info["created"] = chat_created
+    chat_id = chat.id
+
+    # Outside MCP tools (F4) this user may use here
+    mcp_runner = None
+    if not research_mode and settings.NEXUSRAG_MCP:
+        from app.services import mcp_agent
+        try:
+            refs = await mcp_agent.usable_tools(db, principal, workspace_id)
+        except Exception as e:  # outside tools are optional: answer without them
+            logger.warning("Could not load outside tools | workspace=%s: %s", workspace_id, e)
+            refs = []
+        if refs:
+            mcp_runner = mcp_agent.McpRunner(db, refs, workspace_id=workspace_id, user_id=principal.user_id,
+                                             chat_id=chat_id, can_approve=request.can_approve)
+
     # Persist user message immediately
     try:
         from app.models.chat_message import ChatMessage as ChatMessageModel
         user_row = ChatMessageModel(
             workspace_id=workspace_id,
+            chat_id=chat_id,
             message_id=str(uuid.uuid4()),
             role="user",
             content=request.message,
+            user_id=principal.user_id,
         )
         db.add(user_row)
         await db.commit()
@@ -1132,6 +1441,13 @@ async def chat_stream_endpoint(
         final_images = []
         final_thinking = None
         final_entities = []
+        final_usage = None
+        from app.services.llm.types import LLMUsage
+        spent = LLMUsage()  # running usage of the turn (charged if it stops half way)
+        final_skills: list[int] = []
+        final_provenance = None
+        # known up front so the client can keep pointing at this answer once saved
+        assistant_message_id = str(uuid.uuid4())
 
         # Collect agent steps for persistence (ThinkingTimeline survives reload)
         collected_steps: list[dict] = []
@@ -1141,18 +1457,36 @@ async def chat_stream_endpoint(
         streaming_images: list[dict] = []
 
         try:
-            async for event in agent_chat_stream(
-                workspace_id=workspace_id,
-                message=request.message,
-                history=history,
-                enable_thinking=request.enable_thinking,
-                db=db,
-                system_prompt=system_prompt,
-                force_search=request.force_search,
-                document_ids=request.document_ids,
-                metadata_filter=request.metadata_filter,
-                search_mode=request.search_mode,
-            ):
+            yield format_sse_event("chat", chat_info)
+            if budget.warnings:
+                yield format_sse_event("budget", {"warning": budget.message(), "kinds": budget.warnings})
+            if research_mode:
+                from app.services.research import run_research
+                events = run_research(
+                    db=db, kb=kb, question=request.message, history=history,
+                    document_ids=document_ids, depth=request.research_depth,
+                    include_web=request.include_web, search_mode=request.search_mode,
+                    usage_sink=spent,
+                )
+            else:
+                events = agent_chat_stream(
+                    workspace_id=workspace_id,
+                    message=model_message,
+                    history=history,
+                    enable_thinking=request.enable_thinking,
+                    db=db,
+                    system_prompt=system_prompt,
+                    force_search=request.force_search,
+                    document_ids=document_ids,
+                    metadata_filter=request.metadata_filter,
+                    search_mode=request.search_mode,
+                    provider=provider,
+                    skills=skill_refs,
+                    chosen_skill=chosen_skill,
+                    mcp_runner=mcp_runner,
+                    usage_sink=spent,
+                )
+            async for event in events:
                 event_type = event["event"]
                 event_data = event["data"]
 
@@ -1187,6 +1521,8 @@ async def chat_stream_endpoint(
                         "status": "completed",
                         "timestamp": 0,
                     })
+                    if event_data.get("skill"):
+                        collected_steps[-1]["skill"] = event_data["skill"]
 
                 # Track sources/images as they arrive
                 elif event_type == "sources":
@@ -1209,6 +1545,22 @@ async def chat_stream_endpoint(
                     final_images = event_data.get("image_refs", [])
                     final_thinking = event_data.get("thinking")
                     final_entities = event_data.get("related_entities", [])
+                    final_usage = event_data.get("usage")
+                    final_skills = [u["id"] for u in event_data.get("skills_used") or []]
+                    final_provenance = await _answer_provenance(db, workspace_id, event_data)
+                    if final_provenance:
+                        event_data["provenance"] = final_provenance
+                    event_data["message_id"] = assistant_message_id
+                    if event_data.get("research"):
+                        step_counter += 1
+                        collected_steps.append({
+                            "id": f"step-{step_counter}",
+                            "step": "research",
+                            "detail": f"Deep Research: {len(event_data['research'].get('tasks', []))} sub-questions",
+                            "status": "completed",
+                            "timestamp": 0,
+                            "research": event_data["research"],
+                        })
 
                     # Fallback: if sources arrived but generating step was never emitted
                     if streaming_sources and not any(s["step"] == "sources_found" for s in collected_steps):
@@ -1241,15 +1593,18 @@ async def chat_stream_endpoint(
 
         except Exception as e:
             logger.error(f"Stream error: {e}", exc_info=True)
-            yield format_sse_event("error", {"message": str(e)})
+            yield format_sse_event("error", {"message": "The assistant failed to answer; see server logs"})
         finally:
+            if mcp_runner is not None:
+                mcp_runner.close()
             # Persist assistant message
             if final_answer:
                 try:
                     from app.models.chat_message import ChatMessage as ChatMessageModel
                     assistant_row = ChatMessageModel(
                         workspace_id=workspace_id,
-                        message_id=str(uuid.uuid4()),
+                        chat_id=chat_id,
+                        message_id=assistant_message_id,
                         role="assistant",
                         content=final_answer,
                         sources=final_sources if final_sources else None,
@@ -1257,11 +1612,34 @@ async def chat_stream_endpoint(
                         image_refs=final_images if final_images else None,
                         thinking=final_thinking,
                         agent_steps=collected_steps if collected_steps else None,
+                        provenance=final_provenance,
+                        usage=final_usage,
+                        user_id=principal.user_id,
                     )
                     db.add(assistant_row)
                     await db.commit()
                 except Exception as e:
                     logger.warning(f"Failed to persist assistant message: {e}")
+                    await db.rollback()
+            if final_skills:
+                try:
+                    from app.services.skills import mark_used
+                    await mark_used(db, final_skills)
+                except Exception as e:
+                    logger.warning(f"Failed to count skill use: {e}")
+                    await db.rollback()
+            # A turn stopped half way (or that failed) is charged for the
+            # requests that finished.
+            charge, note = final_usage, None
+            if not charge and (spent.input_tokens or spent.output_tokens):
+                from app.services.llm.usage import usage_to_dict
+                charge, note = usage_to_dict(spent), "stopped"
+            if charge:
+                try:
+                    await record_usage(db, principal, workspace_id,
+                                       "research" if research_mode else "chat", charge, note=note)
+                except Exception as e:
+                    logger.warning(f"Failed to record usage: {e}")
                     await db.rollback()
 
     return StreamingResponse(

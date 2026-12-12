@@ -98,7 +98,10 @@ class DeepRetriever:
 
         # Run KG and vector search in parallel
         kg_task = None
-        if self.kg_service and mode != "vector_only":
+        # The knowledge graph merges entities across every document of the
+        # workspace and cannot be filtered per document, so a document-scoped
+        # query (a user's selection or an access-control scope) skips it.
+        if self.kg_service and mode != "vector_only" and not document_ids:
             kg_task = asyncio.create_task(
                 self._kg_query(question, mode)
             )
@@ -248,6 +251,27 @@ class DeepRetriever:
             [question], top_k, _merge_where(metadata_filter, document_ids)
         )[0]
         return chunks, [_citation_for(c) for c in chunks]
+
+    async def first_stage(
+        self,
+        question: str,
+        document_ids: Optional[list[int]] = None,
+        limit: int = 10,
+    ) -> list[EnrichedChunk]:
+        """Fused vector + keyword candidates for ``question``, before reranking
+        and without the knowledge graph: the chunks the reranker would see.
+
+        Used to check cheaply whether a question can be found at all
+        (``app.services.suggestions``)."""
+        where = _merge_where(None, document_ids)
+        prefetch_k = max(settings.NEXUSRAG_VECTOR_PREFETCH, limit)
+        ranked_lists = await asyncio.to_thread(self._vector_queries, [question], prefetch_k, where)
+        if settings.NEXUSRAG_HYBRID_SEARCH and self.db is not None:
+            try:
+                ranked_lists = ranked_lists + await self._lexical_queries([question], where)
+            except Exception as e:
+                logger.warning(f"Lexical search failed, continuing with vector only: {e}")
+        return rrf_fuse(ranked_lists, k=settings.NEXUSRAG_RRF_K)[:limit]
 
     def _rerank_chunks(
         self,

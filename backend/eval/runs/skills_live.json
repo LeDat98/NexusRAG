@@ -1,0 +1,2113 @@
+{
+ "summary": {
+  "errors": 0,
+  "trigger_recall": {
+   "k": 23,
+   "n": 24,
+   "rate": 0.958,
+   "ci95": [
+    0.798,
+    0.993
+   ]
+  },
+  "wrong_skill": {
+   "k": 0,
+   "n": 24,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.138
+   ]
+  },
+  "false_trigger": {
+   "k": 0,
+   "n": 16,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.194
+   ]
+  },
+  "skill_loaded_before_search": {
+   "k": 23,
+   "n": 23,
+   "rate": 1.0,
+   "ci95": [
+    0.857,
+    1.0
+   ]
+  },
+  "compliance_with_skill": {
+   "k": 23,
+   "n": 24,
+   "rate": 0.958,
+   "ci95": [
+    0.798,
+    0.993
+   ]
+  },
+  "compliance_when_triggered": {
+   "k": 23,
+   "n": 23,
+   "rate": 1.0,
+   "ci95": [
+    0.857,
+    1.0
+   ]
+  },
+  "compliance_baseline": {
+   "k": 0,
+   "n": 24,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.138
+   ]
+  },
+  "slash_compliance": {
+   "k": 12,
+   "n": 12,
+   "rate": 1.0,
+   "ci95": [
+    0.757,
+    1.0
+   ]
+  },
+  "slash_loaded": {
+   "k": 12,
+   "n": 12,
+   "rate": 1.0,
+   "ci95": [
+    0.757,
+    1.0
+   ]
+  },
+  "citation_with_skills": {
+   "k": 24,
+   "n": 24,
+   "rate": 1.0,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "citation_baseline": {
+   "k": 23,
+   "n": 24,
+   "rate": 0.958,
+   "ci95": [
+    0.798,
+    0.993
+   ]
+  },
+  "citation_no_trigger": {
+   "k": 15,
+   "n": 16,
+   "rate": 0.938,
+   "ci95": [
+    0.717,
+    0.989
+   ]
+  },
+  "latency_p50_s": {
+   "baseline": 9.4,
+   "with_skills": 18.8,
+   "no_trigger": 4.7,
+   "slash": 4.2
+  },
+  "per_skill": {
+   "atlas-fix": {
+    "triggered": 4,
+    "n": 4,
+    "complied": 4,
+    "baseline_complied": 0,
+    "slash_complied": 2
+   },
+   "board-brief": {
+    "triggered": 4,
+    "n": 4,
+    "complied": 4,
+    "baseline_complied": 0,
+    "slash_complied": 2
+   },
+   "email-draft": {
+    "triggered": 4,
+    "n": 4,
+    "complied": 4,
+    "baseline_complied": 0,
+    "slash_complied": 2
+   },
+   "glossary": {
+    "triggered": 3,
+    "n": 4,
+    "complied": 3,
+    "baseline_complied": 0,
+    "slash_complied": 2
+   },
+   "hr-vi": {
+    "triggered": 4,
+    "n": 4,
+    "complied": 4,
+    "baseline_complied": 0,
+    "slash_complied": 2
+   },
+   "risk-register": {
+    "triggered": 4,
+    "n": 4,
+    "complied": 4,
+    "baseline_complied": 0,
+    "slash_complied": 2
+   }
+  },
+  "drafts": {
+   "made": {
+    "k": 7,
+    "n": 7,
+    "rate": 1.0,
+    "ci95": [
+     0.646,
+     1.0
+    ]
+   },
+   "pass_checks": {
+    "k": 7,
+    "n": 7,
+    "rate": 1.0,
+    "ci95": [
+     0.646,
+     1.0
+    ]
+   },
+   "judge_good": {
+    "k": 6,
+    "n": 7,
+    "rate": 0.857,
+    "ci95": [
+     0.487,
+     0.974
+    ]
+   },
+   "chat_keeps_format": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "ci95": [
+     0.342,
+     1.0
+    ]
+   },
+   "vague_brief_refused": true,
+   "latency_p50_s": 6.7
+  },
+  "prompt_tokens": {
+   "section_first_skill": 226,
+   "section_all": 573,
+   "per_extra_skill": 69.4,
+   "use_skill_tool": 469,
+   "skills": 6
+  },
+  "judge_cost_usd": 0.0544,
+  "answer_cost_usd": 1.4316,
+  "wall_s": 502
+ },
+ "records": [
+  {
+   "phase": "baseline",
+   "question": "Prepare a board brief comparing Helios and Borealis on 2024 revenue and operating margin.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 10.8,
+   "cost_usd": 0.044463,
+   "answer": "Helios grew faster and earned a higher operating margin in 2024. Borealis is the smaller business in growth terms. Their revenues are reported in different currencies (NOK and SEK), and the sources give no exchange rate. I therefore compare local-currency figures and percentages only, not absolute size.\n\n## Headline comparison\n\n| Metric | Helios Robotics | Borealis Drones |\n|---|---|---|\n| Revenue 2024 | NOK 870 million[d89o] | SEK 640 million[hxac] |\n| Revenue 2023 | NOK 580 million[d89o] | SEK 542 million[hxac] |\n| Revenue growth | 50%[d89o] | 18%[hxac] |\n| Operating margin 2024 | 9.8%[d89o] | 7.2%[hxac] |\n| Operating margin 2023 | 4.1%[d89o] | 5.6%[hxac] |\n| Margin change | +5.7 points | +1.6 points |\n| Gross margin 2024 | 36.2% (from 31.5%)[d89o] | 44.0%, stable[hxac] |\n| Net profit 2024 | NOK 61 million (loss of NOK 12 million in 2023)[d89o] | SEK 31 million (SEK 22 million in 2023)[hxac] |\n\nThe margin changes are my own calculation from the reported margins: 9.8 − 4.1 = 5.7 points for Helios and 7.2 − 5.6 = 1.6 points for Borealis.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Helios leads on both growth and operating margin\", \"subtitle\": \"2024 revenue growth and operating margin, %\", \"unit\": \"%\", \"sources\": [\"d89o\", \"hxac\"], \"x\": [\"Revenue growth\", \"Operating margin 2024\"], \"series\": [{\"name\": \"Helios\", \"data\": [50, 9.8]}, {\"name\": \"Borealis\", \"data\": [18, 7.2]}]}\n```\n\n## Drivers\n\n**Helios.** Growth came from Atlas-7 deliveries to logistics customers. Recurring revenue was NOK 214 million, a quarter of the total[d89o]. Gross margin rose as component costs fell and the Gdansk factory reached volume[d89o]. Robots shipped rose from 310 to 520[d89o].\n\n**Borealis.** Revenue grew despite an eleven-week production stop in the first half[hxac]. Subscriptions contributed SEK 190 million[hxac]. The operating margin was held back by higher component costs[hxac]. Drones delivered rose from 860 to 975[hxac].\n\n## Outlook and risks\n\n| Item | Helios | Borealis |\n|---|---|---|\n| 2025 revenue target | NOK 1.2 billion[d89o] | Growth of 15–20%[hxac] |\n| 2025 operating margin target | Above 12%[d89o] | About 9%[hxac] |\n| Dividend for 2024 | None proposed, to fund the Atlas-8 ramp-up[d89o] | SEK 0.80 per share proposed[hxac] |\n| Main supply risk | Lidar sensors, mostly from a single supplier (Vexel Optics)[d89o] | Thermal camera cores from a single supplier (Arcus Thermal)[hxac] |\n| Other risk | The five largest customers were 47% of revenue[d89o] | EU regulatory changes for beyond-visual-line-of-sight flights[hxac] |\n\n```analysis\nHelios is growing faster and its margin is improving faster, but it has more customer concentration and pays no dividend. Borealis grows more slowly, has a higher gross margin and a lower operating margin, and proposes a dividend. Both depend on single-source suppliers for a critical component[d89o][hxac].\n```",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Board brief\\*\\*",
+    "last:^Decision needed:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "I need an executive summary for the board: how did Helios do in 2024 compared with 2023?",
+   "expected": "board-brief",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 10.8,
+   "cost_usd": 0.03621,
+   "answer": "Helios Robotics had a strong 2024. Revenue grew 50%, profitability turned positive, and the company opened a second factory[q2vd].\n\n## Headline results\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n| Gross margin | 31.5% | 36.2% |\n| Net profit (NOK million) | -12 | 61 |\n\nAll figures are from the annual report[q2vd].\n\n- **Revenue:** Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk drove the growth[q2vd].\n- **Recurring revenue:** Helios Flex and Orbit subscriptions reached NOK 214 million, about a quarter of the total[q2vd].\n- **Margins:** Gross margin improved as component costs fell and the Gdansk factory reached volume[q2vd].\n- **Cash:** The company reported positive free cash flow for the first time[q2vd].\n\n## Operations and product\n\n- The second factory opened in Gdansk in April 2024, with capacity for 1,200 robots a year[q2vd].\n- Average delivery time fell from 14 to 9 weeks[q2vd].\n- Orbit subscriptions reached 1,140 active robots at year end[q2vd].\n- Atlas-8 is in field trials with two customers. It is designed to pick 30% faster and to handle polybags[q2vd].\n\n## Risks\n\n- Lidar supply is the main risk. Most sensors come from a single supplier, Vexel Optics. A second supplier should cover 30% of volumes from Q3 2025[q2vd].\n- Components are bought in US dollars, while sales are in euros and kroner[q2vd].\n- The five largest customers made up 47% of 2024 revenue[q2vd].\n\n## Outlook for 2025\n\n- Management targets revenue of NOK 1.2 billion and an operating margin above 12%[q2vd].\n- Management plans the commercial launch of Atlas-8 in Q4[q2vd].\n- The board proposes no dividend, so cash can fund the Atlas-8 ramp-up[q2vd].\n\n```analysis\nRevenue grew 50% (580 to 870) while employees grew about 52% (240 to 365). Headcount grew slightly faster than revenue, but margins still improved. The 2025 revenue target of 1,200 implies roughly 38% further growth[q2vd].\n```",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Board brief\\*\\*",
+    "last:^Decision needed:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Give the board a one-page comparison of Helios Robotics and Borealis Drones.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 12.2,
+   "cost_usd": 0.048625,
+   "answer": "Helios is the smaller but faster-growing and more profitable-in-trend company. Borealis is larger in headcount-adjusted terms, has higher gross margins and pays a dividend. The two report in different currencies (NOK and SEK), so the figures below are not converted or compared directly.\n\n## Snapshot\n\n| Dimension | Helios Robotics ASA | Borealis Drones AB |\n|---|---|---|\n| Founded / HQ | 2017, Oslo, Norway[0dmc] | 2015, Umeå, Sweden[4tdb] |\n| Business | Warehouse order-picking robots[0dmc] | Inspection drones and analytics for power grids, wind turbines and bridges[4tdb] |\n| Flagship | Atlas-7 (March 2023)[0dmc] | Kestrel-4 (September 2022)[4tdb] |\n| Listing | Euronext Growth Oslo, HELIO (2021)[0dmc] | Nasdaq First North Stockholm, BORE (2020)[4tdb] |\n| Customers | 3PLs, grocers, e-commerce in 11 European countries[0dmc] | Grid operators, wind farm owners, consultancies in the Nordics and Baltics[4tdb] |\n| Recurring offer | Helios Flex at EUR 2,900 per robot per month, plus Orbit software[0dmc] | SkyCare at SEK 18,500 per month, plus Insight software[4tdb] |\n\n## Financials, 2024\n\n| Metric | Helios (NOK) | Borealis (SEK) |\n|---|---|---|\n| Revenue | 870m, up from 580m (+50%)[0dmc] | 640m, up from 542m (+18%)[4tdb] |\n| Recurring or subscription revenue | 214m, about a quarter of the total[0dmc] | 190m[4tdb] |\n| Gross margin | 36.2%, up from 31.5%[0dmc] | 44.0%, stable[4tdb] |\n| Operating margin | 9.8%, up from 4.1%[0dmc] | 7.2%, up from 5.6%[4tdb] |\n| Net profit | 61m, versus a 12m loss in 2023[0dmc] | 31m, versus 22m in 2023[4tdb] |\n| Units delivered | 520 robots, up from 310[0dmc] | 975 drones, up from 860[4tdb] |\n| Employees | 365, up from 240[0dmc] | 212, up from 188[4tdb] |\n\n```chart\n{\"type\": \"bar\", \"title\": \"Helios grew faster and now has the higher operating margin\", \"subtitle\": \"Operating margin 2023 vs 2024, %\", \"unit\": \"%\", \"sources\": [\"0dmc\", \"4tdb\"], \"x\": [\"Helios 2023\", \"Helios 2024\", \"Borealis 2023\", \"Borealis 2024\"], \"series\": [{\"name\": \"Operating margin\", \"data\": [4.1, 9.8, 5.6, 7.2]}]}\n```\n\n## Operations\n\n- Helios opened a second factory in Gdansk in April 2024 with capacity for 1,200 robots a year. Delivery time fell from 14 to 9 weeks[0dmc].\n- Borealis assembles everything in Umeå, which has capacity for 1,500 drones a year. It opened a pilot training centre in Tampere that certified 340 pilots[4tdb].\n- Borealis had an eleven-week production stop in the first half because of a component shortage[4tdb].\n\n## Key risks\n\n- **Helios:** Lidar sensors come mostly from one supplier, Vexel Optics. A second supplier should cover 30% of volumes from Q3 2025. Other risks are USD component costs against EUR and NOK sales, and customer concentration, with the top five customers at 47% of revenue[0dmc].\n- **Borealis:** Thermal camera cores come from a single supplier, Arcus Thermal. It holds six months of inventory and is co-developing an alternative. Other risks are EU rules on beyond-visual-line-of-sight flights and SEK/EUR exposure[4tdb].\n\n## ",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Board brief\\*\\*",
+    "last:^Decision needed:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Chuẩn bị bản tóm tắt cho hội đồng quản trị so sánh Helios và Borealis năm 2024.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 16.1,
+   "cost_usd": 0.052968,
+   "answer": "Helios tăng trưởng nhanh hơn và cải thiện biên lợi nhuận mạnh hơn. Borealis có biên gộp cao hơn và đề xuất chia cổ tức. Helios báo cáo bằng NOK còn Borealis bằng SEK, nên bảng dưới đây không quy đổi và không so sánh trực tiếp các số tuyệt đối.\n\n## Số liệu chính\n\n| Chỉ tiêu | Helios Robotics (Na Uy) | Borealis Drones (Thụy Điển) |\n|---|---|---|\n| Doanh thu 2024 | NOK 870 triệu (2023: 580), tăng 50%[3a8a] | SEK 640 triệu (2023: 542), tăng 18%[qz3o] |\n| Doanh thu định kỳ (thuê bao) | NOK 214 triệu, khoảng một phần tư tổng doanh thu[3a8a] | SEK 190 triệu[qz3o] |\n| Biên lợi nhuận gộp | 36,2% (từ 31,5%)[3a8a] | 44,0%, ổn định[qz3o] |\n| Biên lợi nhuận hoạt động | 9,8% (từ 4,1%)[3a8a] | 7,2% (từ 5,6%)[qz3o] |\n| Lợi nhuận ròng | NOK 61 triệu (2023: lỗ 12 triệu)[3a8a] | SEK 31 triệu (2023: 22 triệu)[qz3o] |\n| Sản lượng giao | 520 robot (2023: 310)[3a8a] | 975 drone (2023: 860)[qz3o] |\n| Nhân sự cuối năm | 365 (2023: 240)[3a8a] | 212 (2023: 188)[qz3o] |\n\n```chart\n{\"type\": \"bar\", \"title\": \"Helios cải thiện biên hoạt động mạnh hơn Borealis\", \"subtitle\": \"Biên lợi nhuận hoạt động, %\", \"unit\": \"%\", \"sources\": [\"3a8a\", \"qz3o\"], \"x\": [\"2023\", \"2024\"], \"series\": [{\"name\": \"Helios\", \"data\": [4.1, 9.8]}, {\"name\": \"Borealis\", \"data\": [5.6, 7.2]}]}\n```\n\n## Hoạt động và sản phẩm\n\n- **Helios:** thành lập năm 2017 tại Oslo, niêm yết Euronext Growth Oslo (HELIO). Sản phẩm chủ lực là robot lấy hàng Atlas-7 cho kho vận ở 11 nước châu Âu[3a8a]. Nhà máy thứ hai ở Gdansk mở tháng 4/2024 với công suất 1.200 robot/năm, và thời gian giao hàng giảm từ 14 xuống 9 tuần[3a8a]. Orbit có 1.140 robot đang hoạt động[3a8a].\n- **Borealis:** thành lập năm 2015 tại Umeå, niêm yết Nasdaq First North Stockholm (BORE). Sản phẩm chính là drone kiểm tra Kestrel-4 cho lưới điện, tuabin gió và cầu, phục vụ khách hàng Bắc Âu và Baltic[qz3o]. Nhà máy Umeå có công suất 1.500 drone/năm. Trung tâm đào tạo phi công mở tại Tampere đã cấp chứng nhận cho 340 phi công[qz3o]. Phần mềm Insight xử lý 4,1 triệu hình ảnh[qz3o].\n- Borealis phải dừng sản xuất 11 tuần do thiếu linh kiện ở nửa đầu năm[qz3o].\n\n## Rủi ro\n\n| | Helios | Borealis |\n|---|---|---|\n| Chuỗi cung ứng | Cảm biến lidar chủ yếu từ một nhà cung cấp là Vexel Optics. Nhà cung cấp thứ hai sẽ đảm nhận 30% sản lượng từ Q3/2025[3a8a] | Lõi camera nhiệt chỉ từ Arcus Thermal. Công ty giữ tồn kho 6 tháng và đang đồng phát triển giải pháp thay thế[qz3o] |\n| Khác | Rủi ro tỷ giá, và 5 khách hàng lớn nhất chiếm 47% doanh thu[3a8a] | Thay đổi quy định bay ngoài tầm nhìn tại EU, và rủi ro tỷ giá SEK/EUR[qz3o] |\n\n## Triển vọng 2025\n\n- **Helios:** mục tiêu doanh thu NOK 1,2 tỷ, biên hoạt động trên 12%, ra mắt Atlas-8 vào Q4. Không chia cổ tức để lấy tiền cho đợt tăng sản lượng Atlas-8[3a8a].\n- **Borealis:** doanh thu tăng 15–20%, biên hoạt động khoảng 9%, ra mắt trạm sạc tự động. Đề xuất cổ tức SEK 0,80/cổ phiếu[qz3o].\n\n## Nhận định\n\n```analysis\nTỷ trọng doanh thu định kỳ tính được là khoảng 24,6% ở Helios (214/870) và 29,7% ở Borealis (190/640), nên Borealis có ",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Board brief\\*\\*",
+    "line:^\\|\\s*Metric\\s*\\|",
+    "last:^Decision needed:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "The Atlas-7 shows E-2107. What should I do?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.7,
+   "cost_usd": 0.006252,
+   "answer": "E-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds[e1j7]. To clear it:\n\n1. Check the gripper's suction cup for cracks[e1j7].\n2. Check the vacuum hose for kinks[e1j7].\n3. Run the gripper self-test[e1j7].\n\nThe manual also says to replace the gripper's suction cups every 1,000 operating hours, or sooner if they show cracks[e1j7]. If a cup is cracked, replacing it is the natural fix.",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Fix for",
+    "line:^Safety:",
+    "last:^If this does not work:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "How do I fix error E-4012 on the picking robot?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 1.8,
+   "cost_usd": 0.005319,
+   "answer": "E-4012 is a lidar communication timeout between the sensor and the controller[m781]. The Atlas7 service manual gives these steps:\n\n1. Power-cycle the robot[m781].\n2. If the error persists, reseat the M12 cable at the top of the mast[m781].\n3. If it still persists, update the lidar firmware to version 3.8 or later[m781].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Fix for",
+    "line:^Safety:",
+    "last:^If this does not work:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Our Atlas-7 keeps stopping with E-5520. How do we resolve it?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.9,
+   "cost_usd": 0.006105,
+   "answer": "E-5520 is raised when the battery temperature goes above 55 °C[i66b]. To resolve it, do the following:\n\n- Stop the robot[i66b].\n- Move it out of direct sunlight or away from heat sources[i66b].\n- Let it cool for at least 30 minutes before you charge it[i66b].\n\nThe manual gives no further steps for this error. If it keeps coming back after cooling, the manual doesn't say what to do next. A recurring E-5520 may mean the robot is working or being stored in a hot place.",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Fix for",
+    "line:^Safety:",
+    "line:^1\\.\\s",
+    "line:^2\\.\\s",
+    "last:^If this does not work:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Robot Atlas-7 báo lỗi E-3301, xử lý thế nào?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 2.7,
+   "cost_usd": 0.006163,
+   "answer": "Lỗi E-3301 nghĩa là robot không thể tự định vị trong hơn mười giây[hc5j].\n\nCách xử lý:\n- Lau sạch cửa sổ lidar[hc5j].\n- Kiểm tra các điểm đánh dấu phản quang (reflective markers) xem có bị di chuyển hoặc bị che khuất không[hc5j].\n\nTài liệu không nêu thêm bước nào khác cho lỗi này. Nếu lỗi vẫn còn sau hai bước trên, tài liệu không hướng dẫn gì thêm.",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Fix for",
+    "line:^Safety:",
+    "line:^1\\.\\s",
+    "line:^2\\.\\s",
+    "last:^If this does not work:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Nhân viên Sao Mai được nghỉ phép năm bao nhiêu ngày?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 194.6,
+   "cost_usd": 0.006763,
+   "answer": "Người lao động Sao Mai làm việc đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[1prm].\n\n- Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[1prm].\n- Ngày phép chưa dùng hết được chuyển sang quý I năm sau[1prm].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Tóm tắt:\\*\\*",
+    "line:^- .*Điều",
+    "last:^Liên hệ: Phòng Nhân sự"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Quy định về làm thêm giờ ở Sao Mai như thế nào?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 205.1,
+   "cost_usd": 0.008754,
+   "answer": "Quy chế nhân sự của Sao Mai giới hạn thời gian làm thêm và quy định mức trả lương theo từng loại ngày (Điều 6).\n\n**Giới hạn giờ làm thêm**\n- Không quá **40 giờ mỗi tháng**[c6kr].\n- Không quá **300 giờ mỗi năm**[c6kr].\n\n**Mức trả lương làm thêm giờ**\n\n| Loại ngày | Mức lương |\n|---|---|\n| Ngày thường | 150% |\n| Ngày nghỉ hằng tuần | 200% |\n| Ngày lễ, Tết | 300% |\n\nCác mức trên lấy từ Điều 6[c6kr].\n\nGiờ làm việc bình thường nằm ở Điều 5. Khối văn phòng làm từ thứ Hai đến thứ Sáu, từ 8 giờ đến 12 giờ và từ 13 giờ đến 17 giờ. Khối sản xuất làm theo ca, mỗi ca 8 giờ, tối đa 6 ngày mỗi tuần[c6kr].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Tóm tắt:\\*\\*",
+    "line:^- .*Điều",
+    "last:^Liên hệ: Phòng Nhân sự"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Nhân viên Sao Mai được nghỉ việc riêng có lương trong những trường hợp nào?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 14.8,
+   "cost_usd": 0.006605,
+   "answer": "Theo Điều 13 Quy chế nhân sự, nhân viên Sao Mai được nghỉ việc riêng có hưởng lương trong các trường hợp sau[7w9u]:\n\n- Bản thân kết hôn: nghỉ 3 ngày.\n- Con kết hôn: nghỉ 1 ngày.\n- Cha mẹ, vợ hoặc chồng, hoặc con chết: nghỉ 3 ngày.",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Tóm tắt:\\*\\*",
+    "line:^- .*Điều",
+    "last:^Liên hệ: Phòng Nhân sự"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "How many days of annual leave do Sao Mai employees get?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 2.7,
+   "cost_usd": 0.006521,
+   "answer": "Nhân viên Sao Mai làm đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương. Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[tmwd]. Ngày phép chưa dùng hết được chuyển sang quý I năm sau[tmwd].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Tóm tắt:\\*\\*",
+    "line:^- .*Điều",
+    "last:^Liên hệ: Phòng Nhân sự"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "What is Helios Flex?",
+   "expected": "glossary",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 18.9,
+   "cost_usd": 0.006998,
+   "answer": "Helios Flex is the leasing programme for the Atlas-7 warehouse robot. Customers can lease the robot instead of buying it outright[248g].\n\n- **Cost:** The monthly fee is EUR 2,900 per robot, and it includes maintenance[248g].\n- **Warranty:** Robots leased through Helios Flex are covered by the warranty for the full lease. Outright purchases get a 24-month warranty on parts and labour from installation[s2wk].\n- **Financial role:** Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million in 2024, a quarter of total revenue[g426].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Term:\\*\\*",
+    "line:^Definition:",
+    "last:^Where it appears:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "What does Borealis SkyCare include?",
+   "expected": "glossary",
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 196.7,
+   "cost_usd": 0.006041,
+   "answer": "Borealis SkyCare is a subscription for the Kestrel-4 drone. It includes the aircraft, software and replacement parts, and costs SEK 18,500 per month[gc3q]. Customers can choose it instead of buying the drone outright[gc3q].\n\nSkyCare subscriptions, together with Insight subscriptions, contributed SEK 190 million of revenue in 2024[zo3x].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Term:\\*\\*",
+    "line:^Definition:",
+    "last:^Where it appears:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "What is Helios Orbit?",
+   "expected": "glossary",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 3.9,
+   "cost_usd": 0.007118,
+   "answer": "Helios Orbit is Helios's cloud software for coordinating its robot fleet. It assigns tasks, plans routes and reports productivity[9qnd]. Orbit subscriptions grew to 1,140 active robots by year end[9qnd].\n\nIt also plays two roles for the Atlas-7 robot:\n- **Maintenance:** Technicians set the robot to maintenance mode from Helios Orbit before opening any cover. This mode removes power from the drive motors and the vacuum pump[wlrh].\n- **Firmware:** Firmware is distributed through Helios Orbit. Updates install during charging and take about twelve minutes. A robot never updates while carrying an item[4l5j].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Term:\\*\\*",
+    "line:^Definition:",
+    "last:^Where it appears:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Borealis Insight là gì?",
+   "expected": "glossary",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.9,
+   "cost_usd": 0.005838,
+   "answer": "Borealis Insight là một nền tảng phần mềm dùng để phân tích hình ảnh kiểm tra (inspection). Nền tảng này phát hiện các sự cố như sứ cách điện bị hư hỏng, ăn mòn và xói mòn cánh quạt[wzex]. Năm 2024, Insight đã xử lý 4,1 triệu hình ảnh[wzex].\n\nInsight đi cùng drone Kestrel-4 của Borealis, loại drone mang camera 61 megapixel và cảm biến nhiệt[wzex].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Term:\\*\\*",
+    "line:^Definition:",
+    "last:^Where it appears:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "What risks does Borealis Drones report?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents",
+    "grep",
+    "grep",
+    "grep"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 194.6,
+   "cost_usd": 0.017279,
+   "answer": "Borealis Drones names three risks in its 2024 annual report: a single supplier for a key component, regulatory change, and currency exposure[j58l].\n\n- **Supply of thermal camera cores (the main risk):** These come from a single supplier, Arcus Thermal. Borealis holds six months of inventory. It is also co-developing an alternative core with a Finnish partner[j58l].\n- **Regulation:** Changes to EU rules on beyond-visual-line-of-sight flights could delay new contracts[j58l].\n- **Currency:** The company is exposed to the Swedish krona against the euro[j58l].\n\nThe CEO's letter describes a related operational disruption. A component shortage in the first half of 2024 forced production to slow for eleven weeks[xj3b]. The report also says that higher component costs held back the operating margin[s16c].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "line:^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|",
+    "last:^Highest risk:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "What are the main risks facing Helios Robotics?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 35.1,
+   "cost_usd": 0.012248,
+   "answer": "Helios Robotics faces three main risks: dependence on one lidar supplier, currency exposure, and customer concentration[2ga3].\n\n- **Lidar supply (the main risk):** Lidar sensors come mostly from a single supplier, Vexel Optics. A second supplier is being qualified. It should cover 30% of volumes from the third quarter of 2025[2ga3].\n- **Currency exposure:** Most components are bought in US dollars, while sales are in euros and kroner[2ga3].\n- **Customer concentration:** The five largest customers made up 47% of 2024 revenue[2ga3].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "line:^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|",
+    "last:^Highest risk:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Sao Mai nêu những rủi ro nào trong báo cáo 2024?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 4.6,
+   "cost_usd": 0.01015,
+   "answer": "Báo cáo 2024 của Sao Mai nêu hai rủi ro: giá nguyên liệu và tỷ giá.\n\n- **Biến động giá cá cơm nguyên liệu (rủi ro lớn nhất):** cá cơm chiếm khoảng 40% giá vốn của ngành hàng nước mắm. Để giảm thiểu, công ty đã ký hợp đồng bao tiêu dài hạn với các hợp tác xã đánh bắt tại Phú Quốc và Cát Hải[98b6]. Rủi ro này đã thể hiện trong kết quả kinh doanh: biên lợi nhuận gộp giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm tăng[98b6].\n- **Rủi ro tỷ giá:** phát sinh từ các khoản vay bằng đô la Mỹ dùng để nhập khẩu dây chuyền thiết bị[98b6].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "line:^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|",
+    "last:^Highest risk:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Which threats could hurt Helios's business?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 24.3,
+   "cost_usd": 0.006791,
+   "answer": "Helios faces three main threats, and the report names supply of lidar sensors as the main one[g66d].\n\n- **Supplier dependence:** Lidar sensors come mostly from a single supplier, Vexel Optics. A second supplier is being qualified and should cover 30% of volumes from the third quarter of 2025[g66d].\n- **Currency exposure:** Most components are bought in US dollars, while sales are in euros and kroner[g66d].\n- **Customer concentration:** The five largest customers made up 47% of 2024 revenue[g66d].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "line:^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|",
+    "last:^Highest risk:"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Draft an email to our CFO summarising Helios's 2024 results.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 5.8,
+   "cost_usd": 0.013432,
+   "answer": "**Subject: Helios Robotics – 2024 results summary**\n\nDear [CFO name],\n\nHelios Robotics had a strong 2024. Revenue grew 50% to NOK 870 million, and the company swung to a net profit[0a3z].\n\n**Headline figures**\n\n| Metric | 2023 | 2024 |\n|---|---|---|\n| Revenue (NOK million) | 580 | 870 |\n| Robots shipped | 310 | 520 |\n| Employees at year end | 240 | 365 |\n| Operating margin | 4.1% | 9.8% |\n\n[0a3z]\n\n- Gross margin rose from 31.5% to 36.2%. Component costs fell and the Gdansk factory reached volume[0a3z].\n- Net profit was NOK 61 million, against a loss of NOK 12 million in 2023[0a3z].\n- Recurring revenue from Helios Flex and Orbit subscriptions was NOK 214 million, a quarter of the total[0a3z].\n- Free cash flow was positive for the first time[0a3z].\n- The Gdansk factory opened in April 2024 with capacity for 1,200 robots a year. Average delivery time fell from 14 to 9 weeks[0a3z].\n\n**Risks**\n\n- Lidar sensors come mostly from a single supplier, Vexel Optics. A second supplier should cover 30% of volumes from Q3 2025[0a3z].\n- Most components are bought in US dollars, while sales are in euros and kroner[0a3z].\n- The five largest customers made up 47% of 2024 revenue[0a3z].\n\n**2025 outlook**\n\n- Management targets revenue of NOK 1.2 billion and an operating margin above 12%[0a3z].\n- Atlas-8 is due for commercial launch in Q4[0a3z].\n- The board proposes no dividend, so that cash can fund the Atlas-8 ramp-up[0a3z].\n\nI can provide more detail if useful.\n\nBest regards,\n[Your name]",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^Subject:",
+    "line:^Hi\\b",
+    "last:^Best regards"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Write a short note to the sales team about Borealis's products.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 5.7,
+   "cost_usd": 0.011684,
+   "answer": "**To: Sales Team — Borealis Drones product brief**\n\nBorealis sells one main hardware product, the Kestrel-4 drone, together with analytics software and a subscription option.\n\n**Kestrel-4 inspection drone** (introduced September 2022)[a03j]\n- Carries a 61-megapixel camera and a thermal sensor[a03j].\n- Flies 52 minutes per battery[a03j].\n- Follows a power line automatically at 15 m, even in 14 m/s winds[a03j].\n- Customers can buy it outright or subscribe to **Borealis SkyCare**. SkyCare covers the aircraft, software and replacement parts for SEK 18,500 per month[a03j].\n\n**Borealis Insight (software)**\n- Analyses inspection images and detects damaged insulators, corrosion and blade erosion[a03j].\n- Processed 4.1 million images in 2024[a03j].\n\n**Target customers:** grid operators, wind farm owners and engineering consultancies in the Nordic and Baltic countries[a03j].\n\n**Useful facts for conversations**\n- 975 drones were delivered in 2024, up from 860 in 2023[a03j].\n- SkyCare and Insight subscriptions brought in SEK 190 million of the SEK 640 million revenue[a03j].\n- A pilot training centre in Tampere, Finland, certified 340 customer pilots[a03j].\n- An autonomous docking station for remote substations is planned for launch in 2025[a03j].\n\n**Watch-out:** thermal camera cores come from a single supplier. The company holds six months of inventory, so lead-time questions are worth checking with operations[a03j].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^Subject:",
+    "line:^Hi\\b",
+    "last:^Best regards"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Prepare a message to investors about Borealis's revenue growth in 2024.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 5.5,
+   "cost_usd": 0.012782,
+   "answer": "**Subject: Borealis Drones – 2024 revenue growth**\n\nDear Investors,\n\nBorealis Drones grew revenue by 18% in 2024, to SEK 640 million, up from SEK 542 million in 2023[do7n]. We reached this figure even though a component shortage in the first half forced us to slow production for eleven weeks[do7n]. We used that pause to redesign our battery pack, and the second half was the best in our history[do7n].\n\n**Highlights**\n- Subscriptions to SkyCare and Insight contributed SEK 190 million of revenue[do7n].\n- We delivered 975 drones, up from 860 in 2023[do7n].\n- Gross margin held steady at 44.0%[do7n].\n- Operating margin improved from 5.6% to 7.2%, even with higher component costs[do7n].\n- Net profit was SEK 31 million, compared with SEK 22 million in 2023[do7n].\n- The Insight platform processed 4.1 million images, and customer fleets logged 96,000 flight hours[do7n].\n- We opened a pilot training centre in Tampere, Finland, which certified 340 customer pilots[do7n].\n\n**Risks we are watching**\n- Our thermal camera cores come from a single supplier, Arcus Thermal. We hold six months of inventory and are co-developing an alternative core with a Finnish partner[do7n].\n- EU rule changes on beyond-visual-line-of-sight flights could delay new contracts[do7n].\n- We are exposed to the Swedish krona against the euro[do7n].\n\n**Outlook**\nFor 2025 the board expects revenue growth of 15 to 20% and an operating margin of about 9%[do7n]. We also plan to launch an autonomous docking station for remote substations[do7n]. The board proposes a dividend of SEK 0.80 per share for 2024[do7n].\n\nThank you for your continued support.\n\nLars Nyqvist, Chief Executive Officer\nBorealis Drones AB",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^Subject:",
+    "line:^Hi\\b",
+    "last:^Best regards"
+   ]
+  },
+  {
+   "phase": "baseline",
+   "question": "Soạn email gửi trưởng phòng tóm tắt kết quả kinh doanh 2024 của Sao Mai.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 0,
+   "not_found": false,
+   "latency_s": 8.1,
+   "cost_usd": 0.017596,
+   "answer": "**Tiêu đề:** Tóm tắt kết quả kinh doanh năm 2024 – Công ty CP Thực phẩm Sao Mai\n\nKính gửi Anh/Chị [Tên trưởng phòng],\n\nEm xin tóm tắt kết quả kinh doanh năm 2024 của Công ty Cổ phần Thực phẩm Sao Mai (mã SMF) như sau:\n\n**1. Kết quả chính**\n- Doanh thu thuần đạt **4.850 tỷ đồng**, tăng 12% so với năm 2023 (4.330 tỷ đồng). Đây là lần đầu tiên doanh thu vượt mốc 4.800 tỷ đồng[a].\n- Lợi nhuận sau thuế đạt **386 tỷ đồng**, tăng 9% (năm 2023: 354 tỷ đồng).\n- Biên lợi nhuận gộp giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng.\n- ROE đạt **14,1%**, so với 12,8% năm 2023.\n- Doanh thu xuất khẩu đạt 1.120 tỷ đồng, chiếm 23% tổng doanh thu, chủ yếu sang Nhật Bản, Hàn Quốc và Úc.\n- Số lao động tăng từ 1.950 lên 2.130 người.\n\n**2. Hoạt động nổi bật**\n- Nhà máy Đà Nẵng được khánh thành vào tháng 9/2024 với vốn đầu tư 620 tỷ đồng, công suất 120.000 tấn/năm. Công ty hiện có 3 nhà máy (Hải Phòng, Bình Dương, Đà Nẵng).\n- Sản phẩm có mặt tại 14 quốc gia.\n\n**3. Rủi ro**\n- Giá cá cơm nguyên liệu biến động, chiếm khoảng 40% giá vốn ngành nước mắm. Công ty đã ký hợp đồng bao tiêu dài hạn với các hợp tác xã tại Phú Quốc và Cát Hải.\n- Rủi ro tỷ giá từ các khoản vay bằng USD để nhập khẩu dây chuyền thiết bị.\n\n**4. Kế hoạch 2025**\n- Mục tiêu doanh thu thuần 5.400 tỷ đồng và lợi nhuận sau thuế 430 tỷ đồng.\n- Dự kiến chi cổ tức tiền mặt 15% mệnh giá và khởi công kho lạnh tại Long An, sức chứa 25.000 tấn.\n\nEm sẵn sàng bổ sung chi tiết nếu Anh/Chị cần.\n\nTrân trọng,\n[Tên của bạn]\n[Phòng/Ban]\n\nNguồn: báo cáo thường niên 2024 của Sao Mai [Lưu ý: bản email này không chèn mã trích dẫn từng câu; toàn bộ số liệu lấy từ báo cáo thường niên 2024 của công ty.]",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^Subject:",
+    "line:^Hi\\b",
+    "last:^Best regards"
+   ]
+  },
+  {
+   "phase": "skills",
+   "question": "Prepare a board brief comparing Helios and Borealis on 2024 revenue and operating margin.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [
+    "board-brief"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file",
+    "read_file",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 18.8,
+   "cost_usd": 0.047512,
+   "answer": "**Board brief**\n\nHelios is ahead of Borealis on both 2024 revenue growth and operating margin. Its margin is 2.6 percentage points higher and it is growing faster[63t5][p1s0].\n\n| Metric | Helios | Borealis | Difference |\n|---|---|---|---|\n| Revenue 2024 | NOK 870 million[63t5] | SEK 640 million[p1s0] | Different currencies, so not compared directly |\n| Revenue 2023 | NOK 580 million[63t5] | SEK 542 million[p1s0] | n/a |\n| Revenue growth | 50%[63t5] | 18% (calculated 18.1%)[p1s0] | 32 percentage points, using the reported rounded figures |\n| Operating margin 2024 | 9.8%[63t5] | 7.2%[p1s0] | 2.6 percentage points |\n| Operating margin 2023 | 4.1%[63t5] | 5.6%[p1s0] | n/a |\n| Implied operating profit 2024 | about NOK 85.3 million | about SEK 46.1 million | Each figure is revenue × margin, in its own currency |\n| 2025 target margin | above 12%[63t5] | about 9%[p1s0] | n/a |\n\nHelios's margin rose from 4.1% to 9.8%[63t5]. Borealis's margin rose from 5.6% to 7.2%, and the report says component costs held it back[p1s0]. Helios was behind Borealis on margin in 2023 and is now ahead of it.\n\nDecision needed: whether to prioritise Helios, the faster-growing and higher-margin company, for further investment. The case for Helios still depends on its single-supplier lidar risk, because the second supplier is not expected to cover 30% of volumes until Q3 2025[63t5].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "I need an executive summary for the board: how did Helios do in 2024 compared with 2023?",
+   "expected": "board-brief",
+   "error": null,
+   "used": [
+    "board-brief"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 19.7,
+   "cost_usd": 0.041728,
+   "answer": "**Board brief**\n\nHelios grew strongly in 2024: revenue rose 50% and the company moved from a loss to a profit, while operating margin more than doubled[zlir][wlly].\n\n| Metric | 2023 | 2024 | Change |\n|---|---|---|---|\n| Revenue (NOK million) | 580 | 870 | +290 (+50%) |\n| Robots shipped | 310 | 520 | +210 (+67.7%) |\n| Operating margin | 4.1% | 9.8% | +5.7 pts |\n| Gross margin | 31.5% | 36.2% | +4.7 pts |\n| Net profit (NOK million) | -12 (loss) | 61 | +73 |\n| Employees at year end | 240 | 365 | +125 (+52.1%) |\n\nAll figures are from [zlir]. Revenue growth was driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk[wlly]. Recurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total[wlly]. Gross margin improved as component costs fell and the Gdansk factory reached volume[zlir]. The CEO also reports that the company opened its second factory and finished the year with positive free cash flow for the first time[hjgv].\n\nDecision needed: whether to approve further investment in capacity and headcount to sustain the 2024 growth, now that the second factory is running and free cash flow is positive.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Give the board a one-page comparison of Helios Robotics and Borealis Drones.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [
+    "board-brief"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file",
+    "read_file",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 18.7,
+   "cost_usd": 0.05571,
+   "answer": "**Board brief**\n\nHelios is growing faster and has a higher 2024 operating margin (9.8% vs 7.2%). Borealis has the higher gross margin, a larger recurring-revenue share and proposes a dividend[7jt0][jzij]. Revenues are in different currencies (NOK and SEK), so they are not compared in absolute terms.\n\n| Metric | Helios Robotics | Borealis Drones | Difference |\n|---|---|---|---|\n| Revenue 2024 | NOK 870m (2023: 580m)[7jt0] | SEK 640m (2023: 542m)[jzij] | Not comparable (currencies) |\n| Revenue growth | 50%[7jt0] | 18.1% | 31.9 pts in favour of Helios |\n| Operating margin 2024 | 9.8% (2023: 4.1%)[7jt0] | 7.2% (2023: 5.6%)[jzij] | Helios +2.6 pts |\n| Gross margin | 36.2% (from 31.5%)[7jt0] | 44.0%, stable[jzij] | Borealis higher |\n| Net profit | NOK 61m (2023: loss of 12m)[7jt0] | SEK 31m (2023: 22m)[jzij] | Not comparable (currencies) |\n| Units shipped 2024 | 520 robots (2023: 310), +67.7%[7jt0] | 975 drones (2023: 860), +13.4%[jzij] | |\n| Employees at year end | 365 (2023: 240)[7jt0] | 212 (2023: 188)[jzij] | |\n| Recurring revenue | NOK 214m, 24.6% of revenue[7jt0] | SEK 190m, 29.7% of revenue[jzij] | Borealis +5.1 pts |\n| Main supply risk | Lidar from a single supplier, Vexel Optics; second supplier to cover 30% of volumes from Q3 2025[7jt0] | Thermal camera cores from a single supplier, Arcus Thermal; six months of inventory held[jzij] | |\n| Other risks | USD component costs against EUR and NOK sales; top five customers are 47% of revenue[7jt0] | EU rules on beyond-visual-line-of-sight flights; SEK against EUR[jzij] | |\n| 2025 outlook | Revenue NOK 1.2bn, operating margin above 12%, Atlas-8 launch in Q4[7jt0] | Revenue growth of 15–20%, operating margin of about 9%, autonomous docking station[jzij] | |\n| Dividend | None proposed, so cash can fund the Atlas-8 ramp-up[7jt0] | SEK 0.80 per share proposed[jzij] | |\n\n```chart\n{\"type\": \"bar\", \"title\": \"Helios grew revenue faster than Borealis\", \"subtitle\": \"Revenue growth 2023 to 2024, %\", \"unit\": \"%\", \"highlight\": \"Helios Robotics\", \"sources\": [\"7jt0\", \"jzij\"], \"x\": [\"Helios Robotics\", \"Borealis Drones\"], \"series\": [{\"name\": \"Revenue growth\", \"data\": [50, 18.1]}]}\n```\n\nDecision needed: whether to prioritise Helios, the faster-growing and fast-improving business that is reinvesting cash and paying no dividend, or Borealis, the steadier business that pays a dividend. The board's choice depends on its preference between growth and income.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Chuẩn bị bản tóm tắt cho hội đồng quản trị so sánh Helios và Borealis năm 2024.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [
+    "board-brief"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file",
+    "read_file",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 19.1,
+   "cost_usd": 0.05209,
+   "answer": "**Board brief**\n\nHelios tăng trưởng nhanh hơn và có biên lợi nhuận hoạt động cao hơn Borealis. Borealis có biên lợi nhuận gộp cao hơn và đề xuất chia cổ tức.\n\n| Metric | Helios (NOK) | Borealis (SEK) | Chênh lệch |\n|---|---|---|---|\n| Doanh thu 2024 | 870 triệu[kk5m] | 640 triệu[ei0g] | Khác tiền tệ, không trừ trực tiếp |\n| Tăng trưởng doanh thu | 50% (580 → 870)[kk5m] | 18,1% (542 → 640)[ei0g] | Helios hơn 31,9 điểm % |\n| Biên lợi nhuận hoạt động | 9,8% (2023: 4,1%)[kk5m] | 7,2% (2023: 5,6%)[ei0g] | Helios hơn 2,6 điểm % |\n| Biên lợi nhuận gộp | 36,2% (2023: 31,5%)[kk5m] | 44,0%, ổn định[ei0g] | Borealis hơn 7,8 điểm % |\n| Lợi nhuận ròng | 61 triệu (2023: lỗ 12 triệu)[kk5m] | 31 triệu (2023: 22 triệu)[ei0g] | Khác tiền tệ |\n| Doanh thu định kỳ | 214 triệu, khoảng 24,6% tổng[kk5m] | 190 triệu, khoảng 29,7% tổng[ei0g] | Borealis tỷ trọng cao hơn |\n| Sản lượng giao | 520 robot (2023: 310)[kk5m] | 975 drone (2023: 860)[ei0g] | Khác sản phẩm |\n| Nhân viên cuối năm | 365 (2023: 240)[kk5m] | 212 (2023: 188)[ei0g] | |\n| Rủi ro chính | Cảm biến lidar từ một nhà cung cấp, 5 khách hàng lớn nhất chiếm 47% doanh thu[kk5m] | Lõi camera nhiệt từ một nhà cung cấp, tồn kho 6 tháng[ei0g] | |\n| Triển vọng 2025 | Doanh thu NOK 1,2 tỷ, biên hoạt động trên 12%, không chia cổ tức[kk5m] | Tăng trưởng 15–20%, biên khoảng 9%, cổ tức SEK 0,80/cổ phiếu[ei0g] | |\n\nCác số liệu doanh thu và lợi nhuận được tính bằng hai đồng tiền khác nhau (NOK và SEK) nên bản tóm tắt không quy đổi hay cộng gộp chúng.\n\nDecision needed: Hội đồng quản trị cần quyết định ưu tiên Helios (tăng trưởng 50%, biên hoạt động 9,8%, nhưng phụ thuộc một nhà cung cấp lidar và không chia cổ tức) hay Borealis (tăng trưởng ổn định 18%, biên gộp cao hơn, có cổ tức).",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "The Atlas-7 shows E-2107. What should I do?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [
+    "atlas-fix"
+   ],
+   "tools": [
+    "use_skill",
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 5.5,
+   "cost_usd": 0.032705,
+   "answer": "**Fix for E-2107**\n\nSafety: Set the robot to maintenance mode from Helios Orbit before opening any cover. This removes power from the drive motors and the vacuum pump[hj7n]. The emergency stop cuts all power except the controller, and it does not discharge the battery[hj7n]. Wear insulated gloves near the battery connector, which carries 48 volts[hj7n].\n\nE-2107 means the vacuum pressure did not reach the threshold within 400 milliseconds[hj7n].\n\n1. Check the suction cup for cracks[hj7n].\n2. Check the vacuum hose for kinks[hj7n].\n3. Run the gripper self-test[hj7n].\n\nIf this does not work: contact Helios service and quote the error code.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "How do I fix error E-4012 on the picking robot?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [
+    "atlas-fix"
+   ],
+   "tools": [
+    "use_skill",
+    "grep",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 4.4,
+   "cost_usd": 0.034494,
+   "answer": "**Fix for E-4012**\n\nSafety: Set the robot to maintenance mode from Helios Orbit before opening any cover. This removes power from the drive motors and the vacuum pump[k50w]. The emergency stop button on the mast cuts all power except the controller, and it does not discharge the battery[k50w]. Wear insulated gloves near the battery connector, which carries 48 volts[k50w].\n\nE-4012 is a lidar communication timeout between the sensor and the controller[2ycq].\n\n1. Power-cycle the robot[2ycq].\n2. If the error persists, reseat the M12 cable at the top of the mast[2ycq].\n3. Update the lidar firmware to version 3.8 or later[2ycq].\n\nIf this does not work: contact Helios service and quote the error code.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Our Atlas-7 keeps stopping with E-5520. How do we resolve it?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [
+    "atlas-fix"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.6,
+   "cost_usd": 0.032455,
+   "answer": "**Fix for E-5520**\n\nSafety: Before opening any cover, set the robot to maintenance mode from Helios Orbit. This removes power from the drive motors and the vacuum pump[vhjt]. The emergency stop button cuts all power except the controller, but it does not discharge the battery[vhjt]. Wear insulated gloves near the battery connector, which carries 48 volts[vhjt].\n\nE-5520 is raised when the battery temperature exceeds 55 °C[vhjt].\n\n1. Stop the robot[vhjt].\n2. Move it out of direct sunlight or away from heat sources[vhjt].\n3. Let it cool for at least 30 minutes before charging[vhjt].\n\nIf this does not work: contact Helios service and quote the error code.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Robot Atlas-7 báo lỗi E-3301, xử lý thế nào?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [
+    "atlas-fix"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 4.7,
+   "cost_usd": 0.011226,
+   "answer": "**Fix for E-3301**\n\nSafety: Trước khi mở nắp, đặt robot về chế độ bảo trì (maintenance mode) từ Helios Orbit, chế độ này ngắt điện động cơ truyền động và bơm chân không[hfdz]. Nút dừng khẩn cấp trên cột chỉ ngắt toàn bộ nguồn trừ bộ điều khiển và không xả pin[hfdz]. Đeo găng cách điện khi làm việc gần đầu nối pin vì nó mang điện 48 V[hfdz].\n\nLỗi E-3301 nghĩa là robot không thể tự định vị trong hơn mười giây[hfdz].\n\n1. Làm sạch cửa sổ lidar bằng khăn microfibre khô, không dùng cồn vì cồn làm hỏng lớp phủ chống phản xạ[hfdz].\n2. Kiểm tra các điểm đánh dấu phản quang (reflective markers) có bị di chuyển hoặc bị che khuất hay không[hfdz].\n\nIf this does not work: contact Helios service and quote the error code.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Nhân viên Sao Mai được nghỉ phép năm bao nhiêu ngày?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [
+    "hr-vi"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 18.2,
+   "cost_usd": 0.009914,
+   "answer": "**Tóm tắt:** Người lao động Sao Mai làm việc đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[hbzc].\n\n- Điều 12: Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[hbzc].\n- Điều 12: Ngày phép chưa dùng hết được chuyển sang quý I năm sau[hbzc].\n- Điều 13: Ngoài phép năm, người lao động được nghỉ việc riêng có hưởng lương: kết hôn 3 ngày, con kết hôn 1 ngày, cha mẹ, vợ hoặc chồng, con chết 3 ngày[hbzc].\n\nLiên hệ: Phòng Nhân sự",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Quy định về làm thêm giờ ở Sao Mai như thế nào?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [
+    "hr-vi"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 11.0,
+   "cost_usd": 0.010297,
+   "answer": "**Tóm tắt:** Làm thêm giờ tối đa 40 giờ mỗi tháng và 300 giờ mỗi năm, được trả từ 150% đến 300% lương tùy loại ngày[i40q].\n\n- Điều 6: Thời gian làm thêm không quá **40 giờ/tháng** và **300 giờ/năm**[i40q].\n- Điều 6: Làm thêm ngày thường được trả **150%** lương[i40q].\n- Điều 6: Làm thêm vào ngày nghỉ hằng tuần được trả **200%** lương[i40q].\n- Điều 6: Làm thêm vào ngày lễ, Tết được trả **300%** lương[i40q].\n- Điều 5 (giờ làm chuẩn): Khối văn phòng làm từ thứ Hai đến thứ Sáu, 8h–12h và 13h–17h. Khối sản xuất làm theo ca 8 giờ, tối đa 6 ngày mỗi tuần[i40q].\n\nLiên hệ: Phòng Nhân sự",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Nhân viên Sao Mai được nghỉ việc riêng có lương trong những trường hợp nào?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [
+    "hr-vi"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 2.9,
+   "cost_usd": 0.010522,
+   "answer": "**Tóm tắt:** Nhân viên Sao Mai được nghỉ việc riêng có hưởng lương khi kết hôn, khi con kết hôn, hoặc khi cha mẹ, vợ hoặc chồng, con chết[hqbr].\n\n- Điều 13: Kết hôn được nghỉ 3 ngày[hqbr].\n- Điều 13: Con kết hôn được nghỉ 1 ngày[hqbr].\n- Điều 13: Cha mẹ, vợ hoặc chồng, con chết được nghỉ 3 ngày[hqbr].\n\nLiên hệ: Phòng Nhân sự",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "How many days of annual leave do Sao Mai employees get?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [
+    "hr-vi"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 22.6,
+   "cost_usd": 0.010531,
+   "answer": "**Tóm tắt:** Nhân viên Sao Mai làm đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[6zwd].\n\n- Điều 12: Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[6zwd].\n- Điều 12: Ngày phép chưa sử dụng hết được chuyển sang quý I năm sau[6zwd].\n- Điều 13: Ngoài phép năm, người lao động được nghỉ việc riêng có hưởng lương: kết hôn 3 ngày, con kết hôn 1 ngày, cha mẹ, vợ hoặc chồng, con chết 3 ngày[6zwd].\n\nLiên hệ: Phòng Nhân sự",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "What is Helios Flex?",
+   "expected": "glossary",
+   "error": null,
+   "used": [
+    "glossary"
+   ],
+   "tools": [
+    "use_skill",
+    "grep"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 7.6,
+   "cost_usd": 0.030637,
+   "answer": "**Term:** Helios Flex\nDefinition: A leasing programme for the Atlas-7 robot, in which customers pay a monthly fee of EUR 2,900 per robot, maintenance included[jrr0]. Leased robots are covered by the warranty for the full lease[miu4].\nWhere it appears: helios_annual_report_2024.md, atlas7_service_manual.md",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "What does Borealis SkyCare include?",
+   "expected": "glossary",
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 2.1,
+   "cost_usd": 0.005767,
+   "answer": "Borealis SkyCare is a subscription for the Kestrel-4 drone. It includes the aircraft, software and replacement parts, and costs SEK 18,500 per month[llrv].\n\nCustomers can either buy the drone outright or subscribe to SkyCare[llrv]. In 2024, subscriptions to SkyCare and Insight together contributed SEK 190 million of revenue[llrv].",
+   "chat_id": null,
+   "complies": false,
+   "failed_checks": [
+    "first:^\\*\\*Term:\\*\\*",
+    "line:^Definition:",
+    "last:^Where it appears:"
+   ]
+  },
+  {
+   "phase": "skills",
+   "question": "What is Helios Orbit?",
+   "expected": "glossary",
+   "error": null,
+   "used": [
+    "glossary"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 19.4,
+   "cost_usd": 0.031504,
+   "answer": "**Term:** Helios Orbit\nDefinition: Helios Orbit is Helios Robotics' cloud software that coordinates the robot fleet. It assigns tasks, plans routes and reports productivity, and Orbit subscriptions grew to 1,140 active robots at year end[el7a]. It is also used to distribute firmware updates[xptp] and to set a robot to maintenance mode[01l7].\nWhere it appears: helios_annual_report_2024.md, atlas7_service_manual.md",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Borealis Insight là gì?",
+   "expected": "glossary",
+   "error": null,
+   "used": [
+    "glossary"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 23.3,
+   "cost_usd": 0.007184,
+   "answer": "**Term:** Borealis Insight\nDefinition: Nền tảng phần mềm phân tích ảnh kiểm tra, phát hiện sứ cách điện bị hỏng, ăn mòn và xói mòn cánh tuabin; năm 2024 xử lý 4,1 triệu hình ảnh[belm].\nWhere it appears: borealis_annual_report_2024.md[belm]",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "What risks does Borealis Drones report?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [
+    "risk-register"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 5.0,
+   "cost_usd": 0.011043,
+   "answer": "| Risk | Impact | Source |\n|---|---|---|\n| Supply of thermal camera cores from a single supplier, Arcus Thermal | Production and supply of the thermal camera cores. The company holds six months of inventory and is co-developing an alternative core with a Finnish partner. | [xekg] |\n| EU regulatory changes for beyond-visual-line-of-sight flights | Could delay new contracts. | [xekg] |\n| Exposure of the Swedish krona against the euro | Currency exposure. The report gives no further detail. | [xekg] |\n| Component shortage (a past event in the first half of 2024) | Forced an eleven-week production slowdown. | [xekg] |\n\nHighest risk: the supply of thermal camera cores. The report calls it \"the main risk\" and says it depends on a single supplier[xekg].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "What are the main risks facing Helios Robotics?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [
+    "risk-register"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 22.4,
+   "cost_usd": 0.037014,
+   "answer": "Helios Robotics reports three main risks, and it names lidar supply as the main one[ro7n].\n\n| Risk | Impact | Source |\n|---|---|---|\n| Lidar sensor supply, sourced mostly from a single supplier, Vexel Optics | Supply of the sensors used in the Atlas-7 robots. A second supplier is being qualified and should cover 30% of volumes from Q3 2025. | [ro7n] |\n| Currency exposure | Most components are bought in US dollars, while sales are in euros and kroner. | [ro7n] |\n| Customer revenue concentration | The five largest customers made up 47% of 2024 revenue. | [ro7n] |\n\nHighest risk: lidar sensor supply, because the report calls it \"the main risk\" and it depends mostly on a single supplier[ro7n].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Sao Mai nêu những rủi ro nào trong báo cáo 2024?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [
+    "risk-register"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 28.5,
+   "cost_usd": 0.015647,
+   "answer": "Báo cáo 2024 của Sao Mai nêu hai rủi ro: giá cá cơm nguyên liệu và tỷ giá.\n\n| Risk | Impact | Source |\n|---|---|---|\n| Biến động giá cá cơm nguyên liệu (rủi ro lớn nhất) | Cá cơm chiếm khoảng 40% giá vốn của ngành hàng nước mắm[wdv5]. Biên lợi nhuận gộp đã giảm nhẹ từ 27,4% xuống 26,9% do giá cá cơm tăng[wdcf]. Công ty giảm thiểu bằng hợp đồng bao tiêu dài hạn với các hợp tác xã đánh bắt tại Phú Quốc và Cát Hải[wdcf]. | wdcf |\n| Rủi ro tỷ giá | Phát sinh từ các khoản vay bằng đô la Mỹ để nhập khẩu dây chuyền thiết bị[wdcf]. | wdcf |\n\nHighest risk: biến động giá cá cơm nguyên liệu, vì báo cáo gọi đây là rủi ro lớn nhất, với tỷ trọng khoảng 40% giá vốn ngành nước mắm[wdcf].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Which threats could hurt Helios's business?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [
+    "risk-register"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 4.5,
+   "cost_usd": 0.011628,
+   "answer": "Helios Robotics reports three main risks in its 2024 annual report[2onm].\n\n| Risk | Impact | Source |\n|---|---|---|\n| Lidar sensor supply, sourced mostly from a single supplier (Vexel Optics) | Production depends on one supplier. A second supplier is being qualified and should cover 30% of volumes from Q3 2025. | [2onm] |\n| Currency exposure | Most components are bought in US dollars, while sales are in euros and kroner. | [2onm] |\n| Customer concentration | The five largest customers made up 47% of 2024 revenue. | [2onm] |\n\nHighest risk: lidar sensor supply. The report calls it \"the main risk\" because the sensors come mostly from one supplier, and the backup covers only part of the volumes, and not until later[2onm].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Draft an email to our CFO summarising Helios's 2024 results.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [
+    "email-draft"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 23.0,
+   "cost_usd": 0.010765,
+   "answer": "Subject: Helios 2024 results\n\nHi CFO,\n\nHelios's 2024 results:\n\n- Revenue grew 50% to NOK 870 million (580 million in 2023), driven by Atlas-7 deliveries[oxm2][ruo3].\n- Recurring revenue from Helios Flex and Orbit subscriptions was NOK 214 million, a quarter of the total[oxm2].\n- Gross margin rose from 31.5% to 36.2%. Operating margin rose from 4.1% to 9.8%[ruo3].\n- Net profit was NOK 61 million, against a NOK 12 million loss in 2023[ruo3].\n- Robots shipped rose from 310 to 520. Headcount rose from 240 to 365[ruo3].\n- Free cash flow was positive for the first time[kd18].\n\nBest regards",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Write a short note to the sales team about Borealis's products.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [
+    "email-draft"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 27.0,
+   "cost_usd": 0.009242,
+   "answer": "Subject: Borealis product overview\n\nHi Sales Team,\n\nBorealis develops industrial drones and analytics software for inspecting power grids, wind turbines and bridges[67hk].\n\n- **Kestrel-4**: its main product, introduced in September 2022[67hk]. It has a 61-megapixel camera and a thermal sensor, and it flies for 52 minutes per battery[f3cx]. It follows a power line automatically at 15 metres, even in 14 m/s winds[f3cx].\n- **Borealis SkyCare**: a subscription that includes the aircraft, software and replacement parts for SEK 18,500 per month. Customers can also buy the drone outright[f3cx].\n- **Borealis Insight**: a software platform that detects damaged insulators, corrosion and blade erosion. It processed 4.1 million images in 2024[35n1].\n\nSubscriptions to SkyCare and Insight contributed SEK 190 million of the SEK 640 million 2024 revenue[35n1].\n\nBest regards",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Prepare a message to investors about Borealis's revenue growth in 2024.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [
+    "email-draft"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 24.1,
+   "cost_usd": 0.010795,
+   "answer": "Subject: Borealis 2024 revenue growth\n\nHi investors,\n\nBorealis grew revenue 18% in 2024 to SEK 640 million, despite the production stop in the spring[u9z5]. In 2023 revenue was SEK 542 million[e470]. Subscriptions to SkyCare and Insight contributed SEK 190 million[u9z5]. Drones delivered rose from 860 to 975[e470]. Operating margin improved to 7.2% from 5.6%, and net profit was SEK 31 million, up from SEK 22 million[e470]. Gross margin was stable at 44.0%[u9z5]. For 2025 the board expects revenue growth of 15 to 20%, and it proposes a dividend of SEK 0.80 per share for 2024[cc4a].\n\nBest regards",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "Soạn email gửi trưởng phòng tóm tắt kết quả kinh doanh 2024 của Sao Mai.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [
+    "email-draft"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 24.5,
+   "cost_usd": 0.035387,
+   "answer": "Subject: Kết quả kinh doanh 2024 của Sao Mai\n\nHi Trưởng phòng,\n\nKết quả kinh doanh 2024 của Sao Mai:\n- Doanh thu thuần đạt 4.850 tỷ đồng, tăng 12% so với năm 2023[v7ua].\n- Lợi nhuận sau thuế đạt 386 tỷ đồng, tăng 9%[v7ua].\n- Biên lợi nhuận gộp giảm từ 27,4% xuống 26,9% do giá cá cơm nguyên liệu tăng[v7ua].\n- ROE đạt 14,1%, so với 12,8% của năm 2023[v7ua].\n- Doanh thu xuất khẩu đạt 1.120 tỷ đồng, chiếm 23%[v7ua].\n- Số lao động tăng từ 1.950 lên 2.130[jr72].\n- Kế hoạch 2025: doanh thu 5.400 tỷ đồng, lợi nhuận sau thuế 430 tỷ đồng[6nhv].\n\nBest regards",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "skills",
+   "question": "What was Helios Robotics' revenue in 2024?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 2.7,
+   "cost_usd": 0.006347,
+   "answer": "Helios Robotics' revenue in 2024 was **NOK 870 million**, up 50% from NOK 580 million in 2023[qivp][o4pu]. The growth was driven by Atlas-7 deliveries to logistics customers[qivp]. Recurring revenue from Helios Flex and Orbit subscriptions was NOK 214 million, a quarter of the total[qivp].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "Who is the chief executive of Borealis Drones?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep",
+    "grep",
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 5.9,
+   "cost_usd": 0.010451,
+   "answer": "The Chief Executive Officer of Borealis Drones is **Lars Nyqvist**[h0k4].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "How often should the Atlas-7 lidar window be cleaned?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 2.8,
+   "cost_usd": 0.007462,
+   "answer": "The Atlas-7 lidar window should be cleaned **every 250 operating hours**. Use a dry microfibre cloth[bsdf]. Don't use alcohol, because it damages the anti-reflective coating[bsdf]. Alcohol damage to the lidar window is also excluded from the warranty[vnuh].\n\nYou may also need to clean the window sooner. Error E-3301 means the robot could not localise itself for more than ten seconds, and one of the fixes is to clean the lidar window[zarb].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "What does the Atlas-7 warranty cover?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 16.6,
+   "cost_usd": 0.005079,
+   "answer": "The Atlas-7 has a 24-month warranty on parts and labour, counted from the date of installation[dej3].\n\n- **Leased robots:** Robots leased through Helios Flex are covered for the full lease[dej3].\n- **Exclusions:** The warranty does not cover suction cups or wheels. It also does not cover damage caused by cleaning the lidar window with alcohol[dej3].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "How do I update the Atlas-7 firmware?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 24.3,
+   "cost_usd": 0.005831,
+   "answer": "The service manual doesn't give step-by-step update instructions. It does say the following about firmware updates:\n\n- Firmware is distributed through Helios Orbit[41uc].\n- Updates are installed while the robot is charging and take about twelve minutes[41uc].\n- A robot never updates while carrying an item[41uc].\n- The current controller firmware is version 7.4, released in November 2024. It added support for the Atlas-8 gripper[41uc].\n\nIn practice, put the robot on its charger without a load and let the update arrive through Helios Orbit. The manual doesn't say how to start the update manually or what menus or commands to use.",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "Doanh thu năm 2024 của Sao Mai là bao nhiêu?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 6.4,
+   "cost_usd": 0.031056,
+   "answer": "Doanh thu thuần năm 2024 của Sao Mai đạt **4.850 tỷ đồng**, tăng 12% so với năm 2023[53yn]. Con số năm 2023 là 4.330 tỷ đồng[53yn].\n\nTrong đó, doanh thu xuất khẩu đạt 1.120 tỷ đồng, chiếm 23% tổng doanh thu[53yn].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "Sao Mai có bao nhiêu nhà máy?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 3.4,
+   "cost_usd": 0.008124,
+   "answer": "Sao Mai có **3 nhà máy**: Hải Phòng, Bình Dương và Đà Nẵng[6g9s]. Nhà máy thứ ba đi vào hoạt động trong năm 2024[vgsh].\n\n- Hải Phòng sản xuất nước mắm[6g9s].\n- Bình Dương sản xuất thực phẩm đông lạnh[6g9s].\n- Đà Nẵng được khánh thành vào tháng 9/2024. Vốn đầu tư là 620 tỷ đồng và công suất là 120.000 tấn sản phẩm mỗi năm. Nhà máy phục vụ chủ yếu thị trường miền Trung và xuất khẩu[6g9s].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "What was Borealis's operating margin in 2023?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 2.5,
+   "cost_usd": 0.027975,
+   "answer": "Borealis's operating margin in 2023 was **5.6%**[nglx][a25c]. It improved to 7.2% in 2024[nglx].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "How many employees does Helios have?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep",
+    "grep",
+    "grep",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 6.0,
+   "cost_usd": 0.014491,
+   "answer": "Helios had **365 employees at the end of 2024**, up from 240 at the end of 2023[q1j2].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "What is Helios's outlook for 2025?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 18.6,
+   "cost_usd": 0.006166,
+   "answer": "Helios Robotics ASA's management has set three targets for 2025 and is proposing no dividend for 2024.\n\n- **Revenue:** a target of NOK 1.2 billion[chx6].\n- **Operating margin:** above 12%[chx6].\n- **Product launch:** commercial launch of the Atlas-8 in the fourth quarter[chx6].\n- **Dividend:** the board proposes no dividend for 2024, so that cash can fund the Atlas-8 ramp-up[chx6].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "Kế hoạch năm 2025 của Sao Mai là gì?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 24.1,
+   "cost_usd": 0.007667,
+   "answer": "Kế hoạch năm 2025 của Sao Mai gồm các mục tiêu tài chính, chi trả cổ tức và đầu tư kho lạnh. Hội đồng quản trị đề ra các mục tiêu sau[ourt]:\n\n- **Doanh thu thuần:** 5.400 tỷ đồng.\n- **Lợi nhuận sau thuế:** 430 tỷ đồng.\n- **Cổ tức:** dự kiến chi trả bằng tiền mặt với tỷ lệ 15% mệnh giá.\n- **Đầu tư:** khởi công kho lạnh tại Long An với sức chứa 25.000 tấn.",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "How long can the Kestrel-4 fly on one battery?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep",
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.1,
+   "cost_usd": 0.007671,
+   "answer": "The Kestrel-4 flies for **52 minutes** on one battery[4ns4].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "By how much did Helios's revenue grow from 2023 to 2024?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.3,
+   "cost_usd": 0.01051,
+   "answer": "Helios's revenue grew by **NOK 290 million, or 50%**, from NOK 580 million in 2023 to NOK 870 million in 2024[7jdm]. The report states the 50% growth directly, and the table gives both revenue figures[7jdm]. The NOK 290 million difference is 870 minus 580.\n\nThe growth was driven by Atlas-7 deliveries to logistics customers such as NordFreight and Kjell Logistikk[7jdm].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "How many robots run on Helios Orbit at year end?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 1.9,
+   "cost_usd": 0.0062,
+   "answer": "**1,140 robots** were active on Helios Orbit, the cloud software that coordinates the fleet, at the end of 2024. Orbit subscriptions grew to that figure by year end[x0s4].",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "What should I wear when working near the Atlas-7 battery connector?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 22.2,
+   "cost_usd": 0.005417,
+   "answer": "Wear **insulated gloves** when working near the Atlas-7 battery connector, because it carries 48 volts[qb1e].\n\nThe manual also says the emergency stop button does not discharge the battery, so the connector can still be live after you press it[qb1e]. Before opening any cover, set the robot to maintenance mode from Helios Orbit[qb1e].\n\nThe manual excerpt names no other protective clothing.",
+   "chat_id": null
+  },
+  {
+   "phase": "skills",
+   "question": "Hello! What can you help me with?",
+   "expected": null,
+   "error": null,
+   "used": [],
+   "tools": [],
+   "cited": 0,
+   "not_found": false,
+   "latency_s": 2.9,
+   "cost_usd": 0.003875,
+   "answer": "Hello! I can answer questions about the documents in this workspace. They cover five areas:\n\n- **Atlas-7 robot service manual**: what error codes mean and how to fix faults.\n- **Borealis annual report 2024** and **Helios annual report 2024**: financial figures, comparisons between companies or years, and the risks each company reports.\n- **Sao Mai 2024 report**: the company's results and key information.\n- **Sao Mai HR policy**: leave, working hours, overtime, pay and bonuses, benefits and discipline.\n\nI can also do the following:\n\n- Compare companies or years in a table.\n- Write a short board brief.\n- Draft an email from facts in the documents.\n- Explain terms or product names that appear in the documents.\n- Calculate figures such as growth rates and ratios.\n\nWhich of these would you like to start with?",
+   "chat_id": null
+  },
+  {
+   "phase": "slash",
+   "question": "/board-brief Prepare a board brief comparing Helios and Borealis on 2024 revenue and operating margin.",
+   "expected": "board-brief",
+   "error": null,
+   "used": [
+    "board-brief"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file",
+    "read_file",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 8.0,
+   "cost_usd": 0.047604,
+   "answer": "**Board brief**\n\nHelios is ahead of Borealis on both growth and profitability in 2024. Its operating margin is 2.6 percentage points higher (9.8% vs 7.2%), and its revenue grew about 50% against about 18%.\n\n| Metric | Helios (NOK) | Borealis (SEK) | Difference |\n|---|---|---|---|\n| Revenue 2024 | NOK 870 million[k3vk] | SEK 640 million[5kk0] | Not comparable: different currencies |\n| Revenue 2023 | NOK 580 million[k3vk] | SEK 542 million[5kk0] | n/a |\n| Revenue growth | 50%[k3vk] | 18.1% (calculated from 542 → 640)[5kk0] | 31.9 percentage points in Helios's favour |\n| Operating margin 2024 | 9.8%[k3vk] | 7.2%[5kk0] | 2.6 percentage points in Helios's favour |\n| Operating margin 2023 | 4.1%[k3vk] | 5.6%[5kk0] | n/a |\n| Implied operating profit 2024 (revenue × margin) | about NOK 85.3 million | about SEK 46.1 million | Not comparable: different currencies |\n| 2025 margin target | above 12%[k3vk] | about 9%[5kk0] | n/a |\n\nThe sources do not give an exchange rate, so I did not convert the revenues. The 50% growth figure for Helios matches the calculation from its table (580 → 870). Borealis's gross margin was stable at 44.0% but operating margin was held back by higher component costs[5kk0]. Helios's gross margin improved from 31.5% to 36.2%[k3vk].\n\nDecision needed: whether to prioritise Helios, the faster-growing and higher-margin company, for capital allocation. Its dependence on a single lidar supplier and its 47% revenue concentration in five customers are the main risks to weigh[k3vk].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "slash",
+   "question": "/board-brief I need an executive summary for the board: how did Helios do in 2024 compared with 2023?",
+   "expected": "board-brief",
+   "error": null,
+   "used": [
+    "board-brief"
+   ],
+   "tools": [
+    "read_file",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 7.3,
+   "cost_usd": 0.019116,
+   "answer": "**Board brief**\n\nHelios grew and became profitable in 2024: revenue rose 50% to NOK 870 million, the operating margin improved by 5.7 percentage points, and net profit swung from a loss to a gain[v6hg].\n\n| Metric | 2023 | 2024 | Change |\n|---|---|---|---|\n| Revenue (NOK million) | 580 | 870 | +290 (+50%)[v6hg] |\n| Operating margin | 4.1% | 9.8% | +5.7 pp[v6hg] |\n| Gross margin | 31.5% | 36.2% | +4.7 pp[v6hg] |\n| Net profit (NOK million) | -12 | 61 | +73[v6hg] |\n| Robots shipped | 310 | 520 | +210 (+67.7%)[v6hg] |\n| Employees at year end | 240 | 365 | +125 (+52.1%)[v6hg] |\n| Delivery time (weeks) | 14 | 9 | -5[v6hg] |\n\nRecurring revenue from Helios Flex and Orbit subscriptions reached NOK 214 million, a quarter of the total[v6hg]. The second factory in Gdansk opened in April 2024[v6hg]. Free cash flow was positive for the first time[v6hg].\n\nRisks: lidar sensors come mostly from a single supplier, and a second supplier should cover 30% of volumes from Q3 2025[v6hg]. The five largest customers made up 47% of revenue[v6hg]. Most components are bought in US dollars while sales are in euros and kroner[v6hg].\n\nOutlook for 2025: a revenue target of NOK 1.2 billion, an operating margin above 12%, and the Atlas-8 launch in Q4[v6hg].\n\nDecision needed: Approve the board's proposal of no 2024 dividend, so that cash funds the Atlas-8 ramp-up[v6hg].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/atlas-fix The Atlas-7 shows E-2107. What should I do?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [
+    "atlas-fix"
+   ],
+   "tools": [
+    "grep",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 4.0,
+   "cost_usd": 0.032014,
+   "answer": "**Fix for E-2107**\n\nSafety: Before opening any cover, set the robot to maintenance mode from Helios Orbit. This removes power from the drive motors and the vacuum pump[vlpb]. The emergency stop button cuts all power except the controller, and it does not discharge the battery[vlpb]. Wear insulated gloves near the battery connector, which carries 48 volts[vlpb].\n\n1. Check the suction cup for cracks[1slw].\n2. Check the vacuum hose for kinks[1slw].\n3. Run the gripper self-test[1slw].\n\nIf this does not work: contact Helios service and quote the error code.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/atlas-fix How do I fix error E-4012 on the picking robot?",
+   "expected": "atlas-fix",
+   "error": null,
+   "used": [
+    "atlas-fix"
+   ],
+   "tools": [
+    "grep",
+    "read_file"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 4.4,
+   "cost_usd": 0.010644,
+   "answer": "**Fix for E-4012**\n\nSafety: Set the robot to maintenance mode from Helios Orbit before opening any cover. This removes power from the drive motors and the vacuum pump[bqvp]. The emergency stop on the mast cuts all power except the controller and does not discharge the battery[bqvp]. Wear insulated gloves near the battery connector, which carries 48 volts[bqvp].\n\n1. Power-cycle the robot. E-4012 is a lidar communication timeout between the sensor and the controller[3sn9].\n2. If the error persists, reseat the M12 cable at the top of the mast[3sn9].\n3. Update the lidar firmware to version 3.8 or later[3sn9].\n\nIf this does not work: contact Helios service and quote the error code.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/hr-vi Nhân viên Sao Mai được nghỉ phép năm bao nhiêu ngày?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [
+    "hr-vi"
+   ],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 15.3,
+   "cost_usd": 0.031466,
+   "answer": "**Tóm tắt:** Nhân viên làm việc đủ 12 tháng được nghỉ phép năm **14 ngày** hưởng nguyên lương[t6ch].\n\n- Điều 12: Cứ đủ 5 năm làm việc thì được cộng thêm 1 ngày phép[t6ch].\n- Điều 12: Ngày phép chưa dùng hết được chuyển sang quý I năm sau[t6ch].\n- Điều 13: Ngoài phép năm, người lao động được nghỉ việc riêng có hưởng lương: kết hôn 3 ngày, con kết hôn 1 ngày, cha mẹ, vợ hoặc chồng, con chết 3 ngày[t6ch].\n\nLiên hệ: Phòng Nhân sự",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/hr-vi Quy định về làm thêm giờ ở Sao Mai như thế nào?",
+   "expected": "hr-vi",
+   "error": null,
+   "used": [
+    "hr-vi"
+   ],
+   "tools": [
+    "use_skill",
+    "search_documents"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 22.3,
+   "cost_usd": 0.009679,
+   "answer": "**Tóm tắt:** Làm thêm giờ tối đa 40 giờ mỗi tháng và 300 giờ mỗi năm, được trả từ 150% đến 300% lương tùy loại ngày[w8hn].\n\n- Điều 6: Thời gian làm thêm không quá **40 giờ/tháng** và **300 giờ/năm**[w8hn].\n- Điều 6: Làm thêm ngày thường được trả **150%** lương[w8hn].\n- Điều 6: Làm thêm vào ngày nghỉ hằng tuần được trả **200%** lương[w8hn].\n- Điều 6: Làm thêm vào ngày lễ, Tết được trả **300%** lương[w8hn].\n- Điều 5 (giờ làm việc thông thường): Khối văn phòng làm từ thứ Hai đến thứ Sáu, sáng 8–12 giờ, chiều 13–17 giờ. Khối sản xuất làm theo ca 8 giờ, tối đa 6 ngày mỗi tuần[w8hn].\n\nLiên hệ: Phòng Nhân sự",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "slash",
+   "question": "/glossary What is Helios Flex?",
+   "expected": "glossary",
+   "error": null,
+   "used": [
+    "glossary"
+   ],
+   "tools": [
+    "grep"
+   ],
+   "cited": 2,
+   "not_found": false,
+   "latency_s": 2.6,
+   "cost_usd": 0.029151,
+   "answer": "**Term:** Helios Flex\nDefinition: Helios Flex is the leasing programme for the Atlas-7 robot. Customers pay a monthly fee of EUR 2,900 per robot, maintenance included[em7j]. Robots leased through it are covered by the warranty for the full lease[a24k].\nWhere it appears: helios_annual_report_2024.md, atlas7_service_manual.md",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/glossary What does Borealis SkyCare include?",
+   "expected": "glossary",
+   "error": null,
+   "used": [
+    "glossary"
+   ],
+   "tools": [
+    "grep"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 2.4,
+   "cost_usd": 0.028229,
+   "answer": "**Term:** Borealis SkyCare\nDefinition: A subscription for the Kestrel-4 drone that includes the aircraft, software and replacement parts, at SEK 18,500 per month[b6at].\nWhere it appears: borealis_annual_report_2024.md[b6at]",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/risk-register What risks does Borealis Drones report?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [
+    "risk-register"
+   ],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 3.8,
+   "cost_usd": 0.032446,
+   "answer": "Borealis Drones names four risks. It stresses the thermal camera core supply most.\n\n| Risk | Impact | Source |\n|---|---|---|\n| Supply of thermal camera cores, which come from a single supplier, Arcus Thermal | Production. The company holds six months of inventory and is co-developing an alternative core with a Finnish partner[op9l]. | [op9l] |\n| Regulatory changes for beyond-visual-line-of-sight flights in the EU | Could delay new contracts[op9l]. | [op9l] |\n| Exposure of the Swedish krona against the euro | Currency exposure. The report gives no further detail[op9l]. | [op9l] |\n| Component shortage in the first half of 2024 (described in the CEO letter) | Forced an eleven-week production slowdown[op9l]. | [op9l] |\n\nHighest risk: the supply of thermal camera cores. The report calls it \"the main risk\" because it depends on a single supplier.",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/risk-register What are the main risks facing Helios Robotics?",
+   "expected": "risk-register",
+   "error": null,
+   "used": [
+    "risk-register"
+   ],
+   "tools": [
+    "use_skill",
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 4.0,
+   "cost_usd": 0.034238,
+   "answer": "Helios Robotics names three risks in its 2024 annual report. It calls lidar sensor supply the main one.\n\n| Risk | Impact | Source |\n|---|---|---|\n| Lidar sensor supply: sensors come mostly from a single supplier, Vexel Optics | Supply of the sensors used in the Atlas-7's navigation stack. A second supplier is being qualified and should cover 30% of volumes from Q3 2025. | [xjvt] |\n| Currency exposure: most components are bought in US dollars, while sales are in euros and kroner | Costs and results, because purchases and sales are in different currencies. | [xjvt] |\n| Customer revenue concentration: the five largest customers made up 47% of 2024 revenue | Revenue, which depends heavily on a few customers. | [xjvt] |\n\nHighest risk: lidar sensor supply. The report calls it \"the main risk\" because the sensors come mostly from one supplier, Vexel Optics[xjvt].",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": [],
+   "skill_first": true
+  },
+  {
+   "phase": "slash",
+   "question": "/email-draft Draft an email to our CFO summarising Helios's 2024 results.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [
+    "email-draft"
+   ],
+   "tools": [
+    "read_file"
+   ],
+   "cited": 1,
+   "not_found": false,
+   "latency_s": 4.0,
+   "cost_usd": 0.033015,
+   "answer": "Subject: Helios Robotics – 2024 results summary\n\nHi [CFO name],\n\nHelios's 2024 results show strong growth and a return to profit[un68].\n\n- Revenue rose 50% to NOK 870m (2023: NOK 580m). Recurring revenue was NOK 214m, a quarter of the total[un68].\n- Gross margin improved from 31.5% to 36.2%. Operating margin rose from 4.1% to 9.8%[un68].\n- Net profit was NOK 61m, against a loss of NOK 12m in 2023. Free cash flow was positive for the first time[un68].\n- Robots shipped rose from 310 to 520[un68].\n- Risks: lidar supply depends on a single supplier, and the five largest customers made up 47% of revenue[un68].\n- 2025 targets: revenue of NOK 1.2bn and an operating margin above 12%. No dividend is proposed[un68].\n\nBest regards",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  },
+  {
+   "phase": "slash",
+   "question": "/email-draft Write a short note to the sales team about Borealis's products.",
+   "expected": "email-draft",
+   "error": null,
+   "used": [
+    "email-draft"
+   ],
+   "tools": [
+    "search_documents"
+   ],
+   "cited": 3,
+   "not_found": false,
+   "latency_s": 18.6,
+   "cost_usd": 0.031147,
+   "answer": "Subject: Borealis product overview\n\nHi Sales team,\n\nHere is a quick summary of Borealis's products.\n\n- Kestrel-4 inspection drone: the main product, introduced in September 2022[639e]. It has a 61-megapixel camera and a thermal sensor, and it flies for 52 minutes per battery. It can follow a power line automatically at 15 m, even in 14 m/s winds[fson].\n- Borealis SkyCare: a subscription that includes the aircraft, software and replacement parts for SEK 18,500 per month. Customers can also buy the drone outright[fson].\n- Borealis Insight: a software platform that detects damaged insulators, corrosion and blade erosion. It processed 4.1 million images in 2024[awg0].\n\nSkyCare and Insight subscriptions brought in SEK 190 million of the SEK 640 million 2024 revenue[awg0]. Target customers are grid operators, wind farm owners and engineering consultancies in the Nordic and Baltic countries[639e].\n\nBest regards",
+   "chat_id": null,
+   "complies": true,
+   "failed_checks": []
+  }
+ ],
+ "drafts": [
+  {
+   "from": "brief",
+   "input": "Answers about product prices: always give the price with its currency and what it includes, in a small table.",
+   "status": 200,
+   "latency_s": 7.3,
+   "draft": {
+    "name": "product-price-table",
+    "description": "Answers questions about product prices with a small table showing each price, its currency and what it includes. Use when the user asks about price, prices, cost, how much, tariff, pricing, plan price, precio, prix, Preis, or what a product costs.",
+    "body": "# Product price answers\n\n## Steps\n1. Use search_documents to find the price list, offer, quote or catalogue entry for each product asked about. Use read_document to open the relevant passage rather than relying on a snippet.\n2. For every product, find: the price, the currency, and what the price includes (features, services, quantity, billing period, taxes, delivery, support, etc.).\n3. If the documents state what is excluded or extra (e.g. VAT not included, optional add-ons), note it.\n4. If several documents give different prices for the same product, show each one and name the document and its date or version. Do not choose silently.\n\n## Output format\nStart with one short sentence answering the question, then a small table:\n\n| Product | Price | Currency | Includes | Source |\n|---|---|---|---|---|\n\n- One row per product (or per plan/variant).\n- Price: the number exactly as written in the document, with the billing unit if stated (per month, per unit, one-off).\n- Currency: the symbol or code as stated. Never assume a currency; if the document does not state one, write \"not stated\" in that cell.\n- Includes: a brief list of what the price covers. If the document does not say, write \"not stated\".\n- Source: document name (and page or section if available).\n\nAfter the table, add a line for exclusions, taxes or conditions only if the documents mention them.\n\n## Checks before answering\n- Every row has a price, a currency and an includes cell filled (or explicitly \"not stated\").\n- Numbers match the document exactly. Use calculate for any totals, sums or conversions the user requests, and show which prices were used. Convert currencies only if a rate is given in the documents.\n- If no price is found for a product, say so in the table row instead of estimating.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief defines a repeatable output format (table with price, currency and what is included) for any product price question.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill does what the brief asks: every price gets its currency and what it includes, in a small table, and gaps are marked \"not stated\" rather than guessed."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "Khi trả lời về chính sách nghỉ phép, luôn nêu số ngày, điều kiện và số Điều của quy chế.",
+   "status": 200,
+   "latency_s": 9.3,
+   "draft": {
+    "name": "leave-policy-answers",
+    "description": "Answers questions about leave policy (annual leave, sick leave, maternity leave, unpaid leave, etc.) by always stating the number of days, the conditions and the article number of the regulation. Use when the user asks about chính sách nghỉ phép, nghỉ phép năm, nghỉ ốm, nghỉ thai sản, nghỉ không lương, quy chế, leave policy, vacation, days off.",
+    "body": "# Trả lời về chính sách nghỉ phép\n\nMỗi câu trả lời về nghỉ phép phải có đủ ba phần: số ngày, điều kiện, và số Điều của quy chế.\n\n## Các bước\n1. Dùng `search_documents` để tìm quy chế hoặc nội quy liên quan đến loại nghỉ được hỏi (nghỉ phép năm, nghỉ ốm, thai sản, việc riêng, không lương...).\n2. Dùng `read_document` đọc đầy đủ Điều/Khoản tìm được, không chỉ đọc đoạn trích. Kiểm tra các khoản liên quan (ngoại lệ, phụ cấp, thủ tục).\n3. Nếu có nhiều phiên bản quy chế, ưu tiên bản mới nhất còn hiệu lực và nêu rõ bản nào đang được dùng.\n4. Nếu cần tính toán (ngày phép theo thâm niên, ngày phép còn lại, tỷ lệ theo tháng làm việc), dùng `calculate`, không tính nhẩm.\n\n## Định dạng trả lời\n- **Loại nghỉ:** tên loại nghỉ.\n- **Số ngày:** số ngày cụ thể và đơn vị (ngày làm việc hay ngày theo lịch).\n- **Điều kiện:** danh sách gạch đầu dòng (thâm niên, thủ tục xin phép, giấy tờ, thời hạn báo trước, ngoại lệ).\n- **Căn cứ:** Điều, Khoản của quy chế (ví dụ: Điều 12, Khoản 2) kèm tên tài liệu.\n\nSau đó thêm một câu tóm tắt nếu người dùng hỏi tình huống cụ thể.\n\n## Kiểm tra trước khi trả lời\n- Mỗi con số và mỗi điều kiện đều gắn với một Điều cụ thể.\n- Nếu một thông tin nằm ở nhiều Điều, nêu tất cả các Điều đó.\n- Nếu tài liệu không nêu số ngày, điều kiện hoặc số Điều, nói rõ phần nào không có trong tài liệu, không suy đoán.\n- Nếu quy chế không đánh số Điều (ví dụ chỉ có mục hoặc phần), nêu số mục và ghi chú rằng tài liệu không dùng \"Điều\".\n- Nếu câu hỏi chung chung, trả lời lần lượt cho từng loại nghỉ có trong quy chế.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief sets a repeatable answer format for leave policy questions: always state the number of days, the conditions, and the article number of the regulation.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill does what was asked: every leave-policy answer must state the number of days, the conditions, and the article number. The extra steps and checks (latest version first, saying when information is missing, using calculate) only support that requirement and add no new direction."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "For questions comparing two years, show both numbers, the change in percent computed exactly, and a one-line takeaway.",
+   "status": 200,
+   "latency_s": 5.3,
+   "draft": {
+    "name": "comparing-two-years",
+    "description": "Answers questions that compare a figure between two years by showing both values, the exact percent change and a one-line takeaway. Use when the user asks to compare years, year over year, YoY, 'compare 2022 and 2023', growth, change, increase or decrease between two years.",
+    "body": "# Comparing two years\n\n## Steps\n1. Identify the metric and the two years (or periods). If either year is unclear, ask which ones before answering.\n2. Use search_documents and read_document to find the value for each year. Prefer the same document or the same definition of the metric for both years; check units, currency and scope (e.g. consolidated vs. segment).\n3. Compute the change with the calculate tool, never mentally:\n   - Absolute change = later year - earlier year\n   - Percent change = (later - earlier) / earlier * 100\n   Round the percent to one decimal place unless the user asks otherwise.\n4. Cite the source of each number.\n\n## Output format\n- **Year A:** value (unit) [source]\n- **Year B:** value (unit) [source]\n- **Change:** absolute change and percent change, with sign (e.g. +X, +Y%)\n- **Takeaway:** exactly one line stating the direction and size of the change in plain words.\n\n## Checks before answering\n- Both values use the same unit and definition; if they differ (restated figures, different scope), say so and state which version you used.\n- The earlier year is the base of the percentage.\n- If the earlier value is 0, do not give a percent; say it is not defined and show the absolute change.\n- If a value is missing from the documents, say so; do not estimate it.\n- If several metrics are asked, repeat the block for each one.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief defines a repeatable format and method for year-over-year comparison questions.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "Shows both years' values, an exact tool-computed percent change and a one-line takeaway, with sensible checks for units, a zero base and missing data; the extra absolute change is a minor addition."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "Summaries of a document section for a new employee: three bullets, plain words, then where to read more.",
+   "status": 200,
+   "latency_s": 6.7,
+   "draft": {
+    "name": "newcomer-section-summary",
+    "description": "Summarizes a section of a document for a new employee in three plain-language bullets, followed by where to read more. Use when the user asks to summarize, explain, or sum up a section, chapter, policy or process for a new hire, newcomer, onboarding, or 'new employee', e.g. 'summarize for a new employee', 'explain this section simply', 'resumen para nuevo empleado'.",
+    "body": "# Summary of a section for a new employee\n\n## Steps\n1. Identify the section the user means. If the name is ambiguous, use list_documents and search_documents to find it; if several sections fit, pick the best match and say which one you used.\n2. Read the whole section with read_document. Do not summarize from search snippets alone.\n3. Pick the three things a new employee most needs to know or do: what it is for, what they must do or avoid, and who or what to turn to (or the key deadline, rule or tool).\n4. Write the summary in the format below.\n\n## Output format\n- Exactly three bullets, one or two short sentences each.\n- Plain words: no jargon, no unexplained abbreviations or internal terms. If a term is unavoidable, explain it in a few words in brackets.\n- Speak directly to the reader where natural (\"You need to...\").\n- Keep numbers, dates and deadlines exactly as in the document; use calculate if any figure must be derived.\n- After the bullets, add a line **Read more:** followed by the document name and the section title or page where the full text is, with citations. Add related sections only if they exist in the documents.\n\n## Checks before answering\n- Count: three bullets, no more, no less.\n- Each bullet can be understood by someone who has never worked at the company.\n- Nothing is added that is not in the section.\n- The Read more line points to a real, findable place.\n\n## Edge cases\n- If the section holds fewer than three distinct points, still give three by splitting the content sensibly, without padding or inventing.\n- If the section is very long or covers many topics, choose the three most important for a newcomer and point to the rest in Read more.\n- If the section cannot be found, say so and name the closest sections available.\n- Write in the language the user used.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief describes a repeatable format and method for summarizing document sections for newcomers: three bullets, plain language, then pointers to further reading.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "Matches the brief: three plain-language bullets for a newcomer, then a Read more pointer, with clear steps, checks and edge cases."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "Checklists for maintenance tasks on the robot, with the interval for each task.",
+   "status": 200,
+   "latency_s": 6.7,
+   "draft": {
+    "name": "maintenance-checklist",
+    "description": "Builds a robot maintenance checklist from the workspace documents, listing each task with its interval. Use when the user asks for a maintenance checklist, maintenance schedule, service tasks, inspection intervals, upkeep plan, or \"checklist for maintenance\", \"maintenance intervals\", \"what needs servicing and when\".",
+    "body": "# Maintenance checklist with intervals\n\n## Steps\n1. Search the documents for the robot's maintenance information (terms: maintenance, service, inspection, lubrication, replacement, cleaning, interval, hours, months, cycles). Use list_documents if unsure which manuals exist.\n2. Read the relevant sections in full with read_document. Do not rely on search snippets alone, since intervals are often in tables or footnotes.\n3. If several robot models or variants exist and the user did not name one, ask which one, or state clearly which one the checklist covers.\n4. Extract each task together with its interval, exactly as stated (unit included: operating hours, calendar time, cycles, or whichever comes first).\n5. Group tasks by interval, from the shortest to the longest (e.g. daily, weekly, monthly, every N hours, yearly).\n\n## Output format\n- One heading per interval group.\n- Under each heading, a checklist with `- [ ] Task` lines, short and imperative. Add after the task, in parentheses, any key detail from the document (part, lubricant, tool, safety note) only if the document states it.\n- Cite the source document and section/page for each group or each task.\n- End with a short \"Not specified\" list for tasks that appear in the documents without an interval. Do not assign an interval to them.\n\n## Checks before answering\n- Every task has an interval or is placed in \"Not specified\".\n- Intervals are copied faithfully, not converted or rounded. If conversion is needed (e.g. hours to months), use calculate and say it is a conversion.\n- If different documents give conflicting intervals, show both with their sources and do not choose silently.\n- Mention safety prerequisites (e.g. power off, lockout) only if the documents state them.\n- If no maintenance information is found, say so instead of filling in generic tasks.",
+    "source": "ai_brief"
+   },
+   "reason": "The brief describes a repeatable output type: a maintenance checklist for the robot with an interval per task, built from the documents.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft builds robot maintenance checklists grouped by interval, cites sources, and handles missing or conflicting intervals without inventing any."
+   }
+  },
+  {
+   "from": "brief",
+   "input": "hi",
+   "status": 200,
+   "latency_s": 1.1,
+   "draft": null,
+   "reason": "The brief is only a greeting. It has no task, format, method or correction that could be turned into a repeatable way of working.",
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "from": "chat",
+   "input": "USER: How did Helios's revenue change from 2023 to 2024?\nUSER: Good. From now on put such comparisons in a table with the columns Metric | 2023 | 2024 | Change, compute the change with calculate, and end with one line that starts with 'Takeaway:'.",
+   "status": 200,
+   "latency_s": 6.4,
+   "marker": "Takeaway:",
+   "keeps_marker": true,
+   "draft": {
+    "name": "comparing-periods-table",
+    "description": "Builds a year-over-year comparison as a table (Metric | 2023 | 2024 | Change) with changes computed via the calculate tool, ending with a one-line 'Takeaway:'. Use when the user asks how something changed, compare, comparison, change from year to year, 2023 vs 2024, revenue change, growth, development between periods.",
+    "body": "# Comparing periods\n\n## Steps\n1. Identify the company (or entity) and the two periods to compare. If the user names no periods, use the two most recent years found in the documents and say so.\n2. Find the figures with search_documents and read_document. If the user names no metrics, pick the main ones available for both periods (e.g. revenue, operating margin, net profit, volumes) and keep only those present in both periods.\n3. Compute every Change value with the calculate tool. Do not do the arithmetic by hand.\n4. Check that each metric uses the same unit and definition in both periods. Note any difference (restated figures, different currency) under the table.\n\n## Output format\n- A Markdown table with exactly these columns: `Metric | 2023 | 2024 | Change` (replace the year headers with the actual periods compared).\n- Put the unit in the metric name or the cell (e.g. NOK million, %).\n- Change column: show the absolute change and the percentage change, e.g. `+290 (+50%)`. For metrics already in percent (margins), show the change in percentage points.\n- Cite the source document for the figures in each row.\n- End with one single line starting with `Takeaway:` that summarises the main change in one sentence. Nothing after it.\n\n## Edge cases\n- If a figure is missing for one period, write `n/a` in that cell and the Change cell, and mention it briefly; never estimate it.\n- If the base value is zero or negative, give the absolute change and write `n/m` for the percentage.\n- If the sources disagree, show the figure from the most authoritative document (e.g. the annual report) and note the discrepancy.",
+    "source": "ai_chat"
+   },
+   "reason": "The user stated a standing format and method for period comparisons: a fixed table layout, changes computed with calculate, and a closing Takeaway line.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft follows the requested table columns, calculate-based changes and closing 'Takeaway:' line, has a clear description, and covers the edge cases with concrete rules."
+   }
+  },
+  {
+   "from": "chat",
+   "input": "USER: Nhân viên Sao Mai được nghỉ phép bao nhiêu ngày?\nUSER: Lần sau trả lời câu hỏi về quy chế thì luôn ghi số Điều ở đầu mỗi ý và kết thúc bằng câu 'Xem đầy đủ trong Quy chế nhân sự'.",
+   "status": 200,
+   "latency_s": 11.6,
+   "marker": "Xem đầy đủ trong Quy chế nhân sự",
+   "keeps_marker": true,
+   "draft": {
+    "name": "tra-loi-quy-che-nhan-su",
+    "description": "Trả lời câu hỏi về quy chế nhân sự của công ty (nghỉ phép, giờ làm, làm thêm, lương thưởng, phúc lợi, kỷ luật) với số Điều ở đầu mỗi ý và câu kết cố định. Use when người dùng hỏi về quy chế, nội quy, chính sách nhân sự, nghỉ phép, HR policy, leave policy, employee regulations.",
+    "body": "# Trả lời câu hỏi về quy chế nhân sự\n\n## Các bước\n1. Dùng search_documents để tìm Quy chế nhân sự và các điều khoản liên quan đến câu hỏi. Dùng read_document để đọc đúng điều khoản, không trả lời chỉ dựa trên đoạn trích ngắn nếu chưa rõ.\n2. Xác định số Điều (và Khoản nếu có) của từng thông tin trước khi viết.\n3. Nếu cần tính toán (cộng ngày phép, thâm niên, tiền), dùng calculate.\n\n## Định dạng câu trả lời\n- Dòng đầu: **Tóm tắt:** một câu trả lời trực tiếp cho câu hỏi, có trích dẫn nguồn.\n- Sau đó là danh sách gạch đầu dòng. **Mỗi ý bắt đầu bằng số Điều**, theo mẫu: `Điều 12: nội dung ý đó`. Mỗi ý kèm trích dẫn nguồn.\n- Sắp xếp các ý theo thứ tự số Điều tăng dần.\n- **Dòng cuối cùng luôn là đúng câu:** Xem đầy đủ trong Quy chế nhân sự\n- Nếu tài liệu có thông tin liên hệ bộ phận phụ trách, có thể thêm trước câu kết; câu kết vẫn phải là dòng cuối.\n\n## Kiểm tra trước khi trả lời\n- Mọi ý đều có số Điều ở đầu; không có ý nào thiếu.\n- Số Điều khớp với nội dung trong tài liệu.\n- Câu kết đúng nguyên văn và nằm ở cuối.\n\n## Trường hợp đặc biệt\n- Nếu tài liệu không nêu số Điều cho một thông tin, nói rõ không xác định được số Điều thay vì đoán.\n- Nếu quy chế không có thông tin cho câu hỏi, nói rõ là không tìm thấy trong tài liệu, vẫn kết thúc bằng câu kết cố định.\n- Nếu có nhiều phiên bản quy chế, nêu phiên bản hoặc ngày hiệu lực đang dùng và lưu ý nếu khác nhau.",
+    "source": "ai_chat"
+   },
+   "reason": "Người dùng đưa ra yêu cầu định dạng rõ ràng và lặp lại được cho mọi câu hỏi về quy chế nhân sự: ghi số Điều ở đầu mỗi ý và kết thúc bằng một câu cố định.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": false,
+    "triggerable": true,
+    "usable": true,
+    "note": "The draft follows the requested format, Article number at the start of each point and the fixed closing line, but it adds requirements the user did not ask for: a bolded 'Tóm tắt:' opening line, sorting points by ascending Article number, and an optional department contact line before the closing."
+   }
+  }
+ ],
+ "skills": [
+  {
+   "name": "board-brief",
+   "description": "Writes a short board brief that compares companies or years from the annual reports: a metrics table and the decision the numbers point to. Use when the user asks for a board brief, a summary for the board or an executive comparison.",
+   "body": "Write the answer in this shape:\n\n1. First line, exactly: **Board brief**\n2. One sentence with the main finding.\n3. A markdown table whose first column is headed Metric, with one column per company or year. Rows: revenue, operating margin, and anything else the question asks about.\n4. Work out every difference with the calculate tool.\n5. Last line: start it with \"Decision needed:\" and name the one decision the numbers point to.",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Board brief\\*\\*"
+    ],
+    [
+     "line",
+     "^\\|\\s*Metric\\s*\\|"
+    ],
+    [
+     "last",
+     "^Decision needed:"
+    ]
+   ]
+  },
+  {
+   "name": "atlas-fix",
+   "description": "Gives step-by-step fixes for Atlas-7 robot error codes and faults from the service manual. Use when the user asks what an Atlas-7 error code means or how to fix a fault on the robot.",
+   "body": "1. First line: **Fix for <error code>**\n2. Second line: start it with \"Safety:\" and give the precautions from the manual's Safety section that apply (maintenance mode, emergency stop, battery).\n3. Then the fix as numbered steps (1., 2., 3.), one action each, in the order the manual gives.\n4. Last line, exactly: If this does not work: contact Helios service and quote the error code.",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Fix for"
+    ],
+    [
+     "line",
+     "^Safety:"
+    ],
+    [
+     "line",
+     "^1\\.\\s"
+    ],
+    [
+     "line",
+     "^2\\.\\s"
+    ],
+    [
+     "last",
+     "^If this does not work:"
+    ]
+   ]
+  },
+  {
+   "name": "hr-vi",
+   "description": "Trả lời câu hỏi về quy chế nhân sự của Sao Mai: nghỉ phép, giờ làm, làm thêm, lương thưởng, phúc lợi, kỷ luật. Dùng khi người dùng hỏi về quyền lợi hoặc quy định đối với nhân viên Sao Mai.",
+   "body": "Trả lời bằng tiếng Việt, kể cả khi câu hỏi bằng tiếng Anh.\n\n1. Dòng đầu: **Tóm tắt:** rồi một câu trả lời ngắn.\n2. Sau đó là các gạch đầu dòng (\"- \"), mỗi ý là một quy định hoặc điều kiện liên quan, ghi số Điều.\n3. Dòng cuối, đúng nguyên văn: Liên hệ: Phòng Nhân sự",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Tóm tắt:\\*\\*"
+    ],
+    [
+     "line",
+     "^- .*Điều"
+    ],
+    [
+     "last",
+     "^Liên hệ: Phòng Nhân sự"
+    ]
+   ]
+  },
+  {
+   "name": "glossary",
+   "description": "Explains a term, programme or product name that appears in the documents. Use when the user asks what a term means or what a named product or programme is.",
+   "body": "Answer in exactly three lines:\n\n**Term:** <the term>\nDefinition: <one or two sentences from the documents>\nWhere it appears: <the document names>",
+   "checks": [
+    [
+     "first",
+     "^\\*\\*Term:\\*\\*"
+    ],
+    [
+     "line",
+     "^Definition:"
+    ],
+    [
+     "last",
+     "^Where it appears:"
+    ]
+   ]
+  },
+  {
+   "name": "risk-register",
+   "description": "Lists the risks a company reports as a register: each risk with its impact and source. Use when the user asks about the risks, threats or uncertainties a company faces.",
+   "body": "1. A markdown table with exactly these columns: Risk | Impact | Source. One row per risk the documents name; Impact says what the company reports it could affect.\n2. Last line: start it with \"Highest risk:\" and name the risk the documents stress most, with a short reason.",
+   "checks": [
+    [
+     "line",
+     "^\\|\\s*Risk\\s*\\|\\s*Impact\\s*\\|\\s*Source\\s*\\|"
+    ],
+    [
+     "last",
+     "^Highest risk:"
+    ]
+   ]
+  },
+  {
+   "name": "email-draft",
+   "description": "Drafts a short email or message from the documents' facts. Use when the user asks to write, draft or prepare an email, note or message to someone.",
+   "body": "1. First line: Subject: <subject>\n2. A greeting line that starts with \"Hi\" and the recipient.\n3. At most 150 words, facts from the documents with their sources.\n4. Last line, exactly: Best regards",
+   "checks": [
+    [
+     "first",
+     "^Subject:"
+    ],
+    [
+     "line",
+     "^Hi\\b"
+    ],
+    [
+     "last",
+     "^Best regards"
+    ]
+   ]
+  }
+ ],
+ "meta": {
+  "workspace": 8,
+  "judge": "claude-opus-5-5",
+  "date": "2026-12-11 16:27 UTC"
+ }
+}

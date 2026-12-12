@@ -175,6 +175,8 @@ async def process_ingestion_job(job: IngestionJob, db: AsyncSession) -> dict | N
     document = await db.get(Document, job.document_id)
     if document is None:
         raise PermanentJobError(f"Document {job.document_id} no longer exists")
+    # Who pays for the run, read now: the pipeline commits, which expires the row.
+    payer = (document.id, document.workspace_id, document.uploaded_by)
 
     file_path = upload_path(document.filename)
     if not file_path.exists():
@@ -206,9 +208,36 @@ async def process_ingestion_job(job: IngestionJob, db: AsyncSession) -> dict | N
         document.parser_version = None
         await db.commit()
 
+    # Model calls of a run are charged even when it fails (a retry starts
+    # over and is charged again): to the uploader and the workspace.
     with track_usage() as usage:
-        await rag_service.process_document(document.id, str(file_path))
+        try:
+            await rag_service.process_document(document.id, str(file_path))
+        except BaseException:
+            await charge_ingestion(db, payer, job, usage_to_dict(usage), failed=True)
+            raise
+    await charge_ingestion(db, payer, job, usage_to_dict(usage))
     return usage_to_dict(usage)
+
+
+async def charge_ingestion(db: AsyncSession, payer: tuple[int, int, int | None], job: IngestionJob, usage: dict,
+                           *, failed: bool = False) -> None:
+    """Record a run's model usage; ``payer`` is (document id, workspace id,
+    uploader id)."""
+    from app.services.budget import record_usage
+
+    if not (usage.get("input_tokens") or usage.get("output_tokens")):
+        return
+    document_id, workspace_id, user_id = payer
+    job_id, job_kind, attempt = job.id, job.kind, job.attempts
+    try:
+        if failed:
+            await db.rollback()  # a failed run may leave the session unusable
+        await record_usage(db, None, workspace_id, "ingest", usage, user_id=user_id,
+                           note=f"document {document_id}, {job_kind} attempt {attempt}"
+                                + (", failed" if failed else ""))
+    except Exception as e:  # never turn a charge failure into a job failure
+        logger.warning("Ingestion job %s: recording usage failed: %s", job_id, e)
 
 
 # ----------------------------------------------------------------------
@@ -402,6 +431,8 @@ class IngestionWorker:
                 )
             )
             await db.commit()
+            from app.services import notify_events
+            await notify_events.ingest_finished(db, job.document_id, ok=True)
 
     async def _fail(self, job: IngestionJob, err: BaseException, *, retryable: bool) -> None:
         message = f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
@@ -447,6 +478,9 @@ class IngestionWorker:
                 .values(status=doc_status, error_message=doc_error[:500])
             )
             await db.commit()
+            if doc_status == DocumentStatus.FAILED:
+                from app.services import notify_events
+                await notify_events.ingest_finished(db, job.document_id, ok=False, error=doc_error)
 
     async def _requeue_interrupted(self, job: IngestionJob) -> None:
         """Shutdown interrupted a job: put it back without spending an attempt."""
@@ -510,8 +544,14 @@ class IngestionWorker:
                     .values(status=doc_status, error_message=doc_error)
                 )
             if stale:
+                failed = [j.document_id for j in stale if j.status == JobStatus.FAILED.value]
                 await db.commit()
                 logger.warning("Recovered %d stale ingestion job(s): %s", len(stale), [j.id for j in stale])
+                if failed:
+                    from app.services import notify_events
+                    for document_id in failed:
+                        await notify_events.ingest_finished(
+                            db, document_id, ok=False, error="Processing stopped responding. Click Analyze to retry.")
             return len(stale)
 
 

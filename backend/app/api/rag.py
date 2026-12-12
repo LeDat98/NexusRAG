@@ -3,9 +3,16 @@ RAG API endpoints for document querying and retrieval.
 """
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, true
 
 from app.core.deps import get_db
+from app.core.auth import Principal, get_principal
+from app.core.authz import (
+    require_document,
+    require_workspace,
+    scope_document_ids,
+    visible_document_ids,
+)
 from app.core.exceptions import NotFoundError
 from app.models.knowledge_base import KnowledgeBase
 from app.models.document import Document, DocumentImage, DocumentStatus
@@ -13,6 +20,9 @@ from app.models.ingestion_job import IngestionJob, JobKind
 import logging
 
 from app.schemas.rag import (
+    ChatListResponse,
+    ChatRename,
+    ChatSummary,
     RAGQueryRequest,
     RAGQueryResponse,
     RetrievedChunkResponse,
@@ -73,15 +83,24 @@ from app.api.chat_prompt import DEFAULT_SYSTEM_PROMPT, HARD_SYSTEM_PROMPT
 async def verify_workspace_access(
     workspace_id: int,
     db: AsyncSession,
+    principal: Principal,
+    min_role: str = "viewer",
 ) -> KnowledgeBase:
-    """Verify knowledge base exists."""
-    result = await db.execute(select(KnowledgeBase).where(KnowledgeBase.id == workspace_id))
-    kb = result.scalar_one_or_none()
+    """The workspace, if the caller holds ``min_role`` in it (404 otherwise)."""
+    return await require_workspace(db, principal, workspace_id, min_role)
 
-    if kb is None:
-        raise NotFoundError("KnowledgeBase", workspace_id)
 
-    return kb
+async def _visible(db: AsyncSession, principal: Principal, workspace_id: int) -> list[int] | None:
+    return await visible_document_ids(db, principal, workspace_id)
+
+
+async def _require_full_view(db: AsyncSession, principal: Principal, workspace_id: int) -> None:
+    """The knowledge graph mixes every document of the workspace, so only
+    callers who can read all of them may browse it."""
+    if await visible_document_ids(db, principal, workspace_id) is not None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="The knowledge graph is unavailable: this workspace has documents "
+                                   "you cannot access")
 
 
 @router.post("/query/{workspace_id}", response_model=RAGQueryResponse)
@@ -89,9 +108,11 @@ async def query_documents(
     workspace_id: int,
     request: RAGQueryRequest,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Query indexed documents using semantic search (+ optional KG)."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
+    request.document_ids = scope_document_ids(request.document_ids, await _visible(db, principal, workspace_id))
 
     rag_service = get_rag_service(db, workspace_id)
 
@@ -198,15 +219,12 @@ async def query_documents(
 async def process_document(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Queue document processing (parsing + indexing) on the durable ingestion queue."""
     from app.services.ingestion_queue import enqueue, get_active_job, upload_path, wake_workers
 
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id, "editor")
 
     if await get_active_job(db, document_id) is not None:
         raise HTTPException(
@@ -246,6 +264,7 @@ async def process_document(
 async def process_batch(
     request: BatchProcessRequest,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """
     Queue multiple documents. The ingestion worker processes them in order
@@ -258,8 +277,10 @@ async def process_batch(
     job_ids: list[int] = []
 
     for doc_id in request.document_ids:
-        result = await db.execute(select(Document).where(Document.id == doc_id))
-        doc = result.scalar_one_or_none()
+        try:
+            doc = await require_document(db, principal, doc_id, "editor")
+        except HTTPException:
+            doc = None
         if doc is None or not upload_path(doc.filename).exists():
             skipped_ids.append(doc_id)
             continue
@@ -289,13 +310,10 @@ async def process_batch(
 async def reindex_document(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Re-process an existing document through the NexusRAG pipeline."""
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id, "editor")
 
     from app.services.ingestion_queue import get_active_job, upload_path
 
@@ -355,6 +373,7 @@ async def reindex_document(
 async def reindex_workspace(
     workspace_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """
     Reindex ALL documents in a workspace.
@@ -362,7 +381,7 @@ async def reindex_workspace(
     and re-processes every document through the NexusRAG pipeline.
     Runs in background — returns immediately with document count.
     """
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal, "editor")
 
     # Find all documents in this workspace
     result = await db.execute(
@@ -417,13 +436,24 @@ async def list_ingestion_jobs(
     status_filter: str | None = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
-    """List ingestion jobs, newest first (filter by workspace, document or status)."""
+    """List ingestion jobs, newest first (filter by workspace, document or status).
+
+    Non-admins must name a workspace or document they can read."""
     from app.services.ingestion_queue import job_to_dict
 
     stmt = select(IngestionJob).order_by(IngestionJob.id.desc()).limit(limit)
+    if document_id is not None:
+        await require_document(db, principal, document_id)
+    elif workspace_id is None and not principal.is_admin:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="workspace_id or document_id is required")
     if workspace_id is not None:
+        await verify_workspace_access(workspace_id, db, principal)
+        visible = await _visible(db, principal, workspace_id)
         stmt = stmt.where(IngestionJob.workspace_id == workspace_id)
+        if visible is not None:
+            stmt = stmt.where(IngestionJob.document_id.in_(visible))
     if document_id is not None:
         stmt = stmt.where(IngestionJob.document_id == document_id)
     if status_filter:
@@ -433,23 +463,27 @@ async def list_ingestion_jobs(
 
 
 @router.get("/jobs/{job_id}")
-async def get_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db)):
+async def get_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db),
+                            principal: Principal = Depends(get_principal)):
     from app.services.ingestion_queue import job_to_dict
 
     job = await db.get(IngestionJob, job_id)
     if job is None:
         raise NotFoundError("IngestionJob", job_id)
+    await require_document(db, principal, job.document_id)
     return job_to_dict(job)
 
 
 @router.post("/jobs/{job_id}/cancel")
-async def cancel_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db)):
+async def cancel_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db),
+                               principal: Principal = Depends(get_principal)):
     """Cancel a job that is still queued (running jobs cannot be interrupted)."""
     from app.services.ingestion_queue import cancel_job, job_to_dict
 
     job = await db.get(IngestionJob, job_id)
     if job is None:
         raise NotFoundError("IngestionJob", job_id)
+    await require_document(db, principal, job.document_id, "editor")
     if not await cancel_job(db, job):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -463,18 +497,21 @@ async def cancel_ingestion_job(job_id: int, db: AsyncSession = Depends(get_db)):
 async def get_workspace_rag_stats(
     workspace_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Get RAG statistics for a knowledge base."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
+    visible = await _visible(db, principal, workspace_id)
+    in_scope = Document.id.in_(visible) if visible is not None else true()
 
     total_result = await db.execute(
-        select(func.count(Document.id)).where(Document.workspace_id == workspace_id)
+        select(func.count(Document.id)).where(Document.workspace_id == workspace_id, in_scope)
     )
     total_documents = total_result.scalar() or 0
 
     indexed_result = await db.execute(
         select(func.count(Document.id)).where(
-            Document.workspace_id == workspace_id,
+            Document.workspace_id == workspace_id, in_scope,
             Document.status == DocumentStatus.INDEXED
         )
     )
@@ -483,7 +520,7 @@ async def get_workspace_rag_stats(
     # Count NexusRAG documents (parser_version = 'docling')
     nexusrag_result = await db.execute(
         select(func.count(Document.id)).where(
-            Document.workspace_id == workspace_id,
+            Document.workspace_id == workspace_id, in_scope,
             Document.parser_version == "docling"
         )
     )
@@ -493,7 +530,7 @@ async def get_workspace_rag_stats(
     image_result = await db.execute(
         select(func.count(DocumentImage.id))
         .join(Document, DocumentImage.document_id == Document.id)
-        .where(Document.workspace_id == workspace_id)
+        .where(Document.workspace_id == workspace_id, in_scope)
     )
     image_count = image_result.scalar() or 0
 
@@ -517,13 +554,10 @@ async def get_workspace_rag_stats(
 async def get_document_chunks(
     document_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Get all chunks for a specific document."""
-    result = await db.execute(select(Document).where(Document.id == document_id))
-    document = result.scalar_one_or_none()
-
-    if document is None:
-        raise NotFoundError("Document", document_id)
+    document = await require_document(db, principal, document_id)
 
     if document.status != DocumentStatus.INDEXED:
         return {
@@ -579,9 +613,11 @@ async def get_kg_entities(
     limit: int = 200,
     offset: int = 0,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """List entities in the workspace's knowledge graph."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
+    await _require_full_view(db, principal, workspace_id)
     kg = await _get_kg_service(workspace_id)
     try:
         entities = await kg.get_entities(
@@ -599,9 +635,11 @@ async def get_kg_relationships(
     entity: str | None = None,
     limit: int = 500,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """List relationships in the workspace's knowledge graph."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
+    await _require_full_view(db, principal, workspace_id)
     kg = await _get_kg_service(workspace_id)
     try:
         rels = await kg.get_relationships(entity_name=entity, limit=limit)
@@ -618,9 +656,11 @@ async def get_kg_graph(
     max_depth: int = 3,
     max_nodes: int = 150,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Export knowledge graph data for frontend visualization."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
+    await _require_full_view(db, principal, workspace_id)
     kg = await _get_kg_service(workspace_id)
     try:
         data = await kg.get_graph_data(
@@ -640,19 +680,22 @@ async def get_kg_graph(
 async def get_workspace_analytics(
     workspace_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Get extended analytics for a knowledge base (stats + KG + per-doc breakdown)."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
+    visible = await _visible(db, principal, workspace_id)
+    in_scope = Document.id.in_(visible) if visible is not None else true()
 
     # Base stats
     total_result = await db.execute(
-        select(func.count(Document.id)).where(Document.workspace_id == workspace_id)
+        select(func.count(Document.id)).where(Document.workspace_id == workspace_id, in_scope)
     )
     total_documents = total_result.scalar() or 0
 
     indexed_result = await db.execute(
         select(func.count(Document.id)).where(
-            Document.workspace_id == workspace_id,
+            Document.workspace_id == workspace_id, in_scope,
             Document.status == DocumentStatus.INDEXED,
         )
     )
@@ -660,7 +703,7 @@ async def get_workspace_analytics(
 
     nexusrag_result = await db.execute(
         select(func.count(Document.id)).where(
-            Document.workspace_id == workspace_id,
+            Document.workspace_id == workspace_id, in_scope,
             Document.parser_version == "docling",
         )
     )
@@ -669,7 +712,7 @@ async def get_workspace_analytics(
     image_result = await db.execute(
         select(func.count(DocumentImage.id))
         .join(Document, DocumentImage.document_id == Document.id)
-        .where(Document.workspace_id == workspace_id)
+        .where(Document.workspace_id == workspace_id, in_scope)
     )
     image_count = image_result.scalar() or 0
 
@@ -690,7 +733,7 @@ async def get_workspace_analytics(
 
     # KG analytics (optional — only if NexusRAG active)
     kg_analytics = None
-    if nexusrag_documents > 0:
+    if nexusrag_documents > 0 and visible is None:
         try:
             kg = await _get_kg_service(workspace_id)
             analytics_data = await kg.get_analytics()
@@ -707,7 +750,7 @@ async def get_workspace_analytics(
     # Per-document breakdown
     doc_result = await db.execute(
         select(Document)
-        .where(Document.workspace_id == workspace_id)
+        .where(Document.workspace_id == workspace_id, in_scope)
         .order_by(Document.created_at.desc())
     )
     documents = doc_result.scalars().all()
@@ -735,39 +778,110 @@ async def get_workspace_analytics(
 # Chat history persistence
 # ---------------------------------------------------------------------------
 
+def _own_messages(model, principal: Principal):
+    """Chat history is private: each user sees only their own conversation
+    (the local single-user principal owns the messages without a user)."""
+    return model.user_id.is_(None) if principal.user_id is None else model.user_id == principal.user_id
+
+
+def _persisted(m) -> PersistedChatMessage:
+    return PersistedChatMessage(
+        id=m.id,
+        message_id=m.message_id,
+        role=m.role,
+        content=m.content,
+        sources=m.sources,
+        related_entities=m.related_entities,
+        image_refs=m.image_refs,
+        thinking=m.thinking,
+        agent_steps=m.agent_steps,
+        provenance=m.provenance,
+        suggestions=(m.suggestions or {}).get("items") if m.suggestions is not None else None,
+        usage=m.usage,
+        chat_id=m.chat_id,
+        created_at=m.created_at.isoformat() if m.created_at else "",
+    )
+
+
+@router.get("/chat/{workspace_id}/chats", response_model=ChatListResponse)
+async def list_workspace_chats(
+    workspace_id: int,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """The caller's chats in a workspace, most recently active first."""
+    from app.services import chats as chat_svc
+    await verify_workspace_access(workspace_id, db, principal)
+    rows = await chat_svc.list_chats(db, workspace_id, principal.user_id)
+    return ChatListResponse(workspace_id=workspace_id,
+                            chats=[ChatSummary(**chat_svc.chat_dict(c)) for c in rows])
+
+
+@router.patch("/chat/{workspace_id}/chats/{chat_id}", response_model=ChatSummary)
+async def rename_chat(
+    workspace_id: int,
+    chat_id: int,
+    body: ChatRename,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    from app.services import chats as chat_svc
+    await verify_workspace_access(workspace_id, db, principal)
+    chat = await chat_svc.get_chat(db, workspace_id, principal.user_id, chat_id)
+    title = " ".join(body.title.split())
+    if not title:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title is empty")
+    chat.title, chat.title_source = title[:200], "user"
+    await db.commit()
+    return ChatSummary(**chat_svc.chat_dict(chat))
+
+
+@router.delete("/chat/{workspace_id}/chats/{chat_id}")
+async def delete_chat(
+    workspace_id: int,
+    chat_id: int,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Delete one chat and its messages."""
+    from app.models.chat_message import ChatMessage as ChatMessageModel
+    from app.services import chats as chat_svc
+    from sqlalchemy import delete
+    await verify_workspace_access(workspace_id, db, principal)
+    chat = await chat_svc.get_chat(db, workspace_id, principal.user_id, chat_id)
+    await db.execute(delete(ChatMessageModel).where(ChatMessageModel.chat_id == chat.id))
+    await db.delete(chat)
+    await db.commit()
+    return {"status": "deleted", "chat_id": chat_id}
+
+
 @router.get("/chat/{workspace_id}/history", response_model=ChatHistoryResponse)
 async def get_chat_history(
     workspace_id: int,
+    chat_id: int | None = None,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
-    """Load persisted chat history for a workspace."""
-    await verify_workspace_access(workspace_id, db)
-
+    """Messages of one chat (``chat_id``), or of the caller's most recent chat."""
     from app.models.chat_message import ChatMessage as ChatMessageModel
+    from app.services import chats as chat_svc
+    await verify_workspace_access(workspace_id, db, principal)
+
+    chat = (await chat_svc.get_chat(db, workspace_id, principal.user_id, chat_id) if chat_id is not None
+            else await chat_svc.latest_chat(db, workspace_id, principal.user_id))
+    if chat is None:
+        return ChatHistoryResponse(workspace_id=workspace_id, chat=None, messages=[], total=0)
     result = await db.execute(
         select(ChatMessageModel)
-        .where(ChatMessageModel.workspace_id == workspace_id)
-        .order_by(ChatMessageModel.created_at.asc())
+        .where(ChatMessageModel.workspace_id == workspace_id, ChatMessageModel.chat_id == chat.id,
+               _own_messages(ChatMessageModel, principal))
+        .order_by(ChatMessageModel.created_at.asc(), ChatMessageModel.id.asc())
     )
     messages = result.scalars().all()
-
     return ChatHistoryResponse(
         workspace_id=workspace_id,
-        messages=[
-            PersistedChatMessage(
-                id=m.id,
-                message_id=m.message_id,
-                role=m.role,
-                content=m.content,
-                sources=m.sources,
-                related_entities=m.related_entities,
-                image_refs=m.image_refs,
-                thinking=m.thinking,
-                agent_steps=m.agent_steps,
-                created_at=m.created_at.isoformat() if m.created_at else "",
-            )
-            for m in messages
-        ],
+        chat=ChatSummary(**chat_svc.chat_dict(chat)),
+        messages=[_persisted(m) for m in messages],
         total=len(messages),
     )
 
@@ -776,14 +890,20 @@ async def get_chat_history(
 async def delete_chat_history(
     workspace_id: int,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
-    """Clear all chat history for a workspace."""
-    await verify_workspace_access(workspace_id, db)
+    """Clear the caller's whole history in a workspace: every chat."""
+    await verify_workspace_access(workspace_id, db, principal)
 
+    from app.models.chat import Chat
     from app.models.chat_message import ChatMessage as ChatMessageModel
     from sqlalchemy import delete
     await db.execute(
-        delete(ChatMessageModel).where(ChatMessageModel.workspace_id == workspace_id)
+        delete(ChatMessageModel).where(ChatMessageModel.workspace_id == workspace_id,
+                                       _own_messages(ChatMessageModel, principal))
+    )
+    await db.execute(
+        delete(Chat).where(Chat.workspace_id == workspace_id, _own_messages(Chat, principal))
     )
     await db.commit()
     return {"status": "cleared", "workspace_id": workspace_id}
@@ -798,9 +918,10 @@ async def rate_source(
     workspace_id: int,
     body: RateSourceRequest,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Rate a source citation in a chat message."""
-    await verify_workspace_access(workspace_id, db)
+    await verify_workspace_access(workspace_id, db, principal)
 
     from app.models.chat_message import ChatMessage as ChatMessageModel
 
@@ -808,6 +929,7 @@ async def rate_source(
         select(ChatMessageModel).where(
             ChatMessageModel.workspace_id == workspace_id,
             ChatMessageModel.message_id == body.message_id,
+            _own_messages(ChatMessageModel, principal),
         )
     )
     row = result.scalar_one_or_none()
@@ -838,10 +960,25 @@ async def chat_stream(
     workspace_id: int,
     request: ChatRequest,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """SSE streaming chat with semi-agentic retrieval."""
     from app.api.chat_agent import chat_stream_endpoint
-    return await chat_stream_endpoint(workspace_id, request, db)
+    return await chat_stream_endpoint(workspace_id, request, db, principal)
+
+
+@router.get("/research/{workspace_id}/capabilities")
+async def research_capabilities_endpoint(
+    workspace_id: int,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Whether Deep Research can run here, with which models and tools."""
+    from app.services.research import research_capabilities
+
+    kb = await require_workspace(db, principal, workspace_id, "viewer")
+    caps = await research_capabilities(db, kb, await visible_document_ids(db, principal, workspace_id))
+    return caps.as_dict()
 
 
 # ---------------------------------------------------------------------------
@@ -851,10 +988,17 @@ async def chat_with_documents(
     workspace_id: int,
     request: ChatRequest,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """Chat with documents using NexusRAG retrieval + LLM answer generation."""
-    kb = await verify_workspace_access(workspace_id, db)
+    kb = await verify_workspace_access(workspace_id, db, principal)
+    from app.services.budget import enforce_budget, record_usage
+    budget = await enforce_budget(db, principal, kb)
+    # Retrieval sees only the documents this caller may read.
+    document_ids = scope_document_ids(request.document_ids, await _visible(db, principal, workspace_id))
 
+    if request.mode == "research":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Deep Research is streaming-only: use /chat/{id}/stream")
     rag_service = get_rag_service(db, workspace_id)
 
     # -- 1. Retrieve relevant chunks via NexusRAG --
@@ -867,7 +1011,7 @@ async def chat_with_documents(
         result = await rag_service.query_deep(
             question=request.message,
             top_k=8,
-            document_ids=request.document_ids,
+            document_ids=document_ids,
             metadata_filter=request.metadata_filter,
             mode="hybrid",
             include_images=False,  # No longer need separate image lookup
@@ -880,7 +1024,7 @@ async def chat_with_documents(
         legacy = rag_service.query(
             question=request.message,
             top_k=5,
-            document_ids=request.document_ids,
+            document_ids=document_ids,
         )
         for i, c in enumerate(legacy.chunks):
             from types import SimpleNamespace
@@ -1024,10 +1168,11 @@ async def chat_with_documents(
                 logger.warning(f"Failed to read image {img.image_id}: {e}")
 
     # -- 3. Call LLM with context + images --
-    from app.services.llm import get_llm_provider
+    from app.services.llm import get_chat_provider
     from app.services.llm.types import LLMImagePart, LLMMessage, LLMResult
+    from app.services.llm.usage import track_usage, usage_to_dict
 
-    provider = get_llm_provider()
+    provider = get_chat_provider(kb)
 
     # ── Prompt architecture for local models (gemma3, etc.) ──────────
     # Key insight: Local models ignore system prompts when context is long.
@@ -1101,13 +1246,14 @@ async def chat_with_documents(
 
     thinking_text: str | None = None
     try:
-        result = await provider.acomplete(
-            messages,
-            system_prompt=system_prompt,
-            temperature=0.1,
-            max_tokens=4096,
-            think=request.enable_thinking,
-        )
+        with track_usage() as turn_usage:
+            result = await provider.acomplete(
+                messages,
+                system_prompt=system_prompt,
+                temperature=0.1,
+                max_tokens=4096,
+                think=request.enable_thinking,
+            )
         if isinstance(result, LLMResult):
             answer = result.content
             thinking_text = result.thinking or None
@@ -1120,11 +1266,12 @@ async def chat_with_documents(
         answer = re.sub(r'<unused\d+>:?\s*', '', answer).strip()
     except Exception as e:
         logger.error(f"LLM chat error: {e}")
-        answer = f"Sorry, I encountered an error generating the response: {str(e)}"
+        answer = "Sorry, I encountered an error generating the response."
+        turn_usage = None
 
     # -- 4. Extract related entities from KG --
     related_entities: list[str] = []
-    if kg_summary:
+    if kg_summary and document_ids is None:
         try:
             kg = await _get_kg_service(workspace_id)
             entities = await kg.get_entities(limit=200)
@@ -1147,6 +1294,7 @@ async def chat_with_documents(
             message_id=str(uuid.uuid4()),
             role="user",
             content=request.message,
+            user_id=principal.user_id,
         )
         db.add(user_row)
 
@@ -1159,12 +1307,22 @@ async def chat_with_documents(
             related_entities=related_entities[:30] if related_entities else None,
             image_refs=[img.model_dump() for img in chat_image_refs] if chat_image_refs else None,
             thinking=thinking_text,
+            usage=usage_to_dict(turn_usage) if turn_usage is not None else None,
+            user_id=principal.user_id,
         )
         db.add(assistant_row)
         await db.commit()
     except Exception as e:
         logger.warning(f"Failed to persist chat messages: {e}")
         await db.rollback()
+    if turn_usage is not None:
+        try:
+            await record_usage(db, principal, workspace_id, "chat", usage_to_dict(turn_usage))
+        except Exception as e:
+            logger.warning(f"Failed to record usage: {e}")
+            await db.rollback()
+    if budget.warnings:
+        logger.info("Budget warning for workspace %s: %s", workspace_id, budget.message())
 
     return ChatResponse(
         answer=answer,
@@ -1215,12 +1373,14 @@ async def debug_chat(
     workspace_id: int,
     request: ChatRequest,
     db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
     """
     Debug version of chat — returns retrieval details + system prompt + answer
     so you can inspect what the LLM received vs what it answered.
     """
-    kb = await verify_workspace_access(workspace_id, db)
+    kb = await verify_workspace_access(workspace_id, db, principal, min_role="owner")
+    document_ids = scope_document_ids(request.document_ids, await _visible(db, principal, workspace_id))
 
     rag_service = get_rag_service(db, workspace_id)
 
@@ -1234,7 +1394,7 @@ async def debug_chat(
         result = await rag_service.query_deep(
             question=request.message,
             top_k=8,
-            document_ids=request.document_ids,
+            document_ids=document_ids,
             mode="hybrid",
             include_images=False,
         )
@@ -1322,10 +1482,10 @@ async def debug_chat(
     user_content = "\n".join(user_parts)
 
     # -- 4. Call LLM --
-    from app.services.llm import get_llm_provider
+    from app.services.llm import get_chat_provider
     from app.services.llm.types import LLMMessage, LLMResult
 
-    provider = get_llm_provider()
+    provider = get_chat_provider(kb)
 
     messages: list[LLMMessage] = []
     for msg in request.history[-10:]:

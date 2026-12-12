@@ -184,8 +184,15 @@ async def test_claude_astream_refusal():
     p = claude()
     install_claude_stream(p, [], claude_message([], stop_reason="refusal"))
     chunks = await drain(p.astream([LLMMessage(role="user", content="q")]))
-    assert [c.type for c in chunks] == ["usage", "text"]
-    assert chunks[-1].text == REFUSAL_MESSAGE
+    assert [c.type for c in chunks] == ["usage", "refusal", "text"]
+    assert chunks[1].text == "" and chunks[-1].text == REFUSAL_MESSAGE
+
+    # the category reaches the caller
+    m = claude_message([], stop_reason="refusal")
+    m.stop_details = NS(category="reasoning_extraction", explanation="x")
+    install_claude_stream(p, [], m)
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")]))
+    assert [c.text for c in chunks if c.type == "refusal"] == ["reasoning_extraction"]
 
 
 async def test_claude_truncated_tool_call_is_not_run():
@@ -352,3 +359,135 @@ async def test_ollama_prompt_based_tool_call(fake_ollama):
     # No native turn → text exchange that keeps user/assistant alternation
     msgs = p.build_tool_turn(None, [calls[0].function_call], "RESULT")
     assert [m.role for m in msgs] == ["assistant", "user"]
+
+
+# ---------------------------------------------------------------------------
+# Outside (MCP) tool schemas (F4)
+# ---------------------------------------------------------------------------
+
+OUTSIDE = ToolSpec(
+    name="hf__hub_repo_details", description="Repo details",
+    parameters={"type": "object", "properties": {
+        "repo_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 10},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+        "q": {"type": "string", "maxLength": 200}}, "required": ["repo_ids"]},
+    strict=False)
+
+
+def test_outside_tools_are_sent_without_strict_and_as_written():
+    """Strict mode accepts only part of JSON Schema; the API refused a real server's maxItems."""
+    ours, outside = to_anthropic_tools([TOOL, OUTSIDE])
+    assert ours["strict"] is True and ours["input_schema"]["additionalProperties"] is False
+    assert "strict" not in outside
+    assert outside["input_schema"] == OUTSIDE.parameters  # maxItems, minimum, maxLength kept
+    assert "additionalProperties" not in OUTSIDE.parameters  # the spec is not changed
+
+
+def test_tool_spec_is_strict_unless_said_otherwise():
+    assert ToolSpec(name="a", description="", parameters={}).strict is True
+
+
+async def test_claude_failure_is_reported_as_an_error_chunk():
+    import anthropic
+    p = claude()
+
+    def stream(**params):
+        raise anthropic.BadRequestError("tools.7.custom: For 'array' type, property 'maxItems' is not supported",
+                                        response=NS(status_code=400, headers={}, request=None), body=None)
+    messages_ns = NS(stream=stream)
+    p._aclient = NS(messages=messages_ns, beta=NS(messages=messages_ns))
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[OUTSIDE]))
+    assert [c.type for c in chunks] == ["error", "text"]
+    assert "maxItems" in chunks[0].text and chunks[1].text == ""
+
+
+async def test_gemini_tool_definitions_it_cannot_take_are_an_error_not_a_crash(monkeypatch):
+    import app.services.llm.gemini as gem
+    p = GeminiLLMProvider(api_key="test", model="gemini-3.1-flash-lite")
+
+    def refuse(tools):
+        raise ValueError("Extra inputs are not permitted: $defs")
+    monkeypatch.setattr(gem, "to_gemini_tools", refuse)
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[OUTSIDE]))
+    assert [c.type for c in chunks] == ["error", "text"]
+    assert "$defs" in chunks[0].text
+
+
+# ---------------------------------------------------------------------------
+# Models from before adaptive thinking (found in the U4 live check: Opus 4.5
+# answered 400 "adaptive thinking is not supported on this model")
+# ---------------------------------------------------------------------------
+
+from app.services.llm.anthropic import budget_thinking, effort_for, thinking_params  # noqa: E402
+
+
+@pytest.mark.parametrize("model,legacy", [
+    ("claude-opus-4-5", True), ("claude-opus-4-5-20251101", True), ("claude-haiku-4-5-20251001", True),
+    ("claude-haiku-4-5", True), ("claude-sonnet-4-5", True), ("claude-opus-4-1", True), ("claude-opus-4", True),
+    ("claude-opus-4-6", False), ("claude-sonnet-4-6", False), ("claude-opus-4-7", False),
+    ("claude-opus-4-8", False), ("claude-sonnet-5-5", False), ("claude-haiku-5-5", False),
+    ("claude-fable-5-2", False), ("claude-opus-4-55", False), ("", False),
+])
+def test_which_models_take_a_thinking_budget(model, legacy):
+    assert budget_thinking(model) is legacy
+
+
+@pytest.mark.parametrize("model,effort,sent", [
+    ("claude-opus-4-5", "low", "low"), ("claude-opus-4-5", "high", "high"),
+    ("claude-opus-4-5-20251101", "xhigh", "high"), ("claude-opus-4-5", "max", "high"),
+    ("claude-haiku-4-5", "low", None), ("claude-haiku-4-5-20251001", "high", None),
+    ("claude-sonnet-5-5", "xhigh", "xhigh"), ("claude-opus-4-6", "max", "max"),
+])
+def test_effort_sent_per_model(model, effort, sent):
+    assert effort_for(model, effort) == sent
+
+
+def test_legacy_thinking_uses_a_budget_below_max_tokens():
+    assert thinking_params("claude-opus-4-5", True, "high", 8_000) == {
+        "thinking": {"type": "enabled", "budget_tokens": 4_000}, "output_config": {"effort": "high"}}
+    # the budget is at least 1024 and must stay below max_tokens
+    assert thinking_params("claude-haiku-4-5", True, "high", 1_500) == {
+        "thinking": {"type": "enabled", "budget_tokens": 1_024}}
+    assert thinking_params("claude-haiku-4-5", True, "high", 1_024) == {}
+    # no thinking asked: none sent (omitting it means no thinking on these models)
+    assert thinking_params("claude-opus-4-5", False, "low", 8_000) == {"output_config": {"effort": "low"}}
+    assert thinking_params("claude-haiku-4-5", False, "low", 8_000) == {}
+
+
+def test_current_models_keep_adaptive_thinking():
+    assert thinking_params("claude-sonnet-5-5", False, "low", 100) == {
+        "thinking": {"type": "adaptive"}, "output_config": {"effort": "low"}}
+    assert thinking_params("claude-opus-5-5", True, "xhigh", 100) == {
+        "thinking": {"type": "adaptive", "display": "summarized"}, "output_config": {"effort": "xhigh"}}
+
+
+def test_request_params_for_a_legacy_model():
+    msgs = [LLMMessage(role="user", content="hi")]
+    p = claude("claude-opus-4-5-20251101", effort="xhigh")._request_params(
+        msgs, max_tokens=4_096, system_prompt=None, think=True)
+    assert p["thinking"] == {"type": "enabled", "budget_tokens": 2_048}
+    assert p["output_config"] == {"effort": "high"}
+    p = claude("claude-haiku-4-5")._request_params(msgs, max_tokens=4_096, system_prompt=None, think=False)
+    assert "thinking" not in p and "output_config" not in p
+
+
+async def test_structured_call_on_haiku_4_5_sends_no_effort(monkeypatch):
+    p = claude("claude-haiku-4-5")
+    sent = {}
+
+    class Stream:
+        async def __aenter__(self):
+            import anthropic, httpx
+            raise anthropic.APIConnectionError(request=httpx.Request("POST", "https://x"))
+
+        async def __aexit__(self, *a):
+            return False
+
+    def ctx(client, params):
+        sent.update(params)
+        return Stream()
+
+    monkeypatch.setattr(p, "_stream_ctx", ctx)
+    await p.acomplete_json([LLMMessage(role="user", content="hi")], schema={"type": "object"}, effort="high")
+    assert sent["output_config"] == {"format": {"type": "json_schema", "schema": {"type": "object"}}}
+    assert "thinking" not in sent

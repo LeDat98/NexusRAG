@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexusRAG · hi-fi prototype</title>
+<!--
+  Step 5 hi-fi prototype. One self-contained file: tokens from docs/design/03_DESIGN_RULES.md,
+  screens from 02_IA_FLOWS.md, content from the Helios demo documents.
+  Routes (hash): #/  #/w/helios  #/w/helios/c/apac  #/w/helios/c/brief  #/w/helios/documents
+                 #/w/helios/reports  #/w/helios/settings  #/w/vendor  #/states
+  Query: ?src=<trace id> opens the context pane · ?tab=doc|graph|report · ?theme=dark · ?state=plan|running|done
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ───────────────────────── 1. Tokens (03 §1–§4) ───────────────────────── */
+:root{
+  --canvas:#faf9f6; --surface-1:#f3f3ed; --surface-2:#ffffff; --surface-sunken:#eeede7;
+  --border:#e1e0d8; --border-strong:#bfbeb5; --control-border:#828880;
+  --text-1:#171f1a; --text-2:#465049; --text-3:#646f67;
+  --accent:#007343; --accent-hover:#00663a; --accent-text:#00663a; --accent-subtle:#ddf3e6; --on-accent:#fafdfb;
+  --success:#006e3b; --warning:#975800; --warning-subtle:#fdecd1; --danger:#be222a; --danger-subtle:#ffe7e4;
+  /* state layers: added in step 5 (06_HIFI.md §3) */
+  --hover:rgb(23 31 26 / .055); --selected:rgb(23 31 26 / .085);
+  --shadow-1:0 4px 16px rgb(0 0 0 / .08); --shadow-2:0 12px 40px rgb(0 0 0 / .14); --scrim:rgb(0 0 0 / .2);
+  /* chart tokens: same values as the evidence-chart renderer (charts/model.ts) */
+  --c-series:#008a67; --c-muted:#ced3ca; --c-grid:#e7e7df;
+  --ease:cubic-bezier(.2,0,0,1);
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --canvas:#111613; --surface-1:#0c110d; --surface-2:#1a201c; --surface-sunken:#090d0a;
+  --border:#262d28; --border-strong:#3c453f; --control-border:#6c746d;
+  --text-1:#e9e8e1; --text-2:#b6b9af; --text-3:#8d958c;
+  --accent:#3db07c; --accent-hover:#64c897; --accent-text:#64c897; --accent-subtle:#132c20; --on-accent:#08120c;
+  --success:#5ec386; --warning:#ebb25f; --warning-subtle:#342611; --danger:#f47b74; --danger-subtle:#3a211f;
+  --hover:rgb(233 232 225 / .06); --selected:rgb(233 232 225 / .1);
+  --shadow-1:0 4px 16px rgb(0 0 0 / .4); --shadow-2:0 12px 40px rgb(0 0 0 / .5); --scrim:rgb(0 0 0 / .45);
+  --c-series:#00a57d; --c-muted:#424a44; --c-grid:#202722;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ───────────────────────── 2. Base ───────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text-1);background:var(--canvas);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:left}
+a{color:inherit;text-decoration:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i20{width:20px;height:20px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums}
+.cap{font-size:12px;line-height:16px;color:var(--text-3)}
+.sm{font-size:13px;line-height:18px}
+.t2{color:var(--text-2)} .t3{color:var(--text-3)}
+.grow{flex:1}
+.row{display:flex;align-items:center;gap:8px}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* buttons (03 §3.2) */
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap;transition:background 120ms var(--ease),color 120ms var(--ease)}
+.btn.lg{height:36px;padding:0 16px}
+.btn.cp{height:28px;padding:0 8px;font-size:13px;gap:4px}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:var(--accent-hover)}
+.btn.sec{box-shadow:inset 0 0 0 1px var(--border-strong);background:var(--surface-2)}
+.btn.sec:hover,.btn.ghost:hover{background:var(--hover)}
+.btn.ghost{color:var(--text-2)} .btn.ghost:hover{color:var(--text-1)}
+.btn.dangerous{color:var(--danger)}
+.btn[disabled]{background:var(--surface-sunken);color:var(--text-3);cursor:default}
+.ib{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--text-2);transition:background 120ms var(--ease)}
+.ib:hover{background:var(--hover);color:var(--text-1)}
+.ib.cp{width:28px;height:28px}
+.kbd{font-size:12px;line-height:16px;color:var(--text-3);font-family:inherit}
+
+/* ───────────────────────── 3. Layout regions (03 §4, 02 §3) ───────────────────────── */
+.app{display:flex;height:100vh;width:100vw;overflow:hidden;position:relative}
+.sb{width:260px;flex:none;background:var(--surface-1);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:8px;gap:2px;transition:width 180ms var(--ease);overflow:hidden}
+.sb.mini{width:56px;align-items:center}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--canvas)}
+.mh{height:48px;flex:none;display:flex;align-items:center;gap:4px;padding:0 12px 0 16px}
+.mh .title{font-size:14px;font-weight:500;padding:0 8px;height:32px;display:flex;align-items:center;gap:4px;border-radius:6px;min-width:0}
+.mh .title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll{flex:1;overflow:auto;container-type:inline-size;scroll-behavior:smooth}
+.col{max-width:720px;margin:0 auto}
+.wide{width:min(880px,calc(100cqi - 48px));margin-left:calc((100% - min(880px,calc(100cqi - 48px))) / 2)}
+.page-col{max-width:960px;margin:0 auto;padding:32px 32px 64px}
+.pane{flex:none;width:560px;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative;z-index:20}
+.pane.overlay{position:absolute;right:0;top:0;bottom:0;box-shadow:var(--shadow-2);border-left:0}
+.pane[hidden]{display:none}
+.pane .grip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2}
+.pane .grip:hover{background:linear-gradient(90deg,transparent 3px,var(--accent) 3px,var(--accent) 5px,transparent 5px)}
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:15}
+
+/* ───────────────────────── 4. Sidebar ───────────────────────── */
+.ws{height:40px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:6px;font-weight:600;font-size:14px;width:100%;min-width:0}
+.ws:hover{background:var(--hover)}
+.ws .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.logo{width:24px;height:24px;border-radius:6px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.nav{height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:6px;font-size:14px;color:var(--text-2);width:100%;flex:none;transition:background 120ms var(--ease)}
+.nav:hover{background:var(--hover);color:var(--text-1)}
+.nav.on{background:var(--selected);color:var(--text-1);font-weight:500}
+.nav .n{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warning);display:inline-block}
+.grp{font-size:12px;line-height:16px;color:var(--text-3);padding:16px 8px 4px;font-weight:500}
+.ci{font-size:13px;line-height:18px;height:32px}
+.ci span.l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.sb .list{flex:1;overflow:auto;margin:0 -8px;padding:0 8px;width:calc(100% + 16px)}
+.sb .newchat{justify-content:flex-start;margin:4px 0;width:100%}
+.user{height:48px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:6px;width:100%}
+.user:hover{background:var(--hover)}
+.av{width:28px;height:28px;border-radius:50%;background:var(--accent-subtle);color:var(--accent-text);display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.sb.mini .nav,.sb.mini .ws{width:40px;justify-content:center;padding:0}
+.sb.mini .nav{height:40px}
+.sb.mini .user{width:40px;padding:0;justify-content:center}
+.sb.mini .newm{width:40px;height:40px;border-radius:6px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;margin:4px 0}
+
+/* ───────────────────────── 5. Chat (03 §5.1–5.6) ───────────────────────── */
+.thread{padding:24px 24px 240px}
+.mu{display:flex;justify-content:flex-end;margin:8px 0 32px}
+.bubble{max-width:80%;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 16px;font-size:16px;line-height:26px}
+.ans{font-size:16px;line-height:26px;margin-bottom:32px}
+.ans>p,.ans .analysis p{margin:12px 0}
+.ans h3{font-size:16px;line-height:26px;font-weight:600;margin:24px 0 4px}
+.ans ul{padding-left:24px} .ans li{margin:8px 0;padding-left:4px}
+.ans li::marker{color:var(--text-3)}
+.tn{text-decoration:underline dotted var(--accent-text);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;border-radius:3px;font-variant-numeric:tabular-nums;transition:background 120ms var(--ease)}
+.tn:hover,.tn.on,.tn:focus-visible{text-decoration-style:solid;background:var(--accent-subtle);outline:none}
+.nw{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;background:var(--surface-sunken);color:var(--text-2);font-size:13px;line-height:18px;vertical-align:1px;position:relative;margin-left:4px;transition:background 120ms var(--ease),color 120ms var(--ease);white-space:nowrap}
+.chip::after{content:"";position:absolute;inset:-2px -2px}
+.chip:hover,.chip.on{color:var(--text-1);background:var(--selected)}
+.chip svg{width:14px;height:14px}
+.analysis{border-left:2px solid var(--border-strong);padding-left:12px;margin:16px 0}
+.albl{display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:var(--text-2);margin-bottom:4px}
+.albl svg{width:14px;height:14px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--text-2);height:28px;padding:0 8px;margin-left:-8px;border-radius:6px}
+button.status:hover{background:var(--hover);color:var(--text-1)}
+.status .ok{color:var(--success)}
+.steps{border-left:1px solid var(--border);margin:4px 0 12px 7px;padding:4px 0 4px 16px;font-size:13px;line-height:18px;color:var(--text-2)}
+.steps div{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.steps svg{margin-top:1px}
+.acts{display:flex;gap:4px;margin-top:8px;margin-left:-6px;color:var(--text-3)}
+.fig{margin:16px 0 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:16px}
+.fig .fh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.fig .ft{font-size:14px;font-weight:600}
+.fig .seg{display:inline-flex;background:var(--surface-sunken);border-radius:6px;padding:2px}
+.fig .seg button{height:24px;padding:0 8px;border-radius:4px;font-size:12px;color:var(--text-2)}
+.fig .seg button.on{background:var(--surface-2);color:var(--text-1);box-shadow:0 0 0 1px var(--border)}
+.legend{display:flex;gap:16px;font-size:12px;line-height:16px;color:var(--text-2);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fcap{display:flex;align-items:center;gap:4px;margin-top:8px}
+.ctip{position:fixed;z-index:70;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow-1);padding:8px 12px;font-size:13px;line-height:18px;pointer-events:none;white-space:nowrap}
+
+/* composer */
+.cwrap{position:absolute;left:0;right:0;bottom:0;padding:24px 24px 16px;background:linear-gradient(to bottom,transparent,var(--canvas) 24px);z-index:5}
+.composer{max-width:760px;margin:0 auto;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-1);padding:12px 12px 8px 12px;transition:border-color 120ms var(--ease)}
+.composer:focus-within{border-color:var(--border-strong)}
+.composer textarea{display:block;width:100%;border:0;resize:none;background:transparent;font-size:16px;line-height:26px;padding:0 4px;height:26px;max-height:208px;color:var(--text-1)}
+.composer textarea::placeholder{color:var(--text-3)}
+.cbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+.send{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.send[disabled]{background:var(--surface-sunken);color:var(--text-3);cursor:default}
+.hint{font-size:12px;line-height:16px;color:var(--text-3);text-align:center;margin-top:8px}
+.hint .tn{cursor:default}
+
+/* ───────────────────────── 6. Popover, menus, dialogs ───────────────────────── */
+.pop{position:fixed;z-index:80;width:360px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-1);padding:16px;opacity:0;transform:translateY(4px);transition:opacity 180ms var(--ease),transform 180ms var(--ease);pointer-events:none}
+.pop.show{opacity:1;transform:none;pointer-events:auto}
+.ph{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;font-weight:500}
+.ph .pg{color:var(--text-3);font-weight:400}
+.pq{font-size:13px;line-height:20px;color:var(--text-2);margin:8px 0 12px}
+mark{background:var(--accent-subtle);color:var(--text-1);border-radius:2px;padding:0 2px}
+.pf{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-size:13px}
+.pf a{color:var(--accent-text);font-weight:500;display:flex;align-items:center;gap:4px;min-height:24px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:20px;background:var(--surface-sunken);border-radius:6px;padding:8px 12px;color:var(--text-1);white-space:pre;overflow-x:auto}
+.check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
+.check svg{color:var(--success)}
+.menu{position:fixed;z-index:85;min-width:240px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-1);padding:4px}
+.mi{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 8px;border-radius:6px;font-size:14px;width:100%}
+.mi:hover,.mi.on{background:var(--hover)}
+.mi .d{display:block;font-size:12px;line-height:16px;color:var(--text-2);font-weight:400}
+.mi.two{align-items:flex-start;padding:8px}
+.mi.two svg{margin-top:2px}
+.msep{height:1px;background:var(--border);margin:4px 0}
+.mhd{font-size:12px;line-height:16px;color:var(--text-3);padding:8px 8px 4px}
+.ovl{position:fixed;inset:0;background:var(--scrim);z-index:90}
+.dlg{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-2);padding:24px}
+.dlg h2{font-size:20px;line-height:28px;font-weight:600;margin-bottom:8px}
+.cmdk{position:fixed;z-index:91;left:50%;top:15vh;transform:translateX(-50%);width:640px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-2);overflow:hidden}
+.cmdk .in{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-bottom:1px solid var(--border)}
+.cmdk input{flex:1;border:0;background:transparent;font-size:16px;color:var(--text-1);height:40px}
+.cmdk input::placeholder{color:var(--text-3)}
+.cmdk input:focus-visible{outline:none}
+.cmdk .res{max-height:420px;overflow:auto;padding:4px}
+.cmdk .it{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:6px;font-size:14px;width:100%}
+.cmdk .it.on{background:var(--selected)}
+.cmdk .it .m{margin-left:auto;font-size:12px;color:var(--text-3)}
+.cmdk .foot{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--border)}
+.toast{position:fixed;right:24px;bottom:24px;z-index:95;width:360px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-1);padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+
+/* ───────────────────────── 7. Context pane ───────────────────────── */
+.pane-h{height:48px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-bottom:1px solid var(--border)}
+.tab{height:32px;padding:0 12px;font-size:14px;color:var(--text-2);border-radius:6px;display:flex;align-items:center;gap:6px}
+.tab:hover{background:var(--hover);color:var(--text-1)}
+.tab.on{color:var(--text-1);background:var(--selected);font-weight:500}
+.pnav{display:flex;align-items:center;gap:0;font-size:12px;color:var(--text-3)}
+.pane-b{flex:1;overflow:auto;padding:24px;scroll-behavior:smooth}
+.srch{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.srch .nm{font-size:16px;line-height:24px;font-weight:600}
+.doc{border:1px solid var(--border);border-radius:10px;padding:24px;background:var(--surface-2);font-size:14px;line-height:22px;color:var(--text-1)}
+.doc+.doc{margin-top:16px}
+.doc .pl{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--text-3);margin-bottom:16px}
+.doc h4{font-size:14px;font-weight:600;margin:16px 0 8px}
+.doc h4:first-of-type{margin-top:0}
+.doc p{margin:8px 0}
+.doc .hl{background:var(--accent-subtle);box-shadow:0 0 0 2px var(--accent-subtle);border-radius:2px}
+table.t{width:100%;border-collapse:collapse;font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.t th{text-align:left;font-weight:500;color:var(--text-2);padding:8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.t td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+.t .r{text-align:right}
+.t tr.hl td{background:var(--accent-subtle)}
+.t td.hc{box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:600}
+.t td.hv{background:var(--accent-subtle);font-weight:600}
+.t td.nw,.dt td.nw{white-space:nowrap}
+.lnk{display:inline-flex;align-items:center;min-height:24px;color:var(--accent-text);font-weight:500}
+.secl{font-size:12px;line-height:16px;font-weight:500;color:var(--text-3);margin:24px 0 8px;display:flex;align-items:center;gap:8px}
+details.code summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--text-2);height:28px;padding:0 8px;margin-left:-8px;border-radius:6px}
+details.code summary:hover{background:var(--hover)}
+details.code[open] summary svg{transform:rotate(90deg)}
+.toc{border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:16px;font-size:13px;line-height:18px}
+.toc a{display:block;padding:6px 8px;border-radius:6px;color:var(--text-2)}
+.toc a:hover{background:var(--hover);color:var(--text-1)}
+
+/* report */
+.rep h1{font-size:24px;line-height:32px;font-weight:600;margin:4px 0}
+.rep h2{font-size:20px;line-height:28px;font-weight:600;margin:32px 0 8px}
+.rep p,.rep li{font-size:16px;line-height:26px}
+.rep p{margin:12px 0}
+.rep ul{padding-left:24px}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;color:var(--text-3)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 8px}
+.kpi{border:1px solid var(--border);border-radius:10px;padding:16px}
+.kpi .v{font-size:24px;line-height:32px;font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0}
+.nosrc{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:var(--warning);background:var(--warning-subtle);border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:4px}
+.nosrc svg{width:12px;height:12px}
+
+/* cards, home, research */
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.lrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--border);width:100%}
+.lrow:last-child{border-bottom:0}
+.lrow:hover{background:var(--hover)}
+.lrow .tt{font-weight:500;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:var(--surface-sunken);color:var(--text-2)}
+.badge.ok{background:var(--accent-subtle);color:var(--accent-text)}
+.badge.warn{background:var(--warning-subtle);color:var(--warning)}
+.badge.err{background:var(--danger-subtle);color:var(--danger)}
+.badge svg{width:12px;height:12px}
+.rplan{padding:16px}
+.rplan ol{list-style:none;counter-reset:q;margin:12px 0 16px}
+.rplan li{counter-increment:q;display:flex;align-items:center;gap:12px;min-height:40px;padding:0 8px;border-radius:6px;font-size:14px}
+.rplan li::before{content:counter(q);width:24px;height:24px;border-radius:50%;background:var(--surface-sunken);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text-2);flex:none}
+.rplan li:hover{background:var(--hover)}
+.rplan li .ib{margin-left:auto;opacity:0}
+.rplan li:hover .ib{opacity:1}
+.repcard{padding:20px}
+.repcard ul{padding-left:20px;margin:12px 0 16px;font-size:16px;line-height:26px}
+.repcard li{margin:4px 0}
+.sugg{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.sugg button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:10px;font-size:14px;color:var(--text-1);background:var(--surface-2);transition:background 120ms var(--ease)}
+.sugg button:hover{background:var(--hover)}
+.drop{border:1.5px dashed var(--border-strong);border-radius:14px;padding:48px 24px;text-align:center}
+
+/* documents + settings */
+.ph1{font-size:24px;line-height:32px;font-weight:600}
+.toolbar{display:flex;align-items:center;gap:8px;margin:24px 0 12px}
+.search{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--control-border);border-radius:6px;background:var(--surface-2);width:280px;color:var(--text-3)}
+.search input{border:0;background:transparent;flex:1;color:var(--text-1);font-size:14px;height:30px}
+.dt{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+.dt th{text-align:left;font-weight:500;color:var(--text-2);height:36px;padding:0 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.dt td{height:56px;padding:0 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.dt tbody tr{cursor:pointer;transition:background 120ms var(--ease)}
+.dt tbody tr:hover{background:var(--hover)}
+.dt tbody tr.on{background:var(--selected)}
+.dname{display:flex;align-items:center;gap:12px}
+.dname .ic{width:32px;height:32px;border-radius:6px;background:var(--surface-sunken);display:grid;place-items:center;color:var(--text-2);flex:none}
+.dname .tt{font-size:14px;font-weight:500;color:var(--text-1)}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st.ok svg{color:var(--success)} .st.err{color:var(--danger)}
+.stabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:24px 0 32px}
+.stab{height:40px;padding:0 12px;font-size:14px;color:var(--text-2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.stab:hover{color:var(--text-1)}
+.stab.on{color:var(--text-1);font-weight:500;border-bottom-color:var(--accent)}
+.fld{display:grid;grid-template-columns:240px 1fr;gap:32px;padding:20px 0;border-bottom:1px solid var(--border)}
+.fld:last-child{border-bottom:0}
+.fld .lb{font-size:14px;font-weight:500}
+.fld .hp{font-size:13px;line-height:18px;color:var(--text-2);margin-top:4px}
+.input{height:32px;border:1px solid var(--control-border);border-radius:6px;padding:0 12px;background:var(--surface-2);color:var(--text-1);width:100%;max-width:440px;font-size:14px}
+textarea.input{height:auto;padding:8px 12px;line-height:20px;resize:vertical}
+.sel{position:relative;display:inline-block;width:100%;max-width:440px}
+.sel select{appearance:none;-webkit-appearance:none;height:32px;width:100%;border:1px solid var(--control-border);border-radius:6px;background:var(--surface-2);padding:0 36px 0 12px;font-size:14px;color:var(--text-1)}
+.sel svg{position:absolute;right:10px;top:8px;pointer-events:none;color:var(--text-2)}
+.sw{position:relative;width:36px;height:20px;border-radius:10px;background:var(--control-border);flex:none;transition:background 120ms var(--ease)}
+.sw::before{content:"";position:absolute;inset:-6px -2px}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--surface-2);transition:transform 120ms var(--ease)}
+.sw.on{background:var(--accent)} .sw.on::after{transform:translateX(16px);background:var(--on-accent)}
+.savebar{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 0;background:var(--canvas);border-top:1px solid var(--border);margin-top:16px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 16px;font-size:13px;line-height:18px}
+.kv dt{color:var(--text-2)}
+.radio{display:flex;gap:12px;align-items:flex-start;padding:8px;border-radius:6px;cursor:pointer}
+.radio:hover{background:var(--hover)}
+.radio i{width:16px;height:16px;border-radius:50%;border:1px solid var(--control-border);flex:none;margin-top:2px;display:grid;place-items:center}
+.radio.on i{border-color:var(--accent)} .radio.on i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* states board */
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.bcell .bl{font-size:12px;line-height:16px;font-weight:600;color:var(--text-3);margin-bottom:8px;letter-spacing:.04em}
+.bcell .bx{border:1px solid var(--border);border-radius:10px;padding:24px;background:var(--canvas);min-height:200px}
+.sk{background:var(--surface-sunken);border-radius:6px;height:14px;margin:10px 0;position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--hover),transparent);animation:sh 1.4s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.caret{display:inline-block;width:8px;height:18px;background:var(--text-2);vertical-align:-3px;animation:bl 1s steps(1) infinite;border-radius:1px}
+@keyframes bl{50%{opacity:0}}
+.notice{border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--surface-2)}
+.notice.err{border-color:var(--danger-subtle);background:var(--danger-subtle)}
+.prog{height:4px;border-radius:2px;background:var(--surface-sunken);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+/* ═══════════════════════════ Icons (Lucide-style, 1.5 stroke) ═══════════════════════════ */
+const P = {
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  sigma:'<path d="M18 7V5H6l6 7-6 7h12v-2"/>',
+  report:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/>',
+  settings:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>', right:'<path d="m9 6 6 6-6 6"/>', left:'<path d="m15 6-6 6 6 6"/>', up:'<path d="m18 15-6-6-6 6"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  panel:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  send:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  stop:'<rect x="7" y="7" width="10" height="10" rx="1.5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  checkc:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  loader:'<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
+  circle:'<circle cx="12" cy="12" r="8"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  tup:'<path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 18.4 21H7V10l4-8a3 3 0 0 1 4 3.9z"/>',
+  tdown:'<path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 5.6 3H17v11l-4 8a3 3 0 0 1-4-3.9z"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  graph:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  tree:'<path d="M21 12h-8M21 6H8M21 18h-8M3 6v4c0 1.1.9 2 2 2h3M3 10v6c0 1.1.9 2 2 2h3"/>',
+  edit:'<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  filter:'<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  keyboard:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+};
+const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
+const srcIcon = k => ({doc:'file', data:'table', web:'globe', calc:'sigma'})[k] || 'file';
+
+/* ═══════════════════════════ Content: Helios demo documents ═══════════════════════════ */
+const DOCS = {
+  ar:{name:'Annual report 2024', short:'Annual report', file:'helios_annual_report_2024.pdf', kind:'doc', pages:4},
+  sales:{name:'Sales data 2023–2024', short:'Sales data', file:'helios_sales_2023_2024.csv', kind:'data'},
+  board:{name:'Board update: lidar supply', short:'Board update', file:'board_update_lidar.eml', kind:'doc', when:'Email · 13 Jan 2025'},
+};
+const CSV = [["2023-Q1","North America","Warehouse AMR",410,20.5,38.2],["2023-Q1","Europe","Warehouse AMR",260,13.1,36.9],["2023-Q1","Asia-Pacific","Warehouse AMR",180,8.7,33.4],["2023-Q1","North America","Inspection Drone",95,6.2,44.1],["2023-Q2","North America","Warehouse AMR",455,22.9,38.6],["2023-Q2","Europe","Warehouse AMR",280,14.0,37.1],["2023-Q2","Asia-Pacific","Warehouse AMR",215,10.3,33.9],["2023-Q2","North America","Inspection Drone",110,7.1,44.6],["2023-Q3","North America","Warehouse AMR",470,23.6,39.0],["2023-Q3","Europe","Warehouse AMR",300,15.2,37.4],["2023-Q3","Asia-Pacific","Warehouse AMR",240,11.6,34.5],["2023-Q3","North America","Inspection Drone",120,7.8,45.0],["2023-Q4","North America","Warehouse AMR",520,26.3,39.4],["2023-Q4","Europe","Warehouse AMR",330,16.6,37.8],["2023-Q4","Asia-Pacific","Warehouse AMR",275,13.4,35.1],["2023-Q4","North America","Inspection Drone",140,9.0,45.3],["2024-Q1","North America","Warehouse AMR",540,27.1,39.8],["2024-Q1","Europe","Warehouse AMR",350,17.4,38.0],["2024-Q1","Asia-Pacific","Warehouse AMR",310,15.0,35.6],["2024-Q1","North America","Inspection Drone",150,9.7,45.9],["2024-Q2","North America","Warehouse AMR",575,28.9,40.1],["2024-Q2","Europe","Warehouse AMR",365,18.3,38.3],["2024-Q2","Asia-Pacific","Warehouse AMR",350,16.9,36.2],["2024-Q2","North America","Inspection Drone",165,10.6,46.2],["2024-Q3","North America","Warehouse AMR",600,30.2,40.4],["2024-Q3","Europe","Warehouse AMR",380,19.0,38.5],["2024-Q3","Asia-Pacific","Warehouse AMR",395,19.1,36.8],["2024-Q3","North America","Inspection Drone",175,11.3,46.5],["2024-Q4","North America","Warehouse AMR",660,33.4,40.9],["2024-Q4","Europe","Warehouse AMR",410,20.6,38.9],["2024-Q4","Asia-Pacific","Warehouse AMR",445,21.6,37.3],["2024-Q4","North America","Inspection Drone",190,12.4,46.8]];
+
+/* Trace records: what each underlined number or chip points to (needs span-level provenance, 03 §5.2) */
+const T = {
+  'apac-growth':{k:'calc', calc:'growth'},
+  'apac-share':{k:'calc', calc:'share'},
+  'apac-24':{k:'doc', doc:'ar', p:3, h:['r-apac'], c:['apac-24'], q:'Asia-Pacific · Revenue 2023 44.0 · Revenue 2024 <mark>72.6</mark> · Growth +65.0%', where:'Table “By region”'},
+  'apac-23':{k:'doc', doc:'ar', p:3, h:['r-apac'], c:['apac-23'], q:'Asia-Pacific · Revenue 2023 <mark>44.0</mark> · Revenue 2024 72.6 · Growth +65.0%', where:'Table “By region”'},
+  'apac-gm':{k:'doc', doc:'ar', p:3, h:['r-apac'], c:['apac-gm'], q:'Asia-Pacific · Gross margin 2024 <mark>36.6%</mark>', where:'Table “By region”'},
+  'grp-gm':{k:'doc', doc:'ar', p:3, h:['r-total'], c:['total-gm'], q:'Total · Gross margin 2024 <mark>39.9%</mark>', where:'Table “By region”'},
+  'c-ar3':{k:'doc', doc:'ar', p:3, h:['s-apac'], q:'Asia-Pacific grew 65% on new e-commerce fulfilment sites in Singapore, Australia and Japan; <mark>its margin is lower because we price aggressively to win reference sites.</mark>'},
+  'lidar-70':{k:'doc', doc:'ar', p:4, h:['r-lidar'], q:'<mark>About 70%</mark> of lidar sensors come from one supplier, Vexel Optics. A Q3 2024 shortage delayed about 180 units.', where:'Table “Principal risks”'},
+  'units-180':{k:'doc', doc:'ar', p:4, h:['r-lidar'], q:'About 70% of lidar sensors come from one supplier, Vexel Optics. A Q3 2024 shortage delayed <mark>about 180 units</mark>.', where:'Table “Principal risks”'},
+  'c-ar4':{k:'doc', doc:'ar', p:4, h:['r-lidar'], q:'About 70% of lidar sensors come from one supplier, Vexel Optics. <mark>A Q3 2024 shortage delayed about 180 units.</mark>'},
+  'usd-9':{k:'doc', doc:'board', h:['b1'], q:'About 180 Atlas-7 robots slipped from Q3 into Q4, <mark>worth roughly USD 9 million</mark> of revenue.'},
+  'usd-400':{k:'doc', doc:'board', h:['b4'], q:'The <mark>USD 400 million</mark> revenue target assumes Atlas-8 volume shipments from Q3 2025.'},
+  'usd-22':{k:'doc', doc:'board', h:['b4'], q:'A three-month Atlas-8 delay would <mark>cut 2025 revenue by about USD 22 million</mark>.'},
+  'c-board':{k:'doc', doc:'board', h:['b1','b4'], q:'<mark>About 180 Atlas-7 robots slipped from Q3 into Q4, worth roughly USD 9 million of revenue.</mark>'},
+  'rev-total':{k:'doc', doc:'ar', p:1, h:['g-rev'], q:'Revenue (USD m) · 2023 226.3 · 2024 <mark>311.5</mark> · Change +37.6%', where:'Table “2024 at a glance”'},
+  'rev-growth':{k:'doc', doc:'ar', p:1, h:['g-rev'], q:'Revenue (USD m) · 2023 226.3 · 2024 311.5 · Change <mark>+37.6%</mark>', where:'Table “2024 at a glance”'},
+  'gm-24':{k:'doc', doc:'ar', p:1, h:['g-gm'], q:'Gross margin · 2023 38.4% · 2024 <mark>39.9%</mark> · Change +1.5 pp', where:'Table “2024 at a glance”'},
+  'gm-pp':{k:'doc', doc:'ar', p:1, h:['g-gm'], q:'Gross margin · 2023 38.4% · 2024 39.9% · Change <mark>+1.5 pp</mark>', where:'Table “2024 at a glance”'},
+  'q4-88':{k:'doc', doc:'board', h:['b1'], q:'Q4 recovered, and <mark>Q4 revenue reached a record USD 88.0 million</mark>.'},
+};
+const CALC = {
+  growth:{title:'Asia-Pacific revenue growth, 2024 vs 2023', from:'sales', short:'Sales data · 8 rows',
+    formula:'2024 = 15.0 + 16.9 + 19.1 + 21.6 = 72.6\n2023 =  8.7 + 10.3 + 11.6 + 13.4 = 44.0\n(72.6 − 44.0) / 44.0 = +65.0%',
+    line:'(72.6 − 44.0) / 44.0 = <b>+65.0%</b>', inputs:'8 rows where region = Asia-Pacific, 2023-Q1 to 2024-Q4',
+    check:'Matches Annual report · p.3 (+65.0%)', checkT:'apac-24',
+    code:'df   = read_csv("helios_sales_2023_2024.csv")\napac = df[df.region == "Asia-Pacific"]\ny23  = apac[apac.quarter.str.startswith("2023")].revenue_musd.sum()  # 44.0\ny24  = apac[apac.quarter.str.startswith("2024")].revenue_musd.sum()  # 72.6\nround((y24 - y23) / y23 * 100, 1)                                    # 65.0'},
+  share:{title:'Asia-Pacific share of 2024 revenue', from:'ar', short:'Annual report · p.3',
+    formula:'72.6 / 311.5 = 23.3%', line:'72.6 / 311.5 = <b>23.3%</b>', inputs:'Asia-Pacific and Total rows, Revenue 2024 column',
+    code:'apac_2024  = 72.6   # Annual report p.3, By region\ntotal_2024 = 311.5  # Annual report p.3, By region\nround(apac_2024 / total_2024 * 100, 1)  # 23.3'},
+};
+
+/* ═══════════════════════════ State + routing ═══════════════════════════ */
+const S = {
+  theme: localStorage.getItem('nx-theme') || 'light',
+  sbUser: null,          // 'mini' | 'full' | null (auto)
+  paneW: {src:560, report:720, doc:560},
+  mode: 'Thorough',
+  research: 'done',
+  showAll: false,
+  tocOpen: false,
+  settingsDirty: false,
+  web: false, pii: true,
+  stepsOpen: {},
+  table: {},
+};
+function route(){
+  const h = location.hash.slice(1) || '/';
+  const [path, qs] = h.split('?');
+  return {path, parts: path.split('/').filter(Boolean), q: new URLSearchParams(qs || '')};
+}
+function go(path, params){
+  const q = new URLSearchParams(params || {});
+  const th = route().q.get('theme'); if (th) q.set('theme', th);
+  location.hash = path + (q.toString() ? '?' + q : '');
+}
+function setQ(obj){
+  const r = route();
+  for (const [k,v] of Object.entries(obj)) { if (v == null) r.q.delete(k); else r.q.set(k, v); }
+  location.hash = r.path + (r.q.toString() ? '?' + r.q : '');
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ═══════════════════════════ Building blocks ═══════════════════════════ */
+const tn = (id, text) => `<span class="tn" data-t="${id}" tabindex="0" role="button" aria-haspopup="dialog">${text}</span>`;
+function chip(id, label, more){
+  const t = T[id]; const d = DOCS[t.doc] || {};
+  const k = t.k === 'calc' ? 'calc' : d.kind;
+  return `<button class="chip" data-t="${id}" aria-label="Source: ${esc(label)}">${ic(srcIcon(k))}${label}${more ? ` <span class="t3">+${more}</span>` : ''}</button>`;
+}
+const status = (txt, extra='', id='') => `<button class="status" data-act="steps" data-id="${id}" aria-expanded="${!!S.stepsOpen[id]}">${ic('checkc','ok')}<span>${txt}</span>${ic(S.stepsOpen[id] ? 'down' : 'right')}</button>${extra}`;
+const acts = () => `<div class="acts">
+  <button class="ib cp" title="Copy with sources" aria-label="Copy with sources">${ic('copy')}</button>
+  <button class="ib cp" title="Retry" aria-label="Retry">${ic('retry')}</button>
+  <button class="ib cp" title="Good answer" aria-label="Good answer">${ic('tup')}</button>
+  <button class="ib cp" title="Bad answer" aria-label="Bad answer">${ic('tdown')}</button>
+  <button class="ib cp" title="More" aria-label="More">${ic('more')}</button></div>`;
+
+/* ═══════════════════════════ Sidebar ═══════════════════════════ */
+const CHATS = [
+  {g:'Today', id:'apac', t:'Asia-Pacific growth and 2025 risks'},
+  {g:'Today', id:'brief', t:'Helios 2024 executive brief', report:true},
+  {g:'Previous 7 days', id:'apac', t:'Gross margin by region'},
+  {g:'Previous 7 days', id:'apac', t:'Q3 shipment disruption and its cost'},
+  {g:'Older', id:'apac', t:'Vexel Optics contract terms'},
+];
+function sidebar(r, mini){
+  const ws = r.parts[1];
+  const sec = r.parts[2];
+  const cid = r.parts[3];
+  const home = !ws || r.parts[0] === 'states' && false;
+  if (mini) {
+    return `<aside class="sb mini" aria-label="Sidebar">
+      <button class="nav" data-act="sb-expand" title="Expand sidebar" aria-label="Expand sidebar">${ic('panel')}</button>
+      <button class="newm" data-go="/w/helios" title="New chat (⌘⇧O)" aria-label="New chat">${ic('plus')}</button>
+      <button class="nav" data-act="cmdk" title="Search (⌘K)" aria-label="Search">${ic('search')}</button>
+      <button class="nav ${sec==='documents'?'on':''}" data-go="/w/helios/documents" title="Documents" aria-label="Documents">${ic('file')}</button>
+      <button class="nav ${sec==='reports'?'on':''}" data-go="/w/helios/reports" title="Reports" aria-label="Reports">${ic('report')}</button>
+      <button class="nav ${sec==='c'?'on':''}" data-act="sb-expand" title="Chats" aria-label="Chats">${ic('chat')}</button>
+      <div class="grow"></div>
+      <button class="nav ${sec==='settings'?'on':''}" data-go="/w/helios/settings" title="Settings" aria-label="Settings">${ic('settings')}</button>
+      <button class="user" data-menu="user" aria-label="Account"><span class="av">LN</span></button>
+    </aside>`;
+  }
+  if (!ws) {
+    return `<aside class="sb" aria-label="Sidebar">
+      <div class="row" style="width:100%"><div class="ws"><span class="logo">N</span><span class="nm">NexusRAG</span></div><button class="ib" data-act="sb-collapse" title="Collapse sidebar" aria-label="Collapse sidebar">${ic('panel')}</button></div>
+      <button class="btn lg pri newchat" data-act="new-ws">${ic('plus')}New workspace</button>
+      <button class="nav" data-act="cmdk">${ic('search')}Search<span class="n kbd">⌘K</span></button>
+      <button class="nav on" data-go="/">${ic('home')}Home</button>
+      <div class="list">
+        <div class="grp">Workspaces</div>
+        <button class="nav" data-go="/w/helios">${ic('folder')}<span class="l" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Helios Robotics · FY2024</span><span class="n">5</span></button>
+        <button class="nav" data-go="/w/vendor">${ic('folder')}Q4 vendor contracts<span class="n">0</span></button>
+      </div>
+      ${userBtn()}
+    </aside>`;
+  }
+  const wsName = ws === 'vendor' ? 'Q4 vendor contracts' : 'Helios Robotics · FY2024';
+  const running = S.research === 'running';
+  let groups = '', last = '';
+  if (ws === 'helios') for (const c of CHATS) {
+    if (c.g !== last) { groups += `<div class="grp">${c.g}</div>`; last = c.g; }
+    const on = sec === 'c' && cid === c.id && c.t === chatTitle(c.id);
+    const spin = c.id === 'brief' && running ? `<span class="n">${ic('loader','spin')}</span>` : '';
+    groups += `<button class="nav ci ${on?'on':''}" data-go="/w/helios/c/${c.id}" title="${esc(c.t)}"><span class="l">${esc(c.t)}</span>${spin}</button>`;
+  }
+  return `<aside class="sb" aria-label="Sidebar">
+    <div class="row" style="width:100%"><button class="ws" data-menu="ws" aria-haspopup="menu"><span class="logo">${ws==='vendor'?'Q':'H'}</span><span class="nm">${wsName}</span>${ic('down','t3')}</button><button class="ib" data-act="sb-collapse" title="Collapse sidebar" aria-label="Collapse sidebar">${ic('panel')}</button></div>
+    <button class="btn lg pri newchat" data-go="/w/${ws}">${ic('plus')}New chat<span class="grow"></span><span style="font-size:12px;opacity:.8">⌘⇧O</span></button>
+    <button class="nav" data-act="cmdk">${ic('search')}Search<span class="n kbd">⌘K</span></button>
+    <button class="nav ${sec==='documents'?'on':''}" data-go="/w/${ws}/documents">${ic('file')}Documents<span class="n">${ws==='vendor'?'0':'<span class="dot" title="2 documents need attention"></span>5'}</span></button>
+    <button class="nav ${sec==='reports'?'on':''}" data-go="/w/${ws}/reports">${ic('report')}Reports<span class="n">${ws==='vendor'?'':'1'}</span></button>
+    <div class="list">${groups || '<div class="grp">Chats</div><div class="cap" style="padding:4px 8px">No chats yet</div>'}</div>
+    <button class="nav ${sec==='settings'?'on':''}" data-go="/w/${ws}/settings">${ic('settings')}Settings</button>
+    ${userBtn()}
+  </aside>`;
+}
+const userBtn = () => `<button class="user" data-menu="user" aria-haspopup="menu"><span class="av">LN</span><span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:500">Lan Nguyen</span><span class="cap" style="display:block">Owner · Helios FP&amp;A</span></span>${ic('more','t3')}</button>`;
+const chatTitle = id => ({apac:'Asia-Pacific growth and 2025 risks', brief:'Helios 2024 executive brief'})[id];
+
+/* ═══════════════════════════ Screens ═══════════════════════════ */
+function composer(ph, opts={}){
+  const running = opts.running;
+  const modeIcon = {Quick:'zap', Thorough:'book', Research:'tree'}[opts.mode || S.mode];
+  return `<div class="cwrap"><div class="composer">
+    <textarea rows="1" placeholder="${ph}" aria-label="Message" data-composer></textarea>
+    <div class="cbar">
+      <button class="ib" title="Add files" aria-label="Add files">${ic('plus')}</button>
+      <button class="btn ghost" data-menu="mode" aria-haspopup="menu" style="padding:0 8px">${ic(modeIcon)}${opts.mode || S.mode}${ic('down')}</button>
+      <span class="grow"></span>
+      ${running ? `<button class="btn sec" data-act="stop">${ic('stop')}Stop</button>` : `<button class="send" disabled aria-label="Send" data-send>${ic('send')}</button>`}
+    </div></div>
+    ${opts.hint ? `<div class="hint">${opts.hint}</div>` : ''}</div>`;
+}
+function mainHeader(title, right=''){
+  return `<header class="mh">${title ? `<button class="title" data-menu="chat" aria-haspopup="menu"><span>${esc(title)}</span>${ic('down','t3')}</button>` : ''}<span class="grow"></span>${right}</header>`;
+}
+
+/* S1 · Home */
+function scrHome(){
+  return `<main class="main" id="main">
+    <div class="scroll"><div class="col" style="max-width:880px;padding:64px 24px">
+      <h1 style="font-size:32px;line-height:40px;font-weight:600">Good afternoon, Lan</h1>
+      <p class="t2" style="font-size:16px;line-height:26px;margin:4px 0 32px">Pick up where you left off, or start a new question.</p>
+      ${S.research === 'running' ? `<div class="card" style="margin-bottom:24px"><button class="lrow" data-go="/w/helios/c/brief">${ic('loader','spin t2')}<span style="flex:1"><span class="tt" style="display:block">Research running · Helios 2024 executive brief</span><span class="cap">Reading 6 of 9 sources · about 1 min left</span></span>${ic('right','t3')}</button></div>` : ''}
+      <h2 style="font-size:16px;font-weight:600;margin-bottom:8px">Continue</h2>
+      <div class="card" style="margin-bottom:32px">
+        <button class="lrow" data-go="/w/helios/c/brief" data-q="src=report">${ic('report','t2')}<span style="flex:1"><span class="tt" style="display:block">Helios 2024 executive brief</span><span class="cap">Report · Helios Robotics · FY2024 · 10 sources</span></span><span class="badge ok">${ic('check')}Finished 12 min ago</span></button>
+        <button class="lrow" data-go="/w/helios/c/apac">${ic('chat','t2')}<span style="flex:1"><span class="tt" style="display:block">Asia-Pacific growth and 2025 risks</span><span class="cap">Chat · Helios Robotics · FY2024</span></span><span class="cap">Today, 16:36</span></button>
+        <button class="lrow" data-go="/w/helios/c/apac">${ic('chat','t2')}<span style="flex:1"><span class="tt" style="display:block">Gross margin by region</span><span class="cap">Chat · Helios Robotics · FY2024</span></span><span class="cap">Yesterday</span></button>
+      </div>
+      <div class="row" style="margin-bottom:8px"><h2 style="font-size:16px;font-weight:600">Workspaces</h2><span class="grow"></span><button class="btn ghost cp" data-act="new-ws">${ic('plus')}New workspace</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <button class="card" data-go="/w/helios" style="padding:16px;text-align:left"><div style="font-weight:600;font-size:14px">Helios Robotics · FY2024</div><div class="sm t2" style="margin:4px 0 16px">Annual report, sales data and board updates for the FY2024 review</div><div class="row"><span class="badge">${ic('file')}3 ready</span><span class="badge warn">${ic('alert')}2 need attention</span><span class="badge">5 chats</span></div></button>
+        <button class="card" data-go="/w/vendor" style="padding:16px;text-align:left"><div style="font-weight:600;font-size:14px">Q4 vendor contracts</div><div class="sm t2" style="margin:4px 0 16px">No documents yet</div><div class="row"><span class="badge">${ic('upload')}Add documents</span></div></button>
+      </div>
+    </div></div></main>`;
+}
+
+/* S2 · New chat */
+function scrNew(ws){
+  if (ws === 'vendor') {
+    return `<main class="main" id="main">${mainHeader('')}
+      <div class="scroll"><div class="col" style="padding:96px 24px 0">
+        <h1 style="font-size:32px;line-height:40px;font-weight:600;text-align:center">Add documents to start</h1>
+        <p class="t2" style="font-size:16px;line-height:26px;text-align:center;margin:8px 0 32px">Answers in this workspace come only from documents you add here.</p>
+        <div class="drop">${ic('upload','i20 t2')}<div style="font-size:16px;font-weight:500;margin:12px 0 4px">Drop files here</div><div class="sm t2" style="margin-bottom:16px">PDF, Word, Excel, CSV, email, web pages, audio and video</div><button class="btn sec">${ic('upload')}Upload documents</button></div>
+      </div></div>
+      ${composer('Add a document to ask questions', {})}</main>`;
+  }
+  return `<main class="main" id="main">${mainHeader('')}
+    <div class="scroll"><div class="col" style="padding:96px 24px 0">
+      <h1 style="font-size:32px;line-height:40px;font-weight:600;text-align:center">What do you want to know?</h1>
+      <p class="t2" style="font-size:16px;line-height:26px;text-align:center;margin:8px 0 0">Answers come from the 3 ready documents in <b style="font-weight:500;color:var(--text-1)">Helios Robotics · FY2024</b>, with sources you can check.</p>
+    </div>
+    <div class="col" style="padding:32px 24px 0">
+      <div class="composer" style="box-shadow:var(--shadow-1)">
+        <textarea rows="2" placeholder="Ask about revenue, risks, suppliers…" style="height:52px" data-composer aria-label="Message"></textarea>
+        <div class="cbar"><button class="ib" title="Add files" aria-label="Add files">${ic('plus')}</button><button class="btn ghost" data-menu="mode" style="padding:0 8px">${ic({Quick:'zap',Thorough:'book',Research:'tree'}[S.mode])}${S.mode}${ic('down')}</button><span class="grow"></span><button class="send" disabled aria-label="Send" data-send>${ic('send')}</button></div>
+      </div>
+      <div class="row sm t2" style="margin-top:12px;gap:16px;flex-wrap:wrap">
+        <span class="row" style="gap:4px">${ic('checkc','t3')}Annual report 2024</span>
+        <span class="row" style="gap:4px">${ic('checkc','t3')}Sales data 2023–2024</span>
+        <span class="row" style="gap:4px">${ic('checkc','t3')}Board update: lidar supply</span>
+        <button class="row" style="gap:4px;color:var(--warning);min-height:24px" data-go="/w/helios/documents">${ic('alert')}2 need attention</button>
+      </div>
+      <div class="sugg"><div class="cap" style="margin-bottom:-4px">Suggested from your documents</div>
+        <button data-go="/w/helios/c/apac">${ic('chat','t3')}How did revenue change by region from 2023 to 2024?</button>
+        <button data-go="/w/helios/c/apac">${ic('chat','t3')}What are the main supply risks and what did they cost?</button>
+        <button data-go="/w/helios/c/apac">${ic('chat','t3')}Is the 2025 target consistent with the market outlook?</button>
+      </div>
+    </div></div></main>`;
+}
+
+/* S3 · Chat: Asia-Pacific answer (flow A) */
+function scrChatApac(){
+  const steps = S.stepsOpen.a1 ? `<div class="steps">
+    <div>${ic('check','t3')}Understood the question: Asia-Pacific results for 2024, and risks to 2025</div>
+    <div>${ic('check','t3')}Searched Annual report 2024, Sales data 2023–2024 and Board update</div>
+    <div>${ic('check','t3')}Read 7 passages and 8 rows of sales data</div>
+    <div>${ic('check','t3')}Calculated Asia-Pacific growth from the sales data</div>
+    <div>${ic('check','t3')}Checked the result against the annual report: it matches</div></div>` : '';
+  return `<main class="main" id="main">${mainHeader('Asia-Pacific growth and 2025 risks')}
+  <div class="scroll" id="scroll"><div class="thread"><div class="col">
+    <div class="mu"><div class="bubble">How did Asia-Pacific do in 2024, and what could hold it back in 2025?</div></div>
+    <article class="ans" aria-label="Answer">
+      ${status('Searched 3 documents · 5 steps · 14s', '', 'a1')}${steps}
+      <p>Asia-Pacific was Helios’s fastest-growing region in 2024. Revenue rose ${tn('apac-growth','65.0%')} to ${tn('apac-24','USD 72.6 million')}, up from <span class="nw">${tn('apac-23','USD 44.0 million')} in 2023.</span></p>
+      <p>Growth came from new e-commerce fulfilment sites in Singapore, Australia and Japan. The region’s gross margin was lower, ${tn('apac-gm','36.6%')} against ${tn('grp-gm','39.9%')} for the group, because Helios priced aggressively to win reference <span class="nw">sites.${chip('c-ar3','Annual report · p.3')}</span></p>
+      <div class="wide"><figure class="fig" aria-label="Revenue by region chart">
+        <div class="fh"><span class="ft">Revenue by region, 2023 and 2024 (USD m)</span><span class="grow"></span>
+          <span class="seg" role="tablist"><button class="${S.table.f1?'':'on'}" data-act="figview" data-id="f1" data-v="chart">Chart</button><button class="${S.table.f1?'on':''}" data-act="figview" data-id="f1" data-v="table">Table</button></span>
+          <button class="ib cp" title="Open in pane" aria-label="Open in pane" data-t="apac-24">${ic('expand')}</button></div>
+        ${S.table.f1 ? regionTable() : `<div class="legend"><span><i style="background:var(--c-muted)"></i>2023</span><span><i style="background:var(--c-series)"></i>2024</span></div><div data-chart="region" style="height:232px"></div>`}
+        <div class="fcap cap">Source ${chip('apac-24','Annual report · p.3')}</div>
+      </figure></div>
+      <h3>What could hold it back in 2025</h3>
+      <ul>
+        <li><b style="font-weight:600">Lidar supply.</b> About ${tn('lidar-70','70%')} of lidar sensors come from one supplier, Vexel Optics. A shortage in Q3 2024 delayed about ${tn('units-180','180 units')}, worth roughly <span class="nw">${tn('usd-9','USD 9 million')} of revenue.${chip('c-ar4','Annual report · p.4',1)}</span></li>
+        <li><b style="font-weight:600">Atlas-8 timing.</b> The 2025 target of ${tn('usd-400','USD 400 million')} assumes Atlas-8 volume shipments from Q3 2025. A three-month delay would cut 2025 revenue by about <span class="nw">${tn('usd-22','USD 22 million')}.${chip('c-board','Board update')}</span></li>
+        <li><b style="font-weight:600">Pricing.</b> Asia-Pacific margins depend on winning reference sites at lower <span class="nw">prices.${chip('c-ar3','Annual report · p.3')}</span></li>
+      </ul>
+      <div class="analysis" role="note" aria-label="Analysis, not stated in your documents">
+        <div class="albl">${ic('sigma')}Analysis · not stated in your documents</div>
+        <p style="margin:0">If an Atlas-8 delay hit regions in proportion to 2024 revenue, Asia-Pacific’s share (${tn('apac-share','23.3%')}) of the USD 22 million would be about USD 5 million. Your documents do not break the delay down by region, so treat this as an estimate.</p>
+      </div>
+      ${acts()}
+    </article>
+  </div></div></div>
+  ${composer('Ask a follow-up…', {hint:`Numbers with a <span class="tn" style="background:none">dotted underline</span> link to their source. Hover to check, click to open.`})}
+  </main>`;
+}
+function regionTable(){
+  return `<table class="t" style="margin-bottom:4px"><thead><tr><th>Region</th><th class="r">2023</th><th class="r">2024</th><th class="r">Growth</th></tr></thead><tbody>
+  <tr><td>North America</td><td class="r">123.4</td><td class="r">163.6</td><td class="r">+32.6%</td></tr>
+  <tr><td>Europe</td><td class="r">58.9</td><td class="r">75.3</td><td class="r">+27.8%</td></tr>
+  <tr><td>Asia-Pacific</td><td class="r">${tn('apac-23','44.0')}</td><td class="r">${tn('apac-24','72.6')}</td><td class="r">${tn('apac-growth','+65.0%')}</td></tr></tbody></table>`;
+}
+
+/* S3 · Chat: research (flow B) */
+function scrChatBrief(r){
+  const st = r.q.get('state') || S.research;
+  const q = 'Prepare an executive brief on Helios Robotics’ 2024 performance: revenue by region, product lines, quarterly trend, margins, risks, and how the 2025 plan compares with the market outlook.';
+  let body = '';
+  if (st === 'plan') {
+    body = `<article class="ans"><div class="card rplan">
+      <div class="row">${ic('tree','t2')}<b style="font-weight:600;font-size:16px">Research plan</b><span class="grow"></span><span class="cap">About 3–5 min</span></div>
+      <p class="sm t2" style="margin:8px 0 0">I’ll answer 4 questions using 3 documents and the web (allowed in this workspace). Edit anything before you start.</p>
+      <ol>
+        <li>Revenue by region, 2023 to 2024<button class="ib cp" aria-label="Edit question">${ic('edit')}</button></li>
+        <li>Product-line growth and quarterly trend<button class="ib cp" aria-label="Edit question">${ic('edit')}</button></li>
+        <li>Strategic risks in the annual report and board update<button class="ib cp" aria-label="Edit question">${ic('edit')}</button></li>
+        <li>2025 plan versus the warehouse-robotics market outlook<button class="ib cp" aria-label="Edit question">${ic('edit')}</button></li>
+      </ol>
+      <div class="row"><button class="btn ghost cp">${ic('plus')}Add question</button><span class="grow"></span><button class="btn ghost">Cancel</button><button class="btn lg pri" data-act="start-research">Start research</button></div>
+    </div></article>`;
+  } else if (st === 'running') {
+    body = `<article class="ans" aria-live="polite">
+      <div class="status">${ic('loader','spin')}<span>Reading 6 of 9 sources · about 1 min left</span></div>
+      <div class="steps" style="font-size:14px;line-height:20px">
+        <div>${ic('check','t3')}<span>Revenue by region, 2023 to 2024 <span class="t3">· calculated from Sales data</span></span></div>
+        <div>${ic('check','t3')}<span>Product-line growth and quarterly trend <span class="t3">· calculated</span></span></div>
+        <div>${ic('loader','spin')}<span style="color:var(--text-1)">Strategic risks in the annual report and board update <span class="t3">· reading 2 sources</span></span></div>
+        <div>${ic('circle','t3')}<span class="t3">2025 plan versus the market outlook · web search</span></div>
+      </div>
+      <p class="sm t2" style="margin:0">You can leave this chat. We’ll let you know when the report is ready.</p>
+    </article>`;
+  } else {
+    body = `<article class="ans">
+      ${status('Research · 4 questions · 10 sources · 3 min 12s', '', 'b1')}
+      ${S.stepsOpen.b1 ? `<div class="steps"><div>${ic('check','t3')}Revenue by region · calculated from Sales data</div><div>${ic('check','t3')}Product lines and quarterly trend · calculated</div><div>${ic('check','t3')}Risks · Annual report p.4, Board update</div><div>${ic('check','t3')}Plan versus market · 2 web pages</div></div>` : ''}
+      <div class="card repcard" style="margin-top:8px">
+        <div class="eyebrow">REPORT</div>
+        <div style="font-size:20px;line-height:28px;font-weight:600;margin:4px 0 0">Helios Robotics 2024 performance: executive brief</div>
+        <ul>
+          <li>Revenue rose ${tn('rev-growth','37.6%')} to ${tn('rev-total','USD 311.5 million')}; Asia-Pacific grew fastest, ${tn('apac-growth','+65.0%')}.</li>
+          <li>Gross margin improved ${tn('gm-pp','1.5 pp')} to ${tn('gm-24','39.9%')}.</li>
+          <li>The main risk is lidar supply: one supplier provides about ${tn('lidar-70','70%')} of sensors.</li>
+        </ul>
+        <div class="row"><span class="sm t2">10 sources · </span><span class="nosrc" style="margin:0">${ic('alert')}2 statements without a source</span><span class="grow"></span><button class="btn sec" data-menu="export">${ic('download')}Export${ic('down')}</button><button class="btn pri" data-act="open-report">Open report</button></div>
+      </div>
+      ${acts()}
+    </article>`;
+  }
+  const running = st === 'running';
+  return `<main class="main" id="main">${mainHeader('Helios 2024 executive brief')}
+  <div class="scroll" id="scroll"><div class="thread"><div class="col">
+    <div class="mu"><div class="bubble">${q}<div class="cap" style="margin-top:4px;display:flex;align-items:center;gap:4px;justify-content:flex-end">${ic('tree')}Research</div></div></div>
+    ${body}
+  </div></div></div>
+  ${composer(running ? 'Research is running…' : st === 'plan' ? 'Reply to change the plan…' : 'Ask about this report…', {running, mode: st === 'done' ? S.mode : 'Research'})}
+  </main>`;
+}
+
+/* S4 · Documents */
+const DOCROWS = [
+  {id:'ar', n:'Annual report 2024', f:'helios_annual_report_2024.pdf', ty:'PDF', icon:'file', st:'ok', size:'4 pages', up:'9 Dec', acc:'Everyone', chats:3},
+  {id:'sales', n:'Sales data 2023–2024', f:'helios_sales_2023_2024.csv', ty:'Data', icon:'table', st:'ok', size:'32 rows', up:'9 Dec', acc:'Everyone', chats:2},
+  {id:'board', n:'Board update: lidar supply', f:'board_update_lidar.eml', ty:'Email', icon:'file', st:'ok', size:'1 page', up:'9 Dec', acc:'3 people', lock:true, chats:2},
+  {id:'vexel', n:'Vexel Optics supply agreement', f:'vexel_supply_agreement_2023.pdf', ty:'PDF', icon:'file', st:'run', size:'42 pages', up:'Just now', acc:'Everyone', chats:0},
+  {id:'scan', n:'Gdansk line 3 inspection', f:'gdansk_line3_scan.pdf', ty:'PDF', icon:'file', st:'err', size:'—', up:'Today', acc:'Everyone', chats:0},
+];
+function stCell(d){
+  if (d.st === 'ok') return `<span class="st ok">${ic('checkc')}Ready</span>`;
+  if (d.st === 'run') return `<span class="st" style="display:block;width:160px"><span class="row" style="gap:6px">${ic('loader','spin t2')}Reading · page 18 of 42</span><span class="prog"><i style="width:43%"></i></span></span>`;
+  return `<span class="st err" style="display:block"><span class="row" style="gap:6px">${ic('alert')}No text found</span><span class="cap" style="display:block;margin-top:2px">This looks like a scan. <button class="lnk" style="font-size:12px" data-act="noop">Retry with OCR</button></span></span>`;
+}
+function scrDocs(r){
+  const sel = r.q.get('doc');
+  return `<main class="main" id="main">
+    <div class="scroll"><div class="page-col">
+      <div class="row"><h1 class="ph1">Documents</h1><span class="grow"></span><button class="btn lg pri">${ic('upload')}Upload documents</button></div>
+      <p class="t2" style="margin-top:4px">Answers in this workspace come only from documents marked Ready.</p>
+      <div class="toolbar"><label class="search">${ic('search')}<input placeholder="Search documents" aria-label="Search documents"></label>
+        <button class="btn sec cp" style="height:32px">${ic('filter')}Type: All${ic('down')}</button>
+        <button class="btn sec cp" style="height:32px">Status: All${ic('down')}</button><span class="grow"></span><span class="cap">5 documents · 2 need attention</span></div>
+      <table class="dt"><thead><tr><th>Name</th><th>Status</th><th>Size</th><th>Updated</th><th>Access</th></tr></thead><tbody>
+      ${DOCROWS.map(d => `<tr class="${sel===d.id?'on':''}" data-act="doc" data-id="${d.id}" tabindex="0"><td><div class="dname"><span class="ic">${ic(d.icon)}</span><span style="min-width:0"><span class="tt" style="display:block">${d.n}</span><span class="cap" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.ty} · ${d.f}</span></span></div></td>
+        <td>${stCell(d)}</td><td class="num t2 nw">${d.size}</td><td class="t2 nw">${d.up}</td><td class="t2 nw"><span class="row" style="gap:6px">${d.lock?ic('lock'):''}${d.acc}</span></td></tr>`).join('')}
+      </tbody></table>
+    </div></div></main>`;
+}
+function paneDoc(id){
+  const d = DOCROWS.find(x => x.id === id);
+  return `<div class="pane-h"><span style="font-weight:600;font-size:14px;padding-left:4px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.n}</span><button class="ib" data-act="close-pane" title="Close (Esc)" aria-label="Close">${ic('x')}</button></div>
+  <div class="pane-b">
+    <div class="row" style="margin-bottom:16px">${stCell(d)}</div>
+    <dl class="kv"><dt>File</dt><dd>${d.f}</dd><dt>Type</dt><dd>${d.ty}</dd><dt>Size</dt><dd class="num">${d.size}</dd><dt>Added</dt><dd>${d.up} by Lan Nguyen</dd><dt>Used in</dt><dd>${d.chats ? d.chats + ' chats' : 'Not used yet'}</dd></dl>
+    <div class="secl" style="margin-top:32px">WHO CAN USE THIS DOCUMENT</div>
+    <div class="radio ${d.lock?'':'on'}"><i></i><span><span style="display:block;font-weight:500">Everyone in this workspace</span><span class="sm t2">All 6 members get answers from it.</span></span></div>
+    <div class="radio ${d.lock?'on':''}"><i></i><span><span style="display:block;font-weight:500">Only some members</span><span class="sm t2">Others never see it in answers, sources or search.</span></span></div>
+    ${d.lock ? `<div class="card" style="margin:8px 0 0 36px;padding:4px 12px">
+      <div class="row" style="height:40px"><span class="av">LN</span><span class="grow">Lan Nguyen</span><span class="cap">Owner</span></div>
+      <div class="row" style="height:40px"><span class="av">MF</span><span class="grow">Marco Ferri</span><span class="cap">Board</span></div>
+      <div class="row" style="height:40px"><span class="av">IS</span><span class="grow">Ingrid Solberg</span><span class="cap">Board</span></div></div>` : ''}
+    <div class="row" style="margin-top:32px"><button class="btn sec" data-go="/w/helios/c/apac" data-q="src=${id==='sales'?'apac-growth':id==='board'?'c-board':'c-ar3'}&tab=doc" ${d.st!=='ok'?'disabled':''}>Open</button><button class="btn sec">Replace file</button><span class="grow"></span><button class="btn ghost dangerous">${ic('trash')}Delete</button></div>
+  </div>`;
+}
+
+/* Reports list */
+function scrReports(){
+  return `<main class="main" id="main"><div class="scroll"><div class="page-col">
+    <h1 class="ph1">Reports</h1><p class="t2" style="margin-top:4px">Reports written by Research mode in this workspace.</p>
+    <div class="card" style="margin-top:24px">
+      <button class="lrow" data-go="/w/helios/c/brief" data-q="src=report">${ic('report','t2')}<span style="flex:1"><span class="tt" style="display:block">Helios Robotics 2024 performance: executive brief</span><span class="cap">10 sources · 3 min 12s · today, 16:20</span></span><span class="nosrc">${ic('alert')}2 statements without a source</span></button>
+    </div></div></div></main>`;
+}
+
+/* S5 · Settings */
+function scrSettings(r){
+  const tab = r.q.get('tab') || 'privacy';
+  const tabs = [['general','General'],['members','Members'],['privacy','Data & privacy'],['model','Model']];
+  let body = '';
+  if (tab === 'general') body = `
+    <div class="fld"><div><div class="lb">Name</div></div><div><input class="input" value="Helios Robotics · FY2024"></div></div>
+    <div class="fld"><div><div class="lb">Description</div><div class="hp">Shown on Home.</div></div><div><input class="input" value="Annual report, sales data and board updates for the FY2024 review"></div></div>
+    <div class="fld"><div><div class="lb">Instructions for answers</div><div class="hp">Applied to every chat in this workspace. Replaces the system-prompt box that used to sit in the chat header.</div></div><div><textarea class="input" rows="5">Write for the CFO. Lead with the number, then the reason. Use USD millions with one decimal.</textarea></div></div>`;
+  if (tab === 'members') body = `<div class="row" style="margin-bottom:12px"><span class="grow"></span><button class="btn pri">${ic('plus')}Invite people</button></div>
+    <table class="dt"><thead><tr><th>Name</th><th>Role</th><th>Last active</th></tr></thead><tbody>
+    ${[['LN','Lan Nguyen','Owner','Now'],['MF','Marco Ferri','Editor','Yesterday'],['IS','Ingrid Solberg','Viewer','3 days ago'],['TB','Tomasz Bak','Editor','Today']].map(m=>`<tr><td><div class="row"><span class="av">${m[0]}</span><span style="font-size:14px">${m[1]}</span></div></td><td><div class="sel" style="max-width:160px"><select aria-label="Role"><option>${m[2]}</option><option>Editor</option><option>Viewer</option></select>${ic('down')}</div></td><td class="t2">${m[3]}</td></tr>`).join('')}</tbody></table>`;
+  if (tab === 'privacy') body = `
+    <div class="fld"><div><div class="lb">Web search</div><div class="hp">When on, Research and Thorough answers may also read public web pages. Web sources are marked with a globe icon.</div></div><div class="row" style="align-items:flex-start"><button class="sw ${S.web?'on':''}" data-act="sw" data-k="web" role="switch" aria-checked="${S.web}" aria-label="Allow web search"></button><span class="sm" style="margin-left:4px">${S.web?'Allowed':'Off · answers use only your documents'}</span></div></div>
+    <div class="fld"><div><div class="lb">Hide personal data</div><div class="hp">Names, emails and phone numbers are masked before text is sent to the model.</div></div><div class="row" style="align-items:flex-start"><button class="sw ${S.pii?'on':''}" data-act="sw" data-k="pii" role="switch" aria-checked="${S.pii}" aria-label="Hide personal data"></button><span class="sm" style="margin-left:4px">${S.pii?'On':'Off'}</span></div></div>
+    <div class="fld"><div><div class="lb">Keep chats for</div><div class="hp">Older chats and reports are deleted automatically.</div></div><div><div class="sel" style="max-width:240px"><select data-dirty aria-label="Keep chats for"><option>90 days</option><option>1 year</option><option>Forever</option></select>${ic('down')}</div></div></div>
+    <div class="fld"><div><div class="lb">Where your data goes</div><div class="hp">What leaves this workspace when someone asks a question.</div></div><div class="card" style="padding:16px;max-width:440px">
+      <div class="row sm" style="align-items:flex-start;margin-bottom:12px">${ic('shield','t2')}<span>Only the passages needed for an answer are sent to the model provider. Whole documents are never sent.</span></div>
+      <dl class="kv"><dt>Provider</dt><dd>Anthropic API</dd><dt>Stored by provider</dt><dd>Not used for training</dd><dt>Your files</dt><dd>Stay on this server</dd></dl></div></div>
+    <div class="fld"><div><div class="lb">Activity log</div><div class="hp">Who asked, uploaded or changed access.</div></div><div><div class="card" style="max-width:440px">
+      ${[['Lan Nguyen','restricted “Board update: lidar supply” to 3 people','16:02'],['Tomasz Bak','uploaded “Vexel Optics supply agreement”','15:48'],['Lan Nguyen','turned off web search','Yesterday']].map(a=>`<div class="lrow" style="min-height:48px"><span class="sm"><b style="font-weight:500">${a[0]}</b> ${a[1]}</span><span class="grow"></span><span class="cap" style="white-space:nowrap">${a[2]}</span></div>`).join('')}
+      </div><button class="btn ghost cp" style="margin-top:8px">View full log${ic('right')}</button></div></div>`;
+  if (tab === 'model') body = `
+    <div class="fld"><div><div class="lb">Answer model</div><div class="hp">Used for Quick and Thorough answers.</div></div><div><div class="sel" style="max-width:320px"><select data-dirty aria-label="Answer model"><option>Claude Sonnet · balanced</option><option>Claude Opus · most capable</option><option>Claude Haiku · fastest</option></select>${ic('down')}</div></div></div>
+    <div class="fld"><div><div class="lb">Research model</div><div class="hp">Used for planning and writing reports.</div></div><div><div class="sel" style="max-width:320px"><select data-dirty aria-label="Research model"><option>Claude Opus · most capable</option><option>Claude Sonnet · balanced</option></select>${ic('down')}</div></div></div>
+    <div class="fld"><div><div class="lb">Monthly budget</div><div class="hp">Answers pause when the budget is reached. Owners are emailed at 80%.</div></div><div><input class="input num" value="USD 200" style="max-width:160px"></div></div>`;
+  return `<main class="main" id="main"><div class="scroll"><div class="page-col" style="max-width:880px">
+    <h1 class="ph1">Settings</h1><p class="t2" style="margin-top:4px">Helios Robotics · FY2024</p>
+    <nav class="stabs" role="tablist">${tabs.map(t=>`<button class="stab ${t[0]===tab?'on':''}" role="tab" aria-selected="${t[0]===tab}" data-q-set="tab=${t[0]}">${t[1]}</button>`).join('')}</nav>
+    ${body}
+    ${S.settingsDirty ? `<div class="savebar"><span class="sm t2">You have unsaved changes.</span><span class="grow"></span><button class="btn ghost" data-act="discard">Discard</button><button class="btn pri" data-act="save">Save changes</button></div>` : ''}
+  </div></div></main>`;
+}
+
+/* States board (03 §5.8) */
+function scrStates(){
+  const cell = (l, b) => `<div class="bcell"><div class="bl">${l}</div><div class="bx">${b}</div></div>`;
+  return `<main class="main" id="main"><div class="scroll"><div class="page-col" style="max-width:1120px">
+    <h1 class="ph1">States</h1><p class="t2" style="margin:4px 0 32px">Every component state from 03 §5.8, drawn with the same tokens. Not a product screen.</p>
+    <div class="board">
+    ${cell('ANSWER · LOADING', `<div class="status">${ic('loader','spin')}Searching 3 documents…</div><div class="sk" style="width:92%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:60%"></div>`)}
+    ${cell('ANSWER · STREAMING', `<div class="status">${ic('loader','spin')}Writing · 2 sources so far</div><p style="font-size:16px;line-height:26px;margin-top:8px">Asia-Pacific was Helios’s fastest-growing region in 2024. Revenue rose ${tn('apac-growth','65.0%')} to ${tn('apac-24','USD 72.6 million')}, up from <span class="caret"></span></p>`)}
+    ${cell('ANSWER · NOT IN YOUR DOCUMENTS', `<div class="analysis" style="margin:0"><div class="albl">${ic('search')}Not in your documents</div><p style="font-size:16px;line-height:26px;margin:4px 0 8px">None of the 3 ready documents mentions Helios’s headcount in Singapore.</p><p class="sm t2">Searched for: Singapore, sales hub, headcount, employees. The <b style="font-weight:500">Vexel Optics supply agreement</b> is still being read and may help.</p><div class="row" style="margin-top:12px"><button class="btn sec cp">${ic('upload')}Add a document</button><button class="btn ghost cp">${ic('globe')}Search the web</button></div></div>`)}
+    ${cell('ANSWER · ERROR', `<div class="notice err"><div class="row" style="align-items:flex-start">${ic('alert')}<div><div style="font-weight:500">The answer stopped before it finished.</div><div class="sm t2" style="margin-top:2px">The model provider did not respond in time. Your question is saved; try again.</div><div class="row" style="margin-top:12px"><button class="btn sec cp">${ic('retry')}Try again</button><button class="btn ghost cp">Details</button></div></div></div></div>`)}
+    ${cell('SOURCE · NO ACCESS', `<div class="row" style="align-items:flex-start">${ic('lock','t2')}<div><div style="font-weight:500">You can’t open this source.</div><div class="sm t2" style="margin-top:2px">“Board update: lidar supply” is limited to 3 members. Ask Lan Nguyen for access.</div><div class="row" style="margin-top:12px"><button class="btn sec cp">Request access</button></div></div></div><p class="cap" style="margin-top:16px">Answers never quote documents you can’t open; this state appears only from shared links.</p>`)}
+    ${cell('SOURCE · LOADING (PANE)', `<div class="row" style="margin-bottom:12px"><div class="sk" style="width:16px;height:16px;margin:0"></div><div class="sk" style="width:180px;margin:0"></div></div><div class="sk" style="height:120px;border-radius:10px"></div><p class="cap">Skeleton keeps the final shape: no “Source 3gz3 / unknown (p.0)” flash (F2).</p>`)}
+    ${cell('DOCUMENTS · UPLOADING', `${[['Q3 board deck.pptx','Reading',30],['Vexel invoice March.pdf','Indexing',75],['Contract summary.docx','Ready',100]].map(u=>`<div style="margin-bottom:12px"><div class="row sm">${u[2]===100?ic('checkc','t2'):ic('loader','spin t2')}<span class="grow">${u[0]}</span><span class="t2">${u[1]}</span></div><div class="prog"><i style="width:${u[2]}%"></i></div></div>`).join('')}<p class="cap">Reading · Indexing · Ready, per file, inside the main area (flow C).</p>`)}
+    ${cell('CHAT LIST · EMPTY', `<div style="text-align:center;padding:24px 0">${ic('chat','i20 t3')}<div style="font-weight:500;margin:8px 0 4px">No chats yet</div><div class="sm t2">Ask your first question from New chat.</div></div>`)}
+    </div></div></div></main>`;
+}
+
+/* ═══════════════════════════ Context pane ═══════════════════════════ */
+function navOrder(){
+  const ids = [];
+  document.querySelectorAll('#main .ans [data-t]').forEach(e => { if (!ids.includes(e.dataset.t)) ids.push(e.dataset.t); });
+  return ids;
+}
+function paneTabs(r, src){
+  const isBrief = r.parts[3] === 'brief';
+  const tab = r.q.get('tab') || (src === 'report' ? 'report' : 'source');
+  const tabs = [['source','Source'],['doc','Document'],['graph','Graph']];
+  if (isBrief) tabs.push(['report','Report']);
+  const order = navOrder(); const i = order.indexOf(src);
+  const nav = tab === 'source' && i >= 0 ? `<span class="pnav"><button class="ib cp" data-act="pnav" data-d="-1" title="Previous source ( [ )" aria-label="Previous source">${ic('left')}</button><span class="num">${i+1} of ${order.length}</span><button class="ib cp" data-act="pnav" data-d="1" title="Next source ( ] )" aria-label="Next source">${ic('right')}</button></span>` : '';
+  const exp = tab === 'report' ? `<button class="btn sec cp" data-menu="export">${ic('download')}Export${ic('down')}</button>` : '';
+  return {tab, html:`<div class="pane-h" role="tablist">${tabs.map(t => `<button class="tab ${t[0]===tab?'on':''}" role="tab" aria-selected="${t[0]===tab}" data-q-set="tab=${t[0]}">${t[1]}</button>`).join('')}<span class="grow"></span>${nav}${exp}<button class="ib" data-act="close-pane" title="Close (Esc)" aria-label="Close pane">${ic('x')}</button></div>`};
+}
+function paneHTML(r){
+  const src = r.q.get('src');
+  const {tab, html} = paneTabs(r, src);
+  let body = '';
+  const t = T[src];
+  const docId = t ? (t.k === 'calc' ? CALC[t.calc].from : t.doc) : 'ar';
+  if (tab === 'source' && t) body = t.k === 'calc' ? calcView(t.calc) : sourceView(src);
+  else if (tab === 'doc') body = documentView(docId, t);
+  else if (tab === 'graph') body = graphView();
+  else if (tab === 'report' || src === 'report') body = reportView();
+  return html + `<div class="pane-b" id="paneb">${body}</div><div class="grip" data-act="grip" aria-hidden="true"></div>`;
+}
+function srcHead(docId, page){
+  const d = DOCS[docId];
+  return `<div class="srch">${ic(srcIcon(d.kind),'i20 t2')}<span class="nm">${d.name}</span>${page ? `<span class="t3">· p.${page} of ${d.pages}</span>` : d.when ? `<span class="t3">· ${d.when}</span>` : ''}<span class="grow"></span><button class="btn ghost cp" data-q-set="tab=doc">Open full document${ic('ext')}</button></div>`;
+}
+function sourceView(id){
+  const t = T[id];
+  return srcHead(t.doc, t.p) + (t.where ? `<div class="cap" style="margin:-8px 0 12px">${t.where}</div>` : '') + pageHTML(t.doc, t.p, t);
+}
+function calcView(key){
+  const c = CALC[key];
+  let inputs = '';
+  if (key === 'growth') {
+    const rows = S.showAll ? CSV : CSV.filter(x => x[1] === 'Asia-Pacific');
+    inputs = `<div class="secl">${ic('table')}INPUTS · SALES DATA 2023–2024 · ${S.showAll ? 'ALL 32 ROWS' : '8 OF 32 ROWS'}</div>
+      <table class="t"><thead><tr><th>quarter</th><th>region</th><th>product_line</th><th class="r">revenue_musd</th></tr></thead><tbody>
+      ${rows.map(x => { const on = x[1] === 'Asia-Pacific'; return `<tr class="${on && S.showAll ? 'hl' : ''}"><td class="mono">${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td class="r mono ${on?'hv':''}">${x[4].toFixed(1)}</td></tr>`; }).join('')}
+      </tbody></table>
+      <button class="btn ghost cp" style="margin-top:8px" data-act="showall">${S.showAll ? 'Show only rows used' : 'Show all 32 rows'}</button>`;
+  } else {
+    inputs = `<div class="secl">${ic('file')}INPUTS · ANNUAL REPORT 2024 · P.3</div>
+      <table class="t"><thead><tr><th>Region</th><th class="r">Revenue 2024</th></tr></thead><tbody>
+      <tr><td>North America</td><td class="r">163.6</td></tr><tr><td>Europe</td><td class="r">75.3</td></tr>
+      <tr><td>Asia-Pacific</td><td class="r hc">72.6</td></tr><tr><td>Total</td><td class="r hc">311.5</td></tr></tbody></table>`;
+  }
+  return `<div class="srch">${ic('sigma','i20 t2')}<span class="nm">${c.title}</span></div>
+    <div class="cap" style="margin:-8px 0 16px">Calculated by NexusRAG from ${key==='growth'?'Sales data 2023–2024':'Annual report 2024'} · not a quote</div>
+    <div class="formula">${c.formula}</div>
+    ${c.check ? `<div class="check" style="margin-top:12px">${ic('checkc')}<span>Cross-check: ${c.check}</span></div>` : ''}
+    ${inputs}
+    <details class="code" style="margin-top:16px"><summary>${ic('right')}Show calculation code</summary><div class="formula" style="margin-top:8px;font-size:12px;line-height:18px">${esc(c.code)}</div></details>`;
+}
+
+/* Document pages (text from the Helios demo files) */
+function pageHTML(docId, p, t){
+  const H = t && t.h || [], C = t && t.c || [];
+  const h = k => H.includes(k) ? 'hl' : '';
+  const c = k => C.includes(k) ? 'hc' : '';
+  if (docId === 'board') return `<div class="doc">
+    <div class="pl"><span>Email</span><span>13 Jan 2025, 09:12</span></div>
+    <dl class="kv" style="margin-bottom:16px"><dt>From</dt><dd>Marco Ferri, Chief Financial Officer</dd><dt>To</dt><dd>Board of Directors</dd><dt>Subject</dt><dd>Lidar supply and the Atlas-8 second-source decision</dd></dl>
+    <p>Dear board members, a short update before Thursday’s meeting.</p>
+    <p data-h="b1"><span class="${h('b1')}">1. Q3 2024 shortage. Vexel Optics shipped 22% fewer lidar units than ordered in August and September. About 180 Atlas-7 robots slipped from Q3 into Q4, worth roughly USD 9 million of revenue. Q4 recovered, and Q4 revenue reached a record USD 88.0 million.</span></p>
+    <p>2. Second source. Engineering has qualified Lumen Sense as a second lidar supplier for Atlas-8. Unit cost is 6% higher, but it lowers our single-supplier share from about 70% to below 45% by the end of 2025.</p>
+    <p>3. Safety stock. We now hold 10 weeks of lidar inventory (USD 4.1 million), up from 4 weeks.</p>
+    <p data-h="b4"><span class="${h('b4')}">4. 2025 plan. The USD 400 million revenue target assumes Atlas-8 volume shipments from Q3 2025. A three-month Atlas-8 delay would cut 2025 revenue by about USD 22 million.</span></p></div>`;
+  if (docId === 'sales') return `<div class="doc" style="padding:16px"><div class="pl"><span>helios_sales_2023_2024.csv</span><span>32 rows · 6 columns</span></div>
+    <table class="t"><thead><tr><th>quarter</th><th>region</th><th>product_line</th><th class="r">units</th><th class="r">revenue_musd</th><th class="r">gross_margin_pct</th></tr></thead><tbody>
+    ${CSV.map(x => `<tr class="${x[1]==='Asia-Pacific'&&t?'hl':''}"><td class="mono">${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td class="r mono">${x[3]}</td><td class="r mono">${x[4].toFixed(1)}</td><td class="r mono">${x[5].toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
+  const foot = `<span>Helios Robotics · Annual Report 2024</span><span>p.${p} of 4</span>`;
+  if (p === 1) return `<div class="doc" id="pg1"><div class="pl">${foot}</div>
+    <h4>1. Letter from the CEO</h4>
+    <p>2024 was the year Helios became a scaled business. Revenue rose 37.6% to USD 311.5 million and we shipped 6,060 units, up from 4,400 in 2023. Gross margin improved to 39.9% from 38.4% as the Gdansk factory reached full output and the Atlas-7 bill of materials came down. Every region grew, and Asia-Pacific grew fastest.</p>
+    <h4>2. 2024 at a glance</h4>
+    <table class="t"><thead><tr><th>Metric</th><th class="r">2023</th><th class="r">2024</th><th class="r">Change</th></tr></thead><tbody>
+    <tr class="${h('g-rev')}" data-h="g-rev"><td>Revenue (USD m)</td><td class="r">226.3</td><td class="r">311.5</td><td class="r">+37.6%</td></tr>
+    <tr><td>Units shipped</td><td class="r">4,400</td><td class="r">6,060</td><td class="r">+37.7%</td></tr>
+    <tr class="${h('g-gm')}" data-h="g-gm"><td>Gross margin</td><td class="r">38.4%</td><td class="r">39.9%</td><td class="r">+1.5 pp</td></tr>
+    <tr><td>Operating margin</td><td class="r">6.2%</td><td class="r">9.8%</td><td class="r">+3.6 pp</td></tr>
+    <tr><td>Recurring software &amp; service (USD m)</td><td class="r">18.1</td><td class="r">29.6</td><td class="r">+63.5%</td></tr>
+    <tr><td>Order backlog (USD m)</td><td class="r">142</td><td class="r">205</td><td class="r">+44.4%</td></tr></tbody></table></div>`;
+  if (p === 2) return `<div class="doc" id="pg2"><div class="pl">${foot}</div><h4>Figure 1. Revenue by region</h4><div data-chart="region-doc" style="height:200px"></div></div>`;
+  if (p === 3) return `<div class="doc" id="pg3"><div class="pl">${foot}</div>
+    <h4>3. Segment review</h4><p class="sm t2" style="margin:0 0 8px">By region</p>
+    <table class="t"><thead><tr><th>Region</th><th class="r">Revenue 2023</th><th class="r">Revenue 2024</th><th class="r">Growth</th><th class="r">Gross margin 2024</th></tr></thead><tbody>
+    <tr><td class="nw">North America</td><td class="r">123.4</td><td class="r">163.6</td><td class="r">+32.6%</td><td class="r">42.0%</td></tr>
+    <tr><td>Europe</td><td class="r">58.9</td><td class="r">75.3</td><td class="r">+27.8%</td><td class="r">38.4%</td></tr>
+    <tr class="${h('r-apac')}" data-h="r-apac"><td class="nw">Asia-Pacific</td><td class="r ${c('apac-23')}">44.0</td><td class="r ${c('apac-24')}">72.6</td><td class="r">+65.0%</td><td class="r ${c('apac-gm')}">36.6%</td></tr>
+    <tr class="${h('r-total')}" data-h="r-total"><td>Total</td><td class="r">226.3</td><td class="r ${c('total-24')}">311.5</td><td class="r">+37.6%</td><td class="r ${c('total-gm')}">39.9%</td></tr></tbody></table>
+    <p style="margin-top:16px">North America remains our largest market at 53% of revenue, led by third-party logistics customers such as NordFreight and Calder Logistics. Europe grew more slowly as two large grocery projects moved into 2025. <span class="${h('s-apac')}" data-h="s-apac">Asia-Pacific grew 65% on new e-commerce fulfilment sites in Singapore, Australia and Japan; its margin is lower because we price aggressively to win reference sites.</span></p>
+    <p class="sm t2" style="margin-top:12px">By product line</p>
+    <p>Warehouse AMR (Atlas-7 picking robot and Atlas-T tote mover) revenue grew 36.3% to USD 267.5 million. Inspection Drone (Kite-3) revenue grew 46.2% to USD 44.0 million and carries the highest gross margin, 46.4%.</p></div>`;
+  return `<div class="doc" id="pg4"><div class="pl">${foot}</div>
+    <h4>5. Strategy and 2025 outlook</h4>
+    <p>Revenue target: USD 400 million in 2025 (+28%), with Asia-Pacific above 30% of new orders. Atlas-8 launch in the second half of 2025: 30% faster picking and a second-source lidar design.</p>
+    <h4>6. Principal risks</h4>
+    <table class="t"><thead><tr><th>Risk</th><th>Description</th><th>Mitigation</th></tr></thead><tbody>
+    <tr class="${h('r-lidar')}" data-h="r-lidar"><td>Lidar supply</td><td>About 70% of lidar sensors come from one supplier, Vexel Optics. A Q3 2024 shortage delayed about 180 units.</td><td>Qualify a second supplier for Atlas-8; 10 weeks of safety stock.</td></tr>
+    <tr><td>Customer concentration</td><td>Top five customers are 41% of revenue; NordFreight alone is 14%.</td><td>Grow mid-market and APAC accounts.</td></tr>
+    <tr><td>Trade and tariffs</td><td>US tariffs on imported robotics components could raise North American costs by 3–5%.</td><td>Evaluate final assembly in Mexico.</td></tr>
+    <tr><td>Currency</td><td>Costs are mostly in NOK, PLN and EUR; most revenue is in USD.</td><td>Hedge 60% of 12-month exposure.</td></tr></tbody></table></div>`;
+}
+function documentView(docId, t){
+  const d = DOCS[docId];
+  const tocBtn = d.pages ? `<button class="btn ghost cp" data-act="toc" aria-expanded="${S.tocOpen}">${ic(S.tocOpen?'down':'right')}Contents</button>` : '';
+  const toc = S.tocOpen && d.pages ? `<nav class="toc"><a href="#pg1" data-act="tocgo" data-p="1">1. Letter from the CEO</a><a data-act="tocgo" data-p="1">2. 2024 at a glance</a><a data-act="tocgo" data-p="2">Figure 1. Revenue by region</a><a data-act="tocgo" data-p="3">3. Segment review</a><a data-act="tocgo" data-p="4">5. Strategy and 2025 outlook</a><a data-act="tocgo" data-p="4">6. Principal risks</a></nav>` : '';
+  const head = `<div class="srch">${ic(srcIcon(d.kind),'i20 t2')}<span class="nm">${d.name}</span><span class="grow"></span>${tocBtn}</div>${toc}`;
+  if (!d.pages) return head + pageHTML(docId, null, t);
+  return head + [1,2,3,4].map(p => pageHTML(docId, p, t && t.p === p ? t : null)).join('');
+}
+function graphView(){
+  const N = [['Helios Robotics',256,170,1],['Vexel Optics',90,70,2],['Lumen Sense',96,286,0],['Atlas-7',256,46,0],['Atlas-8',420,70,0],['Asia-Pacific',430,250,0],['NordFreight',256,316,0]];
+  const E = [[0,1,'lidar supplier · ~70%'],[0,2,'second source (2025)'],[0,3,'product'],[0,4,'launch H2 2025'],[0,5,'region · +65.0%'],[0,6,'customer · 14%'],[1,3,'supplies lidar'],[2,4,'supplies lidar']];
+  const svg = `<svg width="512" height="360" viewBox="0 0 512 360" style="display:block;margin:0 auto;font-family:inherit">
+    ${E.map(e => { const a=N[e[0]], b=N[e[1]]; const mx=(a[1]+b[1])/2, my=(a[2]+b[2])/2; return `<line x1="${a[1]}" y1="${a[2]}" x2="${b[1]}" y2="${b[2]}" stroke="var(--border-strong)" stroke-width="1"/><text x="${mx}" y="${my-4}" text-anchor="middle" font-size="12" fill="var(--text-3)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${e[2]}</text>`; }).join('')}
+    ${N.map(n => `<g><rect x="${n[1]-60}" y="${n[2]-16}" width="120" height="32" rx="16" fill="${n[3]===2?'var(--accent-subtle)':'var(--surface-sunken)'}" stroke="${n[3]===2?'var(--accent)':n[3]?'var(--text-2)':'var(--border-strong)'}" stroke-width="${n[3]?1.5:1}"/><text x="${n[1]}" y="${n[2]+4}" text-anchor="middle" font-size="13" font-weight="${n[3]?600:500}" fill="var(--text-1)">${n[0]}</text></g>`).join('')}
+  </svg>`;
+  return `<div class="srch">${ic('graph','i20 t2')}<span class="nm">Entities in this answer</span><span class="t3">· 7</span></div>
+    <div class="cap" style="margin:-8px 0 16px">Built from Annual report 2024 and Board update. Click an entity to see passages that mention it.</div>${svg}
+    <div class="card" style="padding:16px;margin-top:16px"><div class="row" style="margin-bottom:4px"><b style="font-weight:600">Vexel Optics</b><span class="badge">Supplier</span></div><p class="sm t2" style="margin:0">Mentioned in 2 documents, 3 passages. Supplies about 70% of lidar sensors; shortage in Q3 2024.</p></div>`;
+}
+function reportView(){
+  return `<article class="rep">
+    <div class="eyebrow">REPORT</div>
+    <h1>Helios Robotics 2024 performance: executive brief</h1>
+    <div class="cap">10 sources · 3 documents and 2 web pages · 11 Dec 2026, 16:20</div>
+    <div class="kpis">
+      <div class="kpi"><div class="cap">Revenue 2024</div><div class="v">${tn('rev-total','USD 311.5m')}</div><div class="sm t2">${tn('rev-growth','+37.6%')} vs 2023</div></div>
+      <div class="kpi"><div class="cap">Gross margin</div><div class="v">${tn('gm-24','39.9%')}</div><div class="sm t2">${tn('gm-pp','+1.5 pp')}</div></div>
+      <div class="kpi"><div class="cap">Fastest region</div><div class="v">${tn('apac-growth','+65.0%')}</div><div class="sm t2">Asia-Pacific</div></div>
+    </div>
+    <h2>1. Summary</h2>
+    <p>Helios grew revenue ${tn('rev-growth','37.6%')} in 2024 and improved gross margin in every region. Growth was strongest in Asia-Pacific, where the company priced low to win reference <span class="nw">sites.${chip('c-ar3','Annual report · p.3')}</span> Lidar supply is the main operational risk: a Q3 shortage moved about ${tn('usd-9','USD 9 million')} of revenue into Q4, which still closed at a record <span class="nw">${tn('q4-88','USD 88.0 million')}.${chip('c-board','Board update')}</span></p>
+    <h2>2. Quarterly revenue</h2>
+    <figure class="fig"><div class="fh"><span class="ft">Revenue by quarter, 2023–2024 (USD m)</span></div><div class="legend"><span><i style="background:var(--c-muted)"></i>2023</span><span><i style="background:var(--c-series)"></i>2024</span></div><div data-chart="quarters" style="height:220px"></div><div class="fcap cap">Calculated from ${chip('apac-growth','Sales data · 32 rows')}</div></figure>
+    <h2>3. Risks to the 2025 plan</h2>
+    <ul><li>About ${tn('lidar-70','70%')} of lidar sensors come from one supplier.${chip('c-ar4','Annual report · p.4')}</li>
+    <li>A three-month Atlas-8 delay would cut 2025 revenue by about ${tn('usd-22','USD 22 million')}.${chip('c-board','Board update')}</li></ul>
+    <h2>4. Our calculations and gaps</h2>
+    <div class="analysis"><div class="albl">${ic('sigma')}Analysis · not stated in your documents</div>
+      <p style="margin:4px 0 8px">The Atlas-8 delay risk is likely to weigh most on Asia-Pacific, where new orders are planned to exceed 30%.<span class="nosrc">${ic('alert')}No source</span></p>
+      <p style="margin:0">Against a market of about USD 11.3 billion in 2025, the USD 400 million target implies a share of about 3.5%.<span class="nosrc">${ic('alert')}No source</span></p></div>
+  </article>`;
+}
+
+/* ═══════════════════════════ Charts (dataviz rules: thin marks, 4px ends, 2px gaps, recessive grid) ═══════════════════════════ */
+const cssv = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+function barPath(x, y, w, h){ const r = Math.min(4, w/2, h); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function drawCharts(){
+  document.querySelectorAll('[data-chart]').forEach(el => {
+    const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+    const kind = el.dataset.chart;
+    const ink2 = cssv('--text-2'), ink3 = cssv('--text-3'), grid = cssv('--c-grid'), ser = cssv('--c-series'), mut = cssv('--c-muted'), surf = cssv('--surface-2');
+    let svg = '', tips = [];
+    const m = {l:40, r:8, t:24, b:28}; const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    if (kind.startsWith('region')) {
+      const data = [['North America',123.4,163.6,'+32.6%'],['Europe',58.9,75.3,'+27.8%'],['Asia-Pacific',44.0,72.6,'+65.0%']];
+      const max = 180, y = v => m.t + ih - v / max * ih;
+      [0,50,100,150].forEach(v => { svg += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${grid}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${ink3}">${v}</text>`; });
+      const gw = iw / data.length, bw = Math.min(40, gw * 0.26);
+      data.forEach((d, i) => {
+        const cx = m.l + gw * i + gw / 2;
+        const x1 = cx - bw - 1, x2 = cx + 1;
+        svg += `<path d="${barPath(x1, y(d[1]), bw, y(0)-y(d[1]))}" fill="${mut}"/><path d="${barPath(x2, y(d[2]), bw, y(0)-y(d[2]))}" fill="${ser}"/>`;
+        svg += `<text x="${x2+bw/2}" y="${y(d[2])-8}" text-anchor="middle" font-size="12" font-weight="${i===2?600:500}" fill="${i===2?cssv('--text-1'):ink2}">${d[3]}</text>`;
+        svg += `<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="${ink2}">${d[0]}</text>`;
+        tips.push({x:x1-4, w:bw+4, t:`${d[0]} · 2023<br><b>USD ${d[1].toFixed(1)}m</b>`}, {x:x2, w:bw+4, t:`${d[0]} · 2024<br><b>USD ${d[2].toFixed(1)}m</b> · ${d[3]}`});
+      });
+    } else if (kind === 'quarters') {
+      const q = {}; CSV.forEach(r => q[r[0]] = (q[r[0]] || 0) + r[4]);
+      const data = Object.entries(q).map(([k,v]) => [k, Math.round(v*10)/10]);
+      const max = 100, y = v => m.t + ih - v / max * ih;
+      [0,25,50,75,100].forEach(v => { svg += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${grid}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${ink3}">${v}</text>`; });
+      const gw = iw / data.length, bw = Math.min(32, gw * 0.5);
+      data.forEach((d, i) => {
+        const x = m.l + gw * i + (gw - bw) / 2;
+        svg += `<path d="${barPath(x, y(d[1]), bw, y(0)-y(d[1]))}" fill="${i<4?mut:ser}"/>`;
+        const lab = d[0].replace(/^(\d\d)(\d\d)-(Q\d)$/, "$3 ’$2");
+        svg += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="${ink2}">${lab}</text>`;
+        if (i === 7 || i === 0) svg += `<text x="${x+bw/2}" y="${y(d[1])-8}" text-anchor="middle" font-size="12" font-weight="500" fill="${ink2}">${d[1].toFixed(1)}</text>`;
+        if (i === 6) svg += `<line x1="${x+bw/2}" x2="${x+bw/2}" y1="${y(d[1])-6}" y2="${m.t-2}" stroke="${ink3}" stroke-dasharray="2 2"/><text x="${x+bw/2-6}" y="${m.t-8}" text-anchor="end" font-size="12" fill="${ink2}">Lidar shortage: ~180 units moved to Q4</text>`;
+        tips.push({x:x-2, w:bw+4, t:`${d[0]}<br><b>USD ${d[1].toFixed(1)}m</b>`});
+      });
+    }
+    el.innerHTML = `<svg width="${W}" height="${H}" style="display:block;font-family:inherit" role="img">${svg}${tips.map((t,i)=>`<rect x="${t.x}" y="${m.t}" width="${t.w}" height="${ih}" fill="transparent" data-tip="${i}"/>`).join('')}</svg>`;
+    el.querySelectorAll('[data-tip]').forEach(rc => {
+      rc.addEventListener('mousemove', e => { let tp = $('#ctip'); if (!tp) { tp = document.createElement('div'); tp.id = 'ctip'; tp.className = 'ctip'; document.body.appendChild(tp); } tp.innerHTML = tips[+rc.dataset.tip].t; tp.style.left = (e.clientX + 12) + 'px'; tp.style.top = (e.clientY - 44) + 'px'; });
+      rc.addEventListener('mouseleave', () => { const tp = $('#ctip'); if (tp) tp.remove(); });
+    });
+  });
+}
+const $ = (s, r=document) => r.querySelector(s);
+
+/* ═══════════════════════════ Popover (03 §5.2) ═══════════════════════════ */
+let popTimer = null, popHide = null, popFor = null;
+function popContent(id){
+  const t = T[id]; if (!t) return '';
+  if (t.k === 'calc') {
+    const c = CALC[t.calc];
+    return `<div class="ph">${ic('sigma')}Calculated<span class="pg">· from ${c.short}</span></div>
+      <div class="formula" style="margin:8px 0">${c.line}</div>
+      <div class="pq" style="margin:0 0 8px">Inputs: ${c.inputs}.</div>
+      ${c.check ? `<div class="check" style="margin-bottom:8px">${ic('checkc')}${c.check}</div>` : ''}
+      <div class="pf"><span class="t3">Click to see rows and formula</span><a data-open="${id}" href="javascript:void 0">Open ${ic('ext')}</a></div>`;
+  }
+  const d = DOCS[t.doc];
+  return `<div class="ph">${ic(srcIcon(d.kind))}${d.name}<span class="pg">· ${t.p ? 'p.' + t.p : d.when}</span></div>
+    <div class="pq">${t.q}</div>
+    <div class="pf"><span class="t3">${t.where || 'Quoted from the source'}</span><a data-open="${id}" href="javascript:void 0">Open source ${ic('ext')}</a></div>`;
+}
+function showPop(el){
+  clearTimeout(popHide);
+  const pop = $('#pop'); popFor = el;
+  pop.innerHTML = popContent(el.dataset.t);
+  const r = el.getBoundingClientRect(); const pw = 360;
+  let x = Math.min(Math.max(8, r.left + r.width/2 - pw/2), innerWidth - pw - 8);
+  pop.style.left = x + 'px'; pop.style.top = '0px'; pop.classList.add('show');
+  const ph = pop.offsetHeight;
+  let y = r.bottom + 8; if (y + ph > innerHeight - 8) y = r.top - ph - 8;
+  pop.style.top = y + 'px';
+}
+function hidePop(now){
+  clearTimeout(popTimer);
+  const f = () => { $('#pop').classList.remove('show'); popFor = null; };
+  if (now) f(); else popHide = setTimeout(f, 160);
+}
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('.tn[data-t], .chip[data-t]');
+  if (el && el.closest('#main, #paneb')) { clearTimeout(popHide); clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 250); return; }
+  if (e.target.closest('#pop')) { clearTimeout(popHide); return; }
+});
+document.addEventListener('mouseout', e => {
+  const el = e.target.closest('.tn[data-t], .chip[data-t], #pop');
+  if (el && !(e.relatedTarget && (el.contains(e.relatedTarget) || e.relatedTarget.closest && e.relatedTarget.closest('#pop')))) hidePop();
+});
+document.addEventListener('focusin', e => { const el = e.target.closest('.tn[data-t]'); if (el) showPop(el); });
+document.addEventListener('focusout', e => { if (e.target.closest('.tn[data-t]')) hidePop(); });
+
+/* ═══════════════════════════ Menus, dialogs, palette, toast ═══════════════════════════ */
+function closeLayer(){ $('#layer').innerHTML = ''; }
+function openMenu(kind, anchor){
+  const r = anchor.getBoundingClientRect();
+  let html = '';
+  if (kind === 'mode') {
+    const M = [['Quick','zap','Fast answer from the most relevant passages','seconds'],['Thorough','book','Reads more, checks across documents','~30s'],['Research','tree','Plans sub-questions, writes a cited report','2–5 min']];
+    html = M.map(m => `<button class="mi two ${S.mode===m[0]?'on':''}" data-act="setmode" data-v="${m[0]}">${ic(m[1])}<span style="flex:1"><span style="font-weight:500">${m[0]}</span><span class="d">${m[2]} · ${m[3]}</span></span>${S.mode===m[0]?ic('check'):''}</button>`).join('');
+  } else if (kind === 'ws') {
+    html = `<div class="mhd">Workspaces</div><button class="mi" data-go="/w/helios">${ic('check')}Helios Robotics · FY2024</button><button class="mi" data-go="/w/vendor"><span style="width:16px"></span>Q4 vendor contracts</button><div class="msep"></div><button class="mi" data-go="/">${ic('home')}All workspaces</button><button class="mi" data-act="new-ws">${ic('plus')}New workspace</button>`;
+  } else if (kind === 'user') {
+    const th = S.theme;
+    html = `<div class="mhd">Theme</div><button class="mi ${th==='light'?'on':''}" data-act="theme" data-v="light">${ic('sun')}Light</button><button class="mi ${th==='dark'?'on':''}" data-act="theme" data-v="dark">${ic('moon')}Dark</button><div class="msep"></div><button class="mi" data-act="keys">${ic('keyboard')}Keyboard shortcuts<span class="grow"></span><span class="kbd">⌘/</span></button><button class="mi" data-go="/states">${ic('info')}States board</button><button class="mi">${ic('users')}Admin</button><div class="msep"></div><button class="mi">${ic('logout')}Sign out</button>`;
+  } else if (kind === 'export') {
+    html = `<button class="mi" data-act="export">${ic('file')}Markdown (.md)</button><button class="mi" data-act="export">${ic('file')}Word (.docx)</button><button class="mi" data-act="export">${ic('copy')}Copy with sources</button>`;
+  } else if (kind === 'chat') {
+    html = `<button class="mi">${ic('edit')}Rename</button><button class="mi">${ic('download')}Export chat</button><div class="msep"></div><button class="mi" style="color:var(--danger)">${ic('trash')}Delete</button>`;
+  }
+  $('#layer').innerHTML = `<div class="menu" role="menu" id="menu">${html}</div>`;
+  const mn = $('#menu'); const mh = mn.offsetHeight, mw = mn.offsetWidth;
+  let y = r.bottom + 4; if (y + mh > innerHeight - 8) y = r.top - mh - 4;
+  let x = r.left; if (x + mw > innerWidth - 8) x = r.right - mw;
+  mn.style.left = x + 'px'; mn.style.top = y + 'px';
+}
+function dialog(html){ $('#layer').innerHTML = `<div class="ovl" data-act="close-layer"></div><div class="dlg" role="dialog" aria-modal="true">${html}</div>`; const b = $('#layer .dlg button.pri') || $('#layer .dlg button'); b && b.focus(); }
+function exportDialog(){
+  dialog(`<h2>2 statements have no source</h2><p class="t2" style="margin-bottom:16px">They are labelled “Analysis” in the export so readers can tell them apart. You can review them first.</p>
+    <div class="card" style="padding:12px 16px;margin-bottom:24px"><p class="sm" style="margin:0 0 8px">${ic('alert')} The Atlas-8 delay risk is likely to weigh most on Asia-Pacific…</p><p class="sm" style="margin:0">${ic('alert')} …the USD 400 million target implies a share of about 3.5%.</p></div>
+    <div class="row"><span class="grow"></span><button class="btn ghost" data-act="close-layer">Review</button><button class="btn pri" data-act="close-layer">Export anyway</button></div>`);
+}
+function keysDialog(){
+  const K = [['⌘K','Search and jump'],['⌘⇧O','New chat'],['Esc','Close popover, menu, then pane'],['[  ]','Previous / next source'],['↑','Edit last question (empty box)'],['⌘/','This list']];
+  dialog(`<h2>Keyboard shortcuts</h2><div style="margin-top:12px">${K.map(k=>`<div class="row" style="height:36px;border-bottom:1px solid var(--border)"><span class="grow">${k[1]}</span><span class="badge mono">${k[0]}</span></div>`).join('')}</div><div class="row" style="margin-top:24px"><span class="grow"></span><button class="btn sec" data-act="close-layer">Close</button></div>`);
+}
+const CMD = [
+  {g:'Chats', i:'chat', t:'Asia-Pacific growth and 2025 risks', m:'Helios · today', go:'/w/helios/c/apac'},
+  {g:'Chats', i:'chat', t:'Gross margin by region', m:'Helios · yesterday', go:'/w/helios/c/apac'},
+  {g:'Reports', i:'report', t:'Helios Robotics 2024 performance: executive brief', m:'Report', go:'/w/helios/c/brief', q:'src=report'},
+  {g:'Documents', i:'file', t:'Annual report 2024', m:'PDF · 4 pages', go:'/w/helios/documents', q:'doc=ar'},
+  {g:'Documents', i:'table', t:'Sales data 2023–2024', m:'CSV · 32 rows', go:'/w/helios/documents', q:'doc=sales'},
+  {g:'Documents', i:'file', t:'Board update: lidar supply', m:'Email', go:'/w/helios/documents', q:'doc=board'},
+  {g:'Actions', i:'plus', t:'New chat', m:'⌘⇧O', go:'/w/helios'},
+  {g:'Actions', i:'upload', t:'Upload documents', m:'', go:'/w/helios/documents'},
+  {g:'Actions', i:'moon', t:'Switch theme', m:'', act:'toggle-theme'},
+];
+let cmdSel = 0, cmdList = CMD;
+function openCmdk(){
+  $('#layer').innerHTML = `<div class="ovl" data-act="close-layer"></div><div class="cmdk" role="dialog" aria-label="Search"><div class="in">${ic('search','i20 t3')}<input id="cmdq" aria-label="Search" placeholder="Search chats, documents, reports and actions" autocomplete="off"><span class="badge">Esc</span></div><div class="res" id="cmdres"></div><div class="foot cap"><span>↑↓ to move</span><span>↵ to open</span><span>Searches titles and document names</span></div></div>`;
+  cmdSel = 0; cmdList = CMD; drawCmd(); $('#cmdq').focus();
+  $('#cmdq').addEventListener('input', e => { const v = e.target.value.toLowerCase(); cmdList = CMD.filter(c => c.t.toLowerCase().includes(v) || c.g.toLowerCase().includes(v)); cmdSel = 0; drawCmd(); });
+}
+function drawCmd(){
+  let html = '', last = '';
+  cmdList.forEach((c, i) => { if (c.g !== last) { html += `<div class="mhd">${c.g}</div>`; last = c.g; } html += `<button class="it ${i===cmdSel?'on':''}" data-cmd="${i}">${ic(c.i,'t2')}<span>${c.t}</span><span class="m">${c.m}</span></button>`; });
+  $('#cmdres').innerHTML = html || `<div style="padding:24px;text-align:center" class="t2">Nothing matches. Try a document or chat name.</div>`;
+}
+function runCmd(c){ closeLayer(); if (c.act === 'toggle-theme') return setTheme(S.theme === 'dark' ? 'light' : 'dark'); go(c.go, c.q ? Object.fromEntries(new URLSearchParams(c.q)) : null); }
+function toast(html){ const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; document.body.appendChild(t); setTimeout(() => t.remove(), 8000); }
+function setTheme(v){ S.theme = v; localStorage.setItem('nx-theme', v); const r = route(); if (r.q.get('theme')) setQ({theme: v}); else render(); }
+
+/* ═══════════════════════════ Layout (02 §3 breakpoints) ═══════════════════════════ */
+function layout(paneOpen, paneKey){
+  const w = innerWidth;
+  const overlay = w < 1280;
+  let mini = S.sbUser === 'mini' || overlay || (paneOpen && w < 1600 && S.sbUser !== 'full');
+  const sbW = mini ? 56 : 260;
+  let pw = S.paneW[paneKey] || 560;
+  if (!overlay) pw = Math.max(480, Math.min(720, pw, w - sbW - 640));
+  else pw = Math.min(pw, w - 56 - 48);
+  return {mini, overlay, pw};
+}
+
+/* ═══════════════════════════ Render ═══════════════════════════ */
+function render(){
+  const r = route();
+  const th = r.q.get('theme'); if (th) S.theme = th;
+  document.body.dataset.theme = S.theme;
+  if (r.q.get('state')) S.research = r.q.get('state');
+  const [a, ws, sec, cid] = r.parts;
+  let mainH = '', pane = '', paneKey = 'src';
+  if (a === 'states') mainH = scrStates();
+  else if (!a) mainH = scrHome();
+  else if (sec === 'documents') { mainH = scrDocs(r); if (r.q.get('doc')) { pane = paneDoc(r.q.get('doc')); paneKey = 'doc'; } }
+  else if (sec === 'reports') mainH = scrReports();
+  else if (sec === 'settings') mainH = scrSettings(r);
+  else if (sec === 'c' && cid === 'brief') mainH = scrChatBrief(r);
+  else if (sec === 'c') mainH = scrChatApac();
+  else mainH = scrNew(ws);
+  const src = r.q.get('src');
+  const paneOpen = !!pane || (!!src && sec === 'c');
+  if (src === 'report' || r.q.get('tab') === 'report') paneKey = 'report';
+  const L = layout(paneOpen, paneKey);
+  const app = $('#app');
+  app.innerHTML = sidebar(r, L.mini) + mainH + (paneOpen ? `${L.overlay ? '<div class="scrim" data-act="close-pane"></div>' : ''}<section class="pane ${L.overlay?'overlay':''}" id="pane" style="width:${L.pw}px" aria-label="Context pane"></section>` : '');
+  if (paneOpen) {
+    // main is already in the DOM, so "n of N" can read the answer's source order
+    $('#pane').innerHTML = pane || paneHTML(r);
+  }
+  document.querySelectorAll('#main [data-t]').forEach(e => e.classList.toggle('on', e.dataset.t === src));
+  drawCharts();
+  const hl = $('#paneb .hl, #paneb .hc, #paneb tr.hl');
+  if (hl) setTimeout(() => hl.scrollIntoView({block:'center', behavior:'instant'}), 0);
+  const ta = $('[data-composer]');
+  if (ta) ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 208) + 'px'; const s = $('[data-send]'); if (s) s.disabled = !ta.value.trim(); });
+  document.querySelectorAll('[data-dirty], .input').forEach(el => el.addEventListener('input', () => { if (!S.settingsDirty) { S.settingsDirty = true; render(); } }));
+  document.title = 'NexusRAG · ' + (a === 'states' ? 'States' : !a ? 'Home' : sec || 'New chat');
+}
+
+/* ═══════════════════════════ Events ═══════════════════════════ */
+document.addEventListener('click', e => {
+  const open = e.target.closest('[data-open]'); if (open) { hidePop(true); setQ({src: open.dataset.open, tab: null}); return; }
+  const cmd = e.target.closest('[data-cmd]'); if (cmd) { runCmd(cmdList[+cmd.dataset.cmd]); return; }
+  const t = e.target.closest('[data-t]');
+  if (t && t.closest('#main, #paneb') && !t.closest('#pop')) { hidePop(true); setQ({src: t.dataset.t, tab: null}); return; }
+  const m = e.target.closest('[data-menu]'); if (m) { e.stopPropagation(); if ($('#menu') && $('#menu').dataset.k === m.dataset.menu) return closeLayer(); openMenu(m.dataset.menu, m); $('#menu').dataset.k = m.dataset.menu; return; }
+  const qs = e.target.closest('[data-q-set]'); if (qs) { const [k,v] = qs.dataset.qSet.split('='); setQ({[k]: v}); return; }
+  const g = e.target.closest('[data-go]'); if (g) { closeLayer(); go(g.dataset.go, g.dataset.q ? Object.fromEntries(new URLSearchParams(g.dataset.q)) : null); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a) { if (!e.target.closest('#menu')) closeLayer(); return; }
+  const act = a.dataset.act;
+  if (act !== 'noop' && !a.closest('#menu') && !a.closest('.dlg') && act !== 'close-layer') closeLayer();
+  switch (act) {
+    case 'close-pane': setQ({src: null, tab: null, doc: null}); break;
+    case 'close-layer': closeLayer(); break;
+    case 'sb-collapse': S.sbUser = 'mini'; render(); break;
+    case 'sb-expand': S.sbUser = 'full'; render(); break;
+    case 'steps': S.stepsOpen[a.dataset.id] = !S.stepsOpen[a.dataset.id]; render(); break;
+    case 'setmode': S.mode = a.dataset.v; closeLayer(); render(); break;
+    case 'theme': closeLayer(); setTheme(a.dataset.v); break;
+    case 'keys': keysDialog(); break;
+    case 'cmdk': openCmdk(); break;
+    case 'export': exportDialog(); break;
+    case 'open-report': setQ({src: 'report', tab: 'report'}); break;
+    case 'figview': S.table[a.dataset.id] = a.dataset.v === 'table'; render(); break;
+    case 'showall': S.showAll = !S.showAll; render(); break;
+    case 'toc': S.tocOpen = !S.tocOpen; render(); break;
+    case 'tocgo': { e.preventDefault(); const p = $('#pg' + a.dataset.p); p && p.scrollIntoView({block:'start'}); break; }
+    case 'doc': setQ({doc: a.dataset.id}); break;
+    case 'sw': S[a.dataset.k] = !S[a.dataset.k]; S.settingsDirty = true; render(); break;
+    case 'save': case 'discard': S.settingsDirty = false; render(); break;
+    case 'pnav': { const o = navOrder(); const i = o.indexOf(route().q.get('src')); const n = o[(i + +a.dataset.d + o.length) % o.length]; setQ({src: n}); break; }
+    case 'start-research': startResearch(); break;
+    case 'stop': S.research = 'plan'; clearTimeout(S.rt); setQ({state: null}); break;
+    case 'new-ws': dialog(`<h2>New workspace</h2><p class="t2" style="margin-bottom:16px">A workspace keeps documents, chats and access together.</p><label class="lb" style="display:block;font-weight:500;margin-bottom:4px">Name</label><input class="input" style="max-width:none" placeholder="e.g. Q4 vendor contracts"><div class="row" style="margin-top:24px"><span class="grow"></span><button class="btn ghost" data-act="close-layer">Cancel</button><button class="btn pri" data-act="close-layer">Create</button></div>`); break;
+  }
+});
+function startResearch(){
+  S.research = 'running'; setQ({state: null}); render();
+  clearTimeout(S.rt);
+  S.rt = setTimeout(() => {
+    S.research = 'done';
+    const r = route();
+    if (r.parts[3] !== 'brief') toast(`${ic('checkc')}<div style="flex:1"><div style="font-weight:500">Report ready</div><div class="sm t2">Helios 2024 executive brief</div></div><button class="btn sec cp" data-go="/w/helios/c/brief" data-q="src=report">Open</button>`);
+    render();
+  }, 6000);
+}
+document.addEventListener('keydown', e => {
+  const mod = e.metaKey || e.ctrlKey;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdk(); return; }
+  if (mod && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); go('/w/helios'); return; }
+  if (mod && e.key === '/') { e.preventDefault(); keysDialog(); return; }
+  if ($('#cmdres')) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); cmdSel = Math.min(cmdSel + 1, cmdList.length - 1); drawCmd(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); cmdSel = Math.max(cmdSel - 1, 0); drawCmd(); }
+    if (e.key === 'Enter' && cmdList[cmdSel]) { e.preventDefault(); runCmd(cmdList[cmdSel]); }
+  }
+  if (e.key === 'Enter' && !typing) { const f = document.activeElement.closest && document.activeElement.closest('[data-t], tr[data-act]'); if (f) { e.preventDefault(); f.click(); return; } }
+  if (e.key === 'Escape') {
+    // topmost first: popover → menu/dialog/palette → pane (06_HIFI §3 corrects the order in 03 §7)
+    if ($('#pop').classList.contains('show')) return hidePop(true);
+    if ($('#layer').innerHTML) return closeLayer();
+    const r = route(); if (r.q.get('src') || r.q.get('doc')) return setQ({src: null, tab: null, doc: null});
+  }
+  if (!typing && (e.key === '[' || e.key === ']') && route().q.get('src')) { const b = $(`[data-act="pnav"][data-d="${e.key === '[' ? -1 : 1}"]`); b && b.click(); }
+});
+/* pane resize */
+let drag = null;
+document.addEventListener('mousedown', e => { if (e.target.closest('[data-act="grip"]')) { drag = {x: e.clientX, w: $('#pane').offsetWidth}; e.preventDefault(); } });
+document.addEventListener('mousemove', e => { if (!drag) return; const k = route().q.get('src') === 'report' ? 'report' : 'src'; S.paneW[k] = drag.w + (drag.x - e.clientX); const L = layout(true, k); $('#pane').style.width = L.pw + 'px'; });
+document.addEventListener('mouseup', () => { if (drag) { drag = null; drawCharts(); } });
+addEventListener('resize', () => render());
+addEventListener('hashchange', () => { hidePop(true); render(); });
+render();
+</script>
+</body>
+</html>

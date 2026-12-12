@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass
 from typing import Optional, Sequence
 
@@ -20,6 +21,8 @@ from app.core.config import settings
 from app.core.inference import MODEL_LOCK
 
 logger = logging.getLogger(__name__)
+
+_load_lock = threading.Lock()
 
 
 @dataclass
@@ -43,12 +46,15 @@ class RerankerService:
 
     @property
     def model(self):
-        """Lazy load the cross-encoder model."""
+        """Lazy load the cross-encoder model (once, even when the start-up
+        warm-up and a first question ask for it at the same time)."""
         if self._model is None:
-            from sentence_transformers import CrossEncoder
-            logger.info(f"Loading reranker model: {self.model_name}")
-            self._model = CrossEncoder(self.model_name)
-            logger.info(f"Reranker model loaded: {self.model_name}")
+            with _load_lock:
+                if self._model is None:
+                    from sentence_transformers import CrossEncoder
+                    logger.info(f"Loading reranker model: {self.model_name}")
+                    self._model = CrossEncoder(self.model_name)
+                    logger.info(f"Reranker model loaded: {self.model_name}")
         return self._model
 
     def rerank(
