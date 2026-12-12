@@ -135,6 +135,20 @@ def test_pricing_is_idempotent_and_record_usage_classifies():
     assert raw.local_requests == 1 and scope.billing == "local" and estimate_cost_usd(scope) == 0.0
 
 
+def test_pricing_a_total_again_keeps_it():
+    """A total of several requests is never re-priced as one request: two
+    60K-token Haiku 5.5 calls are each below the 100K tier, their sum is not."""
+    total = LLMUsage()
+    for _ in range(2):
+        total.add(price_request(LLMUsage(provider="anthropic", model="claude-haiku-5-5", input_tokens=60_000)))
+    total.add(price_request(LLMUsage(provider="ollama", model="gemma3", input_tokens=7)))
+    before = (total.cost_usd, total.paid_requests, total.local_requests, total.unpriced_requests)
+    assert before == (pytest.approx(2 * 60_000 * 0.10 / 1e6), 2, 1, 0)
+    price_request(total)
+    assert (total.cost_usd, total.paid_requests, total.local_requests, total.unpriced_requests) == before
+    assert total.billing == "paid"  # mixed paid + local is still all priced
+
+
 # ---------------------------------------------------------------------------
 # Totals: local is free, unpriced is never $0
 # ---------------------------------------------------------------------------
