@@ -123,9 +123,29 @@
 .v2 .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--text-2);height:28px;padding:0 8px;margin-left:-8px;border-radius:6px}
 .v2 button.status:hover{background:var(--hover);color:var(--text-1)}
 .v2 .status .ok{color:var(--success)}
-.v2 .steps{border-left:1px solid var(--border);margin:4px 0 12px 7px;padding:4px 0 4px 16px;font-size:13px;line-height:18px;color:var(--text-2)}
-.v2 .steps div{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
-.v2 .steps svg{margin-top:1px}
+.v2 .status .slabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px}
+.v2 .stoggle{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:-2px;border-radius:5px;color:var(--text-3)}
+.v2 .stoggle:hover{background:var(--hover);color:var(--text-1)}
+/* reasoning timeline (03 §5.5): open while working, folds once the answer is written */
+.v2 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease)}
+.v2 .fold.open{grid-template-rows:1fr}
+.v2 .fold>div{overflow:hidden;min-height:0}
+.v2 .trail{list-style:none;margin:4px 0 12px 7px;padding:2px 0 2px 16px;border-left:1px solid var(--border);font-size:13px;line-height:18px;color:var(--text-2)}
+.v2 .tstep{padding:4px 0;animation:v2-step-in 200ms var(--ease) both}
+.v2 .thead{display:flex;gap:8px;align-items:flex-start}
+.v2 .thead svg{margin-top:1px;flex:none}
+.v2 .tlabel{flex:1;min-width:0;overflow-wrap:anywhere}
+.v2 .tstep.run .tlabel{color:var(--text-1)}
+.v2 .tdur{flex:none;color:var(--text-3);font-variant-numeric:tabular-nums}
+.v2 .thought{margin:4px 0 2px 22px;color:var(--text-3);font-size:12.5px;line-height:19px;max-height:240px;overflow:auto;overflow-wrap:anywhere}
+.v2 .thought p{margin:0 0 6px}
+.v2 .thought p:last-child{margin-bottom:0}
+.v2 .thought strong{color:var(--text-2);font-weight:500}
+.v2 .thought.live{max-height:114px;overflow:hidden}
+.v2 .thought.live.over{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 32px);mask-image:linear-gradient(to bottom,transparent 0,#000 32px)}
+.v2 .tcaret{display:inline-block;width:6px;height:12px;margin-left:3px;vertical-align:-1px;border-radius:1px;background:var(--text-3);animation:v2-blink 1s steps(2,start) infinite}
+@keyframes v2-blink{to{visibility:hidden}}
+@keyframes v2-step-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .v2 .acts{display:flex;gap:4px;margin-top:8px;margin-left:-6px;color:var(--text-3)}
 .v2 .fig{margin:16px 0 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:16px}
 .v2 .fig .fh{display:flex;align-items:center;gap:8px;margin-bottom:12px}

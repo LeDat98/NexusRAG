@@ -67,7 +67,10 @@ interface PersistedMessage {
   content: string;
   sources: ChatSourceChunk[] | null;
   image_refs: ChatImageRef[] | null;
-  agent_steps: { step: string; detail: string; skill?: string; research?: V2Message["research"] }[] | null;
+  agent_steps:
+    | { step: string; detail: string; skill?: string; at?: number; thinking?: string; research?: V2Message["research"] }[]
+    | null;
+  thinking?: string | null;
   provenance: Provenance | null;
   suggestions?: Suggestion[] | null;
   usage?: Usage | null;
@@ -75,9 +78,20 @@ interface PersistedMessage {
 }
 
 export function toV2Message(m: PersistedMessage): V2Message {
-  const steps: StatusStep[] = (m.agent_steps ?? [])
-    .filter((s) => s.step !== "done" && s.step !== "sources_found")
-    .map((s) => (s.skill ? { step: s.step, detail: s.detail, skill: s.skill } : { step: s.step, detail: s.detail }));
+  const steps: StatusStep[] = [];
+  for (const s of m.agent_steps ?? []) {
+    if (s.step === "done" || s.step === "sources_found") {
+      // keep reasoning saved on a hidden step with the step before it
+      const prev = steps[steps.length - 1];
+      if (s.thinking && prev) prev.thinking = (prev.thinking ?? "") + s.thinking;
+      continue;
+    }
+    const out: StatusStep = { step: s.step, detail: s.detail };
+    if (s.skill) out.skill = s.skill;
+    if (typeof s.at === "number") out.at = s.at;
+    if (s.thinking) out.thinking = s.thinking;
+    steps.push(out);
+  }
   return {
     key: m.message_id,
     role: m.role,
@@ -86,6 +100,7 @@ export function toV2Message(m: PersistedMessage): V2Message {
     images: m.image_refs ?? [],
     provenance: m.provenance,
     steps,
+    thinking: m.thinking || null,
     research: m.agent_steps?.find((s) => s.research)?.research,
     suggestions: m.suggestions ?? null,
     usage: m.usage ?? null,

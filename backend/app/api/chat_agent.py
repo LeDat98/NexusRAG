@@ -1452,6 +1452,19 @@ async def chat_stream_endpoint(
         # Collect agent steps for persistence (ThinkingTimeline survives reload)
         collected_steps: list[dict] = []
         step_counter = 0
+        # Each step keeps when it started (ms into the turn) and the reasoning
+        # the model wrote while it was the latest step, so the v2 timeline can
+        # replay the turn in order after a reload.
+        turn_t0 = time.monotonic()
+        pending_thinking = ""
+
+        def _add_step(step: dict) -> None:
+            nonlocal pending_thinking
+            step["at"] = int((time.monotonic() - turn_t0) * 1000)
+            if pending_thinking:
+                step["thinking"] = pending_thinking
+                pending_thinking = ""
+            collected_steps.append(step)
         # Track sources/images as they arrive so sources_found inserts BEFORE generating
         streaming_sources: list[dict] = []
         streaming_images: list[dict] = []
@@ -1500,7 +1513,7 @@ async def chat_stream_endpoint(
                         badges = list(dict.fromkeys(
                             s.get("index", "") for s in streaming_sources[:6]
                         ))
-                        collected_steps.append({
+                        _add_step({
                             "id": f"step-{step_counter}",
                             "step": "sources_found",
                             "detail": f"Found {len(streaming_sources)} source{'s' if len(streaming_sources) != 1 else ''}",
@@ -1514,7 +1527,7 @@ async def chat_stream_endpoint(
                         streaming_images.clear()
 
                     step_counter += 1
-                    collected_steps.append({
+                    _add_step({
                         "id": f"step-{step_counter}",
                         "step": step_name,
                         "detail": event_data.get("detail", ""),
@@ -1538,6 +1551,11 @@ async def chat_stream_endpoint(
                         if s["step"] == "analyzing":
                             s["thinkingText"] = (s.get("thinkingText") or "") + thinking_fragment
                             break
+                    if collected_steps:
+                        last = collected_steps[-1]
+                        last["thinking"] = (last.get("thinking") or "") + thinking_fragment
+                    else:
+                        pending_thinking += thinking_fragment
 
                 elif event_type == "complete":
                     final_answer = event_data.get("answer", "")
@@ -1553,7 +1571,7 @@ async def chat_stream_endpoint(
                     event_data["message_id"] = assistant_message_id
                     if event_data.get("research"):
                         step_counter += 1
-                        collected_steps.append({
+                        _add_step({
                             "id": f"step-{step_counter}",
                             "step": "research",
                             "detail": f"Deep Research: {len(event_data['research'].get('tasks', []))} sub-questions",
@@ -1568,7 +1586,7 @@ async def chat_stream_endpoint(
                         badges = list(dict.fromkeys(
                             s.get("index", "") for s in streaming_sources[:6]
                         ))
-                        collected_steps.append({
+                        _add_step({
                             "id": f"step-{step_counter}",
                             "step": "sources_found",
                             "detail": f"Found {len(streaming_sources)} source{'s' if len(streaming_sources) != 1 else ''}",
@@ -1581,7 +1599,7 @@ async def chat_stream_endpoint(
 
                     # Done step
                     step_counter += 1
-                    collected_steps.append({
+                    _add_step({
                         "id": f"step-{step_counter}",
                         "step": "done",
                         "detail": "Done",

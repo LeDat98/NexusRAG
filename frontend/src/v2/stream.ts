@@ -11,9 +11,17 @@ import type { QueryClient } from "@tanstack/react-query";
 import { BASE_URL, authHeaders, toApiError } from "@/lib/api";
 import type { ResearchInfo, ResearchTask } from "@/types";
 import { qk } from "./data";
-import type { Approval, Chat, Mode, V2Message } from "./types";
+import type { Approval, Chat, Mode, StatusStep, V2Message } from "./types";
 
 export const newKey = (ws: number) => `new:${ws}`;
+
+/** Adds a piece of reasoning to the step that is running (a first "analyzing" step if none yet). */
+export function addThinking(m: V2Message, text: string, at: number): V2Message {
+  const steps = m.steps.length ? [...m.steps] : [{ step: "analyzing", detail: "Thinking", at }];
+  const last = steps[steps.length - 1];
+  steps[steps.length - 1] = { ...last, thinking: (last.thinking ?? "") + text };
+  return { ...m, steps, thinking: (m.thinking ?? "") + text };
+}
 
 interface Live {
   user: V2Message;
@@ -119,6 +127,15 @@ export async function sendTurn(a: SendArgs): Promise<void> {
       const t = text;
       patch((m) => ({ ...m, content: t }));
     };
+    // reasoning arrives in many small pieces: add them to the running step once a frame
+    let thought = "";
+    let thoughtFrame = 0;
+    const flushThought = () => {
+      thoughtFrame = 0;
+      const t = thought;
+      thought = "";
+      if (t) patch((m) => addThinking(m, t, Date.now() - started));
+    };
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -153,14 +170,20 @@ export async function sendTurn(a: SendArgs): Promise<void> {
           case "status": {
             const step = String(d.step || "");
             const detail = String(d.detail || "");
-            if (step === "retrieving" || step === "tool")
-              patch((m) => ({ ...m, steps: [...m.steps, { step, detail }] }));
-            else if (step === "skill" && typeof d.skill === "string") {
-              const skill = d.skill;
-              patch((m) => ({ ...m, steps: [...m.steps, { step, detail, skill }] }));
-            }
+            // the same steps the saved answer keeps (data.ts toV2Message)
+            if (!step || step === "done" || step === "sources_found") break;
+            if (thoughtFrame) cancelAnimationFrame(thoughtFrame);
+            flushThought(); // reasoning so far belongs to the step before this one
+            const at = Date.now() - started;
+            const next: StatusStep = { step, detail, at };
+            if (step === "skill" && typeof d.skill === "string") next.skill = d.skill;
+            patch((m) => ({ ...m, steps: [...m.steps, next] }));
             break;
           }
+          case "thinking":
+            thought += String(d.text || "");
+            if (!thoughtFrame) thoughtFrame = requestAnimationFrame(flushThought);
+            break;
           case "sources":
             patch((m) => ({ ...m, sources: [...m.sources, ...((d.sources as V2Message["sources"]) || [])] }));
             break;
@@ -186,6 +209,8 @@ export async function sendTurn(a: SendArgs): Promise<void> {
           case "complete": {
             if (frame) cancelAnimationFrame(frame);
             frame = 0;
+            if (thoughtFrame) cancelAnimationFrame(thoughtFrame);
+            flushThought();
             const saved = typeof d.message_id === "string" ? d.message_id : null;
             const was = useStream.getState().live[key]?.answer.key;
             if (saved && was)
@@ -201,6 +226,7 @@ export async function sendTurn(a: SendArgs): Promise<void> {
               images: (d.image_refs as V2Message["images"]) || [],
               provenance: (d.provenance as V2Message["provenance"]) || null,
               research: (d.research as ResearchInfo) || m.research,
+              thinking: typeof d.thinking === "string" && d.thinking ? d.thinking : m.thinking ?? null,
               usage: (d.usage as V2Message["usage"]) ?? m.usage ?? null,
               streaming: false,
               elapsedMs: Date.now() - started,
@@ -228,6 +254,8 @@ export async function sendTurn(a: SendArgs): Promise<void> {
         }
       }
     }
+    if (thoughtFrame) cancelAnimationFrame(thoughtFrame);
+    flushThought();
     patch((m) => (m.streaming ? { ...m, streaming: false, elapsedMs: Date.now() - started } : m));
   } catch (e) {
     const aborted = (e as Error).name === "AbortError";

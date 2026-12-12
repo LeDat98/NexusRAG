@@ -92,6 +92,10 @@ export interface StatusStep {
   detail: string;
   /** Set on the step where the agent loaded a skill (08 §F3). */
   skill?: string;
+  /** When the step started, in ms from the start of the turn. */
+  at?: number;
+  /** Reasoning the model wrote while this was the latest step. */
+  thinking?: string;
 }
 
 /** One message as the v2 thread shows it (persisted or streaming). */
@@ -103,6 +107,8 @@ export interface V2Message {
   images: ChatImageRef[];
   provenance: Provenance | null;
   steps: StatusStep[];
+  /** The whole reasoning of the answer (summarised by the provider); null when it had none. */
+  thinking?: string | null;
   research?: AgentStep["research"];
   streaming?: boolean;
   error?: string;

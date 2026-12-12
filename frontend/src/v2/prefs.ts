@@ -16,6 +16,7 @@ export interface UiPrefs {
   usage_line: boolean;
   skill_offers: boolean;
   toasts: boolean;
+  reasoning: boolean;
   default_mode: Mode;
 }
 
@@ -39,6 +40,7 @@ export const UI_DEFAULTS: UiPrefs = {
   usage_line: true,
   skill_offers: true,
   toasts: true,
+  reasoning: true,
   default_mode: "Thorough",
 };
 

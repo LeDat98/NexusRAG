@@ -212,6 +212,7 @@ Hành vi theo độ rộng: xem `02_IA_FLOWS.md` §3. Độ rộng pane luôn = 
   - Đang chạy: `⟳ Reading 6 of 9 sources · ~1 min`
   - Xong: `✓ Searched 3 documents · 4 steps · 12s ▸`
 - Bấm ▸ để mở timeline chi tiết (giữ nội dung của `ThinkingTimeline`, nhưng gập sẵn).
+- Khi đang chạy (và chưa có chữ trả lời), timeline mở sẵn: từng bước có thời gian, phần suy luận của model chảy ngay dưới bước đang chạy. Khi bắt đầu viết câu trả lời, timeline tự gập lại thành một dòng. Người dùng có thể tự mở hoặc gập; lựa chọn đó được giữ. Tắt được trong Settings ("Show reasoning while answering").
 - Câu trạng thái viết bằng ngôn ngữ người dùng ("Reading sources"), không dùng tên tool ("hybrid_search").
 
 ### 5.6 Composer (N3, F5)

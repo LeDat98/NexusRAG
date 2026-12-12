@@ -228,6 +228,17 @@ describe("appearance and behaviour", () => {
     expect(usePrefs.getState().ui.usage_line).toBe(false);
   });
 
+  it("turns the live reasoning off and on", async () => {
+    patch.mockImplementation(async (_p: string, body: { ui: object }) => ({ ...PREFS, ui: { ...PREFS.ui, ...body.ui } }));
+    wrap("appearance");
+    await waitFor(() => expect(usePrefs.getState().loaded).toBe(true));
+    const sw = screen.getByRole("switch", { name: "Show reasoning while answering" });
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(sw);
+    expect(patch).toHaveBeenCalledWith("/me/preferences", { ui: { reasoning: false } });
+    await waitFor(() => expect(usePrefs.getState().ui.reasoning).toBe(false));
+  });
+
   it("goes back when the server refuses", async () => {
     let release!: (e: Error) => void;
     patch.mockImplementation(() => new Promise((_r, rej) => (release = rej)));

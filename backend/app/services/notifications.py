@@ -62,6 +62,7 @@ UI_DEFAULTS: dict = {
     "usage_line": True,       # cost line under an answer (A2)
     "skill_offers": True,     # "make this a skill" offers (F3.5)
     "toasts": True,           # a toast when a notification arrives
+    "reasoning": True,        # the live reasoning timeline while an answer is written
     "default_mode": "Thorough",
 }
 MODES = ("Quick", "Thorough", "Research")

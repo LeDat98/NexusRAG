@@ -232,6 +232,7 @@ function AccountSection() {
 // ---------------------------------------------------------------------------
 
 const TOGGLES: { key: keyof Omit<UiPrefs, "default_mode">; label: string; help: string }[] = [
+  { key: "reasoning", label: "Show reasoning while answering", help: "Steps and the model's reasoning stay open while an answer is being prepared, then fold into one line. Thorough and Research modes reason; Quick does not." },
   { key: "followups", label: "Suggested questions", help: "Questions your documents can answer: starters on a new chat and follow-ups under an answer." },
   { key: "tab_complete", label: "Tab completes the question", help: "Shows a suggestion as grey text in the box; Tab accepts it." },
   { key: "usage_line", label: "Cost under each answer", help: "Model, tokens and cost of the answer (local models show no cost)." },

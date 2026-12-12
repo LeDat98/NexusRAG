@@ -5,7 +5,7 @@
  * Traced numbers and chips only carry a `data-ref`; the hover popover and the
  * click that opens the context pane are handled once, by V2App.
  */
-import { memo, useMemo, useState, type ReactNode } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -13,8 +13,7 @@ import rehypeKatex from "rehype-katex";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import {
-  AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronRight, Copy, FileText, Globe, Image as ImageIcon,
-  Loader2, Plug, RotateCcw, Sigma, Sparkles, Table2,
+  AlertTriangle, Copy, FileText, Globe, Image as ImageIcon, Plug, RotateCcw, Sigma, Sparkles, Table2,
 } from "lucide-react";
 import type { ChatSourceChunk } from "@/types";
 import { ChartBlock, parseChartSpec } from "@/components/rag/ChartBlock";
@@ -26,6 +25,7 @@ import { Ic } from "./ui";
 import type { V2Message } from "./types";
 import { shortModel, usageLine } from "./usage";
 import { useUi } from "./prefs";
+import { StatusLine } from "./Reasoning";
 
 const CHIP_MAX = 24;
 
@@ -111,57 +111,6 @@ export function SkillsUsed({ msg }: { msg: V2Message }) {
         </Link>
       ))}
     </div>
-  );
-}
-
-function StatusLine({ msg }: { msg: V2Message }) {
-  const [open, setOpen] = useState(false);
-  const docs = new Set(msg.sources.filter((s) => !isOutside(s.source_type)).map((s) => s.document_id)).size;
-  const web = msg.sources.filter((s) => s.source_type === "web").length;
-  const tools = msg.sources.filter((s) => s.source_type === "tool").length;
-  const tasks = msg.research?.tasks ?? [];
-  if (msg.streaming) {
-    const last = msg.steps[msg.steps.length - 1];
-    const running = tasks.filter((t) => t.status === "running" || t.status === "pending").length;
-    const label = tasks.length
-      ? `Researching · ${tasks.length - running} of ${tasks.length} questions done`
-      : last?.detail || (msg.content ? "Writing" : "Thinking");
-    return (
-      <div className="status" role="status" aria-live="polite">
-        <Ic icon={Loader2} className="spin t3" />
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 560 }}>{label}</span>
-      </div>
-    );
-  }
-  const parts: string[] = [];
-  if (tasks.length) parts.push(`Researched ${tasks.length} question${tasks.length === 1 ? "" : "s"}`);
-  if (docs) parts.push(`Searched ${docs} document${docs === 1 ? "" : "s"}`);
-  if (web) parts.push(`${web} web page${web === 1 ? "" : "s"}`);
-  if (tools) parts.push(`${tools} tool result${tools === 1 ? "" : "s"}`);
-  if (msg.steps.length) parts.push(`${msg.steps.length} step${msg.steps.length === 1 ? "" : "s"}`);
-  if (msg.elapsedMs) parts.push(`${Math.max(1, Math.round(msg.elapsedMs / 1000))}s`);
-  if (!parts.length) return null;
-  const rows = tasks.length
-    ? tasks.map((t) => `${t.question}${t.status === "failed" ? " (failed)" : ""}`)
-    : msg.steps.map((s) => s.detail || s.step);
-  return (
-    <>
-      <button className="status" aria-expanded={open} onClick={() => setOpen(!open)} disabled={!rows.length}>
-        <Ic icon={CheckCircle2} className="ok" />
-        <span>{parts.join(" · ")}</span>
-        {rows.length > 0 && <Ic icon={open ? ChevronDown : ChevronRight} />}
-      </button>
-      {open && (
-        <div className="steps">
-          {rows.map((r, i) => (
-            <div key={i}>
-              <Ic icon={Check} className="t3" />
-              <span>{r}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
   );
 }
 

@@ -1127,3 +1127,22 @@ Hạn mức cá nhân và hạn mức workspace được xoá lại sau khi ch�
 - Email, webhook, thông báo của trình duyệt (B3).
 - "Research chạy nền đã xong" (cần research chạy nền, C3) và nhắc duyệt lời gọi tool MCP (chỉ có ích khi có kênh ngoài app).
 - Connector, model, API key, lưu giữ và đồ thị tri thức vẫn chỉnh ở màn classic; thông báo lỗi connector mở màn classic.
+
+## 12. Timeline suy luận trong v2 (2026-12-12)
+
+**Vấn đề.** Giao diện v2 bỏ qua sự kiện `thinking` của luồng SSE và chỉ hiện một dòng trạng thái, nên không còn thấy các bước và phần suy luận của model như ở giao diện classic (trái với 03 §5.5).
+
+**Cách làm.**
+
+- Backend: mỗi bước lưu trong `agent_steps` có thêm `at` (mili giây từ đầu lượt) và `thinking` (phần suy luận đến trong lúc bước đó chạy). Suy luận đến trước bước đầu tiên được gắn vào bước đầu. `thinkingText` kiểu cũ vẫn giữ nguyên. Tuỳ chọn mới `ui.reasoning` (mặc định bật).
+- Frontend (`v2/Reasoning.tsx`): khi đang chạy, timeline mở sẵn với từng bước, thời gian của bước, spinner ở bước đang chạy và suy luận chảy trực tiếp (gộp theo khung hình, mờ dần ở mép trên khi dài). Khi chữ trả lời bắt đầu, timeline gập thành một dòng; người dùng tự mở hoặc gập được. Khi xong: `Searched 3 documents · 11 steps · 1m 19s`, bấm để xem lại các bước, thời gian và suy luận, kể cả khi tải lại trang. Tin nhắn cũ chỉ có `thinking` chung thì hiện thành mục "Reasoning".
+- Suy luận chỉ hiển thị dạng chữ thường (đoạn và `**đậm**`), không chạy HTML. Phần đang gập có `inert` và `aria-hidden`. Hiệu ứng tắt khi người dùng chọn giảm chuyển động.
+
+**Kiểm thử.** 6 test backend (thứ tự bước và suy luận lưu lại, `at` tăng dần, không có suy luận khi tắt thinking, API lịch sử, tuỳ chọn), 18 test frontend cho timeline và 1 test Settings. 8/8 đột biến bị bắt (2 backend, 6 frontend). Toàn bộ: backend 1351 passed, frontend 384 passed.
+
+**Chạy thật** (chế độ Thorough, một câu hỏi về doanh thu Q3→Q4 2024): timeline mở với 11 bước và suy luận chảy trực tiếp; khi xong gập thành `Searched 3 documents · 11 steps · 1m 19s` (khoảng 65 giây đầu là lúc nạp model embedding và rerank lần đầu). Tải lại trang vẫn mở lại được đủ các bước, thời gian và suy luận. Model chỉ gửi suy luận tóm tắt ở một số lượt gọi (lần này là lượt cuối), nên có bước không có suy luận; chế độ Quick không bật suy luận.
+
+| | |
+|---|---|
+| ![Đang trả lời: timeline mở, suy luận chảy trực tiếp](build/52_reasoning_live.png) | ![Đã xong: mở lại các bước và suy luận](build/53_reasoning_done_open.png) |
+
