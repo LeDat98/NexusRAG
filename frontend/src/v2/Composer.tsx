@@ -12,6 +12,7 @@ import { completionFor } from "./complete";
 import { type Skill, useSkills, useUpload } from "./data";
 import { useDraft } from "./library";
 import { Ic, MenuButton } from "./ui";
+import { usePrefs } from "./prefs";
 import type { Mode } from "./types";
 
 const MODE_KEY = "nexusrag_v2_mode";
@@ -21,8 +22,16 @@ const MODES: { m: Mode; icon: typeof Zap; desc: string }[] = [
   { m: "Research", icon: ListTree, desc: "Plans sub-questions, writes a cited report · 2–5 min" },
 ];
 
-export function useMode(): [Mode, (m: Mode) => void] {
+/**
+ * The answer mode. ``start``: the mode a new chat begins in (the person's
+ * preference, 08 §11); otherwise the last mode used.
+ */
+export function useMode(start?: Mode): [Mode, (m: Mode) => void] {
   const [mode, set] = useState<Mode>(() => {
+    if (start) {
+      localStorage.setItem(MODE_KEY, start);
+      return start;
+    }
     // Thorough by default (02 §1, D5), the closest to the classic default of thinking on
     const v = localStorage.getItem(MODE_KEY);
     return v === "Quick" || v === "Research" ? v : "Thorough";
@@ -83,7 +92,8 @@ export function Composer({
   const [hidden, setHidden] = useState(false); // Esc hides the ghost until the text changes
   const ghostRef = useRef<HTMLDivElement>(null);
   const descId = useId();
-  const [mode, setMode] = useMode();
+  const prefMode = usePrefs((s) => (s.loaded ? s.ui.default_mode : undefined));
+  const [mode, setMode] = useMode(big ? prefMode : undefined);
   const ta = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const upload = useUpload(ws);

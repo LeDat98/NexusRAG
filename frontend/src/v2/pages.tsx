@@ -1,15 +1,16 @@
-/** v2 pages: Home, New chat / Chat, Documents and the Settings hand-off. */
+/** v2 pages: Home, New chat / Chat and Documents (Settings: Settings.tsx). */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  AlertTriangle, CheckCircle2, ChevronDown, ExternalLink, FileText, Loader2, MessageSquare, MoreHorizontal,
-  Pencil, Search, Settings, Sparkles, Table2, Upload,
+  AlertTriangle, CheckCircle2, ChevronDown, FileText, Loader2, MessageSquare, MoreHorizontal,
+  Pencil, Search, Sparkles, Table2, Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
 import { BudgetBanner, useBudgetBanner } from "./Budget";
 import { ContextMeterButton } from "./ContextMeter";
+import { useUi } from "./prefs";
 import { latestContext } from "./context";
 import { Answer } from "./Answer";
 import { ACCEPT, Composer, currentMode } from "./Composer";
@@ -254,14 +255,20 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
   // Suggested questions (08 §F1): starters on a new chat, follow-ups for the latest answer
   const last = messages[messages.length - 1];
   const latest = last?.role === "assistant" ? last : undefined;
-  const followups = useFollowups(ws, latest);
+  const showFollowups = useUi("followups");
+  const tabComplete = useUi("tab_complete");
+  const skillOffers = useUi("skill_offers");
+  const followups = useFollowups(ws, showFollowups ? latest : undefined);
   const isNew = !chatId && !live;
   const docsVersion = ready.map((d) => `${d.id}:${d.updated_at}`).join(",");
-  const starters = useStarters(ws, isNew && ready.length > 0, docsVersion);
+  const starters = useStarters(ws, showFollowups && isNew && ready.length > 0, docsVersion);
   const library = usePromptLibrary(ws, !noDocs);
   const completions = useMemo(
-    () => (running ? [] : completionList(((isNew ? starters.data : followups.data) ?? []).map((s) => s.text), library.data)),
-    [isNew, starters.data, followups.data, running, library.data],
+    () =>
+      running || !tabComplete
+        ? []
+        : completionList(((isNew ? starters.data : followups.data) ?? []).map((s) => s.text), library.data),
+    [isNew, starters.data, followups.data, running, library.data, tabComplete],
   );
 
   const [banner, dismissBanner] = useBudgetBanner(ws);
@@ -330,7 +337,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
                   </Link>
                 )}
               </div>
-              <Starters ws={ws} enabled={ready.length > 0} docsVersion={docsVersion} onPick={(t) => send(t, currentMode())} />
+              <Starters ws={ws} enabled={showFollowups && ready.length > 0} docsVersion={docsVersion} onPick={(t) => send(t, currentMode())} />
               <LibraryStrip ws={ws} onAsk={(t) => send(t, currentMode())} />
             </div>
           )}
@@ -369,8 +376,8 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
             )}
             {latest && !latest.streaming && !latest.error && (
               <>
-                <SkillOffer ws={ws} msg={latest} disabled={running} />
-                <Followups ws={ws} msg={latest} onPick={(t) => send(t, currentMode())} disabled={running} />
+                {skillOffers && <SkillOffer ws={ws} msg={latest} disabled={running} />}
+                {showFollowups && <Followups ws={ws} msg={latest} onPick={(t) => send(t, currentMode())} disabled={running} />}
               </>
             )}
           </div>
@@ -493,25 +500,3 @@ export function DocumentsPage({ ws, selected, onSelect }: { ws: number; selected
 // ---------------------------------------------------------------------------
 // Settings: hand-off to the classic screen for now (07_BUILD.md)
 // ---------------------------------------------------------------------------
-export function SettingsPage({ ws }: { ws: number }) {
-  const wsList = useWorkspaceList();
-  const name = wsList.data?.find((w) => w.id === ws)?.name ?? "Workspace";
-  return (
-    <main className="main">
-      <div className="scroll">
-        <div className="page-col">
-          <h1 className="ph1">Settings</h1>
-          <p className="t2" style={{ marginTop: 4 }}>{name}</p>
-          <div className="notice" style={{ marginTop: 32 }}>
-            <div className="row" style={{ fontWeight: 500 }}><Ic icon={Settings} className="t2" />Workspace settings are in the classic screen for now</div>
-            <p className="sm t2" style={{ margin: "6px 0 12px" }}>Members, model and API key, search options and the knowledge graph open in the classic workspace view.</p>
-            <a className="btn sec" href={`/knowledge-bases/${ws}`}>
-              Open workspace settings
-              <Ic icon={ExternalLink} />
-            </a>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
-}

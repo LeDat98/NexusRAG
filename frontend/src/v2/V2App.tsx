@@ -12,7 +12,7 @@
  *   /w/:ws/skills           Skills (?edit=new|<id> opens the editor)
  *   /w/:ws/tools            Connected tools (outside MCP servers)
  *   /w/:ws/marketplace      Marketplace (the organization's catalog of skills and connectors)
- *   /w/:ws/settings         Settings (hands off to the classic screen)
+ *   /w/:ws/settings         Settings (?s=account|appearance|notifications|usage|workspace)
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -21,13 +21,16 @@ import { ContextPane } from "./Pane";
 import { Palette } from "./Palette";
 import { HoverPopover } from "./Popover";
 import { Sidebar } from "./Sidebar";
-import { ChatPage, DocumentsPage, HomePage, SettingsPage, countOpen } from "./pages";
+import { ChatPage, DocumentsPage, HomePage, countOpen } from "./pages";
+import { SettingsPage } from "./Settings";
 import { PromptsPage } from "./Prompts";
 import { SkillsPage } from "./Skills";
 import { ToolsPage } from "./Tools";
 import { MarketplacePage } from "./Marketplace";
 import { useThread } from "./ctx";
-import { useChats, useDocuments } from "./data";
+import { useChats, useDocuments, useWorkspaceList } from "./data";
+import { useLoadPreferences } from "./prefs";
+import { useLiveNotifications } from "./live";
 import { useStream } from "./stream";
 import "./v2.css";
 
@@ -67,6 +70,11 @@ export function V2Shell() {
   useEffect(() => {
     if (section !== "c" && section !== "new") setThread({ messages: [] });
   }, [section, setThread]);
+
+  // preferences and the live notification stream (08 §11)
+  useLoadPreferences();
+  const wsList = useWorkspaceList();
+  useLiveNotifications(ws, wsList.data?.[0]?.id ?? null);
 
   // theme: on the v2 root and on <html> (scrollbars, toasts, charts)
   useEffect(() => {

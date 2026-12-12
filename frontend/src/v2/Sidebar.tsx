@@ -17,6 +17,7 @@ import { useThemeStore } from "@/stores/useThemeStore";
 import type { KnowledgeBase } from "@/types";
 import { qk, useChats, useDeleteChat, useDocuments, useRenameChat, useWorkspaceList } from "./data";
 import { useStream } from "./stream";
+import { BellButton } from "./Bell";
 import { switchUi } from "./flag";
 import { ConfirmDialog, Ic, MenuButton, PromptDialog, groupOf, type MenuItem } from "./ui";
 import type { Chat } from "./types";
@@ -125,6 +126,7 @@ export function Sidebar({
   const docs = useDocuments(ws);
   const [newWs, setNewWs] = useState(false);
   const cur = wsList.data?.find((w) => w.id === ws);
+  const firstWs = wsList.data?.[0]?.id ?? null;
   const docCount = docs.data?.length ?? cur?.document_count ?? 0;
   const attention = (docs.data ?? []).filter((d) => d.status === "failed").length;
 
@@ -164,6 +166,7 @@ export function Sidebar({
     return (
       <aside className="sb mini" aria-label="Sidebar">
         <button className="nav" onClick={onExpand} title="Expand sidebar" aria-label="Expand sidebar"><Ic icon={PanelLeft} /></button>
+        <BellButton ws={ws} fallbackWs={firstWs} rail />
         {ws ? (
           <button className="newm" onClick={() => nav(`/w/${ws}`)} title="New chat (⌘⇧O)" aria-label="New chat"><Ic icon={Plus} /></button>
         ) : (
@@ -195,6 +198,7 @@ export function Sidebar({
       <aside className="sb" aria-label="Sidebar">
         <div className="row" style={{ width: "100%" }}>
           <div className="ws"><span className="logo">N</span><span className="nm">NexusRAG</span></div>
+          <BellButton ws={ws} fallbackWs={firstWs} />
           <button className="ib" onClick={onCollapse} title="Collapse sidebar" aria-label="Collapse sidebar"><Ic icon={PanelLeft} /></button>
         </div>
         <button className="btn lg pri newchat" onClick={() => setNewWs(true)}><Ic icon={Plus} />New workspace</button>
@@ -231,6 +235,7 @@ export function Sidebar({
           <span className="nm">{cur?.name ?? "Workspace"}</span>
           <Ic icon={ChevronDown} className="t3" />
         </MenuButton>
+        <BellButton ws={ws} fallbackWs={firstWs} />
         <button className="ib" onClick={onCollapse} title="Collapse sidebar" aria-label="Collapse sidebar"><Ic icon={PanelLeft} /></button>
       </div>
       <button className="btn lg pri newchat" onClick={() => nav(`/w/${ws}`)}>
