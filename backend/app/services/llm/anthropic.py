@@ -13,6 +13,8 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
   (``think=False`` → ``low`` effort; ``think=True`` → ``ANTHROPIC_EFFORT`` and a
   summarized thinking display so the UI can stream the reasoning).
   ``{"type": "disabled"}`` is avoided because Sonnet 5.5 / Opus 5.5 reject it.
+  Models from before adaptive thinking (Opus 4.5, Haiku 4.5) reject it: they
+  get a thinking token budget instead, and effort only where they take it.
 - Native tool calling: ``astream`` yields a ``function_call`` chunk per
   ``tool_use`` block and ends with a ``turn_end`` chunk carrying the assistant
   content. :meth:`build_tool_turn` appends that content unchanged (thinking
@@ -26,6 +28,7 @@ from __future__ import annotations
 import base64
 import json
 import functools
+import re
 import inspect
 import logging
 import time
@@ -79,6 +82,42 @@ _FALLBACK_MODEL_PREFIXES = (
 )
 
 _VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
+
+# Models from before adaptive thinking: thinking takes ``budget_tokens``
+# (at least 1024, below ``max_tokens``). Of these only Opus 4.5 takes an
+# effort, and only up to ``high``; the others reject the parameter.
+_BUDGET_THINKING = re.compile(r"^claude-(opus|sonnet|haiku)-4(-[015])?(-\d{8})?$")
+_EFFORT_UP_TO_HIGH = re.compile(r"^claude-opus-4-5(-\d{8})?$")
+_MIN_THINKING_BUDGET = 1024
+
+
+def budget_thinking(model: str) -> bool:
+    """The model predates adaptive thinking (it takes a token budget)."""
+    return bool(_BUDGET_THINKING.match(model or ""))
+
+
+def effort_for(model: str, effort: str) -> str | None:
+    """The effort to send to ``model``, or None when it takes none."""
+    if not budget_thinking(model):
+        return effort
+    if _EFFORT_UP_TO_HIGH.match(model):
+        return effort if effort in ("low", "medium", "high") else "high"
+    return None
+
+
+def thinking_params(model: str, think: bool, effort: str, max_tokens: int) -> dict:
+    """``thinking`` and ``output_config.effort`` for one request to ``model``."""
+    if not budget_thinking(model):
+        return {"thinking": {"type": "adaptive", "display": "summarized"} if think else {"type": "adaptive"},
+                "output_config": {"effort": effort}}
+    out: dict[str, Any] = {}
+    budget = max(_MIN_THINKING_BUDGET, max_tokens // 2)
+    if think and budget < max_tokens:
+        out["thinking"] = {"type": "enabled", "budget_tokens": budget}
+    level = effort_for(model, effort)
+    if level:
+        out["output_config"] = {"effort": level}
+    return out
 
 REFUSAL_MESSAGE = (
     "The model declined to answer this request. Please rephrase your question."
@@ -228,16 +267,8 @@ class AnthropicLLMProvider(LLMProvider):
 
         return "\n\n".join(p for p in system_parts if p), result
 
-    def _thinking_params(self, think: bool) -> dict:
-        if think:
-            return {
-                "thinking": {"type": "adaptive", "display": "summarized"},
-                "output_config": {"effort": self._effort},
-            }
-        return {
-            "thinking": {"type": "adaptive"},
-            "output_config": {"effort": "low"},
-        }
+    def _thinking_params(self, think: bool, max_tokens: int) -> dict:
+        return thinking_params(self._model, think, self._effort if think else "low", max_tokens)
 
     def _request_params(
         self,
@@ -255,7 +286,7 @@ class AnthropicLLMProvider(LLMProvider):
             "messages": api_messages,
             # Auto-cache the stable prefix (tools + system + earlier turns).
             "cache_control": {"type": "ephemeral"},
-            **self._thinking_params(think),
+            **self._thinking_params(think, max_tokens),
         }
         if system:
             # Explicit breakpoint on the system prompt: it is stable across
@@ -497,8 +528,9 @@ class AnthropicLLMProvider(LLMProvider):
         params = self._request_params(
             messages, max_tokens=max_tokens, system_prompt=system_prompt, think=False,
         )
+        level = effort_for(self._model, effort if effort in _VALID_EFFORTS else self._effort)
         params["output_config"] = {
-            "effort": effort if effort in _VALID_EFFORTS else self._effort,
+            **({"effort": level} if level else {}),
             "format": {"type": "json_schema", "schema": schema},
         }
         started = time.monotonic()
@@ -546,8 +578,8 @@ class AnthropicLLMProvider(LLMProvider):
                 "max_tokens": max_tokens,
                 "messages": history,
                 "tools": tools,
-                "thinking": {"type": "adaptive"},
-                "output_config": {"effort": effort if effort in _VALID_EFFORTS else self._effort},
+                **thinking_params(self._model, False, effort if effort in _VALID_EFFORTS else self._effort,
+                                  max_tokens),
             }
             if system_prompt:
                 params["system"] = system_prompt

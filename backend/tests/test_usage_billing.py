@@ -48,6 +48,34 @@ def test_classify(provider, model, kind):
     assert pricing.classify(provider, model)[0] == kind
 
 
+# The Anthropic pricing page, 2026-12-12 (platform.claude.com/docs/en/about-claude/pricing):
+# input, output, 5-minute cache write, cache hit, per million tokens.
+OFFICIAL_CLAUDE = {
+    "claude-fable-5-2": (8, 40, 10, 0.20), "claude-mythos-5-2": (8, 40, 10, 0.20),
+    "claude-fable-5-1": (10, 50, 12.50, 0.25), "claude-mythos-5-1": (10, 50, 12.50, 0.25),
+    "claude-fable-5": (10, 50, 12.50, 1), "claude-mythos-5": (10, 50, 12.50, 1),
+    "claude-opus-5-5": (4, 20, 5, 0.20), "claude-opus-5": (5, 25, 6.25, 0.50),
+    "claude-opus-4-8": (5, 25, 6.25, 0.50), "claude-opus-4-7": (5, 25, 6.25, 0.50),
+    "claude-opus-4-6": (5, 25, 6.25, 0.50), "claude-opus-4-5": (5, 25, 6.25, 0.50),
+    "claude-sonnet-5-5": (2, 10, 2.50, 0.10), "claude-sonnet-5": (2, 10, 2.50, 0.20),
+    "claude-sonnet-4-6": (3, 15, 3.75, 0.30), "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
+    "claude-haiku-4-5": (1, 5, 1.25, 0.10),
+}
+
+
+@pytest.mark.parametrize("model", sorted(OFFICIAL_CLAUDE))
+def test_built_in_claude_prices_match_the_pricing_page(model):
+    kind, price = pricing.classify("anthropic", model)
+    assert kind == "paid"
+    rates = price.rates(prompt_tokens=1)
+    assert rates == pytest.approx((OFFICIAL_CLAUDE[model][0], OFFICIAL_CLAUDE[model][1],
+                                   OFFICIAL_CLAUDE[model][3], OFFICIAL_CLAUDE[model][2]))
+
+
+def test_every_built_in_claude_model_is_checked():
+    assert {m for m in pricing.BUILTIN if m.startswith("claude-")} == set(OFFICIAL_CLAUDE)
+
+
 def test_declared_prices_win_and_bad_entries_are_ignored(monkeypatch, caplog):
     _prices(monkeypatch, '{"gemini-3.8-flash": {"input": 0.75, "output": 3.75},'
                          ' "gemini-2.5-flash": "local",'
@@ -87,8 +115,12 @@ M = 1_000_000
     # Opus 5.5: $4 / $20, cache read $0.20
     ("claude-opus-5-5", dict(input_tokens=3_000, output_tokens=2_000, cache_read_tokens=10_000),
      (3_000 * 4 + 2_000 * 20 + 10_000 * 0.2) / M),
-    # Fable 5.1: cache read defaults to 0.1 x input
-    ("claude-fable-5-1", dict(input_tokens=0, output_tokens=0, cache_read_tokens=100_000), 100_000 * 1.0 / M),
+    # Fable 5.1: cache hits $0.25 (not 0.1 x input); Fable 5: the usual $1.00
+    ("claude-fable-5-1", dict(input_tokens=0, output_tokens=0, cache_read_tokens=100_000), 100_000 * 0.25 / M),
+    ("claude-fable-5", dict(input_tokens=0, output_tokens=0, cache_read_tokens=100_000), 100_000 * 1.0 / M),
+    # Opus 4.5 (a dated id from the Models API): $5 / $25, write $6.25, read $0.50
+    ("claude-opus-4-5-20251101", dict(input_tokens=1_000, output_tokens=100, cache_read_tokens=2_000,
+                                      cache_write_tokens=3_000), (1_000 * 5 + 100 * 25 + 2_000 * 0.5 + 3_000 * 6.25) / M),
     # Haiku 5.5: base card up to 100K prompt tokens, $0.50 / $2.50 above
     ("claude-haiku-5-5", dict(input_tokens=100_000, output_tokens=1_000), (100_000 * 0.10 + 1_000 * 0.50) / M),
     ("claude-haiku-5-5", dict(input_tokens=100_001, output_tokens=1_000), (100_001 * 0.50 + 1_000 * 2.50) / M),

@@ -404,3 +404,83 @@ async def test_gemini_tool_definitions_it_cannot_take_are_an_error_not_a_crash(m
     chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[OUTSIDE]))
     assert [c.type for c in chunks] == ["error", "text"]
     assert "$defs" in chunks[0].text
+
+
+# ---------------------------------------------------------------------------
+# Models from before adaptive thinking (found in the U4 live check: Opus 4.5
+# answered 400 "adaptive thinking is not supported on this model")
+# ---------------------------------------------------------------------------
+
+from app.services.llm.anthropic import budget_thinking, effort_for, thinking_params  # noqa: E402
+
+
+@pytest.mark.parametrize("model,legacy", [
+    ("claude-opus-4-5", True), ("claude-opus-4-5-20251101", True), ("claude-haiku-4-5-20251001", True),
+    ("claude-haiku-4-5", True), ("claude-sonnet-4-5", True), ("claude-opus-4-1", True), ("claude-opus-4", True),
+    ("claude-opus-4-6", False), ("claude-sonnet-4-6", False), ("claude-opus-4-7", False),
+    ("claude-opus-4-8", False), ("claude-sonnet-5-5", False), ("claude-haiku-5-5", False),
+    ("claude-fable-5-2", False), ("claude-opus-4-55", False), ("", False),
+])
+def test_which_models_take_a_thinking_budget(model, legacy):
+    assert budget_thinking(model) is legacy
+
+
+@pytest.mark.parametrize("model,effort,sent", [
+    ("claude-opus-4-5", "low", "low"), ("claude-opus-4-5", "high", "high"),
+    ("claude-opus-4-5-20251101", "xhigh", "high"), ("claude-opus-4-5", "max", "high"),
+    ("claude-haiku-4-5", "low", None), ("claude-haiku-4-5-20251001", "high", None),
+    ("claude-sonnet-5-5", "xhigh", "xhigh"), ("claude-opus-4-6", "max", "max"),
+])
+def test_effort_sent_per_model(model, effort, sent):
+    assert effort_for(model, effort) == sent
+
+
+def test_legacy_thinking_uses_a_budget_below_max_tokens():
+    assert thinking_params("claude-opus-4-5", True, "high", 8_000) == {
+        "thinking": {"type": "enabled", "budget_tokens": 4_000}, "output_config": {"effort": "high"}}
+    # the budget is at least 1024 and must stay below max_tokens
+    assert thinking_params("claude-haiku-4-5", True, "high", 1_500) == {
+        "thinking": {"type": "enabled", "budget_tokens": 1_024}}
+    assert thinking_params("claude-haiku-4-5", True, "high", 1_024) == {}
+    # no thinking asked: none sent (omitting it means no thinking on these models)
+    assert thinking_params("claude-opus-4-5", False, "low", 8_000) == {"output_config": {"effort": "low"}}
+    assert thinking_params("claude-haiku-4-5", False, "low", 8_000) == {}
+
+
+def test_current_models_keep_adaptive_thinking():
+    assert thinking_params("claude-sonnet-5-5", False, "low", 100) == {
+        "thinking": {"type": "adaptive"}, "output_config": {"effort": "low"}}
+    assert thinking_params("claude-opus-5-5", True, "xhigh", 100) == {
+        "thinking": {"type": "adaptive", "display": "summarized"}, "output_config": {"effort": "xhigh"}}
+
+
+def test_request_params_for_a_legacy_model():
+    msgs = [LLMMessage(role="user", content="hi")]
+    p = claude("claude-opus-4-5-20251101", effort="xhigh")._request_params(
+        msgs, max_tokens=4_096, system_prompt=None, think=True)
+    assert p["thinking"] == {"type": "enabled", "budget_tokens": 2_048}
+    assert p["output_config"] == {"effort": "high"}
+    p = claude("claude-haiku-4-5")._request_params(msgs, max_tokens=4_096, system_prompt=None, think=False)
+    assert "thinking" not in p and "output_config" not in p
+
+
+async def test_structured_call_on_haiku_4_5_sends_no_effort(monkeypatch):
+    p = claude("claude-haiku-4-5")
+    sent = {}
+
+    class Stream:
+        async def __aenter__(self):
+            import anthropic, httpx
+            raise anthropic.APIConnectionError(request=httpx.Request("POST", "https://x"))
+
+        async def __aexit__(self, *a):
+            return False
+
+    def ctx(client, params):
+        sent.update(params)
+        return Stream()
+
+    monkeypatch.setattr(p, "_stream_ctx", ctx)
+    await p.acomplete_json([LLMMessage(role="user", content="hi")], schema={"type": "object"}, effort="high")
+    assert sent["output_config"] == {"format": {"type": "json_schema", "schema": {"type": "object"}}}
+    assert "thinking" not in sent

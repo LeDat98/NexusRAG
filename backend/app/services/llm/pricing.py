@@ -76,14 +76,18 @@ BUILTIN: dict[str, Price] = {
     # Anthropic
     "claude-fable-5-2": Price(8.00, 40.00, 0.20),
     "claude-mythos-5-2": Price(8.00, 40.00, 0.20),
-    "claude-fable-5-1": Price(10.00, 50.00),
-    "claude-mythos-5-1": Price(10.00, 50.00),
+    # 5.1: cache hits at $0.25, not the usual 0.1x (checked against the
+    # pricing page, 2026-12-12)
+    "claude-fable-5-1": Price(10.00, 50.00, 0.25),
+    "claude-mythos-5-1": Price(10.00, 50.00, 0.25),
     "claude-fable-5": Price(10.00, 50.00),
+    "claude-mythos-5": Price(10.00, 50.00),
     "claude-opus-5-5": Price(4.00, 20.00, 0.20),
     "claude-opus-5": Price(5.00, 25.00),
     "claude-opus-4-8": Price(5.00, 25.00),
     "claude-opus-4-7": Price(5.00, 25.00),
     "claude-opus-4-6": Price(5.00, 25.00),
+    "claude-opus-4-5": Price(5.00, 25.00),  # deprecated, retires 2027-01-22
     "claude-sonnet-5-5": Price(2.00, 10.00, 0.10),
     "claude-sonnet-5": Price(2.00, 10.00),
     "claude-sonnet-4-6": Price(3.00, 15.00),
