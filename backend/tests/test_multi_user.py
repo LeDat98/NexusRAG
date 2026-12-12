@@ -310,11 +310,23 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
+    # bob's Deep Research run (08 §13): alice can neither read nor steer it
+    from app.services import research_runs
+    from app.services.research import ResearchControl, ResearchTask
+    control = ResearchControl()
+    control._bind([ResearchTask(id="t1", question="bob only", status="running")], lambda cmd: None)
+    control.phase = "investigate"
+    bob_run = research_runs.Run(user_id=env.users["bob"], workspace_id=ws_b, chat_id=chat_id,
+                                question="bob only", control=control)
+    bob_run.append('event: token\ndata: {"text": "bob only"}\n\n')
+    research_runs._runs[bob_run.id] = bob_run
+
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
            "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob",
            "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id, "wish_id": wish_id,
            "server_id": server_id, "tool_id": tool_id, "call_id": call_id, "item_id": item_id,
-           "version_id": version_id, "notification_id": notification_id}
+           "version_id": version_id, "notification_id": notification_id, "run_id": bob_run.id,
+           "task_id": "t1"}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()
@@ -349,6 +361,9 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
             if method.upper() in ("POST", "PUT", "PATCH", "DELETE"):
                 writes.append((method.upper(), url, r.status_code))
     assert len(checked) >= 40
+    # bob's run was not touched by any of alice's requests
+    assert not control.background and control.tasks["t1"].status == "running" and not bob_run.finished
+    research_runs._runs.pop(bob_run.id, None)
 
     # Collection routes never show B's data either.
     r = await env.client.get("/api/v1/workspaces", headers=env.h("alice"))

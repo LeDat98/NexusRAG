@@ -197,6 +197,10 @@ class ChatRequest(BaseModel):
     # the client can show approval requests for outside tools (F4); without
     # it, tools that need approval are refused for this turn
     can_approve: bool = False
+    # Deep Research only: the client can show the prompt to retry failed
+    # sub-questions before the report is written (08 §13); without it the
+    # report is written at once
+    can_review: bool = False
 
 
 class ChatSourceChunk(BaseModel):

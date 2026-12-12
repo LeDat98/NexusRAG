@@ -341,3 +341,28 @@ async def budget_spent(db: AsyncSession, user_id: int | None, workspace_id: int 
     except Exception as e:
         logger.warning("budget notification failed: %s", e)
     return ids
+
+
+# ---------------------------------------------------------------------------
+# Deep Research (08 §13)
+# ---------------------------------------------------------------------------
+
+async def research_finished(db: AsyncSession, *, user_id: int | None, workspace_id: int, chat_id: int,
+                            question: str, ok: bool, detail: str | None = None) -> list[int]:
+    """A research the person moved to the background ended."""
+    try:
+        q = " ".join(question.split())
+        q = q if len(q) <= 80 else q[:79].rstrip() + "…"
+        if ok:
+            return await N.notify(
+                db, await N.person(db, user_id), "research.done", "Research finished", workspace_id=workspace_id,
+                level="success", body=f"“{q}”" + (f" · {detail}" if detail else ""),
+                link=f"/w/{workspace_id}/c/{chat_id}", data={"chat_id": chat_id})
+        return await N.notify(
+            db, await N.person(db, user_id), "research.done", "Research could not finish",
+            workspace_id=workspace_id, level="error", body=f"“{q}”" + (f" · {detail}" if detail else ""),
+            link=f"/w/{workspace_id}/c/{chat_id}", data={"chat_id": chat_id})
+    except Exception as e:  # never raise over a notification
+        logger.warning("research notification failed: %s", e)
+        return []
+

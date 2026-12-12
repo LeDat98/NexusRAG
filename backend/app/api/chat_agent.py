@@ -47,7 +47,7 @@ from app.services.agent_tools import (
     READ_DOCUMENT_TOOL,
     CalculationError,
 )
-from app.services import safety
+from app.services import activity, safety
 from app.services.file_search import FileSearchError
 from app.services.file_tools import FILE_TOOL_NAMES, FILE_TOOLS, FileToolRunner, file_tools_prompt
 from app.services.llm.context import ContextTracker, window_for
@@ -666,6 +666,10 @@ async def _usage_with_context(usage_total, ctx: "ContextTracker", provider) -> d
     return out
 
 
+# Steps that announce a tool call (the call's record is kept on them)
+WORK_STEPS = ("retrieving", "tool", "skill")
+
+
 async def agent_chat_stream(
     workspace_id: int,
     message: str,
@@ -832,6 +836,8 @@ async def agent_chat_stream(
         args = fc.get("args") or {}
         events: list[dict] = []
         images: list[LLMImagePart] = []
+        call_sources: list = []  # what this call added, for its activity record
+        shown: str | None = None  # what a person sees of the result, when not the model's text
         is_error = False
         started = time.monotonic()
         try:
@@ -846,6 +852,8 @@ async def agent_chat_stream(
                 }})
                 context, sources, img_parts, evs = await _search(query, top_k, alternatives)
                 events.extend(evs)
+                call_sources = list(sources)
+                shown = context
                 if sources:
                     text, images = _tool_sources_text(context, img_parts)
                     gathered.append(context)
@@ -876,6 +884,7 @@ async def agent_chat_stream(
                 if read.source is not None:
                     read.source.content = safety.redact_secrets(read.source.content, pii=redact_pii).text
                     all_sources.append(read.source)
+                    call_sources = [read.source]
                     gathered.append(text)
                     events.append({"event": "sources", "data": {"sources": [read.source.model_dump()]}})
             elif name == CALCULATE_TOOL.name:
@@ -903,6 +912,7 @@ async def agent_chat_stream(
                     for src in out.sources:
                         src.content = safety.redact_secrets(src.content, pii=redact_pii).text
                     all_sources.extend(out.sources)
+                    call_sources = list(out.sources)
                     gathered.append(text)
                     events.append({"event": "sources", "data": {
                         "sources": [src.model_dump() for src in out.sources]}})
@@ -915,12 +925,17 @@ async def agent_chat_stream(
         except Exception as e:  # a failing tool must not end the chat
             logger.warning("Agent tool %s failed: %s", name, e, exc_info=True)
             is_error, text = True, f"Error: the {name} tool failed ({type(e).__name__})."
+        ms = int((time.monotonic() - started) * 1000)
         tool_trace.append({
             "name": name,
             "args": args,
             "ok": not is_error,
-            "ms": int((time.monotonic() - started) * 1000),
+            "ms": ms,
         })
+        events.append({"event": "tool_call", "data": activity.call_record(
+            f"c{len(tool_trace)}", name, args, ok=not is_error, ms=ms,
+            text=text if (is_error or shown is None) else (shown or text), sources=call_sources,
+            pii=redact_pii)})
         return ToolCallResult(call=fc, text=text, images=images, is_error=is_error), events
 
     if force_search:
@@ -929,9 +944,15 @@ async def agent_chat_stream(
         from app.services.query_rewrite import rewrite_search_queries
         queries = await rewrite_search_queries(message, history, provider=provider)
         yield {"event": "status", "data": {"step": "retrieving", "detail": f"Searching: {queries[0][:80]}..."}}
+        t_call = time.monotonic()
         context, sources, img_parts, events = await _search(queries[0], 8, queries[1:])
         for ev in events:
             yield ev
+        tool_trace.append({"name": SEARCH_DOCUMENTS_TOOL.name, "args": {"query": queries[0]}, "ok": True,
+                           "ms": int((time.monotonic() - t_call) * 1000)})
+        yield {"event": "tool_call", "data": activity.call_record(
+            "c1", SEARCH_DOCUMENTS_TOOL.name, {"query": queries[0], "alternative_queries": queries[1:]}, ok=True,
+            ms=tool_trace[-1]["ms"], text=context or "No matching passages.", sources=sources, pii=redact_pii)}
         if sources:
             text, images = _build_sources_message(
                 context, message, img_parts, rich_content_note=False,
@@ -1100,9 +1121,16 @@ async def agent_chat_stream(
                         all_sources.append(out["source"])
                         gathered.append(result.text)
                     safety_log["injection_flags"].extend(out["flags"])
+                    ms = int((time.monotonic() - started) * 1000)
                     tool_trace.append({"name": fc.get("name"), "args": fc.get("args") or {},
-                                       "ok": not result.is_error,
-                                       "ms": int((time.monotonic() - started) * 1000)})
+                                       "ok": not result.is_error, "ms": ms})
+                    ref = mcp_runner.refs.get(fc.get("name"))
+                    yield {"event": "tool_call", "data": activity.call_record(
+                        f"c{len(tool_trace)}", fc.get("name") or "", fc.get("args") or {},
+                        ok=not result.is_error, ms=ms, text=result.text,
+                        sources=[out["source"]] if out["source"] is not None else [], outside=True,
+                        label=f"{ref.server_name} · {ref.tool_name}" if ref else None,
+                        approval=out.get("approval"), pii=redact_pii)}
                     results.append(result)
                     continue
                 result, events = await _run_tool(fc)
@@ -1132,9 +1160,15 @@ async def agent_chat_stream(
             "detail": f"Searching: {query[:80]}..."
             + (f" (+{len(alternatives)} variant{'s' if len(alternatives) > 1 else ''})" if alternatives else "")
         }}
+        t_call = time.monotonic()
         context, _sources, img_parts, events = await _search(query, top_k, alternatives)
         for ev in events:
             yield ev
+        tool_trace.append({"name": SEARCH_DOCUMENTS_TOOL.name, "args": fc.get("args") or {}, "ok": True,
+                           "ms": int((time.monotonic() - t_call) * 1000)})
+        yield {"event": "tool_call", "data": activity.call_record(
+            f"c{len(tool_trace)}", SEARCH_DOCUMENTS_TOOL.name, fc.get("args") or {}, ok=True,
+            ms=tool_trace[-1]["ms"], text=context or "No matching passages.", sources=_sources, pii=redact_pii)}
         if _sources:
             # If the model is still searching when the steps run out, the
             # answer is written from these results (fallback below).
@@ -1342,6 +1376,46 @@ async def _answer_provenance(db: AsyncSession, workspace_id: int, data: dict) ->
 # SSE Streaming endpoint
 # ---------------------------------------------------------------------------
 
+SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Connection": "keep-alive"}
+
+
+def _start_research_run(db: AsyncSession, kb, principal, workspace_id: int, chat_id: int,
+                        request: ChatRequest, event_generator) -> StreamingResponse:
+    """Run a research turn apart from this request (08 §13, C3) and stream
+    its log. The run has its own session: it may outlive the request."""
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.services import research_runs
+    from app.services.research import ResearchControl
+
+    run = research_runs.Run(user_id=principal.user_id, workspace_id=workspace_id, chat_id=chat_id,
+                            question=request.message, control=ResearchControl(can_review=request.can_review))
+    factory = async_sessionmaker(bind=db.bind, expire_on_commit=False)
+    kb_type, kb_id = type(kb), kb.id
+
+    async def drive(run) -> None:
+        try:
+            async with factory() as rdb:
+                rkb = await rdb.get(kb_type, kb_id)
+                async for sse in event_generator(rdb, rkb, run):
+                    run.append(sse)
+        finally:
+            # cancelled (stopped) runs are not reported: the person stopped it
+            if run.control.background and not (run.task is not None and run.task.cancelling()):
+                from app.services.notify_events import research_finished
+                try:
+                    async with factory() as ndb:
+                        await research_finished(ndb, user_id=run.user_id, workspace_id=run.workspace_id,
+                                                chat_id=run.chat_id, question=run.question,
+                                                ok=run.status == "running")
+                except Exception as e:  # never fail the run over its notification
+                    logger.warning("Research run %s: notification failed: %s", run.id, e)
+
+    research_runs.start(run, drive)
+    return StreamingResponse(sse_with_heartbeat(research_runs.watch(run)), media_type="text/event-stream",
+                             headers=SSE_HEADERS)
+
+
 async def chat_stream_endpoint(
     workspace_id: int,
     request: ChatRequest,
@@ -1435,7 +1509,10 @@ async def chat_stream_endpoint(
         logger.warning(f"Failed to persist user message: {e}")
         await db.rollback()
 
-    async def event_generator() -> AsyncGenerator[str, None]:
+    async def event_generator(db: AsyncSession = db, kb=kb, run=None) -> AsyncGenerator[str, None]:
+        """The turn as SSE strings; persists the answer and charges usage at
+        the end. A research ``run`` (08 §13) brings its own session and
+        workspace row, since it may outlive the request."""
         final_answer = ""
         final_sources = []
         final_images = []
@@ -1471,6 +1548,8 @@ async def chat_stream_endpoint(
 
         try:
             yield format_sse_event("chat", chat_info)
+            if run is not None:
+                yield format_sse_event("research_run", run.public())
             if budget.warnings:
                 yield format_sse_event("budget", {"warning": budget.message(), "kinds": budget.warnings})
             if research_mode:
@@ -1479,7 +1558,7 @@ async def chat_stream_endpoint(
                     db=db, kb=kb, question=request.message, history=history,
                     document_ids=document_ids, depth=request.research_depth,
                     include_web=request.include_web, search_mode=request.search_mode,
-                    usage_sink=spent,
+                    usage_sink=spent, control=run.control if run is not None else None,
                 )
             else:
                 events = agent_chat_stream(
@@ -1506,6 +1585,11 @@ async def chat_stream_endpoint(
                 # Collect status steps; insert sources_found before "generating"
                 if event_type == "status":
                     step_name = event_data.get("step", "analyzing")
+                    # a detail quotes what the agent searched for: no credentials
+                    # in the timeline (08 §13)
+                    if event_data.get("detail"):
+                        event_data["detail"] = safety.redact_secrets(
+                            event_data["detail"], pii=settings.NEXUSRAG_SAFETY_REDACT_PII).text
 
                     # When generating starts, insert sources_found first (correct order)
                     if step_name == "generating" and streaming_sources:
@@ -1543,6 +1627,23 @@ async def chat_stream_endpoint(
 
                 elif event_type == "images":
                     streaming_images.extend(event_data.get("image_refs", []))
+
+                # A finished tool call belongs to the step that announced it
+                # (08 §13); a call without one gets its own step. Calls of
+                # Deep Research workers are kept with their worker instead.
+                elif event_type == "tool_call" and not event_data.get("task"):
+                    last = collected_steps[-1] if collected_steps else None
+                    if last is None or last.get("call") or last["step"] not in WORK_STEPS:
+                        step_counter += 1
+                        _add_step({
+                            "id": f"step-{step_counter}",
+                            "step": "tool",
+                            "detail": event_data.get("label") or event_data.get("name") or "Tool",
+                            "status": "completed",
+                            "timestamp": 0,
+                        })
+                        last = collected_steps[-1]
+                    last["call"] = event_data
 
                 # Attach thinking text to the analyzing step
                 elif event_type == "thinking":
@@ -1613,6 +1714,8 @@ async def chat_stream_endpoint(
             logger.error(f"Stream error: {e}", exc_info=True)
             yield format_sse_event("error", {"message": "The assistant failed to answer; see server logs"})
         finally:
+            if run is not None and not final_answer:
+                run.status = "failed"
             if mcp_runner is not None:
                 mcp_runner.close()
             # Persist assistant message
@@ -1659,6 +1762,9 @@ async def chat_stream_endpoint(
                 except Exception as e:
                     logger.warning(f"Failed to record usage: {e}")
                     await db.rollback()
+
+    if research_mode:
+        return _start_research_run(db, kb, principal, workspace_id, chat_id, request, event_generator)
 
     return StreamingResponse(
         sse_with_heartbeat(event_generator()),

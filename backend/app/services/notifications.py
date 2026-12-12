@@ -52,6 +52,8 @@ KINDS: dict[str, Kind] = {
                            "Administrators."),
     "catalog.decision": Kind("Marketplace decisions", "A skill you sent was published or rejected.",
                              "The person who sent it."),
+    "research.done": Kind("Research finished", "A Deep Research you moved to the background finished or "
+                          "failed.", "The person who asked."),
     "catalog.update": Kind("Updates to installed skills", "A skill installed in your workspace has a new version "
                            "or was taken down.", "Workspace owners."),
 }

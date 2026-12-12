@@ -336,11 +336,12 @@ class McpRunner:
         ref = self.refs[name]
         args = fc.get("args") or {}
         label = f"{ref.server_name} · {ref.tool_name}"
+        approval: str | None = None  # how the call was let through, for its activity record (08 §13)
 
         def done(text: str, *, error: bool, source=None, flags=()):
             return {"event": "_result", "data": {
                 "result": ToolCallResult(call=fc, text=text, is_error=error), "source": source,
-                "flags": list(flags)}}
+                "flags": list(flags), "approval": approval}}
 
         if not isinstance(args, dict):
             yield done("Error: arguments must be an object.", error=True)
@@ -361,6 +362,7 @@ class McpRunner:
                        error=True)
             return
         if ref.disabled:
+            approval = "blocked"
             await self._record(ref, args, status="blocked", ok=False, error=f"definition {ref.disabled}")
             yield {"event": "status", "data": {"step": "tool", "detail": f"{label} changed since review: off"}}
             yield done(f"Error: {label} was changed by its server since an owner approved it, so it is switched "
@@ -377,6 +379,7 @@ class McpRunner:
 
         if reason is not None:
             if not self.can_approve:
+                approval = "blocked"
                 await self._record(ref, args, status="blocked", ask_reason=reason, ok=False,
                                    error="approval not possible in this client")
                 yield done(f"Error: {label} needs the user's approval ({ASK_REASONS[reason]}), which cannot be "
@@ -390,6 +393,7 @@ class McpRunner:
                 "wait_seconds": int(settings.NEXUSRAG_MCP_APPROVAL_WAIT)}}
             yield {"event": "status", "data": {"step": "tool", "detail": f"Waiting for your approval: {label}"}}
             decision = await self._wait(call_id)
+            approval = {"approved": "approved", "denied": "declined"}.get(decision, "expired")
             yield {"event": "tool_approval_done", "data": {"id": call_id, "status": decision}}
             if decision != "approved":
                 ref.disabled = "declined"
@@ -399,6 +403,7 @@ class McpRunner:
                 return
         else:
             self.auto_calls += 1
+            approval = "auto"
             call_id = await self._record(ref, args, status="approved")
 
         yield {"event": "status", "data": {"step": "tool", "detail": f"Calling {label}…"}}

@@ -1146,3 +1146,54 @@ Hạn mức cá nhân và hạn mức workspace được xoá lại sau khi ch�
 |---|---|
 | ![Đang trả lời: timeline mở, suy luận chảy trực tiếp](build/52_reasoning_live.png) | ![Đã xong: mở lại các bước và suy luận](build/53_reasoning_done_open.png) |
 
+
+## 13. C · Xem agent đang làm gì, đợt 3 (2026-12-12)
+
+Đợt 3 gồm C1 (bảng hoạt động của Deep Research), C2 (chi tiết từng lời gọi tool trong chat thường), C5 (sự kiện từng bước từ backend) và C3 (dừng, chạy lại, chạy nền). C4 (xem lại sau) phần lớn có sẵn nhờ C5: mọi bước được lưu cùng câu trả lời.
+
+**Qua bộ lọc 01 §A.** Deep Research tốn 1–3 phút và nhiều tiền nhất trong app, nhưng v2 chỉ hiện "x of y questions done". Người dùng không biết worker nào đang chậm, đang tìm gì, đã tốn bao nhiêu, và không làm gì được khi một worker hỏng ngoài chờ cả lượt. Đóng tab là mất cả lượt research. Trong chat thường, timeline (§12) cho biết agent tìm gì nhưng không cho xem nó tìm bằng tham số nào và nhận lại gì, nên khó tin hoặc kiểm tra câu trả lời.
+
+### Hiện trạng (kiểm code)
+
+- Worker chỉ phát `research_task` khi đổi trạng thái hoặc đổi dòng "đang làm"; không có từng lời gọi tool, token hay chi phí khi đang chạy. Chi phí chỉ có lúc xong.
+- Lời gọi tool của chat thường chỉ còn trong `tool_trace` (tên, tham số, ok, ms) của sự kiện `complete`, không lưu, không có kết quả.
+- Research chạy trong generator của luồng SSE và dùng session DB của request: ngắt kết nối là huỷ.
+- Duyệt tool MCP đã có mẫu "chờ người dùng quyết định trong N giây" (`tool_approval`, F4); đợt này dùng lại cách đó.
+
+### Nghiên cứu, tóm tắt
+
+- Mỗi subagent một thẻ: tên, trạng thái, nội dung và các lời gọi tool; tách lời của điều phối viên khỏi việc của worker; có bộ đếm worker đã xong ([LangChain Deep Agents, subagent streaming](https://docs.langchain.com/oss/python/deepagents/frontend/subagent-streaming)). Một dòng "đã chạy agent X", mở ra là cây lời gọi tool, kết quả trong khối code ([AI Elements Subagent](https://ui.shadcn.com/docs/ai-elements/base/subagent), [assistant-ui multi-agent](https://www.assistant-ui.com/docs/tools/multi-agent)).
+- Lời gọi tool gập sẵn, mỗi bước một dòng; tham số, kết quả và dữ liệu thô nằm sau nút mở. Nút mở có `aria-expanded`; trạng thái không chỉ dựa vào màu ([SaaSFrame, Agent progress](https://www.saasframe.io/patterns/agent-progress)).
+- Việc chạy lâu phải sống ngoài kết nối: mỗi sự kiện có số thứ tự, server giữ nhật ký có giới hạn để phát lại khi client nối lại; trạng thái cuối nằm ở kho bền để người quay lại đọc được ([Ably, resume tokens](https://ably.com/blog/resume-tokens-last-event-id-llm-streaming-reconnection), [Streaming long AI jobs over SSE](https://dev.to/pavelespitia/streaming-long-ai-jobs-to-the-browser-sse-patterns-from-building-an-audit-tool-2lc8), [MCP SEP-1699](https://modelcontextprotocol.io/seps/1699-support-sse-polling-via-server-side-disconnect)).
+
+### Thiết kế
+
+**C5. Sự kiện `tool_call`.** Mỗi lời gọi tool xong phát một sự kiện: `id`, `name`, `kind` (search, read, list, calculate, files, skill, outside, web, code), `args` (đã che bí mật và thông tin cá nhân theo cấu hình, mỗi chuỗi tối đa 300 ký tự), `ok`, `ms`, `summary` bằng lời người dùng ("8 passages from 3 documents"), `result` (tối đa 1 200 ký tự, đã che, bỏ phần rào `<tool_output>`), `sources` (mã trích dẫn), `approval` (với tool MCP: ran automatically, approved, declined, expired, blocked). Trong Deep Research, sự kiện có thêm `task` là id của worker cha. Chat thường lưu lời gọi vào bước của nó (`agent_steps[i].call`); research lưu vào `research.tasks[i].steps` (tối đa 40 bước mỗi worker). Worker web và worker dữ liệu chạy phía Anthropic, nên bước của chúng được dựng lại từ các khối `server_tool_use` sau khi chạy xong (truy vấn web, đoạn code), không có thời gian riêng.
+
+**`research_task` thêm:** `model`, `started_at` (ms từ đầu lượt), `input_tokens`, `output_tokens` và `cost_usd` cập nhật khi đang chạy, `step_count`, `source_count` cập nhật khi đang chạy, `attempts`, và trạng thái mới `stopped`.
+
+**C3. Lượt research là một "run".** Lượt research chạy trong một task riêng của tiến trình API, với session DB riêng, ghi mọi sự kiện SSE vào nhật ký của run (có số thứ tự). Luồng SSE của câu hỏi chỉ đọc nhật ký đó. Sự kiện đầu tiên `research_run` cho client biết id của run.
+
+- Ngắt kết nối: run bị huỷ như trước, **trừ khi** người dùng đã bấm "Run in background". Khi đó run chạy tiếp, lưu câu trả lời vào chat, tính phí, và gửi thông báo loại mới `research.done` (Research finished / failed) cho người hỏi.
+- Mở lại chat: client hỏi `GET /rag/research/{ws}/runs?chat_id=` các run đang chạy của chính mình và nối lại bằng `GET /rag/research/runs/{id}/events` (phát lại từ đầu rồi theo tiếp).
+- Điều khiển (chỉ người bắt đầu run): `POST /rag/research/runs/{id}/background`, `.../stop` (dừng cả lượt), `.../tasks/{task}/stop`, `.../tasks/{task}/retry`, `.../proceed`.
+- Dừng một worker: worker thành `stopped`, phần đã tốn vẫn tính; báo cáo nói rõ câu hỏi đó không có kết quả.
+- Chạy lại: worker `failed` hoặc `stopped` chạy lại được khi các worker khác còn chạy, tối đa 2 lần mỗi worker. Khi mọi worker đã xong mà còn worker hỏng, và client nói nó hỏi được (`can_review`, như `can_approve` của F4), run phát `research_review` và chờ tối đa 45 giây: "Retry" hoặc "Write the report now". Hết giờ, hoặc run đang chạy nền, thì viết báo cáo luôn.
+- Giới hạn: run nằm trong bộ nhớ tiến trình API. Khởi động lại API thì run đang chạy mất (câu hỏi còn đó, không có câu trả lời). Chạy nhiều tiến trình API thì điều khiển phải tới đúng tiến trình; triển khai hiện tại chạy một tiến trình. Nhật ký run giữ 10 phút sau khi xong.
+
+**C1. Bảng hoạt động.** Trong timeline của câu trả lời research: dòng điều phối viên (model, lập kế hoạch bao nhiêu câu hỏi, thời gian), rồi mỗi worker một dòng: loại (tài liệu, web, dữ liệu), câu hỏi con, trạng thái bằng chữ và icon, việc đang làm, model, thời gian chạy, token, chi phí, số nguồn. Mở một worker là danh sách lời gọi tool của nó; mở một lời gọi là chi tiết C2. Nút Stop trên worker đang chạy, Retry trên worker hỏng. Đầu khối: "2 of 4 questions done" và nút "Run in background".
+
+**C2. Chi tiết lời gọi.** Trên mỗi bước có `call`, một nút "Details" mở: tham số (dạng khoá: giá trị), tóm tắt, kết quả (khối chữ đơn cách, cuộn được), mã nguồn trích dẫn, thời gian, trạng thái duyệt. Kết quả chỉ hiện dạng chữ, không chạy HTML.
+
+### Tiêu chí chấp nhận
+
+1. Mỗi lời gọi tool của chat thường (tìm, đọc, liệt kê, tính, file, skill, MCP) có một sự kiện `tool_call` đúng tên, tham số, ok, thời gian và tóm tắt; được lưu và đọc lại từ lịch sử.
+2. Bí mật trong tham số và kết quả bị che; kết quả không quá 1 200 ký tự; không lộ phần rào của bộ lọc injection.
+3. Tool MCP: `approval` đúng với từng trường hợp (tự chạy, được duyệt, bị từ chối, hết giờ, bị chặn).
+4. Worker research phát `tool_call` có `task`; `research_task` có token, chi phí và số nguồn tăng dần khi đang chạy; báo cáo lưu `steps` của từng worker.
+5. Dừng một worker đang chạy: nó thành `stopped`, các worker khác chạy tiếp, báo cáo vẫn viết, phần đã tốn được tính.
+6. Chạy lại một worker hỏng khi run còn chạy: nó chạy lại và kết quả vào báo cáo; quá 2 lần thì bị từ chối (409).
+7. `research_review` chỉ có khi client gửi `can_review` và còn worker hỏng; "proceed" hoặc hết giờ thì viết báo cáo.
+8. Ngắt kết nối khi chưa bật chạy nền thì run dừng (như cũ); khi đã bật thì run xong, câu trả lời được lưu, phí được tính và người hỏi nhận thông báo `research.done`.
+9. Chỉ người bắt đầu run xem và điều khiển được run (người khác: 404).
+10. Giao diện: bảng hoạt động, nút Stop/Retry/Run in background, hộp review, chi tiết lời gọi; dùng được bằng bàn phím, có test component và test đột biến.

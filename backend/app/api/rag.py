@@ -982,6 +982,124 @@ async def research_capabilities_endpoint(
 
 
 # ---------------------------------------------------------------------------
+# Deep Research runs (08 §13, C3): reconnect, run in the background, stop or
+# retry one sub-question. Only the person who started a run sees it.
+# ---------------------------------------------------------------------------
+
+async def _my_run(run_id: str, db: AsyncSession, principal: Principal):
+    from app.services import research_runs
+
+    run = research_runs.get(run_id, principal.user_id)
+    if run is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such research run")
+    await require_workspace(db, principal, run.workspace_id, "viewer")  # still a member
+    return run
+
+
+@router.get("/research/{workspace_id}/runs")
+async def list_research_runs(
+    workspace_id: int,
+    chat_id: int | None = Query(None),
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """The caller's research runs still running here (of one chat)."""
+    from app.services import research_runs
+
+    await require_workspace(db, principal, workspace_id, "viewer")
+    return [r.public() for r in research_runs.active_for(principal.user_id, workspace_id, chat_id)]
+
+
+@router.get("/research/runs/{run_id}/events")
+async def research_run_events(
+    run_id: str,
+    after: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """The run's events from ``after`` on (from the start by default), then
+    live until it ends."""
+    from fastapi.responses import StreamingResponse
+
+    from app.api.chat_agent import SSE_HEADERS, sse_with_heartbeat
+    from app.services import research_runs
+
+    run = await _my_run(run_id, db, principal)
+    return StreamingResponse(sse_with_heartbeat(research_runs.watch(run, after)),
+                             media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+@router.post("/research/runs/{run_id}/background")
+async def research_run_background(
+    run_id: str,
+    on: bool = Query(True),
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Keep the run going when the tab closes, and notify when it ends."""
+    run = await _my_run(run_id, db, principal)
+    if run.finished:
+        raise HTTPException(status.HTTP_409_CONFLICT, "The research has already ended")
+    run.control.background = on
+    return run.public()
+
+
+@router.post("/research/runs/{run_id}/stop")
+async def research_run_stop(
+    run_id: str,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    from app.services import research_runs
+
+    run = await _my_run(run_id, db, principal)
+    if not research_runs.stop(run):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The research has already ended")
+    return {"stopped": True}
+
+
+async def _control(run_id: str, db: AsyncSession, principal: Principal, act) -> dict:
+    run = await _my_run(run_id, db, principal)
+    reason = None if not run.finished else "the research has already ended"
+    reason = reason or act(run.control)
+    if reason:
+        raise HTTPException(status.HTTP_409_CONFLICT, reason[:1].upper() + reason[1:])
+    return run.public()
+
+
+@router.post("/research/runs/{run_id}/tasks/{task_id}/stop")
+async def research_task_stop(
+    run_id: str,
+    task_id: str,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Stop one sub-question; the report is written without it."""
+    return await _control(run_id, db, principal, lambda c: c.stop_task(task_id))
+
+
+@router.post("/research/runs/{run_id}/tasks/{task_id}/retry")
+async def research_task_retry(
+    run_id: str,
+    task_id: str,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Run a failed or stopped sub-question again (before the report)."""
+    return await _control(run_id, db, principal, lambda c: c.retry_task(task_id))
+
+
+@router.post("/research/runs/{run_id}/proceed")
+async def research_run_proceed(
+    run_id: str,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    """Write the report now, without the failed sub-questions."""
+    return await _control(run_id, db, principal, lambda c: c.proceed())
+
+
+# ---------------------------------------------------------------------------
 
 @router.post("/chat/{workspace_id}", response_model=ChatResponse)
 async def chat_with_documents(

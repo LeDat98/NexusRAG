@@ -36,7 +36,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.schemas.rag import ChatImageRef, ChatSourceChunk
-from app.services import safety
+from app.services import activity, safety
 from app.services.charts import (  # noqa: F401  (re-exported for callers)
     CHART_GUIDANCE,
     CHART_TYPES,
@@ -289,24 +289,51 @@ class ResearchTask:
     kind: str = "documents"
     document_ids: list[int] = field(default_factory=list)
     rationale: str = ""
-    status: str = "pending"  # pending | running | done | failed
+    status: str = "pending"  # pending | running | done | failed | stopped
     detail: str = ""
     findings: str = ""
     sources: list[ChatSourceChunk] = field(default_factory=list)
     images: list[ChatImageRef] = field(default_factory=list)
     calculations: list[str] = field(default_factory=list)  # calculate outputs, for number traces
-    usage: LLMUsage = field(default_factory=LLMUsage)
+    usage: LLMUsage = field(default_factory=LLMUsage)  # every finished attempt
     error: str | None = None
     ms: int = 0
+    # Activity (08 §13): who works on it, and what it has done so far
+    model: str = ""
+    started_at: int | None = None  # ms into the run when the last attempt started
+    attempts: int = 0
+    steps: list[dict] = field(default_factory=list)  # tool_call records
+    live: LLMUsage | None = None  # usage of the running attempt, as requests finish
+    live_sources: int = 0  # sources found by the running attempt
+    stop_requested: bool = False
+
+    def spent(self) -> LLMUsage:
+        total = LLMUsage()
+        total.add(self.usage)
+        if self.live is not None:
+            total.add(self.live)
+        return total
 
     def public(self) -> dict:
+        spent = self.spent()
         return {
             "id": self.id, "question": self.question, "kind": self.kind,
             "document_ids": self.document_ids, "rationale": self.rationale,
             "status": self.status, "detail": self.detail,
-            "source_count": len(self.sources), "error": self.error, "ms": self.ms,
-            "cost_usd": usage_to_dict(self.usage).get("estimated_cost_usd"),
+            "source_count": len(self.sources) or self.live_sources, "error": self.error, "ms": self.ms,
+            "cost_usd": usage_to_dict(spent).get("estimated_cost_usd"),
+            "input_tokens": spent.input_tokens + spent.cache_read_tokens + spent.cache_write_tokens,
+            "output_tokens": spent.output_tokens,
+            "model": self.model, "started_at": self.started_at, "attempts": self.attempts,
+            "step_count": len(self.steps), "parent": "lead",
         }
+
+    def add_step(self, rec: dict) -> dict:
+        """Keep one tool_call record (ids made unique across the run)."""
+        rec = {**rec, "id": f"{self.id}.{len(self.steps) + 1}", "task": self.id}
+        if len(self.steps) < activity.STEPS_PER_TASK_MAX:
+            self.steps.append(rec)
+        return rec
 
 
 @dataclass
@@ -447,12 +474,25 @@ async def run_documents_task(task: ResearchTask, ctx: ResearchContext, emit: Cal
             if ev["event"] == "status" and ev["data"].get("step") in ("retrieving", "tool"):
                 task.detail = ev["data"].get("detail", "")
                 emit({"event": "research_task", "data": task.public()})
+            elif ev["event"] == "sources":
+                task.live_sources += len(ev["data"].get("sources") or [])
+            elif ev["event"] == "tool_call":
+                emit({"event": "tool_call", "data": task.add_step(ev["data"])})
+                emit({"event": "research_task", "data": task.public()})
             elif ev["event"] == "complete":
                 data = ev["data"]
                 task.findings = data.get("answer") or ""
                 task.sources = [ChatSourceChunk(**s) for s in data.get("sources") or []]
                 task.images = [ChatImageRef(**i) for i in data.get("image_refs") or []]
                 task.calculations = list(data.get("calculations") or [])
+
+
+def _server_steps(task: ResearchTask, content: list, ctx: ResearchContext, emit: Callable[[dict], None]) -> None:
+    """Record the server-tool calls of a web or data worker (08 §13)."""
+    for rec in activity.server_tool_steps(content, task=task.id, start=len(task.steps),
+                                         pii=getattr(ctx, "redact_pii", False)):
+        emit({"event": "tool_call", "data": task.add_step(rec)})
+    emit({"event": "research_task", "data": task.public()})
 
 
 def web_tool(max_uses: int, domains: list[str] | None) -> dict:
@@ -539,6 +579,7 @@ async def run_web_task(task: ResearchTask, ctx: ResearchContext, emit: Callable[
         )
         if run.error:
             raise RuntimeError(f"web search request failed ({run.error})")
+        _server_steps(task, run.content, ctx, emit)
         findings, sources, errors = collect_web_findings(run.content, ctx.citation_ids)
         if sources:
             task.findings, task.sources = findings, sources
@@ -607,6 +648,7 @@ async def run_data_task(task: ResearchTask, ctx: ResearchContext, emit: Callable
         )
         if run.error:
             raise RuntimeError(f"analysis request failed ({run.error})")
+        _server_steps(task, run.content, ctx, emit)
         texts, outputs, generated = [], [], []
         for block in run.content:
             btype = getattr(block, "type", None)
@@ -704,6 +746,65 @@ def build_synthesis_message(question: str, plan: ResearchPlan, tasks: list[Resea
 # Run
 # ---------------------------------------------------------------------------
 
+class ResearchControl:
+    """Commands for a running research from the person who started it
+    (08 §13, C3): stop or retry one sub-question, write the report now.
+
+    The API calls the methods; each checks the command against the run's
+    state at once (all on the event loop, so nothing changes in between)
+    and returns ``None`` when accepted or the reason it is not. Accepted
+    commands are carried out by ``run_research`` between events."""
+
+    MAX_RETRIES = 2
+    REVIEW_WAIT_S = 45.0
+
+    def __init__(self, *, can_review: bool = False):
+        self.can_review = can_review   # the client can show the review prompt
+        self.background = False        # nobody may be watching: never wait for a decision
+        self.phase = "plan"            # plan | investigate | review | report | done
+        self.tasks: dict[str, ResearchTask] = {}
+        self._put: Callable[[object], None] | None = None
+
+    def _bind(self, tasks: list[ResearchTask], put: Callable[[object], None]) -> None:
+        self.tasks = {t.id: t for t in tasks}
+        self._put = put
+
+    def stop_task(self, task_id: str) -> str | None:
+        t = self.tasks.get(task_id)
+        if t is None or self._put is None:
+            return "unknown sub-question"
+        if self.phase != "investigate" or t.status not in ("pending", "running"):
+            return "this sub-question is not running"
+        if t.stop_requested:
+            return None
+        t.stop_requested = True
+        self._put(("stop", task_id))
+        return None
+
+    def retry_task(self, task_id: str) -> str | None:
+        t = self.tasks.get(task_id)
+        if t is None or self._put is None:
+            return "unknown sub-question"
+        if self.phase not in ("investigate", "review"):
+            return "the report is already being written"
+        if self.phase == "investigate" and not any(x.status in ("pending", "running") for x in self.tasks.values()):
+            # every worker has ended: the report starts now (a review would have asked)
+            return "every sub-question has ended; the report is being written"
+        if t.status not in ("failed", "stopped"):
+            return "only a failed or stopped sub-question can run again"
+        if t.attempts > self.MAX_RETRIES:
+            return f"this sub-question already ran {t.attempts} times"
+        t.status, t.error, t.detail = "pending", None, "Waiting to run again..."
+        self._put(("retry", task_id))
+        return None
+
+    def proceed(self) -> str | None:
+        if self.phase != "review" or self._put is None:
+            return "the research is not waiting for a decision"
+        self._put(("proceed", None))
+        return None
+
+
 def _priced(usage: LLMUsage) -> LLMUsage:
     """Price a request's usage if its provider did not (so totals over
     several models stay right)."""
@@ -723,13 +824,19 @@ async def run_research(
     providers: tuple[object, object] | None = None,
     session_factory: Callable | None = None,
     usage_sink: LLMUsage | None = None,
+    control: ResearchControl | None = None,
 ) -> AsyncGenerator[dict, None]:
     """Run Deep Research and yield chat-agent style events
     (``status``, ``research_plan``, ``research_task``, ``sources``,
     ``thinking``, ``token``, ``complete``).
 
     ``usage_sink`` receives the usage of every finished model request as it
-    happens, so a caller can charge a run that is stopped half way."""
+    happens, so a caller can charge a run that is stopped half way.
+
+    ``control`` (a ResearchControl) lets the person who started the run stop
+    or retry single sub-questions while they run, and, with
+    ``control.can_review``, decide what to do about failed ones before the
+    report is written (``research_review``)."""
     from app.core.config import settings
 
     started = time.monotonic()
@@ -771,6 +878,9 @@ async def run_research(
         if usage_sink is not None:
             usage_sink.add(plan_usage)
     plan = parse_plan(data, question, kinds, max_tasks, known_ids)
+    for t in plan.tasks:
+        t.model = caps.orchestrator_model if t.kind == "data" else caps.worker_model
+    plan_ms = int((time.monotonic() - started) * 1000)
     yield {"event": "research_plan", "data": {
         "objective": plan.objective,
         "outline": plan.outline,
@@ -778,6 +888,8 @@ async def run_research(
         "orchestrator_model": caps.orchestrator_model,
         "worker_model": caps.worker_model,
         "planned_by_model": plan.planned_by_model,
+        "plan_ms": plan_ms,
+        "plan_cost_usd": usage_to_dict(stage_usage["plan"]).get("estimated_cost_usd"),
     }}
     yield {"event": "status", "data": {
         "step": "retrieving",
@@ -798,51 +910,120 @@ async def run_research(
     done_marker = object()
 
     async def _run(task: ResearchTask) -> None:
-        async with sem:
-            t0 = time.monotonic()
-            task.status = "running"
-            queue.put_nowait({"event": "research_task", "data": task.public()})
-            usage = LLMUsage()
-            try:
+        usage = LLMUsage()
+        t0 = time.monotonic()
+        try:
+            async with sem:
+                t0 = time.monotonic()
+                task.status, task.detail = "running", ""
+                task.attempts += 1
+                task.started_at = int((t0 - started) * 1000)
+                task.live_sources = 0
                 with track_usage() as usage:
+                    task.live = usage
+                    queue.put_nowait({"event": "research_task", "data": task.public()})
                     await asyncio.wait_for(
                         TASK_RUNNERS[task.kind](task, ctx, queue.put_nowait), timeout=WORKER_TIMEOUT_S)
-                task.status = "done" if task.findings else "failed"
-                if not task.findings:
-                    task.error = "no findings"
-            except asyncio.TimeoutError:
-                task.status, task.error = "failed", "timed out"
-            except asyncio.CancelledError:
+            task.status = "done" if task.findings else "failed"
+            if not task.findings:
+                task.error = "no findings"
+        except asyncio.TimeoutError:
+            task.status, task.error = "failed", "timed out"
+        except asyncio.CancelledError:
+            if not task.stop_requested:  # the whole run stops
+                task.live = None
+                task.usage.add(usage)
                 if usage_sink is not None:
                     usage_sink.add(usage)
                 raise
-            except Exception as e:
-                logger.warning("Research task %s (%s) failed: %s", task.id, task.kind, e, exc_info=True)
-                task.status, task.error = "failed", str(e)[:200] or type(e).__name__
-            # Every model request of the task (also from a failed or timed-out
-            # task) was recorded into ``usage`` by the provider.
-            task.usage = usage
-            if usage_sink is not None:
-                usage_sink.add(usage)
-            task.ms = int((time.monotonic() - t0) * 1000)
-            task.detail = ""
-            queue.put_nowait({"event": "research_task", "data": task.public()})
-            if task.sources:
-                queue.put_nowait({"event": "sources", "data": {
-                    "sources": [s.model_dump() for s in task.sources]}})
-            queue.put_nowait(done_marker)
+            task.status, task.error = "stopped", "stopped by you"
+        except Exception as e:
+            logger.warning("Research task %s (%s) failed: %s", task.id, task.kind, e, exc_info=True)
+            task.status, task.error = "failed", str(e)[:200] or type(e).__name__
+        # Every model request of the attempt (also from a failed, stopped or
+        # timed-out one) was recorded into ``usage`` by the provider.
+        if task.status != "done":  # nothing of an attempt that did not finish counts or reaches the report
+            task.findings, task.sources, task.images, task.calculations = "", [], [], []
+            task.live_sources = 0
+        task.live = None
+        task.usage.add(usage)
+        task.stop_requested = False
+        if usage_sink is not None:
+            usage_sink.add(usage)
+        task.ms = int((time.monotonic() - t0) * 1000)
+        task.detail = ""
+        queue.put_nowait({"event": "research_task", "data": task.public()})
+        if task.sources:
+            queue.put_nowait({"event": "sources", "data": {
+                "sources": [s.model_dump() for s in task.sources]}})
+        queue.put_nowait(done_marker)
 
-    runners = [asyncio.create_task(_run(t)) for t in plan.tasks]
+    runners: dict[str, asyncio.Task] = {}
+    remaining = 0
+
+    def _start(task: ResearchTask) -> None:
+        nonlocal remaining
+        runners[task.id] = asyncio.create_task(_run(task))
+        remaining += 1
+
+    if control is not None:
+        control._bind(plan.tasks, queue.put_nowait)
+        control.phase = "investigate"
+    for t in plan.tasks:
+        _start(t)
+    reviews = 0
     try:
-        remaining = len(runners)
-        while remaining:
-            ev = await queue.get()
-            if ev is done_marker:
-                remaining -= 1
-                continue
-            yield ev
+        while True:
+            while remaining:
+                ev = await queue.get()
+                if ev is done_marker:
+                    remaining -= 1
+                elif isinstance(ev, tuple):
+                    cmd, tid = ev
+                    if cmd == "stop" and tid in runners and not runners[tid].done():
+                        runners[tid].cancel()
+                    elif cmd == "retry":
+                        _start(control.tasks[tid])
+                        yield {"event": "research_task", "data": control.tasks[tid].public()}
+                else:
+                    yield ev
+            failed = [t for t in plan.tasks if t.status in ("failed", "stopped")]
+            if (not failed or control is None or not control.can_review or control.background
+                    or reviews >= 2):
+                break
+            # Some sub-questions have no findings: let the person retry them
+            # or write the report without them (or the wait runs out).
+            reviews += 1
+            control.phase = "review"
+            wait = ResearchControl.REVIEW_WAIT_S
+            yield {"event": "research_review", "data": {
+                "tasks": [t.id for t in failed], "wait_seconds": int(wait)}}
+            deadline = time.monotonic() + wait
+            decision = "timeout"
+            while True:
+                left = deadline - time.monotonic()
+                if left <= 0 or control.background:
+                    break
+                try:
+                    ev = await asyncio.wait_for(queue.get(), timeout=min(left, 1.0))
+                except asyncio.TimeoutError:
+                    continue
+                if ev == ("proceed", None):
+                    decision = "proceed"
+                    break
+                if isinstance(ev, tuple) and ev[0] == "retry":
+                    _start(control.tasks[ev[1]])
+                    yield {"event": "research_task", "data": control.tasks[ev[1]].public()}
+                    decision = "retry"
+                    break
+            yield {"event": "research_review_done", "data": {"decision": decision}}
+            if decision != "retry":
+                break
+            control.phase = "investigate"
     finally:
-        for r in runners:
+        if control is not None:
+            control.phase = "report"
+        for r in runners.values():
             if not r.done():
                 r.cancel()
     for t in plan.tasks:
@@ -908,7 +1089,7 @@ async def run_research(
         "research": {
             "objective": plan.objective,
             "outline": plan.outline,
-            "tasks": [t.public() for t in plan.tasks],
+            "tasks": [{**t.public(), "steps": t.steps} for t in plan.tasks],
             "orchestrator_model": caps.orchestrator_model,
             "worker_model": caps.worker_model,
             "depth": depth,
@@ -919,6 +1100,7 @@ async def run_research(
             "sources_cited": len(cited),
             "duration_ms": int((time.monotonic() - started) * 1000),
             "cost_breakdown": {k: usage_to_dict(v) for k, v in stage_usage.items()},
+            "plan_ms": plan_ms,
             "sanitized": cleaned.kinds,
         },
     }}
