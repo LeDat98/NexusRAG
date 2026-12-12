@@ -27,23 +27,31 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("chat_messages", "chat_id INTEGER REFERENCES chats(id) ON DELETE CASCADE"),
     ("documents", "display_name VARCHAR(255)"),
     ("chat_messages", "suggestions JSON"),
+    # F5: where an installed skill or connector came from (catalog tables are created first)
+    ("skills", "catalog_item_id INTEGER REFERENCES catalog_items(id) ON DELETE SET NULL"),
+    ("skills", "catalog_version_id INTEGER REFERENCES catalog_versions(id) ON DELETE SET NULL"),
+    ("skills", "catalog_hash VARCHAR(64)"),
+    ("mcp_servers", "catalog_item_id INTEGER REFERENCES catalog_items(id) ON DELETE SET NULL"),
 ]
 
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_chat_messages_user_id ON chat_messages (user_id)",
     "CREATE INDEX IF NOT EXISTS ix_chat_messages_chat_id ON chat_messages (chat_id)",
+    "CREATE INDEX IF NOT EXISTS ix_skills_catalog_item_id ON skills (catalog_item_id)",
 ]
 
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "e3a7c1f5b902"
+ALEMBIC_HEAD = "f5a1c3e7d204"
 
 
 def startup_tables() -> list:
     """Tables created on start-up when missing: everything added after the
-    initial ``schema.sql`` (existing databases are not re-initialised from it)."""
+    initial ``schema.sql`` (existing databases are not re-initialised from it).
+    Created one by one in this order, so a table comes after those it refers to."""
     from app.models.auth import ApiToken, AuditLog, DocumentGrant, UsageRecord, User, WorkspaceMember
+    from app.models.catalog import CatalogItem, CatalogVersion
     from app.models.chat import Chat
     from app.models.connector import Connector, ConnectorItem
     from app.models.document_chunk import DocumentChunk
@@ -57,7 +65,7 @@ def startup_tables() -> list:
     return [m.__table__ for m in (
         Chat, IngestionJob, DocumentChunk, Connector, ConnectorItem,
         User, ApiToken, WorkspaceMember, DocumentGrant, AuditLog, UsageRecord,
-        SuggestionSet, SavedPrompt, QuestionLog, Skill, SkillWish,
+        SuggestionSet, SavedPrompt, QuestionLog, CatalogItem, CatalogVersion, Skill, SkillWish,
         McpServer, McpTool, McpCall,
     )]
 

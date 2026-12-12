@@ -6,6 +6,9 @@ a ``description``, plus optional reference files).
 * Personal skill (``workspace_id`` None): its owner's, in every workspace.
 * Workspace skill: for every member of that workspace; editors and owners
   write it.
+* Installed from the catalog (app.models.catalog): ``catalog_item_id``,
+  ``catalog_version_id`` and ``catalog_hash`` say what was installed, so the
+  workspace sees when a newer version exists and whether it changed its copy.
 
 ``files`` holds the text files that came with the skill
 (``{"references/x.md": "..."}``); NexusRAG never runs code, so ``scripts/``
@@ -38,9 +41,16 @@ class Skill(Base):
     meta: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     files: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    # manual, ai_chat, ai_brief, import
+    # manual, ai_chat, ai_brief, import, catalog
     source: Mapped[str] = mapped_column(String(20), nullable=False, default="manual")
     use_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=None)
+    catalog_item_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True, default=None,
+    )
+    catalog_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("catalog_versions.id", ondelete="SET NULL"), nullable=True, default=None,
+    )
+    catalog_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

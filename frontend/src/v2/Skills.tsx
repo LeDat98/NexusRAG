@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { create } from "zustand";
 import {
-  AlertTriangle, Download, FileText, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Upload, Users, User, X,
+  AlertTriangle, Download, FileText, MoreHorizontal, Pencil, Plus, Send, Sparkles, Trash2, Upload, Users, User, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
@@ -24,6 +24,7 @@ import {
   useCreateSkill, useDeleteSkill, useSkill, useSkills, useUpdateSkill,
 } from "./data";
 import { ConfirmDialog, Dialog, Ic, MenuButton, when } from "./ui";
+import { useSubmitSkill } from "./catalog";
 
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DESCRIPTION_MAX = 1024;
@@ -31,7 +32,7 @@ const BODY_SOFT_LINES = 500;
 
 const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 const SOURCE: Record<string, string> = {
-  manual: "", ai_chat: "Drafted from a chat", ai_brief: "Drafted by AI", import: "Imported",
+  manual: "", ai_chat: "Drafted from a chat", ai_brief: "Drafted by AI", import: "Imported", catalog: "From the catalog",
 };
 
 /** A draft handed to the editor from elsewhere (a chat's menu). */
@@ -100,6 +101,7 @@ function SkillList({ ws, onOpen }: { ws: number; onOpen: (v: string) => void }) 
   const del = useDeleteSkill(ws);
   const put = useSkillDraft((s) => s.put);
   const [deleting, setDeleting] = useState<Skill | null>(null);
+  const [sending, setSending] = useState<Skill | null>(null);
   const [briefing, setBriefing] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
@@ -150,6 +152,8 @@ function SkillList({ ws, onOpen }: { ws: number; onOpen: (v: string) => void }) 
       <MenuButton className="ib" label={`More for ${s.name}`} align="right" width={180} items={[
         { label: s.can_edit ? "Edit" : "View", icon: Pencil, onSelect: () => onOpen(String(s.id)) },
         { label: "Export as .zip", icon: Download, onSelect: () => exportSkill(ws, s).catch(fail) },
+        ...(s.can_edit && s.source !== "catalog"
+          ? [{ label: "Send to the catalog", icon: Send, onSelect: () => setSending(s) }] : []),
         ...(s.can_edit ? [{ label: "Delete", icon: Trash2, onSelect: () => setDeleting(s) }] : []),
       ]}>
         <Ic icon={MoreHorizontal} />
@@ -221,8 +225,39 @@ function SkillList({ ws, onOpen }: { ws: number; onOpen: (v: string) => void }) 
           onConfirm={() => del.mutate(deleting.id, { onSuccess: () => toast("Skill deleted"), onError: fail })}
         />
       )}
+      {sending && <SendDialog ws={ws} skill={sending} onClose={() => setSending(null)} />}
       {briefing && <BriefDialog ws={ws} onClose={() => setBriefing(false)} onDraft={(d, c) => (put(d, c), onOpen("new"))} />}
     </main>
+  );
+}
+
+/** Send a skill for review; once an admin publishes it, every workspace can install it. */
+export function SendDialog({ ws, skill, onClose }: { ws: number; skill: Skill; onClose: () => void }) {
+  const submit = useSubmitSkill(ws);
+  const [note, setNote] = useState("");
+  const send = () =>
+    submit.mutate({ skill: skill.id, note: note.trim() }, {
+      onSuccess: (v) => {
+        toast.success(`/${skill.name} v${v.number} sent for review`);
+        onClose();
+      },
+      onError: (e) => toast.error((e as Error).message || "Could not send the skill"),
+    });
+  return (
+    <Dialog title={`Send /${skill.name} to the catalog`} onClose={onClose}>
+      <p className="t2" style={{ marginBottom: 12 }}>
+        An admin reviews it first. Once published, <strong>every workspace</strong> in your organization can see and
+        install it, so leave out anything only this workspace should know. What is sent is the skill as it is now;
+        later edits need a new submission.
+      </p>
+      <label className="flab" htmlFor="send-note">Note for the reviewer (optional)</label>
+      <textarea id="send-note" className="input" style={{ maxWidth: "none" }} rows={3} maxLength={4000} value={note}
+        placeholder="What it is for, who uses it" onChange={(e) => setNote(e.target.value)} />
+      <div className="row" style={{ justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+        <button className="btn ghost" onClick={onClose}>Cancel</button>
+        <button className="btn pri" disabled={submit.isPending} onClick={send}><Ic icon={Send} />Send for review</button>
+      </div>
+    </Dialog>
   );
 }
 

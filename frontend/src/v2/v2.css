@@ -451,3 +451,17 @@
 .v2 .appr .aargs{margin:0;max-height:180px;overflow:auto;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;background:var(--surface-sunken);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
 .v2 .appr.done{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;box-shadow:none;font-size:13px;color:var(--text-2)}
 .v2 .appr.done svg{width:14px;height:14px}
+
+/* Marketplace (08 §F5) */
+.v2 .stab .count{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;margin-left:6px;font-size:12px;background:var(--accent);color:#fff;text-align:center}
+.v2 .mcode{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:18px;background:var(--surface-sunken);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:4px 0 8px}
+.v2 .mcode .add{display:block;background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--text-1)}
+.v2 .mcode .del{display:block;background:var(--danger-subtle);color:var(--text-1)}
+.v2 details.diff summary{cursor:pointer;font-size:13px;color:var(--text-2);padding:4px 0}
+.v2 .tlist{margin:4px 0 0;padding:0;list-style:none;max-height:240px;overflow:auto}
+.v2 .tlist li{font-size:13px;line-height:18px;padding:6px 0;border-top:1px solid var(--border)}
+.v2 .ph3{font-size:14px;font-weight:600;margin:16px 0 6px}
+.v2 .cap.warn{color:var(--warning)}
+.v2 .cap.err{color:var(--danger)}
+.v2 .st-rejected{color:var(--danger)}
+.v2 .st-published{color:var(--success)}

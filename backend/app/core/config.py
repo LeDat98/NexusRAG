@@ -107,6 +107,9 @@ class Settings(BaseSettings):
     NEXUSRAG_MCP_ALLOW_PRIVATE: bool = False  # allow http and private/loopback addresses (self-hosted, tests)
     NEXUSRAG_MCP_TIMEOUT: float = 30.0        # seconds per call
     NEXUSRAG_MCP_APPROVAL_WAIT: float = 120.0  # seconds a call waits for the user's approval
+    # F5: public MCP Registry that admins may search for connectors ("" = off, e.g. installs without internet)
+    NEXUSRAG_MCP_REGISTRY_URL: str = "https://registry.modelcontextprotocol.io"
+    NEXUSRAG_MCP_REGISTRY_TIMEOUT: float = 5.0  # seconds per registry page
 
     # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
     NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False

@@ -44,6 +44,9 @@ class McpServer(Base):
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=None)
     last_error: Mapped[str | None] = mapped_column(String(500), nullable=True, default=None)
     created_by: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+    # installed from a connector of the organization's catalog (F5); None = added by hand
+    catalog_item_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

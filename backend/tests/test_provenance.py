@@ -311,3 +311,57 @@ async def test_startup_stamps_existing_databases_with_the_head(pg_sessionmaker):
         assert (await conn.execute(text("SELECT count(*) FROM alembic_version"))).scalar() == 1
         await conn.execute(text("DROP TABLE alembic_version"))
         await db.commit()
+
+
+async def test_startup_brings_a_pre_catalog_database_up_to_date(pg_sessionmaker):
+    """A database from before F5: no catalog tables, no catalog columns. The
+    start-up path (create missing tables in order, then upgrade) adds them,
+    with their foreign keys, and can run again."""
+    from sqlalchemy import inspect, text
+
+    from app.core import schema_upgrade
+
+    async def shape(conn):
+        def read(sync):
+            i = inspect(sync)
+            tables = set(i.get_table_names())
+            cols = {t: {c["name"] for c in i.get_columns(t)} for t in ("skills", "mcp_servers")}
+            fks = {t: {(f["constrained_columns"][0], f["referred_table"]) for f in i.get_foreign_keys(t)}
+                   for t in ("skills", "mcp_servers")}
+            return tables, cols, fks
+        return await conn.run_sync(read)
+
+    async with pg_sessionmaker() as db:
+        conn = await db.connection()
+        try:
+            await conn.execute(text("ALTER TABLE skills DROP COLUMN IF EXISTS catalog_item_id, "
+                                    "DROP COLUMN IF EXISTS catalog_version_id, DROP COLUMN IF EXISTS catalog_hash"))
+            await conn.execute(text("ALTER TABLE mcp_servers DROP COLUMN IF EXISTS catalog_item_id"))
+            await conn.execute(text("DROP TABLE IF EXISTS catalog_versions, catalog_items"))
+            tables, cols, _ = await shape(conn)
+            assert "catalog_items" not in tables and "catalog_hash" not in cols["skills"]
+        finally:
+            for _ in range(2):                         # idempotent
+                for table in schema_upgrade.startup_tables():
+                    await conn.run_sync(lambda sync, t=table: t.create(sync, checkfirst=True))
+                await schema_upgrade.upgrade(conn)
+        tables, cols, fks = await shape(conn)
+        assert {"catalog_items", "catalog_versions"} <= tables
+        assert {"catalog_item_id", "catalog_version_id", "catalog_hash"} <= cols["skills"]
+        assert "catalog_item_id" in cols["mcp_servers"]
+        assert {("catalog_item_id", "catalog_items"), ("catalog_version_id", "catalog_versions")} <= fks["skills"]
+        assert ("catalog_item_id", "catalog_items") in fks["mcp_servers"]
+        await db.commit()
+
+
+def test_startup_tables_come_after_the_tables_they_refer_to():
+    """Start-up creates the tables one by one in list order; a table created
+    before one it refers to fails on a database that has neither."""
+    from app.core import schema_upgrade
+
+    order = [t.name for t in schema_upgrade.startup_tables()]
+    for i, table in enumerate(schema_upgrade.startup_tables()):
+        for fk in table.foreign_keys:
+            target = fk.column.table.name
+            if target in order and target != table.name:
+                assert order.index(target) < i, f"{table.name} is created before {target}"

@@ -231,6 +231,10 @@ def _body_for(schema: str, ids: dict) -> dict | None:
         "ServerPatch": {"enabled": False, "url": "https://example.com/other"},
         "PolicyIn": {"policy": "auto"},
         "DecisionIn": {"approve": True},
+        "ReviewIn": {"note": "pwned"},
+        "ReasonIn": {"reason": "pwned"},
+        "UpdateIn": {"version_id": ids["version_id"], "overwrite": True},
+        "InstallIn": {"auth_value": "Bearer x"},
     }.get(schema)
 
 
@@ -244,6 +248,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
     from app.models.skill import Skill
     from app.models.skill_wish import SkillWish
     from app.models.mcp import McpCall, McpServer, McpTool
+    from app.models.catalog import CatalogItem, CatalogVersion
 
     # Retrieval would need Chroma; any call reaching it is a failure anyway.
     import app.api.rag as rag_api
@@ -287,13 +292,24 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         job_id, conn_id, chat_id, prompt_id, skill_id = job.id, conn.id, chat.id, prompt.id, skill.id
         wish_id = wish.id
         server_id, tool_id, call_id = server.id, tool.id, call.id
+        # bob's pending catalog submission: not listed, so not alice's to see or act on
+        item = CatalogItem(kind="skill", name="bob-skill", submitted_by=env.users["bob"])
+        db.add(item)
+        await db.flush()
+        snap = {"name": "bob-skill", "description": "Use when bob asks.", "body": "bob only steps"}
+        version = CatalogVersion(item_id=item.id, number=1, status="pending", snapshot=snap, content_hash="h" * 64,
+                                 submitted_by=env.users["bob"], source_workspace_id=ws_b, source_skill_id=skill_id)
+        db.add(version)
+        await db.commit()
+        item_id, version_id = item.id, version.id
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
     ids = {"workspace_id": ws_b, "document_id": doc_b, "job_id": job_id, "connector_id": conn_id,
            "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob",
            "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id, "wish_id": wish_id,
-           "server_id": server_id, "tool_id": tool_id, "call_id": call_id}
+           "server_id": server_id, "tool_id": tool_id, "call_id": call_id, "item_id": item_id,
+           "version_id": version_id}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()
@@ -315,7 +331,9 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
             if "multipart/form-data" in content:
                 kwargs["files"] = {"file": ("x.txt", b"hello", "text/plain")}
             elif "application/json" in content:
-                schema = content["application/json"]["schema"].get("$ref", "").rsplit("/", 1)[-1]
+                sch = content["application/json"]["schema"]
+                ref = sch.get("$ref") or next((x["$ref"] for x in sch.get("anyOf", []) if "$ref" in x), "")
+                schema = ref.rsplit("/", 1)[-1]                 # an optional body is anyOf [model, null]
                 body = _body_for(schema, ids)
                 assert body is not None, f"add a body for {schema} ({method} {path})"
                 kwargs["json"] = body
@@ -356,6 +374,8 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         p = await db.get(SavedPrompt, prompt_id)
         assert p is not None and p.text == "bob's prompt" and p.use_count == 0
         assert (await db.execute(select(QuestionLog.excluded))).scalars().all() == [False]
+        v_row = await db.get(CatalogVersion, version_id)
+        assert v_row.status == "pending" and (await db.get(CatalogItem, item_id)).taken_down_at is None
         sk_row = await db.get(Skill, skill_id)
         assert sk_row is not None and sk_row.body == "bob only steps" and sk_row.enabled
         assert (await db.execute(select(func.count()).select_from(Skill))).scalar() == 1

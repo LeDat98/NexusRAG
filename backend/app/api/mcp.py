@@ -108,6 +108,7 @@ def server_dict(s: McpServer, tools: list[McpTool], *, owner: bool) -> dict:
         "last_checked_at": s.last_checked_at.isoformat() if s.last_checked_at else None,
         "last_error": s.last_error,
         "tools": [tool_dict(s, t) for t in sorted(tools, key=lambda t: t.name)],
+        "catalog_item_id": s.catalog_item_id,
     }
     if owner:  # the address and header name are configuration, shown to owners only
         out.update(url=s.url, auth_header=s.auth_header, has_auth=bool(s.auth_value_enc))
@@ -182,13 +183,21 @@ async def list_servers(workspace_id: int, db: AsyncSession = Depends(get_db),
 @router.post("/{workspace_id}/mcp/servers", status_code=201)
 async def add_server(workspace_id: int, body: ServerIn, db: AsyncSession = Depends(get_db),
                      principal: Principal = Depends(get_principal)):
+    return await create_server(db, principal, workspace_id, name=body.name, url=body.url,
+                               auth_header=body.auth_header, auth_value=body.auth_value, min_role=body.min_role)
+
+
+async def create_server(db: AsyncSession, principal: Principal, workspace_id: int, *, name: str, url: str,
+                        auth_header: str | None, auth_value: str | None, min_role: str,
+                        catalog_item_id: int | None = None) -> dict:
+    """Add a server (owner); also used to install a connector from the catalog."""
     from app.core.config import settings
     if not settings.NEXUSRAG_MCP:
         _off()
     await require_workspace(db, principal, workspace_id, "owner")
-    name = _check_name(body.name)
-    header = _check_header(body.auth_header)
-    value = (body.auth_value or "").strip() or None
+    name = _check_name(name)
+    header = _check_header(auth_header)
+    value = (auth_value or "").strip() or None
     if value and not header:
         header = "Authorization"
     count = len((await db.execute(select(McpServer.id).where(McpServer.workspace_id == workspace_id))).all())
@@ -198,12 +207,12 @@ async def add_server(workspace_id: int, body: ServerIn, db: AsyncSession = Depen
             McpServer.workspace_id == workspace_id, McpServer.name == name))).first():
         raise HTTPException(409, f"There is already a server named {name}")
     try:
-        url = await mc.check_address(body.url)
+        url = await mc.check_address(url)
     except mc.AddressError as e:
         raise HTTPException(422, str(e)) from None
     server = McpServer(workspace_id=workspace_id, name=name, url=url, auth_header=header if value else None,
-                       auth_value_enc=encrypt_secret(value) if value else None, min_role=body.min_role,
-                       created_by=principal.user_id)
+                       auth_value_enc=encrypt_secret(value) if value else None, min_role=min_role,
+                       created_by=principal.user_id, catalog_item_id=catalog_item_id)
     tools: list[McpTool] = []
     try:
         # read the tools before saving anything: a server that does not answer is not added

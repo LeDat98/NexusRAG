@@ -143,11 +143,22 @@ def main() -> int:
     ml.add_argument("--judge-model", default="claude-opus-5-5")
     ml.add_argument("--label", default="mcp_live")
 
+    mk = sub.add_parser("marketplace-live", help="the catalog end to end against a running API (small LLM cost)")
+    mk.add_argument("--base", default="http://localhost:8080")
+    mk.add_argument("--ops-url", default="http://127.0.0.1:8711/mcp")
+    mk.add_argument("--calls-log", default=None, help="JSONL file the local ticket server appends every call to")
+    mk.add_argument("--label", default="marketplace_live")
+
     args = ap.parse_args()
 
     if args.cmd == "mcp-guard":
         from evalkit import mcp_guard
         mcp_guard.main(args.label)
+        return 0
+
+    if args.cmd == "marketplace-live":
+        from evalkit import marketplace_live
+        marketplace_live.main(args)
         return 0
 
     if args.cmd == "mcp-live":

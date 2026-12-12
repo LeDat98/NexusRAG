@@ -94,7 +94,7 @@ def _dict(s, can_edit: bool, *, with_files: bool = False) -> dict:
         "use_count": s.use_count, "last_used_at": s.last_used_at.isoformat() if s.last_used_at else None,
         "created_at": s.created_at.isoformat() if s.created_at else None,
         "updated_at": s.updated_at.isoformat() if s.updated_at else None,
-        "can_edit": can_edit,
+        "can_edit": can_edit, "catalog_item_id": s.catalog_item_id,
     }
     if with_files:
         out["files"] = dict(s.files or {})

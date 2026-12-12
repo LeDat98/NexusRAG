@@ -11,9 +11,10 @@ from app.models.prompt_library import QuestionLog, SavedPrompt
 from app.models.skill import Skill
 from app.models.skill_wish import SkillWish
 from app.models.mcp import McpCall, McpServer, McpTool
+from app.models.catalog import CatalogItem, CatalogVersion
 
 __all__ = ["KnowledgeBase", "Document", "DocumentImage", "DocumentTable", "Chat", "ChatMessage",
            "IngestionJob", "JobKind", "JobStatus", "DocumentChunk", "Connector", "ConnectorItem",
            "User", "ApiToken", "WorkspaceMember", "DocumentGrant", "AuditLog", "UsageRecord", "SuggestionSet",
            "SavedPrompt", "QuestionLog", "Skill", "SkillWish",
-           "McpServer", "McpTool", "McpCall"]
+           "McpServer", "McpTool", "McpCall", "CatalogItem", "CatalogVersion"]

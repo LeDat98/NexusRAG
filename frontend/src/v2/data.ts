@@ -277,7 +277,7 @@ export interface SkillChecks {
 }
 
 export type SkillScope = "personal" | "workspace";
-export type SkillSource = "manual" | "ai_chat" | "ai_brief" | "import";
+export type SkillSource = "manual" | "ai_chat" | "ai_brief" | "import" | "catalog";
 
 export interface Skill {
   id: number;
@@ -297,6 +297,8 @@ export interface Skill {
   created_at: string | null;
   updated_at: string | null;
   can_edit: boolean;
+  /** Installed from the organization's catalog (08 §F5). */
+  catalog_item_id?: number | null;
 }
 
 /** A skill being written: from scratch, imported, or drafted by the model. */

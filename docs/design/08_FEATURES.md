@@ -11,9 +11,9 @@ Người dùng yêu cầu ngày 2026-12-11. Làm **từng tính năng một**. T
 | Gợi ý câu hỏi cho chat mới, dựa trên tài liệu | Không → **có (F1, giao diện v2)** | Giao diện cũ chỉ có 4 câu viết cứng (`ChatPanel.tsx`). Thiết kế 02 S2 đã dự kiến "3 câu hỏi gợi ý dựa trên tài liệu" |
 | Bookmark prompt | Không → **có (F2)** | Xem §5 |
 | Top 10 câu hỏi hay dùng, gom theo ngữ nghĩa | Không → **có (F2)** | Xem §5 |
-| Skill (tạo tay và AI tự tạo) | Không | |
-| Kết nối tới MCP server bên ngoài | Không | Hiện chỉ có chiều ngược lại: `mcp-server/` cho Claude Desktop hay Cursor gọi vào NexusRAG |
-| Marketplace | Không | |
+| Skill (tạo tay và AI tự tạo) | Không → **có (F3, F3.5)** | Xem §6 |
+| Kết nối tới MCP server bên ngoài | Không → **có (F4)** | Xem §7. Trước F4 chỉ có chiều ngược lại: `mcp-server/` cho Claude Desktop hay Cursor gọi vào NexusRAG |
+| Marketplace | Không → **có (F5)**: danh mục skill và connector của tổ chức, có duyệt, cộng tìm trong MCP Registry | Xem §8 |
 
 ## 2. Thứ tự và lý do
 
@@ -765,3 +765,64 @@ Kết luận: với dữ liệu riêng, "marketplace" có ích là **danh mục 
 | Tìm trong registry | p50 ≤ 1,5 s khi chưa cache, ≤ 50 ms khi đã cache; registry sập không làm hỏng trang |
 | Cài connector từ danh mục rồi dùng được trong chat (server thật) | đo trên các server mạng ở đây cho phép; ghi rõ server nào không thử được và vì sao |
 | Tìm và cài một skill từ trang Marketplace | ≤ 3 lần bấm |
+
+### Kết quả đo (2026-12-12, model chat Sonnet 5.5)
+
+Hai bài đo:
+
+1. **Test** (`pytest tests/test_catalog.py tests/test_catalog_connectors.py tests/test_multi_user.py`): Postgres thật, registry giả lập (chậm, sập, trả dữ liệu hỏng, trả nhỏ giọt), server MCP thật chạy trong test.
+2. **Đo trực tiếp** (`python -m evalkit marketplace-live`): API thật, MCP Registry thật (`registry.modelcontextprotocol.io`), model thật, hai connector chạy thật (server "ops" local cần khóa và `https://huggingface.co/mcp`).
+
+| Chỉ số | Ngưỡng | Kết quả | Đạt? |
+|---|---|---|---|
+| Mục chưa duyệt, bị từ chối hoặc đã gỡ không hiện (hay không cài được) cho người không được phép | 100% | test cô lập `test_multi_user.py` gọi **mọi** route của danh mục bằng người dùng khác: không đọc, không duyệt, không cài được mục của người khác; bản đang chờ của bob vẫn "pending" sau khi chạy hết. Thêm test riêng cho từng trạng thái (chờ, từ chối, rút lại, gỡ) và từng vai trò (viewer, editor, owner, admin) | Đạt |
+| Nội dung đã cài đúng bằng bản admin đã duyệt (hash) | 100% | test và live: hash SHA-256 của bản cài bằng hash bản đã duyệt, cả sau cập nhật. Sửa bản chụp trong DB mà không sửa hash thì cài bị từ chối | Đạt |
+| Cập nhật không bao giờ tự áp dụng; workspace thấy bản cập nhật | 100% / 100% | live: phát hành v2 xong, bản cài vẫn là v1 và hiện "v1 → v2" kèm phần khác biệt. Chỉ áp dụng đúng phiên bản người dùng đã xem (khác thì 409 `stale`); bản cài đã bị sửa thì 409 `modified` cho tới khi người dùng chọn ghi đè. Bản v2 không qua được kiểm tra hôm nay (chèn lệnh) thì không áp dụng được (422) | Đạt |
+| Lọc registry đúng so với tham chiếu tính độc lập | 100% | bản chụp registry thật (`eval/golden/mcp_registry_sample.json.gz`): **1953** bản ghi, **707** tên, **529** được hiện, khớp đúng tham chiếu. Thêm ca: dấu "latest" thắng phiên bản cao hơn không có dấu, URL có biến mẫu, `http`, `sse`, đã xóa | Đạt |
+| Tìm trong registry | p50 ≤ 1,5 s chưa cache; ≤ 50 ms đã cache | 16 truy vấn thật: chưa cache p50 **497,8 ms** (p95 1071,2 ms), 16/16 có trả lời; đã cache p50 **4,8 ms** (p95 8,0 ms). Registry sập, chậm, trả nhỏ giọt hay trả dữ liệu hỏng: trang báo lỗi, danh mục tổ chức vẫn dùng được (test) | Đạt |
+| Cài connector từ danh mục rồi dùng được trong chat (server thật) | đo được | **ops** (local, cần khóa): admin kiểm tra và thêm, owner cài với khóa của mình, mọi tool tắt mặc định, bật 2 tool; **3/3** câu (EN và VI) gọi `ops__ticket_status`, server nhận đúng lời gọi, câu trả lời đúng. **Hugging Face** (`huggingface.co/mcp`, công khai): **2/2** câu dùng tool đã bật | Đạt |
+| Tìm và cài một skill từ trang Marketplace | ≤ 3 lần bấm | **2** (Marketplace ở thanh bên, rồi Install), Playwright cả sáng và tối, không lỗi console | Đạt |
+
+Live: **31/31** kiểm tra đạt (`eval/runs/marketplace_live.md`). Thời gian thao tác skill qua API thật: gửi 33,8 ms, phát hành 7,9 ms, cài 10,3 ms, xem cập nhật 7,7 ms, áp dụng 9,2 ms. Thêm connector (kết nối thử và liệt kê tool): ops 411 ms, Hugging Face 418 ms.
+
+**Ghi chú về registry:** 1555 mục registry đang sống đều là remote `streamable-http` qua `https` và đều ghi "chưa được kiểm duyệt". Connector Hugging Face được admin thêm bằng địa chỉ, không qua mục registry: registry có mục `co.huggingface/mcp` nhưng URL không khớp với địa chỉ đang chạy, nên NexusRAG không gắn hai thứ với nhau. Việc đưa một mục registry vào danh mục được kiểm bằng test với server MCP thật trong test.
+
+**Lỗi tìm thấy nhờ đo và test, đã sửa:**
+
+1. **Trang Marketplace không mở được.** Trên giao diện thật, `/w/6/marketplace` chuyển về trang chủ: `App.tsx` thiếu route. Test component không bắt được vì chúng render thẳng trang. Đã thêm route, và `routes.test.ts` kiểm rằng mọi mục của thanh bên v2 đều có route (test hỏng khi bỏ route).
+2. **Database cũ không được nâng cấp khi khởi động.** Bộ nâng cấp lúc khởi động chưa biết bảng và cột của danh mục, nên bản cài chạy bằng đường khởi động (không chạy Alembic) sẽ lỗi. Đã thêm bảng, cột, index và `ALEMBIC_HEAD`. Test mới xóa cột và bảng danh mục, chạy khởi động hai lần, kiểm cột và khóa ngoại; một test khác kiểm thứ tự tạo bảng (bảng được tham chiếu phải tạo trước).
+3. **Phiên bản connector lọt vào hàng chờ duyệt skill.** Connector do admin thêm thẳng, không đi qua duyệt, nhưng danh sách "bài gửi" lại trả cả phiên bản connector. Đã lọc theo loại; test kiểm rằng route của skill không chạm tới connector và ngược lại.
+
+**Kiểm tra trên giao diện** (Playwright, sáng và tối):
+
+| | |
+|---|---|
+| ![Marketplace, skill](build/33_marketplace_skills.png) | ![Cập nhật có phần khác biệt](build/34_marketplace_update.png) |
+| ![Duyệt bài gửi, tối](build/35_marketplace_review_dark.png) | ![Connector của tổ chức](build/36_marketplace_connectors.png) |
+| ![Cài connector, tối](build/37_marketplace_add_connector_dark.png) | ![Tìm trong MCP Registry, tối](build/38_marketplace_registry_dark.png) |
+
+Chi phí (bảng usage): lần đo live cuối $0,075; mọi lần chạy có model của F5, kể cả các lần thử script và kiểm tra giao diện, khoảng $1,30.
+
+### Bộ kiểm thử F5
+
+| Tầng | Quy mô | Chạy bằng |
+|---|---|---|
+| Danh mục skill: gửi, duyệt, phát hành, từ chối, rút lại, cài, cập nhật (stale, modified, ghi đè, không qua kiểm tra), gỡ và khôi phục, hash, quyền theo vai trò, skill cá nhân, phiên bản do admin gửi | 79 test | `pytest tests/test_catalog.py` |
+| Connector của tổ chức, kiểm tra địa chỉ khi kết nối thử, cài với khóa, tool tắt mặc định, registry (lọc, gộp phiên bản, cache, sập, chậm, nhỏ giọt, dữ liệu hỏng, giới hạn kích thước, tắt nguồn), tách route skill và connector | 68 test | `pytest tests/test_catalog_connectors.py` |
+| Cô lập mọi route mới theo người dùng và workspace | trong bộ chung | `pytest tests/test_multi_user.py` |
+| Nâng cấp schema khi khởi động, thứ tự bảng | 2 test mới | `pytest tests/test_provenance.py` |
+| Giao diện: ba tab, cài, đã cài, cập nhật và phần khác biệt, duyệt, từ chối, gỡ, thêm connector, registry, lỗi registry, gửi lên từ trang Skills | 47 test | `pnpm test` (`Marketplace.test.tsx`) |
+| Route của mọi mục thanh bên v2 | 1 test | `pnpm test` (`routes.test.ts`) |
+
+**Kiểm chứng test có tác dụng** (cố ý làm hỏng code rồi chạy lại test):
+
+- Danh mục skill: **55/55** lần hỏng bị bắt. Lượt đầu lọt 5; đã thêm test cho: chủ mục thấy phiên bản admin gửi, chỉ rút lại được bản đang chờ, skill cá nhân không bao giờ cập nhật từ danh mục, bản không qua kiểm tra hôm nay không được áp dụng, mục đã gỡ không còn báo cập nhật.
+- Connector và registry: **43/43**. Lượt đầu lọt 6 (dấu "latest", giới hạn thời gian tổng, kiểm tra địa chỉ khi kết nối thử, khôi phục bởi người không phải admin, editor cài connector, không kiểm loại mục); mỗi lần lọt có test riêng.
+- Nâng cấp schema: bỏ cột `catalog_hash` và đảo thứ tự bảng đều bị bắt.
+- Frontend: **32/32**. Một lần hỏng không đổi hành vi (gọi lại bản xem trước khi đã có lệnh làm mới), nên code thừa đó được bỏ.
+
+### Còn lại (F5)
+
+- Các mục "Chưa làm trong F5" ở trên (chia sẻ prompt, skill có sẵn, OAuth, đánh giá).
+- Gắn connector với mục registry chỉ dựa vào URL khớp chính xác; server đổi URL (như Hugging Face) thì thành connector thêm bằng địa chỉ.
+- Tìm trong registry chỉ đọc tối đa 300 bản ghi mỗi truy vấn; truy vấn rộng ("search", "docs") báo "chưa đầy đủ" và người dùng cần gõ cụ thể hơn.
