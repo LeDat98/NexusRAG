@@ -39,7 +39,7 @@ async def purge_once(db, now: datetime | None = None) -> dict:
     from app.models.knowledge_base import KnowledgeBase
 
     now = now or datetime.now(timezone.utc).replace(tzinfo=None)
-    stats = {"chat_messages": 0, "audit_logs": 0, "usage_records": 0}
+    stats = {"chat_messages": 0, "audit_logs": 0, "usage_records": 0, "notifications": 0}
 
     rows = (await db.execute(
         select(KnowledgeBase.id, KnowledgeBase.retention_days)
@@ -61,6 +61,9 @@ async def purge_once(db, now: datetime | None = None) -> dict:
         stats["audit_logs"] = res.rowcount or 0
         res = await db.execute(delete(UsageRecord).where(UsageRecord.ts < cut))
         stats["usage_records"] = res.rowcount or 0
+
+    from app.services import notifications
+    stats["notifications"] = await notifications.purge(db, now)
 
     await db.commit()
     if any(stats.values()):

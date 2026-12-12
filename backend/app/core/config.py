@@ -166,6 +166,8 @@ class Settings(BaseSettings):
     # Background purge of expired chat history / audit / usage rows
     NEXUSRAG_RETENTION_ENABLED: bool = True
     NEXUSRAG_RETENTION_INTERVAL_MINUTES: int = 60
+    # Notifications (08 §11): read ones go after this many days, unread ones after three times as long
+    NEXUSRAG_NOTIFICATION_RETENTION_DAYS: int = 30
 
     # Deep Research (L6) — Claude only. A strong orchestrator (Sonnet 5.5 or
     # above) plans the research and writes the report; cheaper workers run the

@@ -302,6 +302,11 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
         db.add(version)
         await db.commit()
         item_id, version_id = item.id, version.id
+        from app.models.notification import Notification
+        note = Notification(user_id=env.users["bob"], workspace_id=ws_b, kind="ingest.done", title="bob only")
+        db.add(note)
+        await db.commit()
+        notification_id = note.id
     r = await env.client.post("/api/v1/auth/tokens", json={"name": "b"}, headers=env.h("bob"))
     bob_token_id = r.json()["id"]
 
@@ -309,7 +314,7 @@ async def test_user_cannot_reach_another_users_workspace_on_any_route(env, monke
            "user_id": env.users["bob"], "token_id": bob_token_id, "chat_id": chat_id, "message_id": "m-bob",
            "prompt_id": prompt_id, "group_id": 1, "skill_id": skill_id, "wish_id": wish_id,
            "server_id": server_id, "tool_id": tool_id, "call_id": call_id, "item_id": item_id,
-           "version_id": version_id}
+           "version_id": version_id, "notification_id": notification_id}
 
     app = env.client._transport.app  # type: ignore[attr-defined]
     spec = app.openapi()

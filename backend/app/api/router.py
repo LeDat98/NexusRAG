@@ -20,6 +20,7 @@ from app.api.catalog_connectors import router as catalog_connectors_router
 from app.api.config import router as config_router
 from app.api.connectors import router as connectors_router
 from app.api.auth import router as auth_router, users_router
+from app.api.notifications import me_router, router as notifications_router
 
 _authenticated = [Depends(get_principal)]
 
@@ -37,3 +38,5 @@ api_router.include_router(catalog_router, dependencies=_authenticated)
 api_router.include_router(catalog_connectors_router, dependencies=_authenticated)
 api_router.include_router(config_router, dependencies=_authenticated)
 api_router.include_router(connectors_router, dependencies=_authenticated)
+api_router.include_router(notifications_router, dependencies=_authenticated)
+api_router.include_router(me_router, dependencies=_authenticated)

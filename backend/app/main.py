@@ -129,6 +129,8 @@ async def lifespan(app: FastAPI):
     yield
     logger.info("Shutting down...")
     await retention.stop()
+    from app.services.notifications import hub as notification_hub
+    await notification_hub.stop()
     await connector_service.stop_scheduler()
     await ingestion_queue.stop_worker()
     await engine.dispose()
