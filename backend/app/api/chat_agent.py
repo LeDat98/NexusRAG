@@ -309,7 +309,7 @@ def tools_for_mode(mode: str) -> list[ToolSpec]:
 
 
 # Providers that get the full tool set when NEXUSRAG_AGENT_TOOLS=auto.
-_MULTI_TOOL_PROVIDERS = {"anthropic", "gemini"}
+_MULTI_TOOL_PROVIDERS = {"anthropic", "gemini", "litellm"}
 AGENT_TOOLS = [SEARCH_DOCUMENTS_TOOL, READ_DOCUMENT_TOOL, LIST_DOCUMENTS_TOOL, CALCULATE_TOOL]
 
 

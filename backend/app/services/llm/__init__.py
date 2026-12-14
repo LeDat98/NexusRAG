@@ -56,8 +56,20 @@ def get_llm_provider() -> LLMProvider:
             base_url=settings.ANTHROPIC_BASE_URL or None,
         )
 
+    if provider == "litellm":
+        from app.services.llm.litellm import LiteLLMProvider
+
+        if not settings.LITELLM_MODEL:
+            raise ValueError("LITELLM_MODEL is required when LLM_PROVIDER=litellm")
+        return LiteLLMProvider(
+            model=settings.LITELLM_MODEL,
+            api_key=settings.LITELLM_API_KEY,
+            api_base=settings.LITELLM_API_BASE,
+            thinking_level=settings.LLM_THINKING_LEVEL,
+        )
+
     raise ValueError(
-        f"Unknown LLM_PROVIDER: {provider!r}. Supported: gemini, ollama, anthropic"
+        f"Unknown LLM_PROVIDER: {provider!r}. Supported: gemini, ollama, anthropic, litellm"
     )
 
 
@@ -93,9 +105,18 @@ def get_embedding_provider() -> EmbeddingProvider:
             model=settings.KG_EMBEDDING_MODEL,
         )
 
+    if provider == "litellm":
+        from app.services.llm.litellm import LiteLLMEmbeddingProvider
+
+        return LiteLLMEmbeddingProvider(
+            model=settings.KG_EMBEDDING_MODEL,
+            api_key=settings.LITELLM_API_KEY,
+            api_base=settings.LITELLM_API_BASE,
+        )
+
     raise ValueError(
         f"Unknown KG_EMBEDDING_PROVIDER: {provider!r}. "
-        "Supported: gemini, ollama, sentence_transformers"
+        "Supported: gemini, ollama, sentence_transformers, litellm"
     )
 
 
