@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = Field(default="postgresql+asyncpg://postgres:postgres@localhost:5433/nexusrag")
 
-    # LLM Provider: "gemini" | "ollama" | "anthropic"
+    # LLM Provider: "gemini" | "ollama" | "anthropic" | "litellm"
     LLM_PROVIDER: str = Field(default="gemini")
 
     # Google AI
@@ -42,6 +42,15 @@ class Settings(BaseSettings):
     ANTHROPIC_ENABLE_FALLBACK: bool = Field(default=True)
     # Optional custom endpoint (proxy / gateway)
     ANTHROPIC_BASE_URL: str = Field(default="")
+
+    # LiteLLM: used when LLM_PROVIDER=litellm (and KG_EMBEDDING_PROVIDER=litellm).
+    # The model string picks the upstream: "openai/gpt-4.1-mini",
+    # "bedrock/<model id>", "vertex_ai/gemini-2.5-flash", "litellm_proxy/<alias>".
+    LITELLM_MODEL: str = Field(default="")
+    # Optional: blank key/base -> LiteLLM uses the provider's own env vars;
+    # set LITELLM_API_BASE to a LiteLLM proxy URL to route through it.
+    LITELLM_API_KEY: str = Field(default="")
+    LITELLM_API_BASE: str = Field(default="")
 
     # LLM (fast model for chat + KG extraction — used when provider=gemini)
     LLM_MODEL_FAST: str = Field(default="gemini-2.5-flash")
@@ -166,6 +175,8 @@ class Settings(BaseSettings):
             return self.OLLAMA_MODEL
         if provider == "anthropic":
             return self.ANTHROPIC_MODEL
+        if provider == "litellm":
+            return self.LITELLM_MODEL
         return self.LLM_MODEL_FAST
 
     model_config = {

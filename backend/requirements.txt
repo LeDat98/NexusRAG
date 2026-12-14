@@ -35,6 +35,7 @@ google-genai>=1.0.0
 ollama>=0.4.0
 # marker-pdf pins anthropic<1; the Claude provider supports both SDK lines.
 anthropic>=0.69.0
+litellm>=1.97.0,<1.106.0
 
 # Knowledge Graph (LightRAG)
 lightrag-hku>=1.0.0
