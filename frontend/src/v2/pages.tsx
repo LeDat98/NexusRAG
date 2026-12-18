@@ -13,6 +13,8 @@ import { ContextMeterButton } from "./ContextMeter";
 import { useUi } from "./prefs";
 import { latestContext } from "./context";
 import { Answer } from "./Answer";
+import { UserText } from "./UserText";
+import { plainText } from "./markdown";
 import { ACCEPT, Composer, currentMode } from "./Composer";
 import { useThread } from "./ctx";
 import {
@@ -356,7 +358,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
     );
   }
 
-  const title = hist.data?.chat?.title ?? (live ? live.user.content.slice(0, 60) : "");
+  const title = hist.data?.chat?.title ?? (live ? plainText(live.user.content).slice(0, 60) : "");
   return (
     <main className="main">
       <Header ws={ws} chatId={chatId} title={title} />
@@ -378,7 +380,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
               m.role === "user" ? (
                 <div key={m.key} className="mu">
                   {!m.error && m.content.trim() && <SaveToggle ws={ws} text={m.content} />}
-                  <div className="bubble">{m.content}</div>
+                  <div className="bubble"><UserText text={m.content} /></div>
                 </div>
               ) : (
                 <Answer key={m.key} msg={m} onRetry={running ? undefined : () => retry(i)} />

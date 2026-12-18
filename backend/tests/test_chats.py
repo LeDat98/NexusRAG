@@ -41,6 +41,17 @@ async def _ask(env, ws, who, message, **extra):
     ("Compare the warranty terms of the Atlas-7 and Atlas-9 service manuals in detail please",
      "Compare the warranty terms of the Atlas-7 and Atlas-9…"),
     ("x" * 80, "x" * 60 + "…"),
+    # Markdown (08 §14): the marks go, the words stay
+    ("## Compare **Q3** and _Q4_\n\n- revenue\n- `gross margin`", "Compare Q3 and Q4 revenue gross margin"),
+    ("> See [the memo](https://x.test/m) and ![chart](https://x.test/c.png)", "See the memo and chart"),
+    ("[wiki](https://w.test/Foo_(bar)) and [x](javascript:alert(1)) ok", "wiki and x ok"),
+    ("1. ~~old~~ new\n2) [ ] check", "old new check"),
+    ("- [x] done\n- [ ] open", "done open"),
+    ("Explain this:\n```python\nprint(1)\n```", "Explain this:"),
+    ("```\n\nSELECT * FROM t\n```", "SELECT * FROM t"),
+    ("| Region | 2024 |\n|---|---:|\n| EU | 75.3 |", "Region 2024 EU 75.3"),
+    ("snake_case_name and 2*3*4 stay", "snake_case_name and 2*3*4 stay"),
+    ("$$x^2$$ costs $5 to $10", "x^2 costs $5 to $10"),
 ])
 def test_title_from(message, title):
     assert title_from(message) == title

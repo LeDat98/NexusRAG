@@ -619,3 +619,32 @@
 .v2 .setbody .seg.pol button.on{background:var(--surface-2);color:var(--text-1);box-shadow:0 0 0 1px var(--border)}
 .v2 .sw[disabled]{opacity:.5;cursor:default}
 @media (max-width:1100px){.v2 .setg{grid-template-columns:1fr;gap:16px}.v2 .setnav{position:static;flex-direction:row;flex-wrap:wrap}.v2 .setnav .nav{width:auto}.v2 .setbody .fld{grid-template-columns:1fr;gap:12px}}
+/* 08 §14: what a person wrote, as Markdown (question bubble, composer preview) */
+.v2 .bubble{min-width:0;overflow-wrap:anywhere}
+.v2 .utext>:first-child{margin-top:0}
+.v2 .utext>:last-child{margin-bottom:0}
+.v2 .utext p,.v2 .utext ul,.v2 .utext ol,.v2 .utext blockquote,.v2 .utext pre,.v2 .utext .tscroll,.v2 .utext .katex-display{margin:8px 0}
+.v2 .utext .uh{font-weight:600}
+.v2 .utext ul,.v2 .utext ol{padding-left:22px}
+.v2 .utext ul{list-style:disc}
+.v2 .utext ol{list-style:decimal}
+.v2 .utext li{margin:2px 0}
+.v2 .utext li::marker{color:var(--text-3)}
+.v2 .utext li:has(>input[type=checkbox]){list-style:none;margin-left:-22px}
+.v2 .utext input[type=checkbox]{margin-right:6px;vertical-align:-1px;accent-color:var(--accent)}
+.v2 .utext code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;background:var(--surface-sunken);border-radius:4px;padding:1px 4px}
+.v2 .utext pre{background:var(--surface-sunken);border-radius:8px;padding:8px 12px;overflow-x:auto;max-width:100%}
+.v2 .utext pre code{background:none;padding:0;font-size:13px;line-height:20px;white-space:pre}
+.v2 .utext blockquote{border-left:2px solid var(--border-strong);padding-left:12px;color:var(--text-2)}
+.v2 .utext a.ext{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
+.v2 .utext .tscroll{overflow-x:auto}
+.v2 .utext table{border-collapse:collapse;font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.v2 .utext th,.v2 .utext td{border:1px solid var(--border);padding:4px 8px;text-align:left}
+.v2 .utext th{background:var(--surface-sunken);font-weight:600}
+.v2 .utext del{color:var(--text-3)}
+.v2 .utext hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+.v2 .cpreview{min-height:26px;max-height:208px;overflow:auto;padding:0 4px;font-size:16px;line-height:26px;color:var(--text-1);border-radius:6px}
+.v2 .cnote{margin:6px 4px 0;font-size:12px;line-height:16px;color:var(--text-3)}
+.v2 .cnote kbd{font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 4px;background:var(--surface-1)}
+.v2 .ib[aria-pressed=true]{color:var(--accent-text);background:var(--accent-subtle)}
+.v2 .cnote:empty{margin:0}

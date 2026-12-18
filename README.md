@@ -50,6 +50,14 @@ One workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a
 9. **Settings.** Usage and limits (spend by model and by kind of work against a monthly budget) and notification preferences.
 10. **Connected tools and Marketplace.** An MCP server with per-tool policies, and the organisation's catalogue of reviewed skills and connectors.
 
+<div align="center">
+
+<a href="showcase/markdown_composer.mp4"><img src="showcase/markdown_composer.gif" alt="Writing a question in Markdown: Ctrl+B for bold, a list that continues with Shift+Enter, pasting a link over words, a code block where Enter adds a line, Preview, Ctrl+K still opening search, and typed HTML staying text" width="80%"/></a>
+
+<sub><b>New: write questions in Markdown</b> (40 s, <a href="showcase/markdown_composer.mp4">MP4</a>). Shortcuts, lists, links, code blocks and a preview in the composer; the question is shown the same way once sent.</sub>
+
+</div>
+
 ---
 
 ## What's new in v2
@@ -66,6 +74,8 @@ The v2 interface is a new front end over the same API. It is behind a flag while
 | 🏪 **Marketplace** | An organisation catalogue of reviewed skills and connectors: submit, review, publish, install, update and take down; search the public MCP Registry. |
 | 💸 **Usage, budgets and context** | A usage line under every answer (model, tokens, cost; free for local models), monthly budgets with notices at 50 % and 80 % and a stop or warning at 100 %, and a context meter that shows how full the context window is and with what. |
 | 🔔 **Notifications and Settings** | A bell with live updates (documents ready or failed, connector syncs, connected tools that changed and wait for review, budgets, marketplace submissions and reviews), per-kind preferences, and one Settings page for account, appearance, notifications, usage and the workspace. |
+| ✍️ **Questions in Markdown** | Write a question with bold, lists, tables, links and code: <kbd>⌘B</kbd> <kbd>⌘I</kbd> <kbd>⌘E</kbd>, and <kbd>⌘K</kbd> on selected words for a link (with nothing selected it still opens search); paste a URL over words to link them; <kbd>Shift</kbd>+<kbd>Enter</kbd> continues a list; inside a code block <kbd>Enter</kbd> adds a line and <kbd>⌘</kbd>+<kbd>Enter</kbd> sends. A **Preview** button shows it as it will be sent, and the sent question keeps its formatting. Typed HTML stays text, only http(s) and mailto become links, images are never loaded, and chat titles stay plain. |
+| 🛰️ **Agent activity** | Every tool call the agent makes (search, read, calculate, files, skills, MCP) is listed under the answer with its arguments, result summary and time; secrets are masked. Deep Research shows each worker's steps live, lets you **stop** a worker or **retry** a failed one, asks before writing a report from partial results, and can **run in the background** and notify you when it is done. |
 | 🔎 **Numbers you can check** | Numbers in an answer link to the passage they came from; derived figures are marked as analysis; an answer that the documents do not support says so. |
 
 ---
@@ -137,6 +147,7 @@ Twelve analyst chart forms, from KPI tiles and waterfall bridges to slope, scatt
 - Many chats, a context pane for sources and documents.
 - Starter and follow-up questions the documents can answer; <kbd>Tab</kbd> completes a known question.
 - Saved prompts, frequent questions and <kbd>⌘K</kbd>.
+- Questions written in Markdown, with shortcuts and a preview.
 
 </td>
 <td valign="top">
@@ -403,6 +414,39 @@ Every answer is grounded in source documents with **4-character citation IDs** (
 - **Follow-ups.** After each answer, up to three follow-up questions are written from the passages the answer used. A gate keeps only those whose answer is in the documents, so a click does not lead to "not found".
 - **Tab completion.** While you type, the end of a matching starter, follow-up, saved prompt or frequent question appears in grey; <kbd>Tab</kbd> accepts it, <kbd>Esc</kbd> hides it.
 - Suggestions cost one short model call per answer and can be switched off per user (*Settings → Appearance and behaviour*) or for the server (`NEXUSRAG_SUGGESTIONS=false`).
+
+</details>
+
+<details>
+<summary><b>Questions in Markdown</b></summary>
+
+The composer takes Markdown and the chat shows the question the way it was written.
+
+| Keys (<kbd>Ctrl</kbd> on Windows and Linux) | What happens |
+|---|---|
+| <kbd>⌘B</kbd> / <kbd>⌘I</kbd> / <kbd>⌘E</kbd> | Bold, italic, code. Press again to remove. A selection over several lines becomes a code block. |
+| <kbd>⌘K</kbd> with words selected | `[words](url)` with `url` selected, ready to type over. With nothing selected <kbd>⌘K</kbd> opens search, as everywhere in the app. |
+| Paste a URL over selected words | A link. Any other paste is plain. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | A new line. In a list or quote it continues it: the next number, an empty task box. On an empty item it ends the list. |
+| <kbd>Enter</kbd> | Sends, except inside an open code block, where it adds a line and a note says how to send. |
+| <kbd>⌘</kbd>+<kbd>Enter</kbd> | Always sends. |
+| **Preview** (eye button) | Shows the question as it will be sent; <kbd>Esc</kbd> returns to the text. |
+
+Shortcuts go through the browser's own editing, so <kbd>⌘Z</kbd> undoes them. IME composition, `/` for skills and <kbd>Tab</kbd> completion work as before.
+
+**Display and safety.** Sent questions are rendered with GitHub-flavoured Markdown (lists, task lists, tables, inline code and code blocks, quotes, strikethrough) and `$$…$$` math. A single `$` stays a dollar sign, so "$5 to $10" is not math. One newline is a line break, as typed. HTML is shown as text, links open only for `http`, `https` and `mailto` (in a new tab, without the opener), and an image becomes a link with its alt text instead of being loaded, so a pasted tracking pixel never fires. Chat titles, the prompt library and search show the question as plain words.
+
+</details>
+
+<details>
+<summary><b>Agent activity: tool calls, workers, stop, retry and background runs</b></summary>
+
+- **Tool calls.** The status line under an answer opens the list of steps. Each tool call shows its name, the arguments, a one-line result ("12 passages from 3 documents", "Read 38 lines"), whether it worked and how long it took; **Details** shows the redacted arguments and result. MCP calls also show whether they ran on their own or after approval. The calls are saved with the answer and come back with the chat.
+- **Deep Research workers.** While a run is going, each question of the plan is a row with its worker, live steps, tokens, cost and sources found.
+  - **Stop** ends one worker and keeps the others running; the report is still written, and what was spent is counted.
+  - **Retry** runs a failed worker again, up to twice.
+  - When workers failed, a short review asks whether to write the report anyway.
+- **Run in background.** A research run can keep going after the page is closed. The answer is saved, the cost is counted and the bell says *Research finished*. Only the person who started a run can see or control it.
 
 </details>
 
@@ -770,8 +814,9 @@ KG_EMBEDDING_DIMENSION=1024
 <summary><b>v2 interface</b></summary>
 
 - **Layout:** a sidebar (workspaces, new chat, search, documents, prompts, skills, connected tools, marketplace, chats by day, settings) that collapses to a rail, the chat in the middle, and a context pane for sources and documents.
-- **Composer:** grows to eight lines, answer modes *Quick*, *Thorough* and *Research*, files, `/` for skills, grey completion with <kbd>Tab</kbd>, the context meter.
-- **Answers:** streamed Markdown with source chips, numbers linked to their passages, analysis blocks marked as such, evidence charts, a status line of the steps taken, copy with sources, retry and the usage line.
+- **Composer:** grows to eight lines, Markdown with shortcuts and a preview, answer modes *Quick*, *Thorough* and *Research*, files, `/` for skills, grey completion with <kbd>Tab</kbd>, the context meter.
+- **Questions:** shown as written, Markdown included; HTML stays text and images are not loaded.
+- **Answers:** streamed Markdown with source chips, numbers linked to their passages, analysis blocks marked as such, evidence charts, a status line that opens every tool call with its details, copy with sources, retry and the usage line.
 - **Design:** one token set for light and dark themes with contrast computed by the WCAG formula, keyboard access throughout (<kbd>⌘K</kbd>, <kbd>⌘⇧O</kbd>, <kbd>Esc</kbd>), and reduced motion respected. The design process, from audit to specs, is in [`docs/design`](docs/design).
 
 </details>
@@ -1291,7 +1336,8 @@ All endpoints prefixed with `/api/v1`. Interactive docs at http://localhost:8080
 - [x] **Formats & connectors**: Excel/CSV, e-mail, EPUB, images (vision OCR), audio/video transcripts; folder and web sync
 - [x] **Marker PDF parser**: [Marker](https://github.com/datalab-to/marker) as an alternative parser with better LaTeX (via Surya) and a lighter GPU footprint (`NEXUSRAG_DOCUMENT_PARSER=marker`)
 - [x] **v2 interface**: many chats, grounded suggestions, saved prompts and ⌘K, skills, connected MCP tools, a marketplace, usage and budgets, a context meter, notifications and Settings
-- [ ] **Subagent view**: show Deep Research workers and their tool calls as they run
+- [x] **Agent activity**: every tool call with its details; Deep Research workers live, with stop, retry and background runs
+- [x] **Markdown questions**: shortcuts, lists, code blocks and a preview in the composer; safe rendering of sent questions
 - [ ] **Multimodal retrieval**: multimodal embeddings to query audio and video content directly
 - [ ] **Scheduled research**: recurring briefs delivered to e-mail or Slack
 

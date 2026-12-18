@@ -4,9 +4,13 @@
  * Suggested questions (08 §F1) show as ghost text: Tab accepts, Esc hides.
  * "/" at the start lists the user's skills (08 §F3): arrows move, Enter or
  * Tab picks, Esc closes; "/name rest" sends the message with that skill.
+ * Text is Markdown (08 §14): ⌘/Ctrl+B, I, E, K format the selection, a URL
+ * pasted over a selection links it, Shift+Enter continues a list, Enter adds
+ * a line inside an open code block (⌘/Ctrl+Enter still sends), and Preview
+ * shows the question as it will appear.
  */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronDown, ListTree, Plus, Send, Sparkles, Square, Zap } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, ChevronDown, Eye, ListTree, Plus, Send, Sparkles, Square, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { completionFor } from "./complete";
 import { type Skill, useSkills, useUpload } from "./data";
@@ -14,6 +18,16 @@ import { useDraft } from "./library";
 import { Ic, MenuButton } from "./ui";
 import { usePrefs } from "./prefs";
 import type { Mode } from "./types";
+import { applyEdit, continueList, type Edit, inOpenFence, makeLink, modKey, pasteLink, toggleCode, toggleWrap } from "./mdedit";
+import { UserText } from "./UserText";
+
+/** ⌘/Ctrl + key: the formatting it applies to the selection. */
+const FORMAT: Record<string, (v: string, s: number, e: number) => Edit> = {
+  b: (v, s, e) => toggleWrap(v, s, e, "**"),
+  i: (v, s, e) => toggleWrap(v, s, e, "_"),
+  e: toggleCode,
+  k: makeLink,
+};
 
 const MODE_KEY = "nexusrag_v2_mode";
 const MODES: { m: Mode; icon: typeof Zap; desc: string }[] = [
@@ -89,6 +103,10 @@ export function Composer({
   meter?: React.ReactNode;
 }) {
   const [text, setText] = useState("");
+  const [caret, setCaret] = useState(0);
+  const [preview, setPreview] = useState(false);
+  const pendingSel = useRef<[number, number] | null>(null);
+  const mod = useMemo(modKey, []);
   const [hidden, setHidden] = useState(false); // Esc hides the ghost until the text changes
   const ghostRef = useRef<HTMLDivElement>(null);
   const descId = useId();
@@ -118,9 +136,10 @@ export function Composer({
   };
 
   const ghost = useMemo(
-    () => (hidden || running || disabled ? null : completionFor(text, completions)),
-    [hidden, running, disabled, text, completions],
+    () => (hidden || running || disabled || preview ? null : completionFor(text, completions)),
+    [hidden, running, disabled, preview, text, completions],
   );
+  const inFence = !preview && inOpenFence(text, caret);
   const empty = !text;
 
   useEffect(() => {
@@ -131,6 +150,17 @@ export function Composer({
     const g = ghost && !empty ? ghostRef.current?.scrollHeight ?? 0 : 0;
     el.style.height = Math.min(Math.max(el.scrollHeight, g), 208) + "px";
   }, [text, ghost, empty]);
+  useLayoutEffect(() => {
+    const sel = pendingSel.current;
+    const el = ta.current;
+    if (!sel || !el) return;
+    pendingSel.current = null;
+    el.setSelectionRange(sel[0], sel[1]);
+    setCaret(sel[1]);
+  }, [text]);
+  useEffect(() => {
+    if (!text) setPreview(false);
+  }, [text]);
   useEffect(() => {
     if (autoFocus) ta.current?.focus();
   }, [autoFocus, ws]);
@@ -153,6 +183,43 @@ export function Composer({
     if (!t || running || disabled) return;
     onSend(t, mode);
     setText("");
+    setCaret(0);
+  };
+  /**
+   * Make an edit the way typing would, so ⌘Z undoes it: the browser's own
+   * "insert text" when it has one, else set the text and the selection.
+   */
+  const edit = (el: HTMLTextAreaElement, ed: Edit) => {
+    const next = applyEdit(el.value, ed);
+    el.focus();
+    el.setSelectionRange(ed.start, ed.end);
+    let done = false;
+    try {
+      done = typeof document.execCommand === "function" &&
+        document.execCommand(ed.insert ? "insertText" : "delete", false, ed.insert) &&
+        el.value === next;
+    } catch {
+      done = false;
+    }
+    if (done) {
+      el.setSelectionRange(ed.selStart, ed.selEnd);
+      setText(next);
+      setCaret(ed.selEnd);
+    } else {
+      pendingSel.current = [ed.selStart, ed.selEnd];
+      setText(next);
+    }
+    setHidden(false);
+  };
+  const closePreview = () => {
+    setPreview(false);
+    requestAnimationFrame(() => {
+      const el = ta.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+      setCaret(el.value.length);
+    });
   };
   const cur = MODES.find((x) => x.m === mode)!;
 
@@ -196,8 +263,25 @@ export function Composer({
             )}
           </div>
         )}
+        {preview && (
+          <div
+            className="cpreview"
+            tabIndex={0}
+            role="region"
+            aria-label="Preview of your message"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                closePreview();
+              }
+            }}
+          >
+            <UserText text={text} />
+          </div>
+        )}
         <textarea
           ref={ta}
+          hidden={preview}
           rows={big ? 2 : 1}
           style={big ? { minHeight: 52 } : undefined}
           placeholder={ghost ? "" : placeholder}
@@ -207,7 +291,17 @@ export function Composer({
           aria-activedescendant={menuOpen ? `${listId}-${sel}` : undefined}
           aria-autocomplete={skills.length ? "list" : undefined}
           value={text}
-          onChange={(e) => (setText(e.target.value), setHidden(false), setSlashClosed(false))}
+          onChange={(e) => (
+            setText(e.target.value), setCaret(e.target.selectionEnd), setHidden(false), setSlashClosed(false)
+          )}
+          onSelect={(e) => setCaret(e.currentTarget.selectionEnd)}
+          onPaste={(e) => {
+            const el = e.currentTarget;
+            const ed = pasteLink(el.value, el.selectionStart, el.selectionEnd, e.clipboardData.getData("text/plain"));
+            if (!ed) return;
+            e.preventDefault();
+            edit(el, ed);
+          }}
           onScroll={(e) => {
             if (ghostRef.current) ghostRef.current.scrollTop = e.currentTarget.scrollTop;
           }}
@@ -230,7 +324,28 @@ export function Composer({
                 return;
               }
             }
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            if (e.nativeEvent.isComposing) return; // the IME owns the keys while composing
+            const el = e.currentTarget;
+            const cmd = (e.metaKey || e.ctrlKey) && !e.altKey;
+            const k = e.key.toLowerCase();
+            // ⌘K is the search palette everywhere; here it links only selected text
+            const fmt = cmd && !e.shiftKey && (k !== "k" || el.selectionStart !== el.selectionEnd) ? FORMAT[k] : undefined;
+            if (fmt) {
+              e.preventDefault();
+              e.stopPropagation();
+              edit(el, fmt(el.value, el.selectionStart, el.selectionEnd));
+              return;
+            }
+            if (e.key === "Enter" && cmd) {
+              e.preventDefault();
+              send();
+            } else if (e.key === "Enter" && e.shiftKey) {
+              const ed = continueList(el.value, el.selectionStart, el.selectionEnd);
+              if (ed) {
+                e.preventDefault();
+                edit(el, ed);
+              }
+            } else if (e.key === "Enter" && !inOpenFence(el.value, el.selectionStart)) {
               e.preventDefault();
               send();
             } else if (e.key === "Tab" && !e.shiftKey && ghost && e.currentTarget.selectionStart === text.length) {
@@ -243,6 +358,13 @@ export function Composer({
           }}
         />
         {ghost && <span id={descId} className="sr-only">Suggested question: “{ghost.full}” Press Tab to use it.</span>}
+      </div>
+      <div className="cnote" role="status">
+        {inFence && (
+          <>
+            In a code block · <kbd>Enter</kbd> adds a line · <kbd>{mod}</kbd>+<kbd>Enter</kbd> sends
+          </>
+        )}
       </div>
       <div className="cbar">
         <button className="ib" title="Add files" aria-label="Add files" onClick={() => file.current?.click()} disabled={upload.isPending}>
@@ -277,6 +399,16 @@ export function Composer({
           {mode}
           <Ic icon={ChevronDown} />
         </MenuButton>
+        <button
+          className="ib"
+          aria-pressed={preview}
+          aria-label="Preview"
+          title={`Preview. Markdown works: ${mod}+B bold, ${mod}+I italic, ${mod}+E code, ${mod}+K link (on selected text)`}
+          disabled={!text.trim()}
+          onClick={() => (preview ? closePreview() : setPreview(true))}
+        >
+          <Ic icon={Eye} />
+        </button>
         {chosen && (
           <span className="sktag" title={chosen.description}>
             <Ic icon={Sparkles} />

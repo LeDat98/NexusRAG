@@ -34,3 +34,32 @@ export function repairTables(md: string): string {
   }
   return out.join("\n");
 }
+
+/**
+ * Markdown a person wrote, as one line of plain text: for titles and lists
+ * (08 §14). Marks go, the words stay; a code block goes when there are other
+ * words, else its first line stays.
+ */
+export function plainText(md: string): string {
+  const fences = /^ {0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)(?:\n {0,3}\1[ \t]*(?=\n|$)|(?![\s\S]))/gm;
+  let code = "";
+  let t = md.replace(fences, (_m, _f, body: string) => {
+    if (!code) code = body.split("\n").find((l) => l.trim()) ?? "";
+    return "\n";
+  });
+  if (!t.trim()) t = code;
+  t = t
+    .replace(/!\[([^\]]*)\]\((?:[^()\n]|\([^()\n]*\))*\)/g, "$1") // images: their alt text
+    .replace(/\[([^\]]+)\]\((?:[^()\n]|\([^()\n]*\))*\)/g, "$1") // links: their text (a URL may hold one pair of brackets)
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "") // headings
+    .replace(/^\s*>\s?/gm, "") // quotes
+    .replace(/^\s*(?:[-*+]|\d{1,9}[.)])\s+(?:\[[ xX]\]\s+)?/gm, "") // list markers, task boxes
+    .replace(/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$/gm, "") // table rules
+    .replace(/\|/g, " ")
+    .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "$2") // bold
+    .replace(/(^|[^\w*])([*_])(?=\S)([^*_\n]*?\S)\2(?![\w*])/g, "$1$3") // italic
+    .replace(/~~(?=\S)([\s\S]*?\S)~~/g, "$1") // strikethrough
+    .replace(/`+([^`]+)`+/g, "$1") // inline code
+    .replace(/\$\$([\s\S]*?)\$\$/g, "$1");
+  return t.replace(/\s+/g, " ").trim();
+}

@@ -8,6 +8,7 @@
  * a starter is). On the library page both open a new chat with the text in
  * the composer.
  */
+import { plainText } from "./markdown";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bookmark, BookmarkCheck, MoreHorizontal, Pencil, Plus, Repeat, Search, Trash2, X } from "lucide-react";
@@ -89,7 +90,7 @@ export function LibraryStrip({ ws, onAsk }: { ws: number; onAsk: (text: string) 
           {frequent.map((f) => (
             <button key={f.id} onClick={() => onAsk(f.text)} title={`Asked ${times(f.count)}`}>
               <Ic icon={Repeat} className="t3" />
-              <span className="grow sq clamp2">{f.text}</span>
+              <span className="grow sq clamp2">{plainText(f.text)}</span>
               <span className="cap sgsrc">{f.count}×</span>
             </button>
           ))}
@@ -101,7 +102,7 @@ export function LibraryStrip({ ws, onAsk }: { ws: number; onAsk: (text: string) 
           {saved.map((p) => (
             <button key={p.id} onClick={() => (put(p.text), used.mutate(p.id))} title="Put in the message box">
               <Ic icon={Bookmark} className="t3" />
-              <span className="grow sq clamp2">{p.title || p.text}</span>
+              <span className="grow sq clamp2">{p.title || plainText(p.text)}</span>
               {p.all_workspaces && <span className="cap sgsrc">All workspaces</span>}
             </button>
           ))}
@@ -225,13 +226,13 @@ export function PromptsPage({ ws }: { ws: number }) {
                 <li key={p.id}>
                   <button className="pmain" onClick={() => (used.mutate(p.id), useText(p.text))} title="Use in a new chat">
                     {p.title && <span className="tt">{p.title}</span>}
-                    <span className={p.title ? "t2 clamp2" : "clamp2"}>{p.text}</span>
+                    <span className={p.title ? "t2 clamp2" : "clamp2"}>{plainText(p.text)}</span>
                     <span className="cap">
                       {p.all_workspaces ? "All workspaces · " : ""}
                       {p.use_count ? `Used ${times(p.use_count)}` : "Not used yet"}
                     </span>
                   </button>
-                  <MenuButton className="ib" label={`More for ${p.title || p.text}`} align="right" width={180} items={[
+                  <MenuButton className="ib" label={`More for ${p.title || plainText(p.text)}`} align="right" width={180} items={[
                     { label: "Edit", icon: Pencil, onSelect: () => setEditing(p) },
                     { label: "Delete", icon: Trash2, onSelect: () => setDeleting(p) },
                   ]}>
@@ -255,19 +256,19 @@ export function PromptsPage({ ws }: { ws: number }) {
               {frequent.map((f) => (
                 <li key={f.id}>
                   <button className="pmain" onClick={() => useText(f.text)} title="Ask in a new chat">
-                    <span className="clamp2">{f.text}</span>
+                    <span className="clamp2">{plainText(f.text)}</span>
                     <span className="cap">
                       Asked {times(f.count)}
                       {f.variants > 1 ? ` in ${f.variants} wordings` : ""} · last asked {lastAsked(f.last_asked)}
                     </span>
                   </button>
                   {!f.saved && (
-                    <button className="ib" aria-label={`Save “${f.text}”`} title="Save as a prompt"
+                    <button className="ib" aria-label={`Save “${plainText(f.text)}”`} title="Save as a prompt"
                       onClick={() => save.mutate({ text: f.text }, { onSuccess: () => toast.success("Saved to your prompts"), onError: fail })}>
                       <Ic icon={Bookmark} />
                     </button>
                   )}
-                  <button className="ib" aria-label={`Remove “${f.text}” from this list`} title="Remove from this list"
+                  <button className="ib" aria-label={`Remove “${plainText(f.text)}” from this list`} title="Remove from this list"
                     onClick={() => forgetOne(f)}>
                     <Ic icon={X} />
                   </button>
@@ -293,7 +294,7 @@ export function PromptsPage({ ws }: { ws: number }) {
       {deleting && (
         <ConfirmDialog
           title="Delete prompt?"
-          body={<>“{deleting.title || deleting.text}” will be removed from your prompts.</>}
+          body={<>“{deleting.title || plainText(deleting.text)}” will be removed from your prompts.</>}
           action="Delete"
           onClose={() => setDeleting(null)}
           onConfirm={() => del.mutate(deleting.id, { onError: fail })}

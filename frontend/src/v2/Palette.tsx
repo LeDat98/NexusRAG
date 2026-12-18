@@ -1,5 +1,6 @@
 /** ⌘K palette: jump to a chat, document or workspace, run an action, or put a
  *  saved prompt or frequent question in the composer of a new chat (08 §F2). */
+import { plainText } from "./markdown";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bookmark, FileText, Folder, Moon, MessageSquare, Plus, Repeat, Search, Upload } from "lucide-react";
@@ -39,7 +40,7 @@ export function Palette({ ws, onClose, onOpenDoc }: { ws: number | null; onClose
     if (ws) {
       const ask = (text: string) => () => (put(text), nav(`/w/${ws}`));
       for (const p of lib.data?.saved ?? [])
-        out.push({ g: "Saved prompts", icon: Bookmark, t: p.title || p.text, m: "", run: () => (used.mutate(p.id), ask(p.text)()), k: p.text });
+        out.push({ g: "Saved prompts", icon: Bookmark, t: p.title || plainText(p.text), m: "", run: () => (used.mutate(p.id), ask(p.text)()), k: p.text });
       for (const f of lib.data?.frequent ?? [])
         out.push({ g: "Frequent questions", icon: Repeat, t: f.text, m: `${f.count}×`, run: ask(f.text) });
     }

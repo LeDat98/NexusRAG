@@ -62,9 +62,46 @@ async def backfill(conn) -> None:
         await conn.execute(text(stmt))
 
 
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n(.*?)(?:\n {0,3}\1[ \t]*(?=\n|$)|\Z)", re.M | re.S)
+_PLAIN_RULES = [
+    (re.compile(r"!\[([^\]]*)\]\((?:[^()\n]|\([^()\n]*\))*\)"), r"\1"),  # images: their alt text
+    (re.compile(r"\[([^\]]+)\]\((?:[^()\n]|\([^()\n]*\))*\)"), r"\1"),  # links: their text (a URL may hold one pair of brackets)
+    (re.compile(r"^\s{0,3}#{1,6}\s+", re.M), ""),  # headings
+    (re.compile(r"^\s*>\s?", re.M), ""),  # quotes
+    (re.compile(r"^\s*(?:[-*+]|\d{1,9}[.)])\s+(?:\[[ xX]\]\s+)?", re.M), ""),  # list markers, task boxes
+    (re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$", re.M), ""),  # table rules
+    (re.compile(r"\|"), " "),
+    (re.compile(r"(\*\*|__)(?=\S)(.*?\S)\1", re.S), r"\2"),  # bold
+    (re.compile(r"(^|[^\w*])([*_])(?=\S)([^*_\n]*?\S)\2(?![\w*])"), r"\1\3"),  # italic
+    (re.compile(r"~~(?=\S)(.*?\S)~~", re.S), r"\1"),  # strikethrough
+    (re.compile(r"`+([^`]+)`+"), r"\1"),  # inline code
+    (re.compile(r"\$\$(.*?)\$\$", re.S), r"\1"),
+]
+
+
+def plain_text(md: str) -> str:
+    """Markdown a person wrote as one line of plain text (08 §14; the client
+    has the same rules in v2/markdown.ts plainText). A code block goes when
+    there are other words, else its first line stays."""
+    code: list[str] = []
+
+    def drop(m: re.Match) -> str:
+        if not code:
+            code.append(next((ln for ln in m.group(2).split("\n") if ln.strip()), ""))
+        return "\n"
+
+    t = _FENCE_RE.sub(drop, md or "")
+    if not t.strip():
+        t = code[0] if code else ""
+    for rule, sub in _PLAIN_RULES:
+        t = rule.sub(sub, t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def title_from(message: str) -> str:
-    """A readable title from the first question: one line, cut at a word."""
-    t = re.sub(r"\s+", " ", message or "").strip()
+    """A readable title from the first question: one line, cut at a word,
+    without its Markdown."""
+    t = plain_text(message)
     if not t:
         return DEFAULT_TITLE
     if len(t) <= TITLE_MAX:

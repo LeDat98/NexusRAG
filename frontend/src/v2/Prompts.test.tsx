@@ -132,6 +132,38 @@ describe("LibraryStrip on a new chat", () => {
   });
 });
 
+describe("Markdown in the library (08 §14)", () => {
+  const MD: PromptLibrary = {
+    saved: [P(5, "## Brief\n- **Q3** revenue by `region`")],
+    frequent: [F(12, "Compare _Atlas-7_ and [Atlas-9](https://x.test)", 3)],
+    pending: 0,
+  };
+
+  it("lists prompts as plain words, and uses the Markdown as written", async () => {
+    library(MD);
+    post.mockResolvedValue(P(5, "x"));
+    const ask = vi.fn();
+    wrap(<LibraryStrip ws={2} onAsk={ask} />, "/w/2");
+    const saved = await screen.findByRole("group", { name: "Your saved prompts" });
+    expect(within(saved).getByText("Brief Q3 revenue by region")).toBeTruthy();
+    await userEvent.click(within(saved).getByRole("button", { name: /Brief Q3/ }));
+    expect(useDraft.getState().text).toBe("## Brief\n- **Q3** revenue by `region`");
+    const often = screen.getByRole("group", { name: "Questions you ask often" });
+    await userEvent.click(within(often).getByRole("button", { name: /Compare Atlas-7 and Atlas-9/ }));
+    expect(ask).toHaveBeenCalledWith("Compare _Atlas-7_ and [Atlas-9](https://x.test)");
+  });
+
+  it("the prompts page names them in plain words too", async () => {
+    library(MD);
+    wrap(<PromptsPage ws={2} />);
+    const saved = await screen.findByRole("list", { name: "Saved prompts" });
+    expect(within(saved).getByText("Brief Q3 revenue by region")).toBeTruthy();
+    expect(within(saved).getByRole("button", { name: "More for Brief Q3 revenue by region" })).toBeTruthy();
+    const freq = screen.getByRole("list", { name: "Questions you ask most often" });
+    expect(within(freq).getByRole("button", { name: "Save “Compare Atlas-7 and Atlas-9”" })).toBeTruthy();
+  });
+});
+
 describe("PromptsPage", () => {
   it("lists saved prompts and frequent questions with counts", async () => {
     library({ ...LIB, pending: 2 });

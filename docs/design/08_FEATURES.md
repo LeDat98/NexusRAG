@@ -1243,3 +1243,110 @@ Chi phí và thời gian: một lượt chat Thorough khoảng $0.07; một lư�
 | ![Research đang chạy: các worker và nút Stop](build/56_activity_research_live.png) | ![Hộp review khi có worker không ra kết quả](build/57_activity_review.png) |
 | ![Research đã lưu: mở worker và lời gọi](build/58_activity_research_saved_light.png) | ![Như trên, nền tối](build/59_activity_research_saved_dark.png) |
 | ![Mở lại chat khi run chạy nền](build/60_activity_background_reattached.png) | ![Thông báo Research finished](build/61_activity_notification.png) |
+
+
+## 14. M · Viết và đọc câu hỏi bằng Markdown (2026-12-18)
+
+**Yêu cầu.** Người dùng nhập câu hỏi bằng Markdown trong ô nhập, và câu hỏi đã gửi cũng hiển thị dạng Markdown.
+
+**Qua bộ lọc 01 §A.** Câu hỏi dài cho tài liệu thường có cấu trúc: danh sách tiêu chí, một bảng số cần đối chiếu, một đoạn code hay CSV cần giải thích. Hiện ô nhập là chữ thường: muốn viết danh sách phải tự gõ từng dấu, gõ ``` rồi Enter là câu hỏi bị gửi giữa chừng, và câu hỏi đã gửi hiện nguyên các dấu `**`, `-`, ```` ``` ````, khó đọc lại. Model vốn đã đọc Markdown, nên chỉ cần ô nhập và phần hiển thị theo kịp.
+
+### Hiện trạng (kiểm code)
+
+- `v2/Composer.tsx`: `textarea`; Enter gửi, Shift+Enter xuống dòng; Tab nhận gợi ý; "/" mở danh sách skill. Không có phím tắt định dạng.
+- `pages.tsx`: câu hỏi hiện trong `.bubble` dạng chữ thường, và các lần xuống dòng bị gộp thành một dòng (bong bóng không có `white-space: pre-wrap`).
+- Tiêu đề chat (`services/chats.py title_from`) và thư viện prompt hiện nguyên chữ gốc, nên câu hỏi có Markdown sẽ có tiêu đề kiểu "## So sánh - **Q3** …".
+- Câu trả lời đã dùng `react-markdown` + GFM + KaTeX; chưa có gì dùng chung cho phần người dùng viết.
+
+### Nghiên cứu, tóm tắt
+
+- GitHub: ⌘/Ctrl+B in đậm, ⌘/Ctrl+I in nghiêng, ⌘/Ctrl+E code, ⌘/Ctrl+K liên kết; dán một URL lên chữ đang chọn thì thành liên kết ([GitHub, Keyboard shortcuts](https://docs.github.com/en/get-started/accessibility/keyboard-shortcuts), [Basic writing and formatting syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)).
+- Gửi nhầm giữa một khối code là lỗi quen thuộc của ô chat; Slack có lựa chọn để Enter không gửi khi đang gõ trong ```` ``` ````, còn Discourse coi việc đổi phím ngầm là gây khó hiểu khi người dùng không thấy ([Slack, code block](https://bentasker.co.uk/posts/documentation/general/stopping-slack-from-swapping-the-behaviour-of-enter-when-in-codeblocks.html), [Discourse](https://meta.discourse.org/t/shift-enter-does-not-send-a-chat-message-despite-being-configured-to-do-so/356934)). Vì vậy đổi phím phải đi kèm một dòng chữ nói rõ.
+- Markdown do người dùng viết là nội dung không tin cậy: không chạy HTML, chỉ cho liên kết `http`, `https`, `mailto`; ảnh ngoài là kênh theo dõi (tracking pixel) nên không tự tải ([react-markdown](https://fastly.jsdelivr.net/npm/react-markdown@10.1.0/readme.md), [Streamdown, Security](https://streamdown.ai/docs/security)).
+
+### Thiết kế
+
+**Ô nhập.**
+
+- Chữ gửi đi là Markdown nguyên bản; model nhận đúng những gì người dùng gõ.
+- Phím tắt (⌘ trên Mac, Ctrl nơi khác), tác động lên chữ đang chọn, bấm lại thì bỏ: B `**đậm**`, I `_nghiêng_`, E `` `code` `` (chọn nhiều dòng thì thành khối ```` ``` ````), K `[chữ](url)` với `url` được chọn sẵn để gõ đè. ⌘K vốn mở bảng tìm kiếm của app, nên trong ô nhập nó chỉ tạo liên kết khi đang chọn chữ; không chọn gì thì vẫn mở bảng tìm kiếm. Không chọn gì thì chèn cặp dấu và đặt con trỏ ở giữa. Mọi thay đổi đi qua lệnh chèn chữ của trình duyệt nên ⌘Z hoàn tác được.
+- Dán một URL `http(s)` khi đang chọn chữ (một dòng, không nằm trong code) thì thành `[chữ](url)`.
+- Shift+Enter trong một dòng danh sách (`-`, `*`, `+`, `1.`, `- [ ]`) hay trích dẫn (`>`) thì dòng mới có sẵn dấu tương ứng, giữ thụt lề, số tăng dần; Shift+Enter ở một mục rỗng thì bỏ dấu và kết thúc danh sách.
+- Khi con trỏ nằm trong một khối ```` ``` ```` chưa đóng: Enter xuống dòng thay vì gửi, và dưới ô nhập hiện "In a code block · Enter adds a line · ⌘Enter sends". ⌘/Ctrl+Enter luôn gửi.
+- Nút "Preview" (con mắt, `aria-pressed`) ở hàng dưới khi ô có chữ: hiện câu hỏi đúng như sẽ hiển thị sau khi gửi; bấm lại hoặc Esc thì về ô nhập, con trỏ ở cuối. Tooltip liệt kê các phím tắt.
+- Gợi ý Tab, "/" skill, IME (gõ tiếng Việt) giữ nguyên hành vi.
+
+**Hiển thị câu hỏi.** Một thành phần `UserText` dùng cho bong bóng câu hỏi và Preview:
+
+- GFM (danh sách, danh sách việc, bảng, gạch ngang, code); công thức KaTeX chỉ với `$$…$$` (một dấu `$` trong câu hỏi thường là tiền: "$5M to $10M"); một lần xuống dòng là xuống dòng, như khi gõ.
+- HTML người dùng gõ hiện thành chữ (không chạy, không bị nuốt mất).
+- Liên kết chỉ `http`, `https`, `mailto`, mở tab mới với `noopener noreferrer`; scheme khác thành chữ thường.
+- Ảnh không tự tải: hiện thành liên kết "Image: alt".
+- Tiêu đề (`#`) không to hơn chữ đậm của bong bóng; code và bảng cuộn ngang trong bong bóng.
+
+**Chữ thuần ở nơi khác.** Tiêu đề chat (backend `title_from`), tiêu đề tạm khi đang chạy, thư viện prompt và câu hỏi hay dùng hiện bản bỏ dấu Markdown (`## Q3 **revenue**` → "Q3 revenue"; khối code bỏ đi nếu còn chữ khác).
+
+### Tiêu chí chấp nhận
+
+1. Câu hỏi chữ thường hiện đúng chữ đã gõ, và nay giữ đúng chỗ xuống dòng.
+2. Câu hỏi có tiêu đề, danh sách, danh sách việc, bảng, code (một dòng và khối), trích dẫn, công thức hiện đúng dạng trong bong bóng và trong Preview.
+3. HTML gõ vào hiện thành chữ; `javascript:` và scheme lạ không thành liên kết; ảnh không được tải.
+4. ⌘/Ctrl+B, I, E, K bọc, bỏ bọc và chèn đúng, con trỏ hoặc vùng chọn đặt đúng chỗ; hoàn tác được trong trình duyệt thật.
+5. Dán URL lên chữ đang chọn thành liên kết; các trường hợp khác dán bình thường.
+6. Shift+Enter nối danh sách và trích dẫn, tăng số, kết thúc ở mục rỗng.
+7. Trong khối code chưa đóng, Enter không gửi và có dòng chữ báo; ⌘/Ctrl+Enter gửi; ngoài khối code Enter gửi như cũ.
+8. Preview bật tắt được bằng chuột và bàn phím, có `aria-pressed`, Esc quay lại ô nhập.
+9. Tiêu đề chat, thư viện prompt không còn dấu Markdown.
+10. Không làm hỏng Tab gợi ý, "/" skill, IME; có test component và test đột biến; chạy thật với model thật.
+
+### Kết quả (2026-12-18)
+
+**Test tự động.** Thêm 141 test frontend: `mdedit` 73, `UserText` 27, Composer Markdown 25, `plainText` 14, thư viện prompt 2. Backend có thêm 10 ca `title_from` cho Markdown. Toàn bộ frontend 624/624 qua, `tsc` sạch; toàn bộ backend 1404/1404 qua.
+
+**Test đột biến.** Mỗi lần sửa một chỗ trong code rồi chạy lại test liên quan. Tổng cộng 49 đột biến, 49 bị bắt.
+
+| Phần | Đột biến | Bị bắt |
+|---|---|---|
+| `UserText` (html→text, `<br>`, `$…$`, `safeHref` cho link và ảnh, `rel`) | 6 | 6 |
+| Composer (chặn ⌘K khi không chọn chữ, Shift, `stopPropagation`, Enter trong khối code, dòng chữ báo, dán link, Preview tự đóng, `hidden`, Esc) | 9 | 9 |
+| `mdedit` (tăng số, ô việc, con trỏ trong dấu, độ dài và dòng đóng fence, danh sách trong fence) | 6 | 6 |
+| `plainText` TypeScript (12 quy tắc, giữ dòng code, cuối fence) | 13 | 13 |
+| `plain_text` Python (12 quy tắc, giữ dòng code, `title_from`, `\Z`) | 15 | 15 |
+
+Lượt đầu có 3 đột biến sống, nhờ đó phát hiện 3 chỗ test còn hở:
+- `safeHref` cho ảnh: test cũ dùng `javascript:`, nhưng react-markdown đã tự gỡ scheme này. Đã thêm ca `/p.png`, `irc:`, `xmpp:`, là những địa chỉ react-markdown cho qua còn ta thì chặn.
+- Dòng đóng fence có chữ phía sau. Đã thêm ca.
+- Bước html→text: react-markdown vốn đã hiện HTML thành chữ, nên bước này là lớp bảo vệ thứ hai. Đã thêm test gọi thẳng plugin.
+
+**Chạy thật** trong Chromium, API và Vite thật, tài khoản demo, script `live.cjs`: đạt 30/30.
+- ⌘B bọc chữ; ⌘Z hoàn tác và ⌘⇧Z làm lại trong lịch sử của trình duyệt.
+- Shift+Enter nối danh sách.
+- ⌘K khi không chọn chữ mở tìm kiếm, khi có chọn chữ thì tạo link và chọn sẵn "url".
+- Dán URL lên chữ thành link, hoàn tác được.
+- Preview hiện chữ đậm và danh sách, ô nhập ẩn đi; Esc trả focus về ô nhập.
+- Trong khối code, Enter thêm dòng và có dòng chữ báo; dòng báo tắt ở dòng đóng.
+- HTML hiện thành chữ: không có `<img>`, không có link `javascript:`, không có script nào chạy, địa chỉ ảnh không bao giờ được tải.
+- Gửi đi, bong bóng hiện chữ đậm và danh sách, kể cả sau khi tải lại trang.
+- Tiêu đề chat là chữ thường "Q3 2024 shipments: what disrupted them…".
+- Không có lỗi trang.
+
+**Lỗi tìm ra khi chạy thật.** Một lần gửi lẫn nội dung (do script gõ khi focus chưa về ô nhập) để lộ lỗi trong `plainText`: URL có ngoặc như `javascript:alert(1)` để lại dấu `)` thừa trong tiêu đề. Đã sửa ở cả TypeScript và Python: URL được phép chứa một cặp ngoặc. Đã thêm test ở cả hai phía.
+
+**Ảnh** (light và dark):
+
+| | |
+|---|---|
+| ![Câu hỏi đã gửi trong bong bóng](build/62_md_bubble_light.png) | ![Như trên, nền tối](build/62_md_bubble_dark.png) |
+| ![Gõ Markdown trong ô nhập](build/63_md_compose_light.png) | ![Preview, nền tối](build/64_md_preview_dark.png) |
+| ![Preview](build/64_md_preview_light.png) | ![Khối code: Enter thêm dòng, có dòng chữ báo](build/65_md_codeblock_dark.png) |
+
+Clip 40 giây quay ô nhập: `showcase/markdown_composer.mp4` (GIF: `markdown_composer.gif`). Trong lúc quay, mọi yêu cầu gửi đều bị chặn: 0 lần gửi.
+
+**Giới hạn và việc còn mở.**
+- Model không trả lời được trong lần chạy này. API key đang dùng bị chính tổ chức Anthropic sở hữu key từ chối với lỗi 403 "Access restricted by network policy", cả khi gọi thẳng lẫn khi đi qua proxy. Proxy của container vẫn cho đi. Vì vậy phần Markdown được kiểm đến bước gửi và hiện bong bóng, còn câu trả lời của model hiện thẻ lỗi. Phần trả lời không thuộc tính năng này. Video demo đầy đủ chưa quay lại được: cần một API key dùng được từ mạng này. Video cũ vẫn để nguyên.
+- Phím tắt chỉ gồm B, I, E, K; không có thanh công cụ (đúng như thiết kế).
+- Tiêu đề chat cũ tạo trước tính năng này giữ nguyên.
+
+**Tiêu chí.**
+- Tiêu chí 1–9: đạt.
+- Tiêu chí 10: đạt cho phần ô nhập và bong bóng, chạy thật với API thật. Câu trả lời của model chưa kiểm lại được vì key bị chặn, như nói ở trên.
