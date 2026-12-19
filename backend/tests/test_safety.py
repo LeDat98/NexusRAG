@@ -302,3 +302,12 @@ def test_search_mode_resolution(monkeypatch):
     assert chat_agent.resolve_search_mode(None) == "files"
     assert chat_agent.resolve_search_mode("auto") == "hybrid"
     assert chat_agent.resolve_search_mode("bogus") == "semantic"
+
+
+def test_phone_at_end_of_sentence_is_masked():
+    from app.services.safety import redact_secrets
+    out = redact_secrets("Call +1 415 555 0134. Or 0912 345 678.", pii=True).text
+    assert "555 0134" not in out and "345 678" not in out
+    # version numbers and decimals are left alone
+    keep = redact_secrets("Release 2.10.3 costs 1234.56 USD.", pii=True).text
+    assert "2.10.3" in keep and "1234.56" in keep

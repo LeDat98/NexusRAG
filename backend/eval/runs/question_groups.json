@@ -1,0 +1,120 @@
+{
+ "model": "claude-sonnet-5-5",
+ "seed": 7,
+ "questions": 156,
+ "groups": 64,
+ "settings": {
+  "candidate_cosine": 0.7,
+  "max_candidates": 3
+ },
+ "decisions": {
+  "none": 45,
+  "rejected": 32,
+  "model": 79
+ },
+ "pairs": {
+  "dev": {
+   "merged_pairs": 75,
+   "same_pairs": 92,
+   "tp": 75,
+   "fp": 0,
+   "fn": 17,
+   "sibling_fp": 0,
+   "precision": 1.0,
+   "precision_ci": [
+    0.9512744540953,
+    1.0
+   ],
+   "recall": 0.8152173913043478,
+   "recall_ci": [
+    0.7238575588369482,
+    0.881307630391946
+   ],
+   "wrong_merges": []
+  },
+  "test": {
+   "merged_pairs": 29,
+   "same_pairs": 31,
+   "tp": 29,
+   "fp": 0,
+   "fn": 2,
+   "sibling_fp": 0,
+   "precision": 1.0,
+   "precision_ci": [
+    0.8830264055344442,
+    1.0
+   ],
+   "recall": 0.9354838709677419,
+   "recall_ci": [
+    0.7928101168125354,
+    0.9821255922249368
+   ],
+   "wrong_merges": []
+  },
+  "all": {
+   "merged_pairs": 104,
+   "same_pairs": 123,
+   "tp": 104,
+   "fp": 0,
+   "fn": 19,
+   "sibling_fp": 0,
+   "precision": 1.0,
+   "precision_ci": [
+    0.9643773831248793,
+    0.9999999999999999
+   ],
+   "recall": 0.8455284552845529,
+   "recall_ci": [
+    0.7713042753767367,
+    0.8988228753372247
+   ],
+   "wrong_merges": []
+  }
+ },
+ "by_language": {
+  "en": {
+   "precision": 1.0,
+   "recall": 0.8918918918918919,
+   "tp": 66,
+   "fp": 0,
+   "fn": 8
+  },
+  "vi": {
+   "precision": 1.0,
+   "recall": 0.7777777777777778,
+   "tp": 35,
+   "fp": 0,
+   "fn": 10
+  },
+  "mixed": {
+   "precision": 1.0,
+   "recall": 0.75,
+   "tp": 3,
+   "fp": 0,
+   "fn": 1
+  }
+ },
+ "groups_found": {
+  "golden_groups": 64,
+  "found_together": 52,
+  "found_whole": 52,
+  "clusters": 77,
+  "pure_clusters": 77
+ },
+ "candidate_reach": {
+  "dev": {
+   "reached": 85,
+   "same_pairs": 92,
+   "rate": 0.9239130434782609
+  },
+  "test": {
+   "reached": 29,
+   "same_pairs": 31,
+   "rate": 0.9354838709677419
+  }
+ },
+ "model_calls": 111,
+ "model_cost_usd": 0.1261,
+ "model_ms_p50": 718.9080690000083,
+ "model_ms_p90": 1048.1682449999425
+}

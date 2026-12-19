@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Document, DocumentStatus } from "@/types";
+import { DocumentAccessButton } from "@/components/rag/DocumentAccessButton";
 
 // ---------------------------------------------------------------------------
 // File-type icon mapping
@@ -73,10 +74,10 @@ function MetadataChips({ doc }: { doc: Document }) {
   if (chips.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-2 mt-1">
+    <div className="flex flex-wrap items-center gap-x-2 mt-1">
       {chips.map((c) => (
-        <span key={c.label} className="text-xs text-muted-foreground">
-          {c.value} {c.label}
+        <span key={c.label} className="text-xs text-muted-foreground whitespace-nowrap">
+          {c.value} {c.value === 1 ? c.label.replace(/s$/, "") : c.label}
         </span>
       ))}
     </div>
@@ -94,6 +95,8 @@ interface DocumentCardProps {
   onProcess: (id: number) => void;
   isProcessing?: boolean;
   onClick?: (doc: Document) => void;
+  /** Multi-user mode: show the access control (true = may change it). */
+  accessControl?: "manage" | "view";
 }
 
 export const DocumentCard = memo(function DocumentCard({
@@ -104,6 +107,7 @@ export const DocumentCard = memo(function DocumentCard({
   onProcess,
   isProcessing,
   onClick,
+  accessControl,
 }: DocumentCardProps) {
   const fileConfig = getFileConfig(doc.file_type);
   const FileIcon = fileConfig.icon;
@@ -188,12 +192,11 @@ export const DocumentCard = memo(function DocumentCard({
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="font-medium text-sm truncate">{doc.original_filename}</p>
+          <p className="font-medium text-sm truncate" title={doc.original_filename}>{doc.original_filename}</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
             <StatusBadge status={doc.status} />
-          </div>
-          <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-xs text-muted-foreground">{sizeStr}</span>
+            {accessControl && <DocumentAccessButton doc={doc} canManage={accessControl === "manage"} />}
+            <span className="text-xs text-muted-foreground whitespace-nowrap">{sizeStr}</span>
             {doc.parser_version && (
               <span className="text-xs text-muted-foreground/60">{doc.parser_version}</span>
             )}

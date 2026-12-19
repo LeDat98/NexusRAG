@@ -1,15 +1,39 @@
+import { handleUnauthorized, readSession } from "@/stores/authStore";
+
 export const BASE_URL = import.meta.env.VITE_API_URL || "/api/v1";
 
-/** Auth header for a backend started with NEXUSRAG_API_KEYS: the key comes
- * from VITE_NEXUSRAG_API_KEY or localStorage "nexusrag_api_key". */
+/** Authorization header: the signed-in session (multi-user mode), else a
+ * key from VITE_NEXUSRAG_API_KEY or localStorage "nexusrag_api_key". */
 export function authHeaders(): Record<string, string> {
   let key: string | null = import.meta.env.VITE_NEXUSRAG_API_KEY || null;
   try {
-    key = localStorage.getItem("nexusrag_api_key") || key;
+    key = readSession() || localStorage.getItem("nexusrag_api_key") || key;
   } catch {
     /* storage unavailable */
   }
   return key ? { Authorization: `Bearer ${key}` } : {};
+}
+
+/** Error thrown for a non-2xx answer; keeps the HTTP status. */
+export class ApiError extends Error {
+  status: number;
+  /** The response's ``detail`` when it is structured (e.g. a list of problems). */
+  data?: unknown;
+  constructor(message: string, status: number, data?: unknown) {
+    super(message);
+    this.status = status;
+    this.data = data;
+  }
+}
+
+/** Turns a failed response into an ApiError (and signs out on 401). */
+export async function toApiError(response: Response, fallback = "Unknown error"): Promise<ApiError> {
+  if (response.status === 401) handleUnauthorized();
+  const body = await response.json().catch(() => ({ detail: fallback }));
+  const structured = body.detail && typeof body.detail === "object" ? body.detail : undefined;
+  const detail = typeof body.detail === "string" ? body.detail
+    : typeof structured?.message === "string" ? structured.message : fallback;
+  return new ApiError(detail || `API Error: ${response.status}`, response.status, structured);
 }
 
 class ApiClient {
@@ -24,8 +48,7 @@ class ApiClient {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: "Unknown error" }));
-      throw new Error(error.detail || `API Error: ${response.status}`);
+      throw await toApiError(response);
     }
 
     if (response.status === 204) {
@@ -43,8 +66,7 @@ class ApiClient {
   async getText(path: string): Promise<string> {
     const response = await fetch(`${BASE_URL}${path}`, { method: "GET", headers: authHeaders() });
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: "Unknown error" }));
-      throw new Error(error.detail || `API Error: ${response.status}`);
+      throw await toApiError(response);
     }
     return response.text();
   }
@@ -78,8 +100,7 @@ class ApiClient {
     const response = await fetch(`${BASE_URL}${path}`, { headers: authHeaders() });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: "Download failed" }));
-      throw new Error(error.detail || `Download Error: ${response.status}`);
+      throw await toApiError(response, "Download failed");
     }
 
     const blob = await response.blob();
@@ -93,9 +114,11 @@ class ApiClient {
     URL.revokeObjectURL(url);
   }
 
-  async uploadFile<T>(path: string, file: File, customMetadata?: {key: string, value: string}[]): Promise<T> {
+  async uploadFile<T>(path: string, file: File, customMetadata?: {key: string, value: string}[],
+                      access?: "workspace" | "restricted"): Promise<T> {
     const formData = new FormData();
     formData.append("file", file);
+    if (access) formData.append("access", access);
     
     if (customMetadata && customMetadata.length > 0) {
       formData.append("custom_metadata", JSON.stringify(customMetadata));
@@ -108,8 +131,7 @@ class ApiClient {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: "Upload failed" }));
-      throw new Error(error.detail);
+      throw await toApiError(response, "Upload failed");
     }
 
     return response.json();
