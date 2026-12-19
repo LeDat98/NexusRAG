@@ -72,7 +72,8 @@ bash demo/make_gif.sh showcase/markdown_composer.mp4 showcase/markdown_composer.
 # Full demo: try the first answer alone, then record everything
 node demo/record_demo.cjs demo/out/dry chat
 node demo/record_demo.cjs demo/out/demo
-python demo/assemble.py demo/out/demo showcase/demo_nexus_video.mp4
+python demo/assemble.py demo/out/demo showcase/nexusrag_demo.mp4
+SPEED=4.85 FPS=8 WIDTH=1200 COLORS=64 bash demo/make_gif.sh showcase/nexusrag_demo.mp4 showcase/nexusrag_demo.gif
 ```
 
 The full recording follows this order:

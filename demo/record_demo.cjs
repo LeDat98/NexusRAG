@@ -3,7 +3,7 @@
 // Session: demo/.demo/session.json written by setup_demo.py ({token, workspace_id}).
 // App URL: DEMO_APP (default http://localhost:5174, the Vite dev server). Output folder: first argument.
 //   node demo/record_demo.cjs demo/out/demo [all|chat]
-// then: python demo/assemble.py demo/out/demo showcase/demo_nexus_video.mp4
+// then: python demo/assemble.py demo/out/demo showcase/nexusrag_demo.mp4
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -77,8 +77,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await move(760, 420, 10); await sleep(900);
   for (const y of [0, 1, 2]) { const it = p.getByRole('group', { name: 'Suggested questions' }).locator('button').nth(y); if (await it.count()) { await hover(it); await sleep(500); } }
   await clickLoc(composer()); await sleep(300);
-  await typeSlow('What was Asia', 70); await sleep(1600);
-  await p.keyboard.press('Tab'); await sleep(1700);
+  // Tab completes only a prefix of a suggested question, and those are written fresh for each workspace:
+  // type the first words of one shown on screen (one about Asia if there is one).
+  const starters = await p.getByRole('group', { name: 'Suggested questions' }).locator('button').allInnerTexts();
+  const pick = (starters.find(s => /asia/i.test(s)) || starters[0] || '').split('\n')[0].trim();
+  const prefix = pick.split(/\s+/).slice(0, 3).join(' ');
+  if (prefix) { await typeSlow(prefix, 70); await sleep(1600); await p.keyboard.press('Tab'); await sleep(1700); }
+  else console.log('NO STARTERS');
   await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await sleep(400);
 
   // ---- 2. Agentic chat: chart, sources, usage line, context meter

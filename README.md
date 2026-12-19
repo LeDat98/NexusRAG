@@ -30,13 +30,13 @@ NexusRAG combines hybrid retrieval (vectors + BM25 + reranking), a knowledge gra
 
 <a href="showcase/nexusrag_demo.mp4"><img src="showcase/nexusrag_demo.gif" alt="NexusRAG v2 demo: an agentic answer with a chart and traceable numbers, follow-up questions, a skill, a Deep Research report, notifications and usage" width="100%"/></a>
 
-<sub><b>▶ <a href="showcase/nexusrag_demo.mp4">Watch the full 3½-minute demo (MP4)</a></b>. Real run of the v2 interface, light mode, Claude Sonnet 5.5 for every step. No edits except time-lapse while the model works.</sub>
+<sub><b>▶ <a href="showcase/nexusrag_demo.mp4">Watch the full 3½-minute demo (MP4)</a></b>. Real run of the v2 interface, light mode, Claude Sonnet 5.5 for every step, recorded again in December 2026. No edits except time-lapse while the model works.</sub>
 
 </div>
 
 One workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a CFO e-mail (EML). In the demo:
 
-1. **Start.** The new chat offers questions the documents can answer. Typing *"What was Asia…"* shows the rest of a known question; <kbd>Tab</kbd> accepts it.
+1. **Start.** The new chat offers questions the documents can answer. Typing the first words of one (*"Why did Asia-Pacific…"*) shows the rest as grey text; <kbd>Tab</kbd> accepts it.
 2. **Agentic chat.** *"What disrupted shipments in Q3 2024 and what did it cost? Chart quarterly revenue and mark the disruption."*
    - The agent searches, reads the e-mail and the ledger, and answers from **all three documents** with a chart that marks the shortage.
    - Every number is underlined: hovering shows its source, clicking opens the exact passage in the side pane. Arithmetic the model did itself is marked *Analysis · not stated in your documents*.
