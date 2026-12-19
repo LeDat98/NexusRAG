@@ -1,0 +1,2027 @@
+{
+ "model": null,
+ "seed": 7,
+ "questions": 156,
+ "groups": 64,
+ "settings": {
+  "candidate_cosine": 0.7,
+  "max_candidates": 3
+ },
+ "decisions": {
+  "none": 46,
+  "model": 110
+ },
+ "pairs": {
+  "dev": {
+   "merged_pairs": 152,
+   "same_pairs": 92,
+   "tp": 77,
+   "fp": 75,
+   "fn": 15,
+   "sibling_fp": 20,
+   "precision": 0.506578947368421,
+   "precision_ci": [
+    0.4279207395724439,
+    0.5849128042310078
+   ],
+   "recall": 0.8369565217391305,
+   "recall_ci": [
+    0.7482697248069661,
+    0.8986309947135762
+   ],
+   "wrong_merges": [
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "Borealis dividend per share for 2024?",
+     false
+    ],
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "What dividend per share does Borealis propose?",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Will Helios pay a dividend for 2024?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "E-2107 fix steps",
+     "Error code E-2107 meaning?",
+     true
+    ],
+    [
+     "E-2107 fix steps",
+     "What does error E-2107 mean?",
+     true
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "How much does Helios Flex cost per robot per month?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "doanh thu thuan nam 2024 la bao nhieu",
+     "Biên lợi nhuận gộp năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "Suction cup replacement interval for Atlas-7?",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "doanh thu 2024 sao mai",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "Will Helios pay a dividend for 2024?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "helios revenue 2024",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "helios revenue 2024",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "Number of Helios staff at year end?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "How much revenue did Helios Robotics make in 2024?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "Helios Robotics 2024 revenue?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "What was Helios's operating margin in 2024?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "Helios operating margin 2024",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     true
+    ],
+    [
+     "doanh thu 2024 sao mai",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "What was Helios's operating margin in 2024?",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "Helios operating margin 2024",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     false
+    ],
+    [
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "Suction cup replacement interval for Atlas-7?",
+     false
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     true
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "What is the throughput of one Atlas-7?",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "What is the throughput of one Atlas-7?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "What was Helios's operating margin in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "What is the monthly fee of the Helios Flex programme?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "What does error E-3301 mean?",
+     "E-3301 error fix",
+     true
+    ],
+    [
+     "Helios operating margin 2024",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "E-3301 error fix",
+     "Meaning of the E-3301 error",
+     true
+    ],
+    [
+     "Is there a Helios dividend this year?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     false
+    ],
+    [
+     "How many employees does Helios have?",
+     "Helios Flex price",
+     false
+    ]
+   ]
+  },
+  "test": {
+   "merged_pairs": 58,
+   "same_pairs": 31,
+   "tp": 28,
+   "fp": 30,
+   "fn": 3,
+   "sibling_fp": 0,
+   "precision": 0.4827586206896552,
+   "precision_ci": [
+    0.35927974452990297,
+    0.6083795657078658
+   ],
+   "recall": 0.9032258064516129,
+   "recall_ci": [
+    0.7509971000182295,
+    0.966535963905356
+   ],
+   "wrong_merges": [
+    [
+     "Borealis Drones operating margin for 2024?",
+     "How many employees does Borealis Drones have?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "Borealis headcount?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What month did Helios open the Gdansk plant?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "How many employees does Borealis Drones have?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     "How much export revenue did Sao Mai have in 2024?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "Borealis headcount?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?",
+     "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+     false
+    ],
+    [
+     "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?",
+     "Mục tiêu lợi nhuận năm 2025 của Sao Mai?",
+     false
+    ],
+    [
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     false
+    ],
+    [
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     "How much export revenue did Sao Mai have in 2024?",
+     false
+    ],
+    [
+     "How much export revenue did Sao Mai have in 2024?",
+     "loi nhuan sau thue 2024",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "What revenue does Helios target for 2025?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "Helios revenue goal for 2025?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "What is management's 2025 revenue target at Helios?",
+     "In what year was Helios founded?",
+     false
+    ]
+   ]
+  },
+  "all": {
+   "merged_pairs": 381,
+   "same_pairs": 123,
+   "tp": 105,
+   "fp": 276,
+   "fn": 18,
+   "sibling_fp": 76,
+   "precision": 0.2755905511811024,
+   "precision_ci": [
+    0.23313295011385315,
+    0.32252839211110385
+   ],
+   "recall": 0.8536585365853658,
+   "recall_ci": [
+    0.7805110564884898,
+    0.9053837918893293
+   ],
+   "wrong_merges": [
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "Borealis Drones operating margin for 2024?",
+     false
+    ],
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "Borealis dividend per share for 2024?",
+     false
+    ],
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "What dividend per share does Borealis propose?",
+     false
+    ],
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "How many employees does Borealis Drones have?",
+     false
+    ],
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "Borealis headcount?",
+     false
+    ],
+    [
+     "What was Borealis Drones revenue in 2024?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "Borealis dividend per share for 2024?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "What dividend per share does Borealis propose?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "How many employees does Borealis Drones have?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "Borealis headcount?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "Borealis Drones operating margin for 2024?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "How many employees does Borealis Drones have?",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "Borealis headcount?",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "Borealis dividend per share for 2024?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What is the headcount of Helios Robotics?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "How much does Helios Flex cost per robot per month?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What month did Helios open the Gdansk plant?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "Number of Helios staff at year end?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "When was Helios Robotics founded?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Will Helios pay a dividend for 2024?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "What was Helios gross margin in 2024?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "What was Helios revenue in 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "E-2107 fix steps",
+     "Error code E-2107 meaning?",
+     true
+    ],
+    [
+     "E-2107 fix steps",
+     "What does error E-2107 mean?",
+     true
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "How much does Helios Flex cost per robot per month?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "What month did Helios open the Gdansk plant?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "What is the headcount of Helios Robotics?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "doanh thu thuan nam 2024 la bao nhieu",
+     "Doanh thu xuất khẩu năm 2024 là bao nhiêu?",
+     true
+    ],
+    [
+     "doanh thu thuan nam 2024 la bao nhieu",
+     "Biên lợi nhuận gộp năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Doanh thu xuất khẩu năm 2024 là bao nhiêu?",
+     "Biên lợi nhuận gộp năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "How long does an Atlas-7 run on one charge?",
+     true
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "Suction cup replacement interval for Atlas-7?",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "Atlas-7 battery runtime per charge?",
+     true
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "How many order lines per hour can an Atlas-7 pick?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "Nghỉ cưới được bao nhiêu ngày?",
+     "nghi phep nam duoc bao nhieu ngay",
+     true
+    ],
+    [
+     "Nghỉ cưới được bao nhiêu ngày?",
+     "Nhân viên được nghỉ phép năm bao nhiêu ngày?",
+     true
+    ],
+    [
+     "Nghỉ cưới được bao nhiêu ngày?",
+     "Một năm được nghỉ phép mấy ngày?",
+     true
+    ],
+    [
+     "Nghỉ cưới được bao nhiêu ngày?",
+     "Số ngày nghỉ phép năm là bao nhiêu?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày nghỉ hằng tuần tính ra sao?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "How many employees does Borealis Drones have?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "Borealis headcount?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "What dividend per share does Borealis propose?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "doanh thu 2024 sao mai",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "How much export revenue did Sao Mai have in 2024?",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "loi nhuan sau thue 2024",
+     false
+    ],
+    [
+     "Biên lãi gộp 2024 của Sao Mai đạt bao nhiêu?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Sao Mai có bao nhiêu lao động?",
+     "Sao Mai chia cổ tức bao nhiêu?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "Will Helios pay a dividend for 2024?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "helios revenue 2024",
+     "What was Helios gross margin in 2024?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "helios revenue 2024",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "helios revenue 2024",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "How many employees does Borealis Drones have?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "How many employees does Borealis Drones have?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "How many employees does Borealis Drones have?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "Atlas-7 picking rate per hour?",
+     true
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "Suction cup replacement interval for Atlas-7?",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "What is the throughput of one Atlas-7?",
+     true
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "How long does an Atlas-7 run on one charge?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "What month did Helios open the Gdansk plant?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "Number of Helios staff at year end?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "How much does Helios Flex cost per robot per month?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "nghi phep nam duoc bao nhieu ngay",
+     "Nhân viên kết hôn được nghỉ mấy ngày?",
+     true
+    ],
+    [
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     "doanh thu 2024 sao mai",
+     true
+    ],
+    [
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     true
+    ],
+    [
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     true
+    ],
+    [
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     "How much export revenue did Sao Mai have in 2024?",
+     false
+    ],
+    [
+     "Sao Mai lãi sau thuế bao nhiêu năm 2024?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "Number of Helios staff at year end?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "What month did Helios open the Gdansk plant?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "How much revenue did Helios Robotics make in 2024?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "Helios Robotics 2024 revenue?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "What was Helios's operating margin in 2024?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "What was Helios gross margin in 2024?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "Helios operating margin 2024",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "Will Helios pay a dividend for 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "What was Helios gross margin in 2024?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "How much revenue did Helios Robotics make in 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "How many robots a year can the Gdansk plant build?",
+     "When did the Gdansk factory open?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     false
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày thường được trả bao nhiêu?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "Borealis headcount?",
+     "What was Borealis's operating margin in 2024?",
+     false
+    ],
+    [
+     "Borealis headcount?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "Borealis headcount?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "doanh thu 2024 sao mai",
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     true
+    ],
+    [
+     "doanh thu 2024 sao mai",
+     "How much export revenue did Sao Mai have in 2024?",
+     true
+    ],
+    [
+     "doanh thu 2024 sao mai",
+     "loi nhuan sau thue 2024",
+     true
+    ],
+    [
+     "doanh thu 2024 sao mai",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?",
+     "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+     false
+    ],
+    [
+     "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?",
+     "Mục tiêu lợi nhuận năm 2025 của Sao Mai?",
+     false
+    ],
+    [
+     "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?",
+     "Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?",
+     false
+    ],
+    [
+     "Tỷ lệ cổ tức dự kiến năm 2025 là bao nhiêu?",
+     "Mục tiêu doanh thu 2025 của Sao Mai?",
+     false
+    ],
+    [
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     false
+    ],
+    [
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     false
+    ],
+    [
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     true
+    ],
+    [
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     false
+    ],
+    [
+     "Suất ăn ca được hỗ trợ bao nhiêu tiền?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     false
+    ],
+    [
+     "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+     "Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?",
+     true
+    ],
+    [
+     "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+     "Mục tiêu doanh thu 2025 của Sao Mai?",
+     true
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Does Helios Robotics propose a dividend?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "What was Helios's operating margin in 2024?",
+     true
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "What was Helios gross margin in 2024?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "Helios Robotics 2024 revenue?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "What was Helios's operating margin in 2024?",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "What was Helios gross margin in 2024?",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "Helios operating margin 2024",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "Does Helios Robotics propose a dividend?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     false
+    ],
+    [
+     "Nhân viên kết hôn được nghỉ mấy ngày?",
+     "Nhân viên được nghỉ phép năm bao nhiêu ngày?",
+     true
+    ],
+    [
+     "Nhân viên kết hôn được nghỉ mấy ngày?",
+     "Một năm được nghỉ phép mấy ngày?",
+     true
+    ],
+    [
+     "Nhân viên kết hôn được nghỉ mấy ngày?",
+     "Số ngày nghỉ phép năm là bao nhiêu?",
+     true
+    ],
+    [
+     "Mục tiêu lợi nhuận năm 2025 của Sao Mai?",
+     "Kế hoạch doanh thu năm 2025 của Sao Mai là bao nhiêu?",
+     true
+    ],
+    [
+     "Mục tiêu lợi nhuận năm 2025 của Sao Mai?",
+     "Mục tiêu doanh thu 2025 của Sao Mai?",
+     true
+    ],
+    [
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     true
+    ],
+    [
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     "How much export revenue did Sao Mai have in 2024?",
+     true
+    ],
+    [
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     "loi nhuan sau thue 2024",
+     true
+    ],
+    [
+     "Sao Mai đạt doanh thu bao nhiêu trong năm 2024?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "What is the capacity of the Gdansk factory?",
+     "When did the Gdansk factory open?",
+     true
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "Suction cup replacement interval for Atlas-7?",
+     false
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "Atlas-7 battery runtime per charge?",
+     true
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "Atlas-7 picking rate per hour?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "What was Borealis's operating margin in 2024?",
+     "How much revenue did Borealis make in 2024?",
+     false
+    ],
+    [
+     "What was Borealis's operating margin in 2024?",
+     "borealis revenue 2024",
+     false
+    ],
+    [
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     true
+    ],
+    [
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     "How much export revenue did Sao Mai have in 2024?",
+     true
+    ],
+    [
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     "loi nhuan sau thue 2024",
+     true
+    ],
+    [
+     "Doanh thu thuần năm 2024 của Sao Mai là bao nhiêu?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     true
+    ],
+    [
+     "Lương làm thêm ngày thường là bao nhiêu phần trăm?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "What is the throughput of one Atlas-7?",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "Atlas-7 battery runtime per charge?",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "Suction cup replacement interval for Atlas-7?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     false
+    ],
+    [
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     true
+    ],
+    [
+     "Lương làm thêm vào ngày lễ Tết tính thế nào?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "What is the throughput of one Atlas-7?",
+     "Atlas-7 battery runtime per charge?",
+     true
+    ],
+    [
+     "What is the throughput of one Atlas-7?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "What is the throughput of one Atlas-7?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "What is the throughput of one Atlas-7?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "What is the throughput of one Atlas-7?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "What was Helios's operating margin in 2024?",
+     "What was Helios gross margin in 2024?",
+     true
+    ],
+    [
+     "What was Helios's operating margin in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "What was Helios's operating margin in 2024?",
+     "gross margin helios 2024",
+     true
+    ],
+    [
+     "What was Helios's operating margin in 2024?",
+     "Helios Robotics gross margin last year (2024)?",
+     true
+    ],
+    [
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     "How much export revenue did Sao Mai have in 2024?",
+     false
+    ],
+    [
+     "Lợi nhuận sau thuế năm 2024 của Sao Mai là bao nhiêu?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     false
+    ],
+    [
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     false
+    ],
+    [
+     "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     true
+    ],
+    [
+     "Gdansk factory capacity?",
+     "When did the Gdansk factory open?",
+     true
+    ],
+    [
+     "How much export revenue did Sao Mai have in 2024?",
+     "loi nhuan sau thue 2024",
+     false
+    ],
+    [
+     "How much export revenue did Sao Mai have in 2024?",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "What revenue does Helios target for 2025?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "Helios revenue goal for 2025?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "Number of Helios staff at year end?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "Atlas-7 warranty length",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "How long is the Atlas-7 warranty?",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "What is the warranty period for the Atlas-7?",
+     false
+    ],
+    [
+     "Atlas-7 battery runtime per charge?",
+     "What does the Atlas-7 warranty not cover?",
+     false
+    ],
+    [
+     "What revenue does Helios target for 2025?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "What revenue does Helios target for 2025?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "What revenue does Helios target for 2025?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "What revenue does Helios target for 2025?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "Atlas-7 warranty length",
+     "What does the Atlas-7 warranty not cover?",
+     true
+    ],
+    [
+     "Helios revenue goal for 2025?",
+     "What is the monthly fee of the Helios Flex programme?",
+     false
+    ],
+    [
+     "Helios revenue goal for 2025?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "Helios revenue goal for 2025?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "Helios revenue goal for 2025?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "loi nhuan sau thue 2024",
+     "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+     false
+    ],
+    [
+     "How long is the Atlas-7 warranty?",
+     "What does the Atlas-7 warranty not cover?",
+     true
+    ],
+    [
+     "What is the monthly fee of the Helios Flex programme?",
+     "What is management's 2025 revenue target at Helios?",
+     false
+    ],
+    [
+     "What is the monthly fee of the Helios Flex programme?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "What is the monthly fee of the Helios Flex programme?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     true
+    ],
+    [
+     "Làm thêm giờ ngày Tết được trả bao nhiêu phần trăm lương?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "Làm thêm vào cuối tuần được trả bao nhiêu?",
+     "Tiền ăn ca mỗi suất là bao nhiêu?",
+     false
+    ],
+    [
+     "What was Helios gross margin in 2024?",
+     "Helios operating margin 2024",
+     true
+    ],
+    [
+     "What was Helios gross margin in 2024?",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "What was Helios gross margin in 2024?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "What is the warranty period for the Atlas-7?",
+     "What does the Atlas-7 warranty not cover?",
+     true
+    ],
+    [
+     "What does error E-3301 mean?",
+     "E-3301 error fix",
+     true
+    ],
+    [
+     "Helios operating margin 2024",
+     "Is there a Helios dividend this year?",
+     false
+    ],
+    [
+     "Helios operating margin 2024",
+     "gross margin helios 2024",
+     true
+    ],
+    [
+     "Helios operating margin 2024",
+     "Helios Robotics gross margin last year (2024)?",
+     true
+    ],
+    [
+     "E-3301 error fix",
+     "Meaning of the E-3301 error",
+     true
+    ],
+    [
+     "Is there a Helios dividend this year?",
+     "gross margin helios 2024",
+     false
+    ],
+    [
+     "Is there a Helios dividend this year?",
+     "Helios Robotics gross margin last year (2024)?",
+     false
+    ],
+    [
+     "Is there a Helios dividend this year?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     false
+    ],
+    [
+     "gross margin helios 2024",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "What is management's 2025 revenue target at Helios?",
+     "How many employees does Helios have?",
+     false
+    ],
+    [
+     "What is management's 2025 revenue target at Helios?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "What is management's 2025 revenue target at Helios?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "Helios Robotics gross margin last year (2024)?",
+     "How high was the 2024 operating margin of Helios Robotics?",
+     true
+    ],
+    [
+     "How many employees does Helios have?",
+     "In what year was Helios founded?",
+     false
+    ],
+    [
+     "How many employees does Helios have?",
+     "Helios Flex price",
+     false
+    ],
+    [
+     "In what year was Helios founded?",
+     "Helios Flex price",
+     false
+    ]
+   ]
+  }
+ },
+ "by_language": {
+  "en": {
+   "precision": 0.2595419847328244,
+   "recall": 0.918918918918919,
+   "tp": 68,
+   "fp": 194,
+   "fn": 6
+  },
+  "vi": {
+   "precision": 0.32075471698113206,
+   "recall": 0.7555555555555555,
+   "tp": 34,
+   "fp": 72,
+   "fn": 11
+  },
+  "mixed": {
+   "precision": 1.0,
+   "recall": 0.75,
+   "tp": 3,
+   "fp": 0,
+   "fn": 1
+  }
+ },
+ "groups_found": {
+  "golden_groups": 64,
+  "found_together": 51,
+  "found_whole": 25,
+  "clusters": 46,
+  "pure_clusters": 33
+ },
+ "candidate_reach": {
+  "dev": {
+   "reached": 85,
+   "same_pairs": 92,
+   "rate": 0.9239130434782609
+  },
+  "test": {
+   "reached": 29,
+   "same_pairs": 31,
+   "rate": 0.9354838709677419
+  }
+ },
+ "model_calls": 0,
+ "model_cost_usd": 0.0,
+ "model_ms_p50": 0.0,
+ "model_ms_p90": 0.0
+}

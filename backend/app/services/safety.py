@@ -131,7 +131,7 @@ _SECRET_PATTERNS: list[tuple[str, re.Pattern]] = [
 
 _PII_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("email", re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")),
-    ("phone", re.compile(r"(?<![\w.])(\+?\d{1,3}[\s.\-]?)?(\(?\d{2,4}\)?[\s.\-]?)\d{3}[\s.\-]?\d{3,4}(?![\w.])")),
+    ("phone", re.compile(r"(?<![\w.])(\+?\d{1,3}[\s.\-]?)?(\(?\d{2,4}\)?[\s.\-]?)\d{3}[\s.\-]?\d{3,4}(?!\w|\.\d)")),
     ("card", re.compile(r"\b(?:\d[ \-]?){13,19}\b")),
     ("national-id", re.compile(r"\b\d{9}(\d{3})?\b")),
 ]

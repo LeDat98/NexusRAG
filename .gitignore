@@ -7,6 +7,7 @@ node_modules/
 dist/
 backend/data/docling/
 backend/data/lightrag/
+backend/data/files/
 backend/uploads/
 venv/
 .venv/

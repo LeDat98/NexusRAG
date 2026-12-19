@@ -1,0 +1,33 @@
+quarter,region,product_line,units,revenue_musd,gross_margin_pct
+2023-Q1,North America,Warehouse AMR,410,20.5,38.2
+2023-Q1,Europe,Warehouse AMR,260,13.1,36.9
+2023-Q1,Asia-Pacific,Warehouse AMR,180,8.7,33.4
+2023-Q1,North America,Inspection Drone,95,6.2,44.1
+2023-Q2,North America,Warehouse AMR,455,22.9,38.6
+2023-Q2,Europe,Warehouse AMR,280,14.0,37.1
+2023-Q2,Asia-Pacific,Warehouse AMR,215,10.3,33.9
+2023-Q2,North America,Inspection Drone,110,7.1,44.6
+2023-Q3,North America,Warehouse AMR,470,23.6,39.0
+2023-Q3,Europe,Warehouse AMR,300,15.2,37.4
+2023-Q3,Asia-Pacific,Warehouse AMR,240,11.6,34.5
+2023-Q3,North America,Inspection Drone,120,7.8,45.0
+2023-Q4,North America,Warehouse AMR,520,26.3,39.4
+2023-Q4,Europe,Warehouse AMR,330,16.6,37.8
+2023-Q4,Asia-Pacific,Warehouse AMR,275,13.4,35.1
+2023-Q4,North America,Inspection Drone,140,9.0,45.3
+2024-Q1,North America,Warehouse AMR,540,27.1,39.8
+2024-Q1,Europe,Warehouse AMR,350,17.4,38.0
+2024-Q1,Asia-Pacific,Warehouse AMR,310,15.0,35.6
+2024-Q1,North America,Inspection Drone,150,9.7,45.9
+2024-Q2,North America,Warehouse AMR,575,28.9,40.1
+2024-Q2,Europe,Warehouse AMR,365,18.3,38.3
+2024-Q2,Asia-Pacific,Warehouse AMR,350,16.9,36.2
+2024-Q2,North America,Inspection Drone,165,10.6,46.2
+2024-Q3,North America,Warehouse AMR,600,30.2,40.4
+2024-Q3,Europe,Warehouse AMR,380,19.0,38.5
+2024-Q3,Asia-Pacific,Warehouse AMR,395,19.1,36.8
+2024-Q3,North America,Inspection Drone,175,11.3,46.5
+2024-Q4,North America,Warehouse AMR,660,33.4,40.9
+2024-Q4,Europe,Warehouse AMR,410,20.6,38.9
+2024-Q4,Asia-Pacific,Warehouse AMR,445,21.6,37.3
+2024-Q4,North America,Inspection Drone,190,12.4,46.8

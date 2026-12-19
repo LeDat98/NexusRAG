@@ -28,7 +28,7 @@ from collections import defaultdict, deque
 
 logger = logging.getLogger(__name__)
 
-_COSTLY = re.compile(r"^/api/v1/(rag/(chat|query)/|documents/upload/)")
+_COSTLY = re.compile(r"^/api/v1/(rag/(chat|query)/|documents/upload/|auth/(login|register)$)")
 _EXEMPT = ("/health", "/ready")
 
 SECURITY_HEADERS = [
@@ -67,9 +67,13 @@ class SlidingWindowLimiter:
 
 
 class SecurityMiddleware:
-    def __init__(self, app, *, api_keys: list[bytes] | None = None, rate_limit: int = 0):
+    def __init__(self, app, *, api_keys: list[bytes] | None = None, rate_limit: int = 0,
+                 per_credential_limits: bool = False):
         self.app = app
         self.keys = api_keys or []
+        # Multi-user mode: sessions and tokens are checked by the auth
+        # dependency; the limiter still keys on the presented credential.
+        self.per_credential = per_credential_limits or bool(self.keys)
         self.limiter = SlidingWindowLimiter(rate_limit)
 
     @staticmethod
@@ -112,7 +116,7 @@ class SecurityMiddleware:
                                           [(b"www-authenticate", b"Bearer")])
 
         if method == "POST" and _COSTLY.match(path):
-            if key and self.keys:
+            if key and self.per_credential:
                 client = "key:" + hashlib.sha256(key).hexdigest()[:16]
             else:
                 client = "ip:" + ((scope.get("client") or ("?", 0))[0])
@@ -136,12 +140,20 @@ class SecurityMiddleware:
 
 def install(app) -> None:
     from app.core.config import settings
+    from app.core.auth import auth_required, check_configuration
 
     keys = parse_keys(settings.NEXUSRAG_API_KEYS)
+    rate = max(0, settings.NEXUSRAG_RATE_LIMIT_PER_MINUTE)
+    if auth_required():
+        problems = check_configuration()
+        if problems:
+            raise RuntimeError("Invalid multi-user configuration: " + "; ".join(problems))
+        logger.info("Multi-user mode: sessions, personal tokens and %d service key(s)", len(keys))
+        app.add_middleware(SecurityMiddleware, api_keys=[], rate_limit=rate, per_credential_limits=True)
+        return
     if not keys:
         logger.warning("NEXUSRAG_API_KEYS is empty: the API accepts unauthenticated requests "
                        "(fine for local use; set keys before exposing it to a network)")
     elif any(len(k) < 16 for k in keys):
         logger.warning("Some NEXUSRAG_API_KEYS are shorter than 16 characters; use long random keys")
-    app.add_middleware(SecurityMiddleware, api_keys=keys,
-                       rate_limit=max(0, settings.NEXUSRAG_RATE_LIMIT_PER_MINUTE))
+    app.add_middleware(SecurityMiddleware, api_keys=keys, rate_limit=rate)
