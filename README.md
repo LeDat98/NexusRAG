@@ -56,6 +56,8 @@ One workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a
 
 <sub><b>New: write questions in Markdown</b> (40 s, <a href="showcase/markdown_composer.mp4">MP4</a>). Shortcuts, lists, links, code blocks and a preview in the composer; the question is shown the same way once sent.</sub>
 
+<sub>To rebuild this demo workspace and record the videos yourself, see <a href="demo/README.md"><code>demo/</code></a>.</sub>
+
 </div>
 
 ---

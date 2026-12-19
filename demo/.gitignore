@@ -1,0 +1,4 @@
+# Written by setup_demo.py and the recorders: tokens and frames stay local
+.demo/
+out/
+make_docs/*.png
