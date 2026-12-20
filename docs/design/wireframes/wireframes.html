@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NexusRAG wireframes</title>
+<!--
+  Low-fidelity wireframes for docs/design/04_WIREFRAMES.md.
+  Greyscale on purpose: layout, hierarchy and behaviour only. Colour comes in step 5.
+  Sizes follow docs/design/03_DESIGN_RULES.md (layout tokens, type scale, control sizes).
+  Open with #w1 … #w8 to see one screen; tools/render.cjs renders all of them to PNG.
+-->
+<style>
+  :root {
+    --bg: #fafafa; --s1: #f1f1f1; --s2: #ffffff; --sunk: #ebebeb;
+    --line: #dedede; --line2: #bdbdbd; --t1: #1f1f1f; --t2: #555; --t3: #777;
+    --acc: #2b2b2b; --accsub: #e4e4e4; --note: #d93f3f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 14px/20px Inter, system-ui, sans-serif; color: var(--t1); background: #ccc; }
+  section { display: none; width: 1440px; height: 900px; background: var(--bg); position: relative; overflow: hidden; }
+  section.on { display: flex; }
+  .ann { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--note); color: #fff;
+         font: 600 12px/22px Inter; text-align: center; z-index: 50; box-shadow: 0 0 0 2px #fff; }
+  .tag { position: absolute; top: 8px; right: 12px; font: 600 11px/16px Inter; color: var(--note); letter-spacing: .02em; z-index: 60; }
+
+  /* ---------- sidebar ---------- */
+  .sb { width: 260px; background: var(--s1); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 12px; gap: 4px; flex-shrink: 0; }
+  .sb.mini { width: 56px; align-items: center; }
+  .ws { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; font-weight: 600; }
+  .ws .lg { width: 24px; height: 24px; border-radius: 6px; background: var(--line2); flex-shrink: 0; }
+  .btn { height: 32px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line2); background: var(--s2); font-size: 14px; white-space: nowrap; }
+  .btn.lg { height: 36px; font-weight: 500; }
+  .btn.pri { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .btn.ghost { border-color: transparent; background: transparent; }
+  .btn.sm { height: 28px; font-size: 13px; padding: 0 10px; }
+  .ico { width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; opacity: .55; flex-shrink: 0; }
+  .ico.r { border-radius: 50%; }
+  .nav { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; font-size: 13px; color: var(--t2); }
+  .nav.on { background: var(--accsub); color: var(--t1); font-weight: 500; }
+  .nav .n { margin-left: auto; color: var(--t3); font-size: 12px; }
+  .grp { font-size: 12px; color: var(--t3); padding: 16px 8px 4px; }
+  .sb .grow { flex: 1; }
+  .kbd { margin-left: auto; font-size: 12px; color: var(--t3); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; line-height: 18px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t1); }
+
+  /* ---------- main ---------- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 640px; position: relative; }
+  .hdr { height: 48px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 16px; gap: 8px; flex-shrink: 0; }
+  .hdr .t { font-weight: 600; }
+  .hdr .sp { flex: 1; }
+  .scroll { flex: 1; overflow: hidden; padding: 32px 0 160px; }
+  .col { width: 720px; margin: 0 auto; }
+  .wide { width: 880px; margin: 0 auto; }
+  .q { margin-left: auto; width: fit-content; max-width: 576px; background: var(--s2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; font-size: 16px; line-height: 26px; margin-bottom: 32px; }
+  .status { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .ans { font-size: 16px; line-height: 26px; }
+  .ans p, .ans ul { margin-bottom: 12px; }
+  .ans ul { padding-left: 20px; }
+  .ans h4 { font-size: 16px; font-weight: 600; margin: 20px 0 6px; }
+  .num { text-decoration: underline dotted 1.5px; text-underline-offset: 4px; font-variant-numeric: tabular-nums; }
+  .num.hot { background: var(--accsub); text-decoration-style: solid; border-radius: 3px; padding: 0 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--sunk); color: var(--t2); font-size: 13px; vertical-align: 2px; white-space: nowrap; }
+  .chip .ico { width: 12px; height: 12px; }
+  .anl { border-left: 2px solid var(--line2); padding-left: 12px; margin: 12px 0; }
+  .anl .lb { font-size: 12px; color: var(--t2); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .acts { display: flex; gap: 4px; margin-top: 4px; color: var(--t3); }
+  .acts .b { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .card { background: var(--s2); border: 1px solid var(--line); border-radius: 10px; }
+  .chart { padding: 16px; margin: 16px auto; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--t2); }
+  .bars { display: flex; align-items: flex-end; gap: 18px; height: 120px; margin: 12px 0 4px; border-bottom: 1px solid var(--line2); padding: 0 8px; }
+  .bars i { flex: 1; background: var(--line2); border-radius: 4px 4px 0 0; }
+  .bars i.h { background: var(--t2); }
+  .axis { display: flex; gap: 18px; padding: 0 8px; font-size: 12px; color: var(--t3); }
+  .axis span { flex: 1; text-align: center; }
+  .composer { position: absolute; left: 0; right: 0; bottom: 16px; width: 760px; margin: 0 auto; background: var(--s2); border: 1px solid var(--line2); border-radius: 14px; padding: 12px 12px 10px 16px; box-shadow: 0 4px 16px rgb(0 0 0 / .06); }
+  .composer .in { font-size: 16px; color: var(--t3); min-height: 26px; margin-bottom: 10px; }
+  .composer .row { display: flex; align-items: center; gap: 8px; }
+  .composer .row .sp { flex: 1; }
+  .send { width: 36px; height: 36px; border-radius: 8px; background: var(--acc); }
+  .pop { position: absolute; width: 360px; background: var(--s2); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 4px 16px rgb(0 0 0 / .12); padding: 12px 16px; z-index: 40; font-size: 13px; line-height: 19px; }
+  .pop .h { display: flex; align-items: center; gap: 6px; color: var(--t2); font-weight: 500; margin-bottom: 8px; }
+  .pop .ex { color: var(--t1); font-size: 14px; line-height: 21px; }
+  .pop .f { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--t2); display: flex; justify-content: space-between; }
+  .hl { background: var(--accsub); border-radius: 2px; padding: 0 2px; font-weight: 500; }
+
+  /* ---------- pane ---------- */
+  .pane { width: 560px; flex-shrink: 0; border-left: 1px solid var(--line); background: var(--s1); display: flex; flex-direction: column; }
+  .tabs { height: 48px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 12px; gap: 4px; }
+  .tab { height: 32px; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; font-size: 13px; color: var(--t2); }
+  .tab.on { background: var(--s2); border: 1px solid var(--line); color: var(--t1); font-weight: 500; }
+  .tabs .sp { flex: 1; }
+  .pbody { padding: 24px; overflow: hidden; flex: 1; }
+  .meta { font-size: 12px; color: var(--t3); }
+  table.t { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.t th { text-align: left; font-weight: 500; color: var(--t2); border-bottom: 1px solid var(--line2); height: 32px; padding: 0 8px; font-size: 12px; }
+  table.t td { border-bottom: 1px solid var(--line); height: 32px; padding: 0 8px; }
+  table.t tr.sel td { background: var(--accsub); }
+  table.t td.cell { font-weight: 600; outline: 1.5px solid var(--t2); outline-offset: -3px; border-radius: 3px; }
+  .formula { font: 13px/20px 'JetBrains Mono', monospace; background: var(--s2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 12px 0; }
+  .skel { height: 10px; border-radius: 5px; background: var(--sunk); margin: 8px 0; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--line2); font-size: 12px; color: var(--t2); }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ W1 HOME -->
+<section id="w1">
+  <aside class="sb">
+    <div class="ws"><div class="lg"></div>NexusRAG</div>
+    <div class="btn lg pri" style="margin:8px 0 4px"><span class="ico"></span>New workspace</div>
+    <div class="nav"><span class="ico r"></span>Search<span class="kbd">⌘K</span></div>
+    <div class="grp">Workspaces</div>
+    <div class="nav"><span class="ico"></span>Helios Robotics · FY2024<span class="n">3</span></div>
+    <div class="nav"><span class="ico"></span>Q4 vendor contracts<span class="n">0</span></div>
+    <div class="grow"></div>
+    <div class="nav"><span class="ico r"></span>owner@corp.test</div>
+  </aside>
+  <main class="main">
+    <div class="scroll" style="padding-top:64px">
+      <div class="col" style="width:880px">
+        <div style="font-size:32px;line-height:40px;font-weight:600">Good afternoon</div>
+        <div style="color:var(--t2);margin:4px 0 32px">Pick up where you left off, or start a new question.</div>
+
+        <div style="font-weight:600;margin-bottom:8px" data-a="1">Continue</div>
+        <div class="card" style="margin-bottom:32px">
+          <div style="display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-bottom:1px solid var(--line)"><span class="ico"></span><div><div style="font-weight:500">Helios 2024 performance: executive brief</div><div class="meta">Report · Helios Robotics · FY2024 · 10 sources</div></div><span class="pill" style="margin-left:auto" data-a="2" data-s="r">Finished 12 min ago</span></div>
+          <div style="display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-bottom:1px solid var(--line)"><span class="ico r"></span><div><div style="font-weight:500">Q3 shipment disruption and its cost</div><div class="meta">Chat · Helios Robotics · FY2024</div></div><span class="meta" style="margin-left:auto">Today, 16:36</span></div>
+          <div style="display:flex;align-items:center;gap:12px;height:56px;padding:0 16px"><span class="ico r"></span><div><div style="font-weight:500">Gross margin by region</div><div class="meta">Chat · Helios Robotics · FY2024</div></div><span class="meta" style="margin-left:auto">Yesterday</span></div>
+        </div>
+
+        <div style="display:flex;align-items:center;margin-bottom:8px"><div style="font-weight:600">Workspaces</div><div class="btn sm ghost" style="margin-left:auto">View all</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card" style="padding:16px" data-a="3"><div style="font-weight:600">Helios Robotics · FY2024 review</div><div class="meta" style="margin:2px 0 12px">Annual report, sales ledger and market research</div><div style="display:flex;gap:8px"><span class="pill">3 documents ready</span><span class="pill">4 chats</span></div></div>
+          <div class="card" style="padding:16px"><div style="font-weight:600">Q4 vendor contracts</div><div class="meta" style="margin:2px 0 12px">No documents yet</div><div style="display:flex;gap:8px"><span class="pill">Add documents</span></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ================================================================ W2 NEW CHAT -->
+<section id="w2">
+  <aside class="sb">
+    <div class="ws"><div class="lg"></div>Helios Robotics · FY2024 <span style="margin-left:auto;color:var(--t3)">▾</span></div>
+    <div class="btn lg pri" style="margin:8px 0 4px"><span class="ico"></span>New chat</div>
+    <div class="nav"><span class="ico r"></span>Search<span class="kbd">⌘K</span></div>
+    <div class="nav"><span class="ico"></span>Documents<span class="n">3</span></div>
+    <div class="nav"><span class="ico"></span>Reports<span class="n">1</span></div>
+    <div class="grp">Today</div>
+    <div class="nav">Q3 shipment disruption and its cost</div>
+    <div class="nav">Helios 2024 executive brief</div>
+    <div class="grp">Previous 7 days</div>
+    <div class="nav">Gross margin by region</div>
+    <div class="grow"></div>
+    <div class="nav"><span class="ico"></span>Settings</div>
+    <div class="nav"><span class="ico r"></span>owner@corp.test</div>
+  </aside>
+  <main class="main" style="justify-content:center">
+    <div style="width:760px;margin:0 auto;transform:translateY(-40px)">
+      <div style="font-size:32px;line-height:40px;font-weight:600;text-align:center;margin-bottom:8px">What do you want to know?</div>
+      <div style="text-align:center;color:var(--t2);margin-bottom:24px" data-a="1">Answers come from the 3 documents in <b>Helios Robotics · FY2024</b>, with sources you can check.</div>
+      <div class="card" data-a="2" data-s="r" style="border-radius:14px;padding:12px 12px 10px 16px;border-color:var(--line2);box-shadow:0 4px 16px rgb(0 0 0 / .06)">
+        <div style="font-size:16px;color:var(--t3);min-height:52px">Ask about revenue, risks, suppliers…</div>
+        <div style="display:flex;align-items:center;gap:8px"><div class="btn sm"><span class="ico"></span>Add files</div><div class="btn sm">Mode: Thorough ▾</div><div style="flex:1"></div><div class="send"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;margin:16px 0 32px">
+        <span class="pill" data-a="3">✓ Annual report 2024</span><span class="pill">✓ Sales 2023–2024 (CSV)</span><span class="pill">✓ Board update: lidar supply</span>
+      </div>
+      <div style="font-size:12px;color:var(--t3);margin-bottom:8px">Suggested from your documents</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px" data-a="4" data-s="r">
+        <div class="card" style="padding:12px 14px;font-size:14px">How did revenue change by region from 2023 to 2024?</div>
+        <div class="card" style="padding:12px 14px;font-size:14px">What are the main supply risks and their cost?</div>
+        <div class="card" style="padding:12px 14px;font-size:14px">Is the 2025 target consistent with the market outlook?</div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ================================================================ W3 READING + HOVER -->
+<section id="w3">
+  <aside class="sb">
+    <div class="ws"><div class="lg"></div>Helios Robotics · FY2024 <span style="margin-left:auto;color:var(--t3)">▾</span></div>
+    <div class="btn lg pri" style="margin:8px 0 4px"><span class="ico"></span>New chat</div>
+    <div class="nav"><span class="ico r"></span>Search<span class="kbd">⌘K</span></div>
+    <div class="nav"><span class="ico"></span>Documents<span class="n">3</span></div>
+    <div class="nav"><span class="ico"></span>Reports<span class="n">1</span></div>
+    <div class="grp">Today</div>
+    <div class="nav on">Q3 shipment disruption and its cost</div>
+    <div class="nav">Helios 2024 executive brief</div>
+    <div class="grp">Previous 7 days</div>
+    <div class="nav">Gross margin by region</div>
+    <div class="grow"></div>
+    <div class="nav"><span class="ico"></span>Settings</div>
+    <div class="nav"><span class="ico r"></span>owner@corp.test</div>
+  </aside>
+  <main class="main">
+    <div class="hdr"><span class="t" data-a="1" data-s="r">Q3 shipment disruption and its cost</span><span class="sp"></span><div class="btn sm ghost">Export</div><div class="btn sm ghost">⋯</div></div>
+    <div class="scroll" style="padding-top:24px">
+      <div class="col">
+        <div class="q">What disrupted shipments in Q3 2024 and what did it cost? Chart quarterly revenue and mark the disruption.</div>
+        <div class="status" data-a="2"><span class="ico r"></span>Searched 3 documents · 4 steps · 12s ▸</div>
+        <div class="ans">
+          <p>A single-supplier lidar shortage disrupted Q3 2024 shipments, and the delay pushed about <span class="num hot">USD 9 million</span> of revenue out of the quarter and into Q4. <span class="chip"><span class="ico"></span>Board update · p.1</span></p>
+          <h4>Cause</h4>
+          <ul>
+            <li>About <span class="num">70%</span> of lidar sensors come from one supplier, Vexel Optics. <span class="chip"><span class="ico"></span>Annual report · p.4</span></li>
+            <li>Vexel shipped <span class="num">22%</span> fewer units than ordered in August and September. <span class="chip"><span class="ico"></span>Board update · p.1</span></li>
+          </ul>
+          <div class="anl" data-a="4"><div class="lb"><span class="ico" style="width:12px;height:12px"></span>Analysis · not a figure in your documents</div>Without the slip, Q3 revenue would have been about USD 88.6 million (79.6 + 9.0).</div>
+        </div>
+        <div class="acts"><div class="b">⧉</div><div class="b">↻</div><div class="b">👍</div><div class="b">👎</div><div class="b">⋯</div></div>
+      </div>
+      <div class="wide card chart" data-a="5">
+        <div class="eyebrow">COMPARISON · 3 SOURCES</div>
+        <div style="font-weight:600;font-size:16px;margin-top:4px">Q3 2024 revenue still grew, but about USD 9m slipped into Q4</div>
+        <div class="bars"><i style="height:48%"></i><i style="height:55%"></i><i style="height:60%"></i><i style="height:66%"></i><i style="height:72%"></i><i style="height:80%"></i><i class="h" style="height:84%"></i><i style="height:98%"></i></div>
+        <div class="axis"><span>Q1 23</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q1 24</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
+      </div>
+    </div>
+    <div class="composer" data-a="6" data-s="r"><div class="in">Ask a follow-up…</div><div class="row"><div class="btn sm"><span class="ico"></span></div><div class="btn sm">Mode: Thorough ▾</div><span class="sp"></span><div class="send"></div></div></div>
+    <div class="pop" data-a="3" data-s="r" style="left:452px;top:262px">
+      <div class="h"><span class="ico"></span>Board update: lidar supply · p.1</div>
+      <div class="ex">“…about 180 Atlas-7 units moved from Q3 to Q4, <span class="hl">roughly USD 9 million</span> of revenue. Lumen Sense is qualified as a second source…”</div>
+      <div class="f"><span>1 of 2 sources for this figure</span><span>Open source ↵</span></div>
+    </div>
+  </main>
+</section>
+
+<!-- ================================================================ W4 VERIFY COMPUTED NUMBER -->
+<section id="w4">
+  <aside class="sb mini">
+    <div class="lg" style="width:24px;height:24px;border-radius:6px;background:var(--line2);margin:8px 0 12px"></div>
+    <div class="btn pri" data-a="1" data-s="r" style="width:36px;height:36px;padding:0;justify-content:center">+</div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico r"></span></div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico"></span></div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico"></span></div>
+  </aside>
+  <main class="main">
+    <div class="hdr"><span class="t">Helios 2024 executive brief</span><span class="sp"></span><div class="btn sm ghost">Export</div><div class="btn sm ghost">⋯</div></div>
+    <div class="scroll" style="padding-top:24px">
+      <div class="col" style="width:720px">
+        <div class="ans">
+          <h4 style="margin-top:0">Executive summary</h4>
+          <ul>
+            <li data-a="2"><b>Growth:</b> Revenue rose <span class="num">37.6%</span> to <span class="num">$311.5M</span> (<span class="num">+$85.2M</span>). North America added the most dollars (<span class="num">+$40.2M</span>), and Asia-Pacific grew fastest (<span class="num hot">+65.0%</span>). <span class="chip"><span class="ico"></span>Sales 2023–2024</span></li>
+            <li><b>Margins:</b> Gross margin improved in every region; company-wide it rose <span class="num">1.49 pp</span> to <span class="num">39.85%</span>. <span class="chip"><span class="ico"></span>Sales 2023–2024</span></li>
+            <li><b>Key risk:</b> About <span class="num">70%</span> of lidar sensors come from one supplier. <span class="chip"><span class="ico"></span>Annual report · p.4</span></li>
+          </ul>
+          <div class="anl" data-a="6"><div class="lb"><span class="ico" style="width:12px;height:12px"></span>Analysis · our calculation</div>Annualising Q4 2024 (<span class="num">$88.0M</span> × 4 = $352M) leaves the 2025 target 13.6% above the exit run-rate.</div>
+          <div class="anl"><div class="lb"><span class="ico" style="width:12px;height:12px"></span>Not in your documents</div>Atlas-8 pricing and unit targets, and Helios's market share, are not covered by the sources.</div>
+        </div>
+      </div>
+    </div>
+    <div class="composer" style="width:720px"><div class="in">Ask a follow-up…</div><div class="row"><div class="btn sm"><span class="ico"></span></div><div class="btn sm">Mode: Thorough ▾</div><span class="sp"></span><div class="send"></div></div></div>
+  </main>
+  <aside class="pane">
+    <div class="tabs"><div class="tab on">Source</div><div class="tab">Document</div><div class="tab">Graph</div><div class="tab">Report</div><span class="sp"></span><div class="btn sm ghost">‹</div><span class="meta">3 of 9</span><div class="btn sm ghost">›</div><div class="btn sm ghost">×</div></div>
+    <div class="pbody">
+      <div style="display:flex;align-items:center;gap:8px"><span class="ico"></span><b>Sales 2023–2024</b><span class="meta">helios_sales_2023_2024.csv</span></div>
+      <div class="meta" style="margin:4px 0 16px;width:fit-content" data-a="3" data-s="r">Computed with Python · 8 of 32 rows used</div>
+      <div style="font-weight:600;font-size:13px">Asia-Pacific grew fastest: +65.0%</div>
+      <div class="formula" data-a="4" data-s="tr">(72.6 − 44.0) / 44.0 = <b>+65.0%</b><br><span style="color:var(--t3)">sum(revenue_musd) where region = Asia-Pacific, by year</span></div>
+      <table class="t" data-a="5" data-s="tr" style="margin-top:4px">
+        <tr><th>quarter</th><th>region</th><th>product_line</th><th style="text-align:right">revenue_musd</th></tr>
+        <tr class="sel"><td>2023-Q1</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">8.7</td></tr>
+        <tr class="sel"><td>2023-Q2</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">10.3</td></tr>
+        <tr class="sel"><td>2023-Q3</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">11.6</td></tr>
+        <tr class="sel"><td>2023-Q4</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">13.4</td></tr>
+        <tr><td colspan="3" style="color:var(--t2)">2023 total</td><td style="text-align:right;font-weight:600">44.0</td></tr>
+        <tr class="sel"><td>2024-Q1</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">15.0</td></tr>
+        <tr class="sel"><td>2024-Q2</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">16.9</td></tr>
+        <tr class="sel"><td>2024-Q3</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">19.1</td></tr>
+        <tr class="sel"><td>2024-Q4</td><td>Asia-Pacific</td><td>Warehouse AMR</td><td class="cell" style="text-align:right">21.6</td></tr>
+        <tr><td colspan="3" style="color:var(--t2)">2024 total</td><td style="text-align:right;font-weight:600">72.6</td></tr>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:16px"><div class="btn sm">Show all 32 rows</div><div class="btn sm">View code</div><div class="btn sm">Copy as table</div></div>
+    </div>
+  </aside>
+</section>
+
+<!-- ================================================================ W5 RESEARCH RUNNING -->
+<section id="w5">
+  <aside class="sb">
+    <div class="ws"><div class="lg"></div>Helios Robotics · FY2024 <span style="margin-left:auto;color:var(--t3)">▾</span></div>
+    <div class="btn lg pri" style="margin:8px 0 4px"><span class="ico"></span>New chat</div>
+    <div class="nav"><span class="ico r"></span>Search<span class="kbd">⌘K</span></div>
+    <div class="nav"><span class="ico"></span>Documents<span class="n">3</span></div>
+    <div class="nav"><span class="ico"></span>Reports<span class="n">1</span></div>
+    <div class="grp">Today</div>
+    <div class="nav on" data-a="1" data-s="r"><span class="ico r"></span>Helios 2024 executive brief</div>
+    <div class="nav">Q3 shipment disruption and its cost</div>
+    <div class="grow"></div>
+    <div class="nav"><span class="ico"></span>Settings</div>
+    <div class="nav"><span class="ico r"></span>owner@corp.test</div>
+  </aside>
+  <main class="main">
+    <div class="hdr"><span class="t">Helios 2024 executive brief</span><span class="sp"></span><div class="btn sm ghost">⋯</div></div>
+    <div class="scroll" style="padding-top:24px">
+      <div class="col">
+        <div class="q">Prepare an executive brief on Helios Robotics' 2024 performance: revenue bridge by region, product-line growth, quarterly trend, margin change, strategic risks, and how the plan compares with the market outlook.</div>
+        <div class="card" style="padding:16px">
+          <div style="display:flex;align-items:center;gap:8px" data-a="2" data-s="r2"><span class="ico r"></span><b>Research</b><span style="color:var(--t2)">Reading 6 of 9 sources · about 1 min left</span><span style="flex:1"></span><div class="btn sm ghost">Stop</div></div>
+          <div style="height:4px;background:var(--sunk);border-radius:2px;margin:12px 0 16px"><div style="width:62%;height:4px;background:var(--t2);border-radius:2px"></div></div>
+          <div style="font-size:13px;line-height:28px" data-a="3" data-s="r2">
+            <div>✓ &nbsp;Revenue bridge 2023→2024 by region <span class="meta">· computed from Sales 2023–2024</span></div>
+            <div>✓ &nbsp;Product-line growth and quarterly trend <span class="meta">· computed</span></div>
+            <div>⟳ &nbsp;Strategic risks in the annual report and board update <span class="meta">· reading 2 sources</span></div>
+            <div style="color:var(--t3)">○ &nbsp;Plan versus warehouse-robotics market outlook <span class="meta">· web search allowed</span></div>
+          </div>
+          <div style="font-size:13px;color:var(--t2);margin-top:12px">Show steps ▸</div>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-top:16px;width:fit-content" data-a="4" data-s="r">You can leave this chat. We'll notify you when the report is ready.</div>
+      </div>
+    </div>
+    <div class="composer"><div class="in">Research is running…</div><div class="row"><div class="btn sm"><span class="ico"></span></div><div class="btn sm">Mode: Research ▾</div><span class="sp"></span><div class="send" style="opacity:.35"></div></div></div>
+  </main>
+</section>
+
+<!-- ================================================================ W6 REPORT IN PANE -->
+<section id="w6">
+  <aside class="sb mini">
+    <div class="lg" style="width:24px;height:24px;border-radius:6px;background:var(--line2);margin:8px 0 12px"></div>
+    <div class="btn pri" style="width:36px;height:36px;padding:0;justify-content:center">+</div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico r"></span></div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico"></span></div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico"></span></div>
+  </aside>
+  <main class="main">
+    <div class="hdr"><span class="t">Helios 2024 executive brief</span><span class="sp"></span><div class="btn sm ghost">⋯</div></div>
+    <div class="scroll" style="padding-top:24px">
+      <div class="col" style="width:720px">
+        <div class="status"><span class="ico r"></span>Research · 4 sub-questions · 10 sources · 3 min 12s ▸</div>
+        <div class="card" style="padding:16px" data-a="1">
+          <div class="eyebrow">REPORT</div>
+          <div style="font-weight:600;font-size:20px;line-height:28px;margin:4px 0 12px">Helios Robotics 2024 performance: executive brief</div>
+          <div class="ans" style="font-size:15px;line-height:24px">
+            <ul style="margin-bottom:12px">
+              <li>Revenue rose <span class="num">37.6%</span> to <span class="num">$311.5M</span>; Asia-Pacific grew fastest (<span class="num">+65.0%</span>).</li>
+              <li>Gross margin up <span class="num">1.49 pp</span> in every region.</li>
+              <li>Main risk: one supplier provides about <span class="num">70%</span> of lidar sensors.</li>
+            </ul>
+          </div>
+          <div style="display:flex;gap:8px"><div class="btn sm">Open report</div><div class="btn sm ghost">Export ▾</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="composer" style="width:720px"><div class="in">Ask about this report…</div><div class="row"><div class="btn sm"><span class="ico"></span></div><div class="btn sm">Mode: Thorough ▾</div><span class="sp"></span><div class="send"></div></div></div>
+  </main>
+  <aside class="pane">
+    <div class="tabs"><div class="tab">Source</div><div class="tab">Document</div><div class="tab">Graph</div><div class="tab on">Report</div><span class="sp"></span><div class="btn sm">Export ▾</div><div class="btn sm ghost">×</div></div>
+    <div class="pbody" style="background:var(--s2)">
+      <div class="card" data-a="2" data-s="tr" style="background:var(--s1);padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
+        <span class="ico" style="margin-top:2px"></span>
+        <div style="font-size:13px"><b>2 statements have no source.</b> They are marked as Analysis in the export.<div style="margin-top:6px;display:flex;gap:8px"><div class="btn sm">Review</div><div class="btn sm ghost">Export anyway</div></div></div>
+      </div>
+      <div style="font-weight:600;font-size:20px;line-height:28px">Helios Robotics 2024 performance</div>
+      <div class="meta" style="margin:4px 0 16px">10 sources · 3 documents, 1 data file, 2 web pages · 11 Dec 2026</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px" data-a="3" data-s="tr2">
+        <div class="card" style="padding:10px 12px"><div class="meta">Revenue 2024</div><div style="font-size:20px;font-weight:600" class="num">$311.5M</div><div class="meta">+37.6% vs 2023</div></div>
+        <div class="card" style="padding:10px 12px"><div class="meta">Gross margin</div><div style="font-size:20px;font-weight:600" class="num">39.85%</div><div class="meta">+1.49 pp</div></div>
+        <div class="card" style="padding:10px 12px"><div class="meta">Fastest region</div><div style="font-size:20px;font-weight:600" class="num">+65.0%</div><div class="meta">Asia-Pacific</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--t3);margin-bottom:4px;width:fit-content" data-a="4" data-s="r">Contents</div>
+      <div style="font-size:13px;line-height:26px;color:var(--t2)">1. Executive summary<br>2. Revenue bridge by region<br>3. Product lines and quarterly trend<br>4. Margins<br>5. Risks<br>6. Plan versus market<br>7. Our calculations · Not covered by the sources</div>
+      <div class="skel" style="width:90%;margin-top:16px"></div><div class="skel" style="width:76%"></div><div class="skel" style="width:84%"></div>
+    </div>
+  </aside>
+</section>
+
+<!-- ================================================================ W7 DOCUMENTS -->
+<section id="w7">
+  <aside class="sb mini">
+    <div class="lg" style="width:24px;height:24px;border-radius:6px;background:var(--line2);margin:8px 0 12px"></div>
+    <div class="btn pri" style="width:36px;height:36px;padding:0;justify-content:center">+</div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico r"></span></div>
+    <div class="nav on" style="padding:0;justify-content:center;width:36px"><span class="ico"></span></div>
+    <div class="nav" style="padding:0;justify-content:center;width:36px"><span class="ico"></span></div>
+  </aside>
+  <main class="main">
+    <div class="hdr"><span class="t">Documents</span><span class="meta">4</span><span class="sp"></span><div class="btn sm">Connect source</div><div class="btn sm pri" style="height:32px">Upload</div></div>
+    <div style="padding:16px 24px 0;display:flex;gap:8px"><div class="btn sm" style="width:260px;color:var(--t3)"><span class="ico r"></span>Filter by name</div><div class="btn sm">Type ▾</div><div class="btn sm">Status ▾</div><div class="btn sm">Access ▾</div></div>
+    <div style="padding:16px 24px">
+      <table class="t" style="font-size:13px">
+        <tr><th style="width:38%">Name</th><th>Type</th><th>Pages</th><th>Status</th><th>Access</th><th>Updated</th></tr>
+        <tr class="sel"><td data-a="1"><b style="font-weight:500">Annual report 2024</b><div class="meta">helios_annual_report_2024.pdf</div></td><td>PDF</td><td>4</td><td>✓ Ready</td><td>Everyone</td><td>Today</td></tr>
+        <tr><td><b style="font-weight:500">Sales 2023–2024</b><div class="meta">helios_sales_2023_2024.csv</div></td><td>Spreadsheet</td><td>32 rows</td><td>✓ Ready</td><td>Everyone</td><td>Today</td></tr>
+        <tr><td><b style="font-weight:500">Board update: lidar supply</b><div class="meta">board_update_lidar.eml</div></td><td>Email</td><td>1</td><td>✓ Ready</td><td>🔒 Restricted</td><td>Today</td></tr>
+        <tr><td><b style="font-weight:500">Supplier contract Vexel</b><div class="meta">vexel_msa_2023.pdf</div></td><td>PDF</td><td>—</td><td data-a="2">⚠ Can't read: scanned pages, no text <span style="text-decoration:underline">Retry with OCR</span></td><td>Everyone</td><td>Today</td></tr>
+      </table>
+      <div data-a="3" style="margin-top:24px;border:1.5px dashed var(--line2);border-radius:10px;height:64px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px">Drop files here · PDF, Office, spreadsheets, email, web pages, audio/video</div>
+    </div>
+  </main>
+  <aside class="pane" style="width:480px">
+    <div class="tabs"><b style="padding:0 8px">Annual report 2024</b><span class="sp"></span><div class="btn sm ghost">×</div></div>
+    <div class="pbody">
+      <div class="meta">helios_annual_report_2024.pdf · 97 KB · 4 pages · 2 images · 3 tables</div>
+      <div style="display:flex;gap:8px;margin:16px 0 24px"><div class="btn sm">Ask about this document</div><div class="btn sm">Open</div></div>
+      <div style="font-weight:600;margin-bottom:8px">Who can use it</div>
+      <div class="card" data-a="4" data-s="tr" style="padding:12px 14px;font-size:13px;margin-bottom:24px">Everyone in this workspace (3 members)<div style="margin-top:8px"><div class="btn sm">Restrict access…</div></div></div>
+      <div style="font-weight:600;margin-bottom:8px">Details</div>
+      <div style="font-size:13px;line-height:24px;color:var(--t2)">Added by owner@corp.test · 10 Dec 2026<br>Used in 2 chats and 1 report<br>Custom fields: <span class="pill">year: 2024</span> <span class="pill">type: annual</span></div>
+      <div style="font-size:13px;color:var(--t2);margin-top:24px;width:fit-content" data-a="5" data-s="r">Advanced ▸ <span class="meta">(parser, re-index)</span></div>
+    </div>
+  </aside>
+</section>
+
+<!-- ================================================================ W8 SETTINGS -->
+<section id="w8">
+  <aside class="sb">
+    <div class="ws"><div class="lg"></div>Helios Robotics · FY2024 <span style="margin-left:auto;color:var(--t3)">▾</span></div>
+    <div class="btn lg pri" style="margin:8px 0 4px"><span class="ico"></span>New chat</div>
+    <div class="nav"><span class="ico r"></span>Search<span class="kbd">⌘K</span></div>
+    <div class="nav"><span class="ico"></span>Documents<span class="n">3</span></div>
+    <div class="nav"><span class="ico"></span>Reports<span class="n">1</span></div>
+    <div class="grow"></div>
+    <div class="nav on"><span class="ico"></span>Settings</div>
+    <div class="nav"><span class="ico r"></span>owner@corp.test</div>
+  </aside>
+  <main class="main">
+    <div class="hdr"><span class="t">Settings</span></div>
+    <div style="display:flex;padding:24px 32px;gap:48px">
+      <div style="width:200px;display:flex;flex-direction:column;gap:2px" data-a="1" data-s="r">
+        <div class="nav">General</div><div class="nav">Members</div><div class="nav on">Data &amp; privacy</div><div class="nav">Model &amp; cost</div><div class="nav">Advanced</div>
+      </div>
+      <div style="width:640px">
+        <div style="font-size:20px;font-weight:600;line-height:28px">Data &amp; privacy</div>
+        <div style="color:var(--t2);margin:4px 0 24px">What leaves your environment, and what is kept.</div>
+
+        <div class="card" data-a="2" data-s="r" style="padding:16px;margin-bottom:12px;display:flex;gap:16px">
+          <div style="flex:1"><div style="font-weight:500">Web search in Research</div><div style="color:var(--t2);font-size:13px;margin-top:2px">Research may send short, public sub-questions to a search engine. Document text is never sent.</div><div class="btn sm" style="margin-top:10px;color:var(--t3);width:100%">Limit to domains (optional)</div></div>
+          <div style="width:36px;height:20px;border-radius:10px;background:var(--acc);flex-shrink:0"></div>
+        </div>
+        <div class="card" style="padding:16px;margin-bottom:12px;display:flex;gap:16px">
+          <div style="flex:1"><div style="font-weight:500">Data analysis with code</div><div style="color:var(--t2);font-size:13px;margin-top:2px">Spreadsheets are copied to the model provider's code sandbox for the run and deleted after it. Off while personal-data masking is on.</div></div>
+          <div style="width:36px;height:20px;border-radius:10px;background:var(--acc);flex-shrink:0"></div>
+        </div>
+        <div class="card" style="padding:16px;margin-bottom:12px;display:flex;gap:16px">
+          <div style="flex:1"><div style="font-weight:500">Mask personal data when indexing</div><div style="color:var(--t2);font-size:13px;margin-top:2px">E-mails, phone numbers, IDs and keys are replaced before they are stored. Applies to new documents.</div></div>
+          <div style="width:36px;height:20px;border-radius:10px;background:var(--line2);flex-shrink:0"></div>
+        </div>
+        <div class="card" style="padding:16px;margin-bottom:24px">
+          <div style="font-weight:500">Keep chats for</div><div style="color:var(--t2);font-size:13px;margin:2px 0 10px">Older chats and their sources are deleted automatically.</div>
+          <div class="btn sm" style="width:200px">Forever ▾</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px" data-a="3" data-s="r"><div class="btn">Cancel</div><div class="btn pri">Save changes</div></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+  const show = () => {
+    const id = (location.hash || '#w1').slice(1);
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
+  };
+  const mark = () => {
+    document.querySelectorAll('.ann').forEach(n => n.remove());
+    const sec = document.querySelector('section.on'), sr = sec.getBoundingClientRect();
+    sec.querySelectorAll('[data-a]').forEach(el => {
+      const r = el.getBoundingClientRect(), side = el.dataset.s || 'l', m = document.createElement('div');
+      m.className = 'ann'; m.textContent = el.dataset.a;
+      let x = r.left - 30, y = r.top + 2;                       // l: left gutter
+      if (side === 'r') x = r.right + 8;                          // r: right of element
+      if (side === 'r2') x = r.right + 24;                        // r2: right of the enclosing card
+      if (side === 'tr') { x = r.right - 11; y = r.top - 11; }    // tr: on the top-right corner
+      if (side === 'tr2') { x = r.right - 11; y = r.top - 11; }
+      m.style.left = (x - sr.left) + 'px'; m.style.top = (y - sr.top) + 'px';
+      sec.appendChild(m);
+    });
+  };
+  addEventListener('hashchange', () => { show(); mark(); }); show(); mark();
+</script>
+</body>
+</html>

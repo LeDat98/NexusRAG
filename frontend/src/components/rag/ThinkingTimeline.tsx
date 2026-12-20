@@ -19,10 +19,12 @@ import {
   Loader2,
   ChevronDown,
   Calculator,
+  Telescope,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AgentStep, AgentStepType } from "@/types";
+import { ResearchProgress } from "./ResearchProgress";
 
 // ---------------------------------------------------------------------------
 // Step Configuration
@@ -42,6 +44,7 @@ const STEP_CONFIG: Record<AgentStepType, StepConfig> = {
   generating: { icon: PenLine, label: "Generating" },
   done: { icon: CheckCircle2, label: "Done" },
   error: { icon: AlertCircle, label: "Error" },
+  research: { icon: Telescope, label: "Deep Research" },
 };
 
 function formatMs(ms: number): string {
@@ -212,6 +215,8 @@ function StepNode({ step, isLast, isLive }: StepNodeProps) {
           </div>
         )}
 
+        {step.research && <ResearchProgress research={step.research} />}
+
         {/* Thinking text: during active streaming, the inline preview in MessageBubble
             handles display. After completion, show collapsible log here. */}
         {step.step === "analyzing" && step.thinkingText && !isActive && (
@@ -231,6 +236,17 @@ function buildSummary(steps: AgentStep[]): string {
   const doneStep = steps.find((s) => s.step === "done");
 
   const parts: string[] = [];
+
+  const researchStep = steps.find((s) => s.step === "research" && s.research);
+  if (researchStep?.research) {
+    const r = researchStep.research;
+    const finished = r.tasks.filter((t) => t.status === "done" || t.status === "failed").length;
+    const bits = [`Deep Research · ${r.tasks.length} sub-question${r.tasks.length === 1 ? "" : "s"}`];
+    if (typeof r.sources_cited === "number") bits.push(`${r.sources_cited} sources cited`);
+    else if (finished < r.tasks.length) bits.push(`${finished}/${r.tasks.length} done`);
+    if (r.duration_ms) bits.push(formatMs(r.duration_ms));
+    return bits.join(" · ");
+  }
 
   if (sourcesStep) {
     let sourceText = `${sourcesStep.sourceCount || 0} source${(sourcesStep.sourceCount || 0) > 1 ? "s" : ""}`;

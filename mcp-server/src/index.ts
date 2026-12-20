@@ -3,12 +3,32 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual, createHash } from "node:crypto";
 import { z } from "zod";
 import axios from "axios";
 
 // Constants
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:8080/api/v1";
+// Credential for a backend in multi-user mode: a personal API token
+// (nrg_..., created under /auth/tokens) or a service key. The token's user
+// sees only their own workspaces and documents.
+const NEXUSRAG_API_TOKEN = process.env.NEXUSRAG_API_TOKEN || "";
+// Shared secret clients must send (Authorization: Bearer ...) when the MCP
+// server runs over HTTP; without it anyone reaching the port acts as the
+// token's user.
+const MCP_HTTP_TOKEN = process.env.MCP_HTTP_TOKEN || "";
+
+const api = axios.create({
+  timeout: 120_000,
+  headers: NEXUSRAG_API_TOKEN ? { Authorization: `Bearer ${NEXUSRAG_API_TOKEN}` } : {},
+});
+
+function sameSecret(a: string, b: string): boolean {
+  // Compare digests so length differences do not leak through timing.
+  const da = createHash("sha256").update(a).digest();
+  const db = createHash("sha256").update(b).digest();
+  return timingSafeEqual(da, db);
+}
 
 // Server Setup
 const server = new McpServer({
@@ -24,7 +44,7 @@ server.registerTool(
   },
   async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/workspaces`);
+      const response = await api.get(`${API_BASE_URL}/workspaces`);
       return {
         content: [
           {
@@ -57,7 +77,7 @@ server.registerTool(
   },
   async ({ document_id }) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/documents/${document_id}/markdown`);
+      const response = await api.get(`${API_BASE_URL}/documents/${document_id}/markdown`);
       return {
         content: [
           {
@@ -99,7 +119,7 @@ server.registerTool(
         top_k,
         mode,
       };
-      const response = await axios.post(`${API_BASE_URL}/rag/query/${workspace_id}`, payload);
+      const response = await api.post(`${API_BASE_URL}/rag/query/${workspace_id}`, payload);
       return {
         content: [
           {
@@ -133,7 +153,7 @@ server.registerTool(
   },
   async ({ document_id }) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/rag/chunks/${document_id}`);
+      const response = await api.get(`${API_BASE_URL}/rag/chunks/${document_id}`);
       return {
         content: [
           {
@@ -168,8 +188,20 @@ async function main() {
     // Store active transports
     const transports: Record<string, StreamableHTTPServerTransport> = {};
 
+    if (!MCP_HTTP_TOKEN) {
+      console.warn("MCP_HTTP_TOKEN is not set: the HTTP endpoint accepts unauthenticated clients");
+    }
+
     // Single endpoint /mcp handles GET, POST, DELETE requests
     app.all("/mcp", async (req, res) => {
+      if (MCP_HTTP_TOKEN) {
+        const header = String(req.headers["authorization"] || "");
+        const presented = header.startsWith("Bearer ") ? header.slice(7) : "";
+        if (!presented || !sameSecret(presented, MCP_HTTP_TOKEN)) {
+          res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null });
+          return;
+        }
+      }
       try {
         const sessionId = req.headers["mcp-session-id"] as string;
         let transport: StreamableHTTPServerTransport | undefined;

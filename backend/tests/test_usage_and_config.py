@@ -51,8 +51,8 @@ def test_cost_estimate():
                      cache_read_tokens=1_000_000, cache_write_tokens=1_000_000)
     # $8 in + $0.20 cache read + $10 cache write (1.25x) + 100K out * $40
     assert estimate_cost_usd(fable) == pytest.approx(8.0 + 0.2 + 10.0 + 4.0)
-    haiku = LLMUsage(model="claude-haiku-5-5", cache_read_tokens=1_000_000)
-    assert estimate_cost_usd(haiku) == pytest.approx(0.01)  # default 0.1x input
+    haiku = LLMUsage(model="claude-haiku-5-5", cache_read_tokens=50_000)
+    assert estimate_cost_usd(haiku) == pytest.approx(50_000 * 0.01 / 1e6)  # $0.01 under 100K prompt tokens
     assert estimate_cost_usd(LLMUsage(model="gemma3:12b", input_tokens=10)) is None
 
 
@@ -104,10 +104,11 @@ def test_usage_endpoint():
 
     app = FastAPI()
     app.include_router(router)
-    record_usage(LLMUsage(model="claude-haiku-5-5", input_tokens=2_000_000, output_tokens=0))
+    record_usage(LLMUsage(model="claude-haiku-5-5", input_tokens=80_000, output_tokens=0))
 
     body = TestClient(app).get("/config/usage").json()
     (row,) = body["models"]
     assert row["model"] == "claude-haiku-5-5"
-    assert row["input_tokens"] == 2_000_000
-    assert row["estimated_cost_usd"] == pytest.approx(0.2)
+    assert row["input_tokens"] == 80_000
+    assert row["estimated_cost_usd"] == pytest.approx(0.008)
+    assert row["billing"] == "paid"

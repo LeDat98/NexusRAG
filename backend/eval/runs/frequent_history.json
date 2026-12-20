@@ -1,0 +1,435 @@
+[
+ {
+  "seed": 1,
+  "mode": "cold",
+  "questions": 62,
+  "frequent_groups": 10,
+  "found": 9,
+  "exact_count": 8,
+  "wrong_in_top": [],
+  "impure": [],
+  "split": [
+   "hr-nha-o"
+  ],
+  "missing": [
+   "x-saomai-export"
+  ],
+  "read_ms": [
+   7004,
+   3313,
+   3172,
+   3869,
+   2384
+  ],
+  "pending_after": 0,
+  "reads_to_settle": 5,
+  "pending_first": 26,
+  "steady_ms_p50": 7.8,
+  "model_calls": 22,
+  "model_cost_usd": 0.016,
+  "top": [
+   {
+    "text": "What month did Helios open the Gdansk plant?",
+    "count": 6
+   },
+   {
+    "text": "Mục tiêu doanh thu 2025 của Sao Mai?",
+    "count": 5
+   },
+   {
+    "text": "Làm thêm vào cuối tuần được trả bao nhiêu?",
+    "count": 4
+   },
+   {
+    "text": "Nghỉ cưới được bao nhiêu ngày?",
+    "count": 4
+   },
+   {
+    "text": "How many robots a year can the Gdansk plant build?",
+    "count": 3
+   },
+   {
+    "text": "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+    "count": 3
+   },
+   {
+    "text": "What caused the drop in Borealis Drones' revenue in 2024?",
+    "count": 3
+   },
+   {
+    "text": "What was Helios gross margin in 2024?",
+    "count": 3
+   },
+   {
+    "text": "Công ty hỗ trợ nhà ở thế nào?",
+    "count": 2
+   },
+   {
+    "text": "Atlas-7 battery runtime per charge?",
+    "count": 2
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "mode": "incremental",
+  "questions": 62,
+  "frequent_groups": 10,
+  "found": 9,
+  "exact_count": 8,
+  "wrong_in_top": [],
+  "impure": [],
+  "split": [
+   "hr-nha-o"
+  ],
+  "missing": [
+   "x-saomai-export"
+  ],
+  "read_ms": [
+   527,
+   1149,
+   472,
+   3908,
+   3815,
+   3074,
+   2824,
+   1775,
+   3526,
+   438,
+   1167,
+   1270,
+   407
+  ],
+  "pending_after": 0,
+  "reads_to_settle": 1,
+  "pending_first": 0,
+  "steady_ms_p50": 6.2,
+  "model_calls": 23,
+  "model_cost_usd": 0.0157,
+  "top": [
+   {
+    "text": "What month did Helios open the Gdansk plant?",
+    "count": 6
+   },
+   {
+    "text": "Mục tiêu doanh thu 2025 của Sao Mai?",
+    "count": 5
+   },
+   {
+    "text": "Làm thêm vào cuối tuần được trả bao nhiêu?",
+    "count": 4
+   },
+   {
+    "text": "Nghỉ cưới được bao nhiêu ngày?",
+    "count": 4
+   },
+   {
+    "text": "How many robots a year can the Gdansk plant build?",
+    "count": 3
+   },
+   {
+    "text": "Nhân viên được hỗ trợ tiền nhà bao nhiêu?",
+    "count": 3
+   },
+   {
+    "text": "What caused the drop in Borealis Drones' revenue in 2024?",
+    "count": 3
+   },
+   {
+    "text": "What was Helios gross margin in 2024?",
+    "count": 3
+   },
+   {
+    "text": "Công ty hỗ trợ nhà ở thế nào?",
+    "count": 2
+   },
+   {
+    "text": "Atlas-7 battery runtime per charge?",
+    "count": 2
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "mode": "cold",
+  "questions": 62,
+  "frequent_groups": 10,
+  "found": 9,
+  "exact_count": 9,
+  "wrong_in_top": [],
+  "impure": [],
+  "split": [],
+  "missing": [
+   "hr-nha-o"
+  ],
+  "read_ms": [
+   7792,
+   3296,
+   3047,
+   3093,
+   3026,
+   942
+  ],
+  "pending_after": 0,
+  "reads_to_settle": 6,
+  "pending_first": 25,
+  "steady_ms_p50": 23.8,
+  "model_calls": 23,
+  "model_cost_usd": 0.0259,
+  "top": [
+   {
+    "text": "Why did Borealis revenue fall in 2024?",
+    "count": 6
+   },
+   {
+    "text": "How much revenue did Borealis make in 2024?",
+    "count": 5
+   },
+   {
+    "text": "Compare operating margins of Helios and Borealis",
+    "count": 5
+   },
+   {
+    "text": "Tiền ăn ca mỗi suất là bao nhiêu?",
+    "count": 4
+   },
+   {
+    "text": "How do I clear error E-4012?",
+    "count": 4
+   },
+   {
+    "text": "Làm thêm vào cuối tuần được trả bao nhiêu?",
+    "count": 3
+   },
+   {
+    "text": "Nghỉ ốm được hưởng lương thế nào?",
+    "count": 3
+   },
+   {
+    "text": "Will Helios pay a dividend for 2024?",
+    "count": 3
+   },
+   {
+    "text": "Vốn đầu tư nhà máy Đà Nẵng là bao nhiêu?",
+    "count": 2
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "mode": "incremental",
+  "questions": 62,
+  "frequent_groups": 10,
+  "found": 9,
+  "exact_count": 9,
+  "wrong_in_top": [],
+  "impure": [],
+  "split": [],
+  "missing": [
+   "hr-nha-o"
+  ],
+  "read_ms": [
+   1298,
+   2687,
+   1197,
+   1978,
+   1695,
+   1678,
+   2329,
+   3956,
+   1210,
+   2421,
+   2000,
+   1537,
+   473
+  ],
+  "pending_after": 0,
+  "reads_to_settle": 1,
+  "pending_first": 0,
+  "steady_ms_p50": 6.2,
+  "model_calls": 25,
+  "model_cost_usd": 0.0241,
+  "top": [
+   {
+    "text": "Why did Borealis revenue fall in 2024?",
+    "count": 6
+   },
+   {
+    "text": "How much revenue did Borealis make in 2024?",
+    "count": 5
+   },
+   {
+    "text": "Compare operating margins of Helios and Borealis",
+    "count": 5
+   },
+   {
+    "text": "Tiền ăn ca mỗi suất là bao nhiêu?",
+    "count": 4
+   },
+   {
+    "text": "How do I clear error E-4012?",
+    "count": 4
+   },
+   {
+    "text": "Làm thêm vào cuối tuần được trả bao nhiêu?",
+    "count": 3
+   },
+   {
+    "text": "Nghỉ ốm được hưởng lương thế nào?",
+    "count": 3
+   },
+   {
+    "text": "Will Helios pay a dividend for 2024?",
+    "count": 3
+   },
+   {
+    "text": "Vốn đầu tư nhà máy Đà Nẵng là bao nhiêu?",
+    "count": 2
+   }
+  ]
+ },
+ {
+  "seed": 3,
+  "mode": "cold",
+  "questions": 62,
+  "frequent_groups": 10,
+  "found": 10,
+  "exact_count": 10,
+  "wrong_in_top": [],
+  "impure": [],
+  "split": [],
+  "missing": [],
+  "read_ms": [
+   8113,
+   4141,
+   3146,
+   3271,
+   3245,
+   3317,
+   867
+  ],
+  "pending_after": 0,
+  "reads_to_settle": 7,
+  "pending_first": 22,
+  "steady_ms_p50": 5.6,
+  "model_calls": 22,
+  "model_cost_usd": 0.0244,
+  "top": [
+   {
+    "text": "Atlas-7 picking rate per hour?",
+    "count": 6
+   },
+   {
+    "text": "Doanh thu thuần năm 2023 của Sao Mai là bao nhiêu?",
+    "count": 5
+   },
+   {
+    "text": "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+    "count": 5
+   },
+   {
+    "text": "How to fix the E-4012 error?",
+    "count": 4
+   },
+   {
+    "text": "How many employees does Helios have?",
+    "count": 4
+   },
+   {
+    "text": "Biên lợi nhuận gộp năm 2024 là bao nhiêu?",
+    "count": 3
+   },
+   {
+    "text": "What are the main risks across all documents?",
+    "count": 3
+   },
+   {
+    "text": "Sao Mai sản xuất những gì?",
+    "count": 3
+   },
+   {
+    "text": "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+    "count": 2
+   },
+   {
+    "text": "Compare operating margins of Helios and Borealis",
+    "count": 2
+   }
+  ]
+ },
+ {
+  "seed": 3,
+  "mode": "incremental",
+  "questions": 62,
+  "frequent_groups": 10,
+  "found": 10,
+  "exact_count": 10,
+  "wrong_in_top": [],
+  "impure": [],
+  "split": [],
+  "missing": [],
+  "read_ms": [
+   544,
+   1589,
+   1342,
+   1384,
+   3714,
+   2228,
+   2638,
+   2146,
+   2559,
+   1446,
+   3448,
+   1960,
+   378
+  ],
+  "pending_after": 0,
+  "reads_to_settle": 1,
+  "pending_first": 0,
+  "steady_ms_p50": 6.3,
+  "model_calls": 23,
+  "model_cost_usd": 0.0221,
+  "top": [
+   {
+    "text": "Atlas-7 picking rate per hour?",
+    "count": 6
+   },
+   {
+    "text": "Doanh thu thuần năm 2023 của Sao Mai là bao nhiêu?",
+    "count": 5
+   },
+   {
+    "text": "Kế hoạch lợi nhuận sau thuế năm 2025 là bao nhiêu?",
+    "count": 5
+   },
+   {
+    "text": "How to fix the E-4012 error?",
+    "count": 4
+   },
+   {
+    "text": "How many employees does Helios have?",
+    "count": 4
+   },
+   {
+    "text": "Biên lợi nhuận gộp năm 2024 là bao nhiêu?",
+    "count": 3
+   },
+   {
+    "text": "What are the main risks across all documents?",
+    "count": 3
+   },
+   {
+    "text": "Sao Mai sản xuất những gì?",
+    "count": 3
+   },
+   {
+    "text": "Số lao động của Sao Mai năm 2024 là bao nhiêu?",
+    "count": 2
+   },
+   {
+    "text": "Compare operating margins of Helios and Borealis",
+    "count": 2
+   }
+  ]
+ }
+]

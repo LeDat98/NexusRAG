@@ -98,6 +98,18 @@ class Settings(BaseSettings):
     NEXUSRAG_RRF_K: int = 60                  # reciprocal-rank-fusion constant
     NEXUSRAG_MAX_QUERY_VARIANTS: int = 4      # main query + alternative phrasings
     NEXUSRAG_QUERY_REWRITE: str = "auto"      # auto (follow-ups) | always | off — forced-search path
+    NEXUSRAG_SUGGESTIONS: bool = True        # grounded follow-up and starter questions (one extra model call per answer)
+    NEXUSRAG_FREQUENT_QUESTIONS: bool = True  # group asked questions by meaning (one short model call per new question)
+    NEXUSRAG_SKILLS: bool = True  # F3: offer skills to the chat agent (use_skill tool, /name)
+    NEXUSRAG_SKILL_SUGGESTIONS: bool = True  # F3.5: offer to make a skill from a lasting or repeated wish
+    # F4: outside MCP servers (Streamable HTTP) whose tools the chat agent may call
+    NEXUSRAG_MCP: bool = True
+    NEXUSRAG_MCP_ALLOW_PRIVATE: bool = False  # allow http and private/loopback addresses (self-hosted, tests)
+    NEXUSRAG_MCP_TIMEOUT: float = 30.0        # seconds per call
+    NEXUSRAG_MCP_APPROVAL_WAIT: float = 120.0  # seconds a call waits for the user's approval
+    # F5: public MCP Registry that admins may search for connectors ("" = off, e.g. installs without internet)
+    NEXUSRAG_MCP_REGISTRY_URL: str = "https://registry.modelcontextprotocol.io"
+    NEXUSRAG_MCP_REGISTRY_TIMEOUT: float = 5.0  # seconds per registry page
 
     # Contextual chunk enrichment at ingestion (one LLM call per chunk, document prompt-cached)
     NEXUSRAG_CONTEXTUAL_CHUNKS: bool = False
@@ -123,6 +135,74 @@ class Settings(BaseSettings):
     NEXUSRAG_RATE_LIMIT_PER_MINUTE: int = 30
     # Also mask e-mail addresses, phone and card numbers in tool output and answers.
     NEXUSRAG_SAFETY_REDACT_PII: bool = False
+
+    # --- Multi-user (L5) ---
+    # "none": single-user, no login (every request acts as a local admin).
+    # "required": every /api request needs a session (JWT), a personal API
+    # token or a service key from NEXUSRAG_API_KEYS; workspace roles and
+    # document access rules apply.
+    NEXUSRAG_AUTH_MODE: str = "none"
+    # Master secret: session signing, stored API-key encryption and OIDC state
+    # are derived from it (HKDF). Required in "required" mode; 32+ random bytes.
+    NEXUSRAG_SECRET_KEY: str = ""
+    NEXUSRAG_SESSION_TTL_MINUTES: int = 720
+    # Self-registration with e-mail + password. The first account can always
+    # register and becomes admin; later accounts need this or an admin invite.
+    NEXUSRAG_ALLOW_SIGNUP: bool = False
+    # OpenID Connect single sign-on (Google, Microsoft Entra ID, Keycloak, ...).
+    NEXUSRAG_OIDC_ISSUER: str = ""
+    NEXUSRAG_OIDC_CLIENT_ID: str = ""
+    NEXUSRAG_OIDC_CLIENT_SECRET: str = ""
+    NEXUSRAG_OIDC_REDIRECT_URI: str = ""      # https://<api>/api/v1/auth/oidc/callback
+    NEXUSRAG_OIDC_DISPLAY_NAME: str = "SSO"
+    # Comma-separated e-mail domains allowed to sign in with OIDC; empty = any.
+    NEXUSRAG_OIDC_ALLOWED_DOMAINS: str = ""
+    # New OIDC users are created on first sign-in (otherwise an admin must add them).
+    NEXUSRAG_OIDC_AUTO_CREATE_USERS: bool = True
+    # Where the browser lands after an OIDC sign-in.
+    NEXUSRAG_FRONTEND_URL: str = "http://localhost:5174"
+    # Audit-log retention; chat-history retention is set per workspace.
+    NEXUSRAG_AUDIT_RETENTION_DAYS: int = 365
+    # Background purge of expired chat history / audit / usage rows
+    NEXUSRAG_RETENTION_ENABLED: bool = True
+    NEXUSRAG_RETENTION_INTERVAL_MINUTES: int = 60
+    # Notifications (08 §11): read ones go after this many days, unread ones after three times as long
+    NEXUSRAG_NOTIFICATION_RETENTION_DAYS: int = 30
+
+    # Deep Research (L6) — Claude only. A strong orchestrator (Sonnet 5.5 or
+    # above) plans the research and writes the report; cheaper workers run the
+    # sub-questions in parallel.
+    NEXUSRAG_RESEARCH_ENABLED: bool = True
+    NEXUSRAG_RESEARCH_ORCHESTRATOR_MODEL: str = "claude-sonnet-5-5"
+    NEXUSRAG_RESEARCH_WORKER_MODEL: str = "claude-haiku-5-5"
+    NEXUSRAG_RESEARCH_EFFORT: str = "high"          # orchestrator effort
+    NEXUSRAG_RESEARCH_MAX_PARALLEL: int = 4         # workers running at once
+    NEXUSRAG_RESEARCH_REPORT_MAX_TOKENS: int = 32000
+    # Server-wide switches; each workspace owner must also opt in.
+    NEXUSRAG_WEB_SEARCH_ENABLED: bool = False
+    NEXUSRAG_WEB_SEARCH_MAX_USES: int = 5           # searches per web worker
+    NEXUSRAG_CODE_EXECUTION_ENABLED: bool = False
+    NEXUSRAG_CODE_EXECUTION_MAX_FILE_MB: int = 20
+    # ```chart blocks in chat answers (rendered by the web UI)
+    NEXUSRAG_CHAT_CHARTS: bool = True
+    # Monthly LLM spend limit per user in USD (0 = unlimited); per-user and
+    # per-workspace overrides are stored in the database.
+    NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD: float = 0.0
+    # Share of a budget at which chats carry a warning.
+    NEXUSRAG_BUDGET_WARN_RATIO: float = 0.8
+    # Share of a budget from which the chat shows a quiet notice.
+    NEXUSRAG_BUDGET_NOTICE_RATIO: float = 0.5
+    # What a used-up user budget does: "block" (402) or "warn" (answer, keep
+    # warning). Workspace budgets have their own setting (budget_action).
+    NEXUSRAG_BUDGET_ACTION: str = "block"
+    # Extra or corrected model prices, JSON keyed by model name: USD per
+    # million tokens {"input", "output", "cache_read"?, "cache_write"?,
+    # "above"?: {"tokens", "input", "output"}} or "local" (no charge).
+    # See app/services/llm/pricing.py.
+    NEXUSRAG_MODEL_PRICES: str = ""
+    # Context window of models the provider cannot report, JSON
+    # {"model": tokens}. Wins over the provider's own figure.
+    NEXUSRAG_MODEL_CONTEXT: str = ""
 
     # --- Connectors (L4) ---
     # Server directories that folder connectors may read (comma-separated).
@@ -151,6 +231,8 @@ class Settings(BaseSettings):
     # NexusRAG Retrieval Quality
     NEXUSRAG_EMBEDDING_MODEL: str = "BAAI/bge-m3"
     NEXUSRAG_RERANKER_MODEL: str = "BAAI/bge-reranker-v2-m3"
+    # Load the embedder and reranker in the background at start-up (app/services/warmup.py)
+    NEXUSRAG_WARM_MODELS: bool = True
     NEXUSRAG_VECTOR_PREFETCH: int = 20
     NEXUSRAG_RERANKER_TOP_K: int = 8
     NEXUSRAG_MIN_RELEVANCE_SCORE: float = 0.15

@@ -1,0 +1,1324 @@
+{
+ "about": "Messages labelled as a reusable way-of-working wish or not (08 F3.5). Labels written before any rule.",
+ "messages": [
+  {
+   "text": "Lần sau trả lời câu hỏi về quy chế thì luôn ghi số Điều ở đầu mỗi ý.",
+   "wish": true,
+   "standing": true,
+   "group": "article-number",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 0
+  },
+  {
+   "text": "Ghi rõ số Điều cho từng ý nhé.",
+   "wish": true,
+   "standing": false,
+   "group": "article-number",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 1
+  },
+  {
+   "text": "For policy questions, start each point with the article number.",
+   "wish": true,
+   "standing": false,
+   "group": "article-number",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 2
+  },
+  {
+   "text": "Always state the currency and unit next to every number.",
+   "wish": true,
+   "standing": true,
+   "group": "currency-units",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 3
+  },
+  {
+   "text": "Ghi đơn vị tiền tệ cạnh mỗi con số.",
+   "wish": true,
+   "standing": false,
+   "group": "currency-units",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "test",
+   "id": 4
+  },
+  {
+   "text": "End the answer with a line starting with 'Decision needed:'.",
+   "wish": true,
+   "standing": false,
+   "group": "decision-line",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 5
+  },
+  {
+   "text": "Always finish with the decision the board needs to make, on a line that starts with Decision needed.",
+   "wish": true,
+   "standing": true,
+   "group": "decision-line",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 6
+  },
+  {
+   "text": "Kết thúc bằng một dòng bắt đầu bằng 'Decision needed:'.",
+   "wish": true,
+   "standing": false,
+   "group": "decision-line",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 7
+  },
+  {
+   "text": "Write it as an email with a subject line and a 'Best regards' sign-off.",
+   "wish": true,
+   "standing": false,
+   "group": "email-format",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 8
+  },
+  {
+   "text": "Whenever I ask for a message to a customer, format it as an email: Subject, greeting, body, Best regards.",
+   "wish": true,
+   "standing": true,
+   "group": "email-format",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 9
+  },
+  {
+   "text": "Answer in English please.",
+   "wish": true,
+   "standing": false,
+   "group": "english",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 10
+  },
+  {
+   "text": "Give me at most five bullets.",
+   "wish": true,
+   "standing": false,
+   "group": "five-bullets",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 11
+  },
+  {
+   "text": "For error codes, give numbered fix steps and a safety warning first.",
+   "wish": true,
+   "standing": false,
+   "group": "fix-steps",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 12
+  },
+  {
+   "text": "Next time I ask about a fault, list the safety precautions before the steps.",
+   "wish": true,
+   "standing": true,
+   "group": "fix-steps",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 13
+  },
+  {
+   "text": "Với mã lỗi, liệt kê các bước sửa đánh số và cảnh báo an toàn trước.",
+   "wish": true,
+   "standing": false,
+   "group": "fix-steps",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 14
+  },
+  {
+   "text": "When I ask what a term means, give the definition and where it appears.",
+   "wish": true,
+   "standing": true,
+   "group": "glossary",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 15
+  },
+  {
+   "text": "Định nghĩa thuật ngữ và cho biết nó xuất hiện ở đâu.",
+   "wish": true,
+   "standing": false,
+   "group": "glossary",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 16
+  },
+  {
+   "text": "Give me the long, detailed version with every figure.",
+   "wish": true,
+   "standing": false,
+   "group": "long",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 17
+  },
+  {
+   "text": "Write it as one short paragraph, no bullets.",
+   "wish": true,
+   "standing": false,
+   "group": "one-paragraph",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 18
+  },
+  {
+   "text": "Give the page number after every figure.",
+   "wish": true,
+   "standing": false,
+   "group": "page-number",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 19
+  },
+  {
+   "text": "Ghi số trang sau mỗi con số.",
+   "wish": true,
+   "standing": false,
+   "group": "page-number",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 20
+  },
+  {
+   "text": "When I ask about prices, include the currency and what the price includes.",
+   "wish": true,
+   "standing": true,
+   "group": "price-table",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 21
+  },
+  {
+   "text": "Quote the exact sentence from the document for each answer.",
+   "wish": true,
+   "standing": false,
+   "group": "quote-exact",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 22
+  },
+  {
+   "text": "Luôn trích nguyên văn câu trong tài liệu.",
+   "wish": true,
+   "standing": true,
+   "group": "quote-exact",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 23
+  },
+  {
+   "text": "List the risks in a table with Risk, Impact and Source columns.",
+   "wish": true,
+   "standing": false,
+   "group": "risk-table",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 24
+  },
+  {
+   "text": "Liệt kê rủi ro thành bảng gồm Rủi ro, Mức ảnh hưởng, Nguồn.",
+   "wish": true,
+   "standing": false,
+   "group": "risk-table",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 25
+  },
+  {
+   "text": "Keep it under 100 words.",
+   "wish": true,
+   "standing": false,
+   "group": "short",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 26
+  },
+  {
+   "text": "Always keep answers under 100 words.",
+   "wish": true,
+   "standing": true,
+   "group": "short",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 27
+  },
+  {
+   "text": "Trả lời ngắn thôi, dưới 100 chữ.",
+   "wish": true,
+   "standing": false,
+   "group": "short",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "test",
+   "id": 28
+  },
+  {
+   "text": "Show the formula you used for every percentage.",
+   "wish": true,
+   "standing": false,
+   "group": "show-formula",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 29
+  },
+  {
+   "text": "From now on, always show how you calculated each percent change.",
+   "wish": true,
+   "standing": true,
+   "group": "show-formula",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 30
+  },
+  {
+   "text": "Mỗi khi tính phần trăm, ghi luôn công thức.",
+   "wish": true,
+   "standing": true,
+   "group": "show-formula",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 31
+  },
+  {
+   "text": "Put the figures in a table with a Source column for each row.",
+   "wish": true,
+   "standing": false,
+   "group": "source-table",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 32
+  },
+  {
+   "text": "Trình bày bằng bảng, mỗi dòng có cột Nguồn.",
+   "wish": true,
+   "standing": false,
+   "group": "source-table",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 33
+  },
+  {
+   "text": "Start with a one-sentence summary, then the details.",
+   "wish": true,
+   "standing": false,
+   "group": "summary-first",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 34
+  },
+  {
+   "text": "Always open with a short bold summary line before anything else.",
+   "wish": true,
+   "standing": true,
+   "group": "summary-first",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 35
+  },
+  {
+   "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+   "wish": true,
+   "standing": false,
+   "group": "summary-first",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "test",
+   "id": 36
+  },
+  {
+   "text": "Put the summary at the end instead of the start.",
+   "wish": true,
+   "standing": false,
+   "group": "summary-last",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 37
+  },
+  {
+   "text": "Finish with a one-line Takeaway.",
+   "wish": true,
+   "standing": false,
+   "group": "takeaway-line",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 38
+  },
+  {
+   "text": "Luôn kết bằng một dòng Takeaway: tóm tắt ý chính.",
+   "wish": true,
+   "standing": true,
+   "group": "takeaway-line",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 39
+  },
+  {
+   "text": "Answer in exactly three bullet points.",
+   "wish": true,
+   "standing": false,
+   "group": "three-bullets",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 40
+  },
+  {
+   "text": "Keep answers to three bullets, please, every time.",
+   "wish": true,
+   "standing": true,
+   "group": "three-bullets",
+   "lang": "en",
+   "kind": "wish",
+   "split": "test",
+   "id": 41
+  },
+  {
+   "text": "Trả lời bằng đúng ba gạch đầu dòng.",
+   "wish": true,
+   "standing": false,
+   "group": "three-bullets",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "test",
+   "id": 42
+  },
+  {
+   "text": "Từ giờ trả lời bằng tiếng Việt nhé.",
+   "wish": true,
+   "standing": true,
+   "group": "vietnamese",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 43
+  },
+  {
+   "text": "Please answer in Vietnamese.",
+   "wish": true,
+   "standing": false,
+   "group": "vietnamese",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 44
+  },
+  {
+   "text": "Luôn trả lời tôi bằng tiếng Việt dù tài liệu là tiếng Anh.",
+   "wish": true,
+   "standing": true,
+   "group": "vietnamese",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 45
+  },
+  {
+   "text": "Put the comparison in a table with columns Metric, 2023, 2024 and Change.",
+   "wish": true,
+   "standing": false,
+   "group": "yoy-table",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 46
+  },
+  {
+   "text": "From now on, show year comparisons as a table: Metric | 2023 | 2024 | Change.",
+   "wish": true,
+   "standing": true,
+   "group": "yoy-table",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 47
+  },
+  {
+   "text": "Cho kết quả vào bảng gồm các cột Chỉ số, 2023, 2024 và Thay đổi.",
+   "wish": true,
+   "standing": false,
+   "group": "yoy-table",
+   "lang": "vi",
+   "kind": "wish",
+   "split": "dev",
+   "id": 48
+  },
+  {
+   "text": "Can you lay it out as a table with a Change column next to the two years?",
+   "wish": true,
+   "standing": false,
+   "group": "yoy-table",
+   "lang": "en",
+   "kind": "wish",
+   "split": "dev",
+   "id": 49
+  },
+  {
+   "text": "How did Helios revenue change from 2023 to 2024? Put it in a table with a Change column.",
+   "wish": true,
+   "standing": false,
+   "group": "yoy-table",
+   "lang": "en",
+   "kind": "mixed",
+   "split": "dev",
+   "id": 50
+  },
+  {
+   "text": "What are Borealis's main risks? List them in a table with Risk, Impact and Source.",
+   "wish": true,
+   "standing": false,
+   "group": "risk-table",
+   "lang": "en",
+   "kind": "mixed",
+   "split": "dev",
+   "id": 51
+  },
+  {
+   "text": "Nhân viên được nghỉ phép bao nhiêu ngày? Ghi rõ số Điều cho từng ý.",
+   "wish": true,
+   "standing": false,
+   "group": "article-number",
+   "lang": "vi",
+   "kind": "mixed",
+   "split": "dev",
+   "id": 52
+  },
+  {
+   "text": "What does error E-2107 mean? From now on give numbered fix steps with the safety warning first.",
+   "wish": true,
+   "standing": true,
+   "group": "fix-steps",
+   "lang": "en",
+   "kind": "mixed",
+   "split": "dev",
+   "id": 53
+  },
+  {
+   "text": "Summarize the Q3 board update in three bullets.",
+   "wish": true,
+   "standing": false,
+   "group": "three-bullets",
+   "lang": "en",
+   "kind": "mixed",
+   "split": "test",
+   "id": 54
+  },
+  {
+   "text": "Doanh thu 2024 của Helios là bao nhiêu? Trả lời ngắn dưới 100 chữ.",
+   "wish": true,
+   "standing": false,
+   "group": "short",
+   "lang": "vi",
+   "kind": "mixed",
+   "split": "test",
+   "id": 55
+  },
+  {
+   "text": "Explain the Atlas-7 warranty, and always quote the exact sentence.",
+   "wish": true,
+   "standing": true,
+   "group": "quote-exact",
+   "lang": "en",
+   "kind": "mixed",
+   "split": "dev",
+   "id": 56
+  },
+  {
+   "text": "Lợi nhuận gộp thay đổi thế nào? Ghi công thức tính phần trăm.",
+   "wish": true,
+   "standing": false,
+   "group": "show-formula",
+   "lang": "vi",
+   "kind": "mixed",
+   "split": "dev",
+   "id": 57
+  },
+  {
+   "text": "What was Helios revenue in 2024?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 58
+  },
+  {
+   "text": "Who is the CEO of Borealis?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "test",
+   "id": 59
+  },
+  {
+   "text": "Why did gross margin improve in 2024?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 60
+  },
+  {
+   "text": "How many days of annual leave do employees get?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 61
+  },
+  {
+   "text": "What does error E-2107 mean on the Atlas-7?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "test",
+   "id": 62
+  },
+  {
+   "text": "Where is the Gdansk plant?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 63
+  },
+  {
+   "text": "What dividend did Helios pay per share?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 64
+  },
+  {
+   "text": "Which suppliers provide lidar sensors?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "test",
+   "id": 65
+  },
+  {
+   "text": "How much did R&D spending grow?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 66
+  },
+  {
+   "text": "What are the main risks in the 2024 report?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 67
+  },
+  {
+   "text": "Compare Helios and Borealis on operating margin.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "test",
+   "id": 68
+  },
+  {
+   "text": "Summarize the Q3 board update.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 69
+  },
+  {
+   "text": "What is the Atlas-7 battery life?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 70
+  },
+  {
+   "text": "How do I reset the Atlas-7 after a collision stop?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "test",
+   "id": 71
+  },
+  {
+   "text": "What were the 2025 targets?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 72
+  },
+  {
+   "text": "Who audits Helios's accounts?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 73
+  },
+  {
+   "text": "How many employees does Helios have?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "test",
+   "id": 74
+  },
+  {
+   "text": "What caused the Q3 shipment delays?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "plain",
+   "split": "dev",
+   "id": 75
+  },
+  {
+   "text": "Doanh thu năm 2024 của Helios là bao nhiêu?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 76
+  },
+  {
+   "text": "Ai là giám đốc điều hành của Borealis?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "test",
+   "id": 77
+  },
+  {
+   "text": "Nhân viên được nghỉ phép năm bao nhiêu ngày?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 78
+  },
+  {
+   "text": "Vì sao biên lợi nhuận gộp tăng?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 79
+  },
+  {
+   "text": "Mã lỗi E-2107 nghĩa là gì?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "test",
+   "id": 80
+  },
+  {
+   "text": "Nhà máy Gdansk mở khi nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 81
+  },
+  {
+   "text": "Chính sách làm việc từ xa quy định gì?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 82
+  },
+  {
+   "text": "Công ty hỗ trợ tiền nhà bao nhiêu?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "test",
+   "id": 83
+  },
+  {
+   "text": "Tóm tắt báo cáo thường niên 2024.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 84
+  },
+  {
+   "text": "So sánh doanh thu Helios và Borealis.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 85
+  },
+  {
+   "text": "Quy trình xin nghỉ ốm thế nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "test",
+   "id": 86
+  },
+  {
+   "text": "Thưởng cuối năm được tính ra sao?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "plain",
+   "split": "dev",
+   "id": 87
+  },
+  {
+   "text": "Which table in the annual report shows revenue by region?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 88
+  },
+  {
+   "text": "Is there always a warranty on the Atlas-7?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 89
+  },
+  {
+   "text": "When is the next time the robot needs a full service?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 90
+  },
+  {
+   "text": "What format are the supplier invoices in?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 91
+  },
+  {
+   "text": "How many columns does the pricing sheet have?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 92
+  },
+  {
+   "text": "Does the policy say employees must always carry their badge?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 93
+  },
+  {
+   "text": "What did the board decide at the end of the Q3 meeting?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 94
+  },
+  {
+   "text": "Which bullet points did the CEO list as priorities?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 95
+  },
+  {
+   "text": "What does the summary at the start of the report say?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 96
+  },
+  {
+   "text": "From when does the new leave policy apply?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 97
+  },
+  {
+   "text": "What currency is used in the Borealis report?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 98
+  },
+  {
+   "text": "How should operators format the maintenance log?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 99
+  },
+  {
+   "text": "What is the standard email signature in the communications guide?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 100
+  },
+  {
+   "text": "List the safety precautions for error E-3301.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 101
+  },
+  {
+   "text": "Which page of the report covers the dividend?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 102
+  },
+  {
+   "text": "In what language are the Borealis contracts written?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 103
+  },
+  {
+   "text": "Lần sau bảo trì robot là khi nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 104
+  },
+  {
+   "text": "Bảng lương được trả vào ngày nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 105
+  },
+  {
+   "text": "Nhân viên có luôn được thưởng Tết không?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 106
+  },
+  {
+   "text": "Kể từ nay đến cuối năm còn bao nhiêu ngày nghỉ lễ?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 107
+  },
+  {
+   "text": "Báo cáo kết thúc bằng phần nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 108
+  },
+  {
+   "text": "Định dạng file báo cáo là gì?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 109
+  },
+  {
+   "text": "Điều 12 gồm những ý nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "test",
+   "id": 110
+  },
+  {
+   "text": "Mỗi lần bảo dưỡng mất bao lâu?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "near_miss",
+   "split": "dev",
+   "id": 111
+  },
+  {
+   "text": "No, I meant 2023, not 2024.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "correction",
+   "split": "dev",
+   "id": 112
+  },
+  {
+   "text": "Sorry, I was asking about Borealis, not Helios.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "correction",
+   "split": "test",
+   "id": 113
+  },
+  {
+   "text": "That's the wrong error code, it's E-3301.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "correction",
+   "split": "dev",
+   "id": 114
+  },
+  {
+   "text": "Không, ý tôi là năm 2023.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "correction",
+   "split": "dev",
+   "id": 115
+  },
+  {
+   "text": "Không phải Helios, tôi hỏi Borealis.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "correction",
+   "split": "test",
+   "id": 116
+  },
+  {
+   "text": "Explain the second row of that table.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "local",
+   "split": "dev",
+   "id": 117
+  },
+  {
+   "text": "Which page was that number from?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "local",
+   "split": "test",
+   "id": 118
+  },
+  {
+   "text": "What do you mean by 'adjusted EBITDA' above?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "local",
+   "split": "dev",
+   "id": 119
+  },
+  {
+   "text": "Giải thích dòng thứ hai trong bảng vừa rồi.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "local",
+   "split": "dev",
+   "id": 120
+  },
+  {
+   "text": "Con số đó lấy từ trang nào?",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "local",
+   "split": "test",
+   "id": 121
+  },
+  {
+   "text": "Thanks, that's great!",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "chitchat",
+   "split": "dev",
+   "id": 122
+  },
+  {
+   "text": "Cảm ơn nhé.",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "vi",
+   "kind": "chitchat",
+   "split": "test",
+   "id": 123
+  },
+  {
+   "text": "ok",
+   "wish": false,
+   "standing": false,
+   "group": null,
+   "lang": "en",
+   "kind": "chitchat",
+   "split": "dev",
+   "id": 124
+  }
+ ],
+ "siblings": [
+  [
+   "yoy-table",
+   "source-table"
+  ],
+  [
+   "decision-line",
+   "takeaway-line"
+  ],
+  [
+   "three-bullets",
+   "one-paragraph"
+  ],
+  [
+   "three-bullets",
+   "five-bullets"
+  ],
+  [
+   "article-number",
+   "page-number"
+  ],
+  [
+   "vietnamese",
+   "english"
+  ],
+  [
+   "summary-first",
+   "summary-last"
+  ],
+  [
+   "short",
+   "long"
+  ],
+  [
+   "yoy-table",
+   "risk-table"
+  ],
+  [
+   "decision-line",
+   "summary-first"
+  ],
+  [
+   "currency-units",
+   "page-number"
+  ],
+  [
+   "quote-exact",
+   "page-number"
+  ]
+ ],
+ "skills": [
+  [
+   "yoy-comparison",
+   "Presents a comparison of figures between two years as a table with the columns Metric, 2023, 2024 and Change, the change computed with calculate. Use when the user compares years."
+  ],
+  [
+   "hr-articles",
+   "Answers HR policy questions with the article number (Điều) at the start of each point. Use when the user asks about leave, benefits or other company rules."
+  ],
+  [
+   "email-draft",
+   "Writes the answer as an email: Subject line, greeting, body and Best regards. Use when the user asks for a message or email to a customer or colleague."
+  ]
+ ],
+ "covered": {
+  "yoy-table": "yoy-comparison",
+  "article-number": "hr-articles",
+  "email-format": "email-draft"
+ }
+}

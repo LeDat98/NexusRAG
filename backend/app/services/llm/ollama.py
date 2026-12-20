@@ -92,11 +92,15 @@ class OllamaLLMProvider(LLMProvider):
 
     def _record_usage(self, response, started: float) -> LLMUsage:
         usage = LLMUsage(
+            provider="ollama",
             model=self._model,
             input_tokens=getattr(response, "prompt_eval_count", 0) or 0,
             output_tokens=getattr(response, "eval_count", 0) or 0,
             latency_ms=int((time.monotonic() - started) * 1000),
         )
+        eval_ns = getattr(response, "eval_duration", 0) or 0
+        if isinstance(eval_ns, (int, float)) and eval_ns > 0 and usage.output_tokens:
+            usage.gen_tokens, usage.gen_ms = usage.output_tokens, max(1, round(eval_ns / 1e6))
         record_usage(usage)
         return usage
 
@@ -379,6 +383,7 @@ class OllamaLLMProvider(LLMProvider):
 
         except Exception as e:
             logger.error(f"Ollama streaming failed: {e}", exc_info=True)
+            yield StreamChunk(type="error", text=str(e)[:500])
             yield StreamChunk(type="text", text="")
 
         if last_chunk is not None and getattr(last_chunk, "done", False):
@@ -468,6 +473,32 @@ class OllamaLLMProvider(LLMProvider):
             )
 
         return self._thinking_supported
+
+    async def context_window(self, model: str) -> tuple[int, str] | None:
+        """The context the loaded model runs with (``/api/ps``), else the
+        model's ``num_ctx`` parameter (``/api/show``), else Ollama's default."""
+        import asyncio
+
+        import ollama
+
+        from app.services.llm.context import OLLAMA_DEFAULT_CONTEXT
+
+        client = ollama.AsyncClient(host=self._host)
+        try:
+            running = await asyncio.wait_for(client.ps(), timeout=3)
+            for m in running.models or []:
+                if model in (m.model, m.name) and m.context_length:
+                    return int(m.context_length), "provider"
+        except Exception as e:
+            logger.info("Ollama ps failed: %s", e)
+        try:
+            shown = await asyncio.wait_for(client.show(model), timeout=3)
+            found = re.search(r"^num_ctx\s+(\d+)", shown.parameters or "", re.M)
+            if found:
+                return int(found.group(1)), "provider"
+        except Exception as e:
+            logger.info("Ollama show failed for %s: %s", model, e)
+        return OLLAMA_DEFAULT_CONTEXT, "default"
 
     def supports_native_tools(self) -> bool:
         """Detect if the model supports native tool calling via a probe call.

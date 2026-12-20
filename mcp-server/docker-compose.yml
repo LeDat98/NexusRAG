@@ -10,6 +10,8 @@ services:
       # Direct connection to the backend if running elsewhere, e.g., http://host.docker.internal:8080/api/v1
       - API_BASE_URL=${API_BASE_URL:-http://host.docker.internal:8080/api/v1}
       - TRANSPORT=http
+      - NEXUSRAG_API_TOKEN=${NEXUSRAG_API_TOKEN:-}
+      - MCP_HTTP_TOKEN=${MCP_HTTP_TOKEN:-}
       - PORT=8000
     ports:
       - "8000:8000"

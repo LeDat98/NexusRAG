@@ -18,6 +18,7 @@ import { UploadZone } from "./UploadZone";
 import { StatsBar } from "./StatsBar";
 import { DocumentFilters, type FilterStatus } from "./DocumentFilters";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useAuthStore } from "@/stores/authStore";
 import { WorkspaceSettings } from "./WorkspaceSettings";
 import { CustomMetadataInput } from "./CustomMetadataInput";
 import { DocumentCard } from "./DocumentCard";
@@ -64,6 +65,16 @@ export const DataPanel = memo(function DataPanel({
   onUpdateWorkspace,
 }: DataPanelProps) {
   const navigate = useNavigate();
+  const authMode = useAuthStore((s) => s.config?.mode);
+  const me = useAuthStore((s) => s.user);
+  // Owners manage access of any document, editors of their own uploads.
+  const accessMode = (doc: Document): "manage" | "view" | undefined => {
+    if (authMode !== "required") return undefined;
+    const role = workspace?.role;
+    if (role === "owner" || me?.is_admin) return "manage";
+    if (role === "editor" && doc.uploaded_by === me?.id) return "manage";
+    return "view";
+  };
   const [deleteDocConfirm, setDeleteDocConfirm] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
@@ -315,6 +326,7 @@ export const DataPanel = memo(function DataPanel({
                     onProcess={onProcess}
                     isProcessing={isProcessing}
                     onClick={onSelectDoc}
+                    accessControl={accessMode(doc)}
                   />
                 ))}
               </AnimatePresence>

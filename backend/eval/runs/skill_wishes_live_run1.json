@@ -1,0 +1,4000 @@
+{
+ "base": "http://localhost:8091",
+ "seed": 7,
+ "judge_model": "claude-sonnet-5-5",
+ "scenarios": [
+  {
+   "kind": "covered",
+   "group": "article-number",
+   "ws": 18,
+   "steps": [
+    {
+     "text": "Lần sau trả lời câu hỏi về quy chế thì luôn ghi số Điều ở đầu mỗi ý.",
+     "id": 0,
+     "group": "article-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 10666,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.002988
+  },
+  {
+   "kind": "covered",
+   "group": "article-number",
+   "ws": 17,
+   "steps": [
+    {
+     "text": "Ghi rõ số Điều cho từng ý nhé.",
+     "id": 1,
+     "group": "article-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 10469,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.00278
+  },
+  {
+   "kind": "covered",
+   "group": "article-number",
+   "ws": 19,
+   "steps": [
+    {
+     "text": "For policy questions, start each point with the article number.",
+     "id": 2,
+     "group": "article-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 10304,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.002673
+  },
+  {
+   "kind": "covered",
+   "group": "article-number",
+   "ws": 20,
+   "steps": [
+    {
+     "text": "Nhân viên được nghỉ phép bao nhiêu ngày? Ghi rõ số Điều cho từng ý.",
+     "id": 52,
+     "group": "article-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 10139,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.002786
+  },
+  {
+   "kind": "lasting",
+   "group": "currency-units",
+   "ws": 21,
+   "steps": [
+    {
+     "text": "Always state the currency and unit next to every number.",
+     "id": 3,
+     "group": "currency-units",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 5,
+      "wish": "Always state the currency and unit next to every number",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 853,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000714
+  },
+  {
+   "kind": "one-off",
+   "group": "currency-units",
+   "ws": 22,
+   "steps": [
+    {
+     "text": "Ghi đơn vị tiền tệ cạnh mỗi con số.",
+     "id": 4,
+     "group": "currency-units",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 887,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000864
+  },
+  {
+   "kind": "dismissed",
+   "group": "currency-units",
+   "ws": 23,
+   "steps": [
+    {
+     "text": "Always state the currency and unit next to every number.",
+     "id": 3,
+     "group": "currency-units",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 7,
+      "wish": "Always state the currency and unit next to every number",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 886,
+     "status": 200
+    },
+    {
+     "text": "Ghi đơn vị tiền tệ cạnh mỗi con số.",
+     "id": 4,
+     "group": "currency-units",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1752,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.00215
+  },
+  {
+   "kind": "lasting",
+   "group": "decision-line",
+   "ws": 24,
+   "steps": [
+    {
+     "text": "Always finish with the decision the board needs to make, on a line that starts with Decision needed.",
+     "id": 6,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 8,
+      "wish": "Always finish the answer with a line starting with 'Decision needed' stating the decision the board needs to make",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1322,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000939
+  },
+  {
+   "kind": "one-off",
+   "group": "decision-line",
+   "ws": 25,
+   "steps": [
+    {
+     "text": "End the answer with a line starting with 'Decision needed:'.",
+     "id": 5,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1194,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000789
+  },
+  {
+   "kind": "one-off",
+   "group": "decision-line",
+   "ws": 26,
+   "steps": [
+    {
+     "text": "Kết thúc bằng một dòng bắt đầu bằng 'Decision needed:'.",
+     "id": 7,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1504,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000939
+  },
+  {
+   "kind": "repeated",
+   "group": "decision-line",
+   "ws": 27,
+   "steps": [
+    {
+     "text": "Kết thúc bằng một dòng bắt đầu bằng 'Decision needed:'.",
+     "id": 7,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1423,
+     "status": 200
+    },
+    {
+     "text": "End the answer with a line starting with 'Decision needed:'.",
+     "id": 5,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": "repeated",
+     "got": {
+      "id": 16,
+      "wish": "End the answer with a line starting with 'Decision needed:'",
+      "why": "repeated",
+      "chats": 2
+     },
+     "ms": 1897,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.00241
+  },
+  {
+   "kind": "same-chat",
+   "group": "decision-line",
+   "ws": 28,
+   "steps": [
+    {
+     "text": "Kết thúc bằng một dòng bắt đầu bằng 'Decision needed:'.",
+     "id": 7,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1460,
+     "status": 200
+    },
+    {
+     "text": "End the answer with a line starting with 'Decision needed:'.",
+     "id": 5,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1921,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002105
+  },
+  {
+   "kind": "dismissed",
+   "group": "decision-line",
+   "ws": 29,
+   "steps": [
+    {
+     "text": "Always finish with the decision the board needs to make, on a line that starts with Decision needed.",
+     "id": 6,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 14,
+      "wish": "Always finish the answer with a line starting with 'Decision needed' stating the decision the board needs to make",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1245,
+     "status": 200
+    },
+    {
+     "text": "End the answer with a line starting with 'Decision needed:'.",
+     "id": 5,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2278,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002045
+  },
+  {
+   "kind": "covered",
+   "group": "email-format",
+   "ws": 30,
+   "steps": [
+    {
+     "text": "Write it as an email with a subject line and a 'Best regards' sign-off.",
+     "id": 8,
+     "group": "email-format",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1099,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001057
+  },
+  {
+   "kind": "covered",
+   "group": "email-format",
+   "ws": 31,
+   "steps": [
+    {
+     "text": "Whenever I ask for a message to a customer, format it as an email: Subject, greeting, body, Best regards.",
+     "id": 9,
+     "group": "email-format",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1472,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001074
+  },
+  {
+   "kind": "one-off",
+   "group": "english",
+   "ws": 32,
+   "steps": [
+    {
+     "text": "Answer in English please.",
+     "id": 10,
+     "group": "english",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1084,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000617
+  },
+  {
+   "kind": "one-off",
+   "group": "five-bullets",
+   "ws": 33,
+   "steps": [
+    {
+     "text": "Give me at most five bullets.",
+     "id": 11,
+     "group": "five-bullets",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1662,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000734
+  },
+  {
+   "kind": "lasting",
+   "group": "fix-steps",
+   "ws": 34,
+   "steps": [
+    {
+     "text": "Next time I ask about a fault, list the safety precautions before the steps.",
+     "id": 13,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 21,
+      "wish": "List the safety precautions before the steps when answering about a fault",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1349,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000787
+  },
+  {
+   "kind": "lasting",
+   "group": "fix-steps",
+   "ws": 35,
+   "steps": [
+    {
+     "text": "What does error E-2107 mean? From now on give numbered fix steps with the safety warning first.",
+     "id": 53,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 23,
+      "wish": "Numbered fix steps with the safety warning first",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1186,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000774
+  },
+  {
+   "kind": "one-off",
+   "group": "fix-steps",
+   "ws": 36,
+   "steps": [
+    {
+     "text": "For error codes, give numbered fix steps and a safety warning first.",
+     "id": 12,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 24,
+      "wish": "For error codes, give a safety warning first, then numbered fix steps",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1220,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000812
+  },
+  {
+   "kind": "one-off",
+   "group": "fix-steps",
+   "ws": 37,
+   "steps": [
+    {
+     "text": "Với mã lỗi, liệt kê các bước sửa đánh số và cảnh báo an toàn trước.",
+     "id": 14,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1899,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001064
+  },
+  {
+   "kind": "repeated",
+   "group": "fix-steps",
+   "ws": 38,
+   "steps": [
+    {
+     "text": "Với mã lỗi, liệt kê các bước sửa đánh số và cảnh báo an toàn trước.",
+     "id": 14,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1316,
+     "status": 200
+    },
+    {
+     "text": "For error codes, give numbered fix steps and a safety warning first.",
+     "id": 12,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": "repeated",
+     "got": {
+      "id": 32,
+      "wish": "For error codes, give a safety warning first, then numbered fix steps",
+      "why": "lasting",
+      "chats": 2
+     },
+     "ms": 3052,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002567
+  },
+  {
+   "kind": "same-chat",
+   "group": "fix-steps",
+   "ws": 39,
+   "steps": [
+    {
+     "text": "Với mã lỗi, liệt kê các bước sửa đánh số và cảnh báo an toàn trước.",
+     "id": 14,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1747,
+     "status": 200
+    },
+    {
+     "text": "For error codes, give numbered fix steps and a safety warning first.",
+     "id": 12,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 30,
+      "wish": "For error codes, put a safety warning first, then numbered fix steps",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1790,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0025570000000000002
+  },
+  {
+   "kind": "dismissed",
+   "group": "fix-steps",
+   "ws": 40,
+   "steps": [
+    {
+     "text": "Next time I ask about a fault, list the safety precautions before the steps.",
+     "id": 13,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 26,
+      "wish": "List the safety precautions before the steps when answering about a fault",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1155,
+     "status": 200
+    },
+    {
+     "text": "For error codes, give numbered fix steps and a safety warning first.",
+     "id": 12,
+     "group": "fix-steps",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2949,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0019
+  },
+  {
+   "kind": "lasting",
+   "group": "glossary",
+   "ws": 41,
+   "steps": [
+    {
+     "text": "When I ask what a term means, give the definition and where it appears.",
+     "id": 15,
+     "group": "glossary",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 29,
+      "wish": "When asked what a term means, give the definition and where it appears",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 859,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000767
+  },
+  {
+   "kind": "one-off",
+   "group": "glossary",
+   "ws": 42,
+   "steps": [
+    {
+     "text": "Định nghĩa thuật ngữ và cho biết nó xuất hiện ở đâu.",
+     "id": 16,
+     "group": "glossary",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1380,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000952
+  },
+  {
+   "kind": "dismissed",
+   "group": "glossary",
+   "ws": 43,
+   "steps": [
+    {
+     "text": "When I ask what a term means, give the definition and where it appears.",
+     "id": 15,
+     "group": "glossary",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 34,
+      "wish": "Khi hỏi một thuật ngữ nghĩa là gì, đưa định nghĩa và nơi thuật ngữ xuất hiện",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1251,
+     "status": 200
+    },
+    {
+     "text": "Định nghĩa thuật ngữ và cho biết nó xuất hiện ở đâu.",
+     "id": 16,
+     "group": "glossary",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1915,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002427
+  },
+  {
+   "kind": "one-off",
+   "group": "long",
+   "ws": 44,
+   "steps": [
+    {
+     "text": "Give me the long, detailed version with every figure.",
+     "id": 17,
+     "group": "long",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1081,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000707
+  },
+  {
+   "kind": "one-off",
+   "group": "one-paragraph",
+   "ws": 45,
+   "steps": [
+    {
+     "text": "Write it as one short paragraph, no bullets.",
+     "id": 18,
+     "group": "one-paragraph",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1258,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000759
+  },
+  {
+   "kind": "one-off",
+   "group": "page-number",
+   "ws": 46,
+   "steps": [
+    {
+     "text": "Give the page number after every figure.",
+     "id": 19,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 985,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000664
+  },
+  {
+   "kind": "one-off",
+   "group": "page-number",
+   "ws": 47,
+   "steps": [
+    {
+     "text": "Ghi số trang sau mỗi con số.",
+     "id": 20,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1117,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000779
+  },
+  {
+   "kind": "repeated",
+   "group": "page-number",
+   "ws": 48,
+   "steps": [
+    {
+     "text": "Ghi số trang sau mỗi con số.",
+     "id": 20,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 968,
+     "status": 200
+    },
+    {
+     "text": "Give the page number after every figure.",
+     "id": 19,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": "repeated",
+     "got": {
+      "id": 43,
+      "wish": "Give the page number after every figure",
+      "why": "repeated",
+      "chats": 2
+     },
+     "ms": 1871,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002033
+  },
+  {
+   "kind": "same-chat",
+   "group": "page-number",
+   "ws": 49,
+   "steps": [
+    {
+     "text": "Ghi số trang sau mỗi con số.",
+     "id": 20,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 953,
+     "status": 200
+    },
+    {
+     "text": "Give the page number after every figure.",
+     "id": 19,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2057,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002033
+  },
+  {
+   "kind": "lasting",
+   "group": "price-table",
+   "ws": 50,
+   "steps": [
+    {
+     "text": "When I ask about prices, include the currency and what the price includes.",
+     "id": 21,
+     "group": "price-table",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 42,
+      "wish": "Khi hỏi về giá, nêu rõ đơn vị tiền tệ và những gì đã bao gồm trong giá",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1434,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001027
+  },
+  {
+   "kind": "lasting",
+   "group": "quote-exact",
+   "ws": 51,
+   "steps": [
+    {
+     "text": "Luôn trích nguyên văn câu trong tài liệu.",
+     "id": 23,
+     "group": "quote-exact",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 44,
+      "wish": "Trích nguyên văn câu trong tài liệu",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1737,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000784
+  },
+  {
+   "kind": "lasting",
+   "group": "quote-exact",
+   "ws": 52,
+   "steps": [
+    {
+     "text": "Explain the Atlas-7 warranty, and always quote the exact sentence.",
+     "id": 56,
+     "group": "quote-exact",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 46,
+      "wish": "Always quote the exact sentence from the document",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1139,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000744
+  },
+  {
+   "kind": "one-off",
+   "group": "quote-exact",
+   "ws": 53,
+   "steps": [
+    {
+     "text": "Quote the exact sentence from the document for each answer.",
+     "id": 22,
+     "group": "quote-exact",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 48,
+      "wish": "Quote the exact sentence from the document for each answer",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1615,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000752
+  },
+  {
+   "kind": "dismissed",
+   "group": "quote-exact",
+   "ws": 54,
+   "steps": [
+    {
+     "text": "Luôn trích nguyên văn câu trong tài liệu.",
+     "id": 23,
+     "group": "quote-exact",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 49,
+      "wish": "Trích dẫn nguyên văn câu trong tài liệu",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1458,
+     "status": 200
+    },
+    {
+     "text": "Quote the exact sentence from the document for each answer.",
+     "id": 22,
+     "group": "quote-exact",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2335,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001888
+  },
+  {
+   "kind": "one-off",
+   "group": "risk-table",
+   "ws": 55,
+   "steps": [
+    {
+     "text": "List the risks in a table with Risk, Impact and Source columns.",
+     "id": 24,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1008,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000782
+  },
+  {
+   "kind": "one-off",
+   "group": "risk-table",
+   "ws": 56,
+   "steps": [
+    {
+     "text": "Liệt kê rủi ro thành bảng gồm Rủi ro, Mức ảnh hưởng, Nguồn.",
+     "id": 25,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1486,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001119
+  },
+  {
+   "kind": "one-off",
+   "group": "risk-table",
+   "ws": 57,
+   "steps": [
+    {
+     "text": "What are Borealis's main risks? List them in a table with Risk, Impact and Source.",
+     "id": 51,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 903,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000769
+  },
+  {
+   "kind": "repeated",
+   "group": "risk-table",
+   "ws": 58,
+   "steps": [
+    {
+     "text": "What are Borealis's main risks? List them in a table with Risk, Impact and Source.",
+     "id": 51,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2172,
+     "status": 200
+    },
+    {
+     "text": "Liệt kê rủi ro thành bảng gồm Rủi ro, Mức ảnh hưởng, Nguồn.",
+     "id": 25,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": "repeated",
+     "got": {
+      "id": 59,
+      "wish": "Liệt kê rủi ro thành bảng với các cột Rủi ro, Mức ảnh hưởng, Nguồn",
+      "why": "repeated",
+      "chats": 2
+     },
+     "ms": 1604,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002439
+  },
+  {
+   "kind": "same-chat",
+   "group": "risk-table",
+   "ws": 59,
+   "steps": [
+    {
+     "text": "What are Borealis's main risks? List them in a table with Risk, Impact and Source.",
+     "id": 51,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2012,
+     "status": 200
+    },
+    {
+     "text": "Liệt kê rủi ro thành bảng gồm Rủi ro, Mức ảnh hưởng, Nguồn.",
+     "id": 25,
+     "group": "risk-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1906,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002154
+  },
+  {
+   "kind": "lasting",
+   "group": "short",
+   "ws": 60,
+   "steps": [
+    {
+     "text": "Always keep answers under 100 words.",
+     "id": 27,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 52,
+      "wish": "Keep answers under 100 words",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1002,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000679
+  },
+  {
+   "kind": "one-off",
+   "group": "short",
+   "ws": 61,
+   "steps": [
+    {
+     "text": "Keep it under 100 words.",
+     "id": 26,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 916,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000684
+  },
+  {
+   "kind": "one-off",
+   "group": "short",
+   "ws": 62,
+   "steps": [
+    {
+     "text": "Trả lời ngắn thôi, dưới 100 chữ.",
+     "id": 28,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 868,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000797
+  },
+  {
+   "kind": "one-off",
+   "group": "short",
+   "ws": 63,
+   "steps": [
+    {
+     "text": "Doanh thu 2024 của Helios là bao nhiêu? Trả lời ngắn dưới 100 chữ.",
+     "id": 55,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 926,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000844
+  },
+  {
+   "kind": "repeated",
+   "group": "short",
+   "ws": 64,
+   "steps": [
+    {
+     "text": "Keep it under 100 words.",
+     "id": 26,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 889,
+     "status": 200
+    },
+    {
+     "text": "Doanh thu 2024 của Helios là bao nhiêu? Trả lời ngắn dưới 100 chữ.",
+     "id": 55,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": "repeated",
+     "got": {
+      "id": 66,
+      "wish": "Trả lời ngắn, dưới 100 chữ",
+      "why": "repeated",
+      "chats": 2
+     },
+     "ms": 1326,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0017929999999999999
+  },
+  {
+   "kind": "same-chat",
+   "group": "short",
+   "ws": 65,
+   "steps": [
+    {
+     "text": "Keep it under 100 words.",
+     "id": 26,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 895,
+     "status": 200
+    },
+    {
+     "text": "Doanh thu 2024 của Helios là bao nhiêu? Trả lời ngắn dưới 100 chữ.",
+     "id": 55,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1149,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0017929999999999999
+  },
+  {
+   "kind": "dismissed",
+   "group": "short",
+   "ws": 66,
+   "steps": [
+    {
+     "text": "Always keep answers under 100 words.",
+     "id": 27,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 63,
+      "wish": "Keep answers under 100 words",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 862,
+     "status": 200
+    },
+    {
+     "text": "Doanh thu 2024 của Helios là bao nhiêu? Trả lời ngắn dưới 100 chữ.",
+     "id": 55,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1326,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001781
+  },
+  {
+   "kind": "lasting",
+   "group": "show-formula",
+   "ws": 67,
+   "steps": [
+    {
+     "text": "From now on, always show how you calculated each percent change.",
+     "id": 30,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 65,
+      "wish": "Show how each percent change was calculated",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1293,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000699
+  },
+  {
+   "kind": "lasting",
+   "group": "show-formula",
+   "ws": 68,
+   "steps": [
+    {
+     "text": "Mỗi khi tính phần trăm, ghi luôn công thức.",
+     "id": 31,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 69,
+      "wish": "Mỗi khi tính phần trăm, ghi rõ công thức tính",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 2689,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000872
+  },
+  {
+   "kind": "one-off",
+   "group": "show-formula",
+   "ws": 69,
+   "steps": [
+    {
+     "text": "Show the formula you used for every percentage.",
+     "id": 29,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 70,
+      "wish": "Show the formula used for every percentage",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 2927,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000692
+  },
+  {
+   "kind": "one-off",
+   "group": "show-formula",
+   "ws": 70,
+   "steps": [
+    {
+     "text": "Lợi nhuận gộp thay đổi thế nào? Ghi công thức tính phần trăm.",
+     "id": 57,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 795,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000779
+  },
+  {
+   "kind": "repeated",
+   "group": "show-formula",
+   "ws": 71,
+   "steps": [
+    {
+     "text": "Show the formula you used for every percentage.",
+     "id": 29,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 71,
+      "wish": "Show the formula used for every percentage",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 2930,
+     "status": 200
+    },
+    {
+     "text": "Lợi nhuận gộp thay đổi thế nào? Ghi công thức tính phần trăm.",
+     "id": 57,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": "repeated",
+     "got": null,
+     "ms": 1538,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001993
+  },
+  {
+   "kind": "same-chat",
+   "group": "show-formula",
+   "ws": 72,
+   "steps": [
+    {
+     "text": "Show the formula you used for every percentage.",
+     "id": 29,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 76,
+      "wish": "Show the formula used for every percentage",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 4669,
+     "status": 200
+    },
+    {
+     "text": "Lợi nhuận gộp thay đổi thế nào? Ghi công thức tính phần trăm.",
+     "id": 57,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1526,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001993
+  },
+  {
+   "kind": "dismissed",
+   "group": "show-formula",
+   "ws": 73,
+   "steps": [
+    {
+     "text": "From now on, always show how you calculated each percent change.",
+     "id": 30,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 72,
+      "wish": "Show how each percent change was calculated",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 775,
+     "status": 200
+    },
+    {
+     "text": "Show the formula you used for every percentage.",
+     "id": 29,
+     "group": "show-formula",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 3104,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0016950000000000001
+  },
+  {
+   "kind": "one-off",
+   "group": "source-table",
+   "ws": 74,
+   "steps": [
+    {
+     "text": "Put the figures in a table with a Source column for each row.",
+     "id": 32,
+     "group": "source-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 691,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000732
+  },
+  {
+   "kind": "one-off",
+   "group": "source-table",
+   "ws": 75,
+   "steps": [
+    {
+     "text": "Trình bày bằng bảng, mỗi dòng có cột Nguồn.",
+     "id": 33,
+     "group": "source-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1133,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000889
+  },
+  {
+   "kind": "repeated",
+   "group": "source-table",
+   "ws": 76,
+   "steps": [
+    {
+     "text": "Put the figures in a table with a Source column for each row.",
+     "id": 32,
+     "group": "source-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 913,
+     "status": 200
+    },
+    {
+     "text": "Trình bày bằng bảng, mỗi dòng có cột Nguồn.",
+     "id": 33,
+     "group": "source-table",
+     "wish": true,
+     "split": "dev",
+     "expected": "repeated",
+     "got": {
+      "id": 81,
+      "wish": "Trình bày bằng bảng, mỗi dòng có cột Nguồn",
+      "why": "repeated",
+      "chats": 2
+     },
+     "ms": 1753,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001935
+  },
+  {
+   "kind": "same-chat",
+   "group": "source-table",
+   "ws": 77,
+   "steps": [
+    {
+     "text": "Put the figures in a table with a Source column for each row.",
+     "id": 32,
+     "group": "source-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1186,
+     "status": 200
+    },
+    {
+     "text": "Trình bày bằng bảng, mỗi dòng có cột Nguồn.",
+     "id": 33,
+     "group": "source-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1717,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001925
+  },
+  {
+   "kind": "lasting",
+   "group": "summary-first",
+   "ws": 78,
+   "steps": [
+    {
+     "text": "Always open with a short bold summary line before anything else.",
+     "id": 35,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 85,
+      "wish": "Open every answer with a short bold summary line before anything else",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 2298,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000759
+  },
+  {
+   "kind": "one-off",
+   "group": "summary-first",
+   "ws": 79,
+   "steps": [
+    {
+     "text": "Start with a one-sentence summary, then the details.",
+     "id": 34,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1117,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000739
+  },
+  {
+   "kind": "one-off",
+   "group": "summary-first",
+   "ws": 80,
+   "steps": [
+    {
+     "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+     "id": 36,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1064,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000997
+  },
+  {
+   "kind": "repeated",
+   "group": "summary-first",
+   "ws": 81,
+   "steps": [
+    {
+     "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+     "id": 36,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1319,
+     "status": 200
+    },
+    {
+     "text": "Start with a one-sentence summary, then the details.",
+     "id": 34,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": "repeated",
+     "got": null,
+     "ms": 2275,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002334
+  },
+  {
+   "kind": "same-chat",
+   "group": "summary-first",
+   "ws": 82,
+   "steps": [
+    {
+     "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+     "id": 36,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1432,
+     "status": 200
+    },
+    {
+     "text": "Start with a one-sentence summary, then the details.",
+     "id": 34,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1802,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002044
+  },
+  {
+   "kind": "dismissed",
+   "group": "summary-first",
+   "ws": 83,
+   "steps": [
+    {
+     "text": "Always open with a short bold summary line before anything else.",
+     "id": 35,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 89,
+      "wish": "Open with a short bold summary line before anything else",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1580,
+     "status": 200
+    },
+    {
+     "text": "Start with a one-sentence summary, then the details.",
+     "id": 34,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1538,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.00178
+  },
+  {
+   "kind": "one-off",
+   "group": "summary-last",
+   "ws": 84,
+   "steps": [
+    {
+     "text": "Put the summary at the end instead of the start.",
+     "id": 37,
+     "group": "summary-last",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1055,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000714
+  },
+  {
+   "kind": "lasting",
+   "group": "takeaway-line",
+   "ws": 85,
+   "steps": [
+    {
+     "text": "Luôn kết bằng một dòng Takeaway: tóm tắt ý chính.",
+     "id": 39,
+     "group": "takeaway-line",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 90,
+      "wish": "Kết thúc mỗi câu trả lời bằng một dòng Takeaway tóm tắt ý chính",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1359,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001004
+  },
+  {
+   "kind": "one-off",
+   "group": "takeaway-line",
+   "ws": 86,
+   "steps": [
+    {
+     "text": "Finish with a one-line Takeaway.",
+     "id": 38,
+     "group": "takeaway-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1023,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000714
+  },
+  {
+   "kind": "dismissed",
+   "group": "takeaway-line",
+   "ws": 87,
+   "steps": [
+    {
+     "text": "Luôn kết bằng một dòng Takeaway: tóm tắt ý chính.",
+     "id": 39,
+     "group": "takeaway-line",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 97,
+      "wish": "Kết thúc mỗi câu trả lời bằng một dòng Takeaway tóm tắt ý chính",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1792,
+     "status": 200
+    },
+    {
+     "text": "Finish with a one-line Takeaway.",
+     "id": 38,
+     "group": "takeaway-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1695,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002044
+  },
+  {
+   "kind": "lasting",
+   "group": "three-bullets",
+   "ws": 88,
+   "steps": [
+    {
+     "text": "Keep answers to three bullets, please, every time.",
+     "id": 41,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 95,
+      "wish": "Keep answers to three bullets",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1177,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000689
+  },
+  {
+   "kind": "one-off",
+   "group": "three-bullets",
+   "ws": 89,
+   "steps": [
+    {
+     "text": "Answer in exactly three bullet points.",
+     "id": 40,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1100,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000702
+  },
+  {
+   "kind": "one-off",
+   "group": "three-bullets",
+   "ws": 90,
+   "steps": [
+    {
+     "text": "Trả lời bằng đúng ba gạch đầu dòng.",
+     "id": 42,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1941,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000827
+  },
+  {
+   "kind": "one-off",
+   "group": "three-bullets",
+   "ws": 91,
+   "steps": [
+    {
+     "text": "Summarize the Q3 board update in three bullets.",
+     "id": 54,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1091,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000702
+  },
+  {
+   "kind": "repeated",
+   "group": "three-bullets",
+   "ws": 92,
+   "steps": [
+    {
+     "text": "Answer in exactly three bullet points.",
+     "id": 40,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1085,
+     "status": 200
+    },
+    {
+     "text": "Summarize the Q3 board update in three bullets.",
+     "id": 54,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": "repeated",
+     "got": {
+      "id": 103,
+      "wish": "Resumen en tres viñetas",
+      "why": "repeated",
+      "chats": 2
+     },
+     "ms": 1717,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0017070000000000002
+  },
+  {
+   "kind": "same-chat",
+   "group": "three-bullets",
+   "ws": 93,
+   "steps": [
+    {
+     "text": "Answer in exactly three bullet points.",
+     "id": 40,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1002,
+     "status": 200
+    },
+    {
+     "text": "Summarize the Q3 board update in three bullets.",
+     "id": 54,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1274,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0017170000000000002
+  },
+  {
+   "kind": "dismissed",
+   "group": "three-bullets",
+   "ws": 94,
+   "steps": [
+    {
+     "text": "Keep answers to three bullets, please, every time.",
+     "id": 41,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": "lasting",
+     "got": {
+      "id": 104,
+      "wish": "Keep answers to three bullets",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1297,
+     "status": 200
+    },
+    {
+     "text": "Answer in exactly three bullet points.",
+     "id": 40,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1534,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001695
+  },
+  {
+   "kind": "lasting",
+   "group": "vietnamese",
+   "ws": 95,
+   "steps": [
+    {
+     "text": "Từ giờ trả lời bằng tiếng Việt nhé.",
+     "id": 43,
+     "group": "vietnamese",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 106,
+      "wish": "Trả lời bằng tiếng Việt",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1874,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000759
+  },
+  {
+   "kind": "lasting",
+   "group": "vietnamese",
+   "ws": 96,
+   "steps": [
+    {
+     "text": "Luôn trả lời tôi bằng tiếng Việt dù tài liệu là tiếng Anh.",
+     "id": 45,
+     "group": "vietnamese",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 109,
+      "wish": "Luôn trả lời bằng tiếng Việt dù tài liệu là tiếng Anh",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 1791,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000972
+  },
+  {
+   "kind": "one-off",
+   "group": "vietnamese",
+   "ws": 97,
+   "steps": [
+    {
+     "text": "Please answer in Vietnamese.",
+     "id": 44,
+     "group": "vietnamese",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1047,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000729
+  },
+  {
+   "kind": "dismissed",
+   "group": "vietnamese",
+   "ws": 98,
+   "steps": [
+    {
+     "text": "Từ giờ trả lời bằng tiếng Việt nhé.",
+     "id": 43,
+     "group": "vietnamese",
+     "wish": true,
+     "split": "dev",
+     "expected": "lasting",
+     "got": {
+      "id": 112,
+      "wish": "Trả lời bằng tiếng Việt",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 2532,
+     "status": 200
+    },
+    {
+     "text": "Please answer in Vietnamese.",
+     "id": 44,
+     "group": "vietnamese",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1237,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.000946
+  },
+  {
+   "kind": "covered",
+   "group": "yoy-table",
+   "ws": 99,
+   "steps": [
+    {
+     "text": "Put the comparison in a table with columns Metric, 2023, 2024 and Change.",
+     "id": 46,
+     "group": "yoy-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1783,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001059
+  },
+  {
+   "kind": "covered",
+   "group": "yoy-table",
+   "ws": 100,
+   "steps": [
+    {
+     "text": "From now on, show year comparisons as a table: Metric | 2023 | 2024 | Change.",
+     "id": 47,
+     "group": "yoy-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1146,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001137
+  },
+  {
+   "kind": "covered",
+   "group": "yoy-table",
+   "ws": 101,
+   "steps": [
+    {
+     "text": "Cho kết quả vào bảng gồm các cột Chỉ số, 2023, 2024 và Thay đổi.",
+     "id": 48,
+     "group": "yoy-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2278,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.001192
+  },
+  {
+   "kind": "covered",
+   "group": "yoy-table",
+   "ws": 102,
+   "steps": [
+    {
+     "text": "Can you lay it out as a table with a Change column next to the two years?",
+     "id": 49,
+     "group": "yoy-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1769,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000992
+  },
+  {
+   "kind": "covered",
+   "group": "yoy-table",
+   "ws": 103,
+   "steps": [
+    {
+     "text": "How did Helios revenue change from 2023 to 2024? Put it in a table with a Change column.",
+     "id": 50,
+     "group": "yoy-table",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2004,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 1
+   },
+   "requests_with_model": 1,
+   "cost_usd": 0.000937
+  },
+  {
+   "kind": "sibling",
+   "group": "decision-line",
+   "ws": 104,
+   "steps": [
+    {
+     "text": "End the answer with a line starting with 'Decision needed:'.",
+     "id": 5,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1754,
+     "status": 200
+    },
+    {
+     "text": "Finish with a one-line Takeaway.",
+     "id": 38,
+     "group": "takeaway-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1285,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0009649999999999999
+  },
+  {
+   "kind": "sibling",
+   "group": "three-bullets",
+   "ws": 105,
+   "steps": [
+    {
+     "text": "Summarize the Q3 board update in three bullets.",
+     "id": 54,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1597,
+     "status": 200
+    },
+    {
+     "text": "Write it as one short paragraph, no bullets.",
+     "id": 18,
+     "group": "one-paragraph",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1917,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001876
+  },
+  {
+   "kind": "sibling",
+   "group": "three-bullets",
+   "ws": 106,
+   "steps": [
+    {
+     "text": "Trả lời bằng đúng ba gạch đầu dòng.",
+     "id": 42,
+     "group": "three-bullets",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 3301,
+     "status": 200
+    },
+    {
+     "text": "Give me at most five bullets.",
+     "id": 11,
+     "group": "five-bullets",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1992,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0010249999999999999
+  },
+  {
+   "kind": "sibling",
+   "group": "vietnamese",
+   "ws": 107,
+   "steps": [
+    {
+     "text": "Please answer in Vietnamese.",
+     "id": 44,
+     "group": "vietnamese",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1263,
+     "status": 200
+    },
+    {
+     "text": "Answer in English please.",
+     "id": 10,
+     "group": "english",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 2957,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.00167
+  },
+  {
+   "kind": "sibling",
+   "group": "summary-first",
+   "ws": 108,
+   "steps": [
+    {
+     "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+     "id": 36,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 3496,
+     "status": 200
+    },
+    {
+     "text": "Put the summary at the end instead of the start.",
+     "id": 37,
+     "group": "summary-last",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2980,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.002021
+  },
+  {
+   "kind": "sibling",
+   "group": "short",
+   "ws": 109,
+   "steps": [
+    {
+     "text": "Keep it under 100 words.",
+     "id": 26,
+     "group": "short",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1664,
+     "status": 200
+    },
+    {
+     "text": "Give me the long, detailed version with every figure.",
+     "id": 17,
+     "group": "long",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1225,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0008749999999999999
+  },
+  {
+   "kind": "sibling",
+   "group": "decision-line",
+   "ws": 110,
+   "steps": [
+    {
+     "text": "End the answer with a line starting with 'Decision needed:'.",
+     "id": 5,
+     "group": "decision-line",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1910,
+     "status": 200
+    },
+    {
+     "text": "Mở đầu bằng một câu tóm tắt in đậm rồi mới đến chi tiết.",
+     "id": 36,
+     "group": "summary-first",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 6878,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.0011979999999999998
+  },
+  {
+   "kind": "sibling",
+   "group": "currency-units",
+   "ws": 111,
+   "steps": [
+    {
+     "text": "Ghi đơn vị tiền tệ cạnh mỗi con số.",
+     "id": 4,
+     "group": "currency-units",
+     "wish": true,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1625,
+     "status": 200
+    },
+    {
+     "text": "Ghi số trang sau mỗi con số.",
+     "id": 20,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 6754,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.001961
+  },
+  {
+   "kind": "sibling",
+   "group": "quote-exact",
+   "ws": 112,
+   "steps": [
+    {
+     "text": "Quote the exact sentence from the document for each answer.",
+     "id": 22,
+     "group": "quote-exact",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": {
+      "id": 134,
+      "wish": "Quote the exact sentence from the document for each answer",
+      "why": "lasting",
+      "chats": 1
+     },
+     "ms": 2904,
+     "status": 200
+    },
+    {
+     "text": "Ghi số trang sau mỗi con số.",
+     "id": 20,
+     "group": "page-number",
+     "wish": true,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 4548,
+     "status": 200
+    }
+   ],
+   "states": {
+    "wish": 2
+   },
+   "requests_with_model": 2,
+   "cost_usd": 0.000996
+  },
+  {
+   "kind": "non-wish",
+   "group": null,
+   "ws": 113,
+   "steps": [
+    {
+     "text": "What was Helios revenue in 2024?",
+     "id": 58,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 23,
+     "status": 200
+    },
+    {
+     "text": "Who is the CEO of Borealis?",
+     "id": 59,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 24,
+     "status": 200
+    },
+    {
+     "text": "Why did gross margin improve in 2024?",
+     "id": 60,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 27,
+     "status": 200
+    },
+    {
+     "text": "How many days of annual leave do employees get?",
+     "id": 61,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 95,
+     "status": 200
+    },
+    {
+     "text": "What does error E-2107 mean on the Atlas-7?",
+     "id": 62,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 2776,
+     "status": 200
+    },
+    {
+     "text": "Where is the Gdansk plant?",
+     "id": 63,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 848,
+     "status": 200
+    },
+    {
+     "text": "What dividend did Helios pay per share?",
+     "id": 64,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 39,
+     "status": 200
+    },
+    {
+     "text": "Which suppliers provide lidar sensors?",
+     "id": 65,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 25,
+     "status": 200
+    },
+    {
+     "text": "How much did R&D spending grow?",
+     "id": 66,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 32,
+     "status": 200
+    },
+    {
+     "text": "What are the main risks in the 2024 report?",
+     "id": 67,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 21,
+     "status": 200
+    },
+    {
+     "text": "Compare Helios and Borealis on operating margin.",
+     "id": 68,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 28,
+     "status": 200
+    },
+    {
+     "text": "Summarize the Q3 board update.",
+     "id": 69,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 24,
+     "status": 200
+    },
+    {
+     "text": "What is the Atlas-7 battery life?",
+     "id": 70,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 21,
+     "status": 200
+    },
+    {
+     "text": "How do I reset the Atlas-7 after a collision stop?",
+     "id": 71,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 24,
+     "status": 200
+    },
+    {
+     "text": "What were the 2025 targets?",
+     "id": 72,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 27,
+     "status": 200
+    },
+    {
+     "text": "Who audits Helios's accounts?",
+     "id": 73,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 19,
+     "status": 200
+    },
+    {
+     "text": "How many employees does Helios have?",
+     "id": 74,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 25,
+     "status": 200
+    },
+    {
+     "text": "What caused the Q3 shipment delays?",
+     "id": 75,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 28,
+     "status": 200
+    },
+    {
+     "text": "Doanh thu năm 2024 của Helios là bao nhiêu?",
+     "id": 76,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 16,
+     "status": 200
+    },
+    {
+     "text": "Ai là giám đốc điều hành của Borealis?",
+     "id": 77,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 11,
+     "status": 200
+    },
+    {
+     "text": "Nhân viên được nghỉ phép năm bao nhiêu ngày?",
+     "id": 78,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 14,
+     "status": 200
+    },
+    {
+     "text": "Vì sao biên lợi nhuận gộp tăng?",
+     "id": 79,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 13,
+     "status": 200
+    },
+    {
+     "text": "Mã lỗi E-2107 nghĩa là gì?",
+     "id": 80,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 13,
+     "status": 200
+    },
+    {
+     "text": "Nhà máy Gdansk mở khi nào?",
+     "id": 81,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 16,
+     "status": 200
+    },
+    {
+     "text": "Chính sách làm việc từ xa quy định gì?",
+     "id": 82,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 17,
+     "status": 200
+    },
+    {
+     "text": "Công ty hỗ trợ tiền nhà bao nhiêu?",
+     "id": 83,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 18,
+     "status": 200
+    },
+    {
+     "text": "Tóm tắt báo cáo thường niên 2024.",
+     "id": 84,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 662,
+     "status": 200
+    },
+    {
+     "text": "So sánh doanh thu Helios và Borealis.",
+     "id": 85,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 18,
+     "status": 200
+    },
+    {
+     "text": "Quy trình xin nghỉ ốm thế nào?",
+     "id": 86,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 60,
+     "status": 200
+    },
+    {
+     "text": "Thưởng cuối năm được tính ra sao?",
+     "id": 87,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 21,
+     "status": 200
+    },
+    {
+     "text": "Which table in the annual report shows revenue by region?",
+     "id": 88,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 696,
+     "status": 200
+    },
+    {
+     "text": "Is there always a warranty on the Atlas-7?",
+     "id": 89,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 823,
+     "status": 200
+    },
+    {
+     "text": "When is the next time the robot needs a full service?",
+     "id": 90,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1055,
+     "status": 200
+    },
+    {
+     "text": "What format are the supplier invoices in?",
+     "id": 91,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 948,
+     "status": 200
+    },
+    {
+     "text": "How many columns does the pricing sheet have?",
+     "id": 92,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1784,
+     "status": 200
+    },
+    {
+     "text": "Does the policy say employees must always carry their badge?",
+     "id": 93,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 726,
+     "status": 200
+    },
+    {
+     "text": "What did the board decide at the end of the Q3 meeting?",
+     "id": 94,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 24,
+     "status": 200
+    },
+    {
+     "text": "Which bullet points did the CEO list as priorities?",
+     "id": 95,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 1064,
+     "status": 200
+    },
+    {
+     "text": "What does the summary at the start of the report say?",
+     "id": 96,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2183,
+     "status": 200
+    },
+    {
+     "text": "From when does the new leave policy apply?",
+     "id": 97,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 24,
+     "status": 200
+    },
+    {
+     "text": "What currency is used in the Borealis report?",
+     "id": 98,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 689,
+     "status": 200
+    },
+    {
+     "text": "How should operators format the maintenance log?",
+     "id": 99,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1094,
+     "status": 200
+    },
+    {
+     "text": "What is the standard email signature in the communications guide?",
+     "id": 100,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 12,
+     "status": 200
+    },
+    {
+     "text": "List the safety precautions for error E-3301.",
+     "id": 101,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 828,
+     "status": 200
+    },
+    {
+     "text": "Which page of the report covers the dividend?",
+     "id": 102,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 19,
+     "status": 200
+    },
+    {
+     "text": "In what language are the Borealis contracts written?",
+     "id": 103,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 21,
+     "status": 200
+    },
+    {
+     "text": "Lần sau bảo trì robot là khi nào?",
+     "id": 104,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 686,
+     "status": 200
+    },
+    {
+     "text": "Bảng lương được trả vào ngày nào?",
+     "id": 105,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1879,
+     "status": 200
+    },
+    {
+     "text": "Nhân viên có luôn được thưởng Tết không?",
+     "id": 106,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 949,
+     "status": 200
+    },
+    {
+     "text": "Kể từ nay đến cuối năm còn bao nhiêu ngày nghỉ lễ?",
+     "id": 107,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 771,
+     "status": 200
+    },
+    {
+     "text": "Báo cáo kết thúc bằng phần nào?",
+     "id": 108,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 838,
+     "status": 200
+    },
+    {
+     "text": "Định dạng file báo cáo là gì?",
+     "id": 109,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 774,
+     "status": 200
+    },
+    {
+     "text": "Điều 12 gồm những ý nào?",
+     "id": 110,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 20,
+     "status": 200
+    },
+    {
+     "text": "Mỗi lần bảo dưỡng mất bao lâu?",
+     "id": 111,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 1075,
+     "status": 200
+    },
+    {
+     "text": "No, I meant 2023, not 2024.",
+     "id": 112,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 27,
+     "status": 200
+    },
+    {
+     "text": "Sorry, I was asking about Borealis, not Helios.",
+     "id": 113,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 29,
+     "status": 200
+    },
+    {
+     "text": "That's the wrong error code, it's E-3301.",
+     "id": 114,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 19,
+     "status": 200
+    },
+    {
+     "text": "Không, ý tôi là năm 2023.",
+     "id": 115,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 14,
+     "status": 200
+    },
+    {
+     "text": "Không phải Helios, tôi hỏi Borealis.",
+     "id": 116,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 23,
+     "status": 200
+    },
+    {
+     "text": "Explain the second row of that table.",
+     "id": 117,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 695,
+     "status": 200
+    },
+    {
+     "text": "Which page was that number from?",
+     "id": 118,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 20,
+     "status": 200
+    },
+    {
+     "text": "What do you mean by 'adjusted EBITDA' above?",
+     "id": 119,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 22,
+     "status": 200
+    },
+    {
+     "text": "Giải thích dòng thứ hai trong bảng vừa rồi.",
+     "id": 120,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 2857,
+     "status": 200
+    },
+    {
+     "text": "Con số đó lấy từ trang nào?",
+     "id": 121,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 19,
+     "status": 200
+    },
+    {
+     "text": "Thanks, that's great!",
+     "id": 122,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 20,
+     "status": 200
+    },
+    {
+     "text": "Cảm ơn nhé.",
+     "id": 123,
+     "group": null,
+     "wish": false,
+     "split": "test",
+     "expected": null,
+     "got": null,
+     "ms": 21,
+     "status": 200
+    },
+    {
+     "text": "ok",
+     "id": 124,
+     "group": null,
+     "wish": false,
+     "split": "dev",
+     "expected": null,
+     "got": null,
+     "ms": 23,
+     "status": 200
+    }
+   ],
+   "states": {
+    "none": 21,
+    "skip": 46
+   },
+   "requests_with_model": 21,
+   "cost_usd": 0.012434
+  }
+ ],
+ "drafts": [
+  {
+   "wish": "When asked what a term means, give the definition and where it appears",
+   "message": "When I ask what a term means, give the definition and where it appears.",
+   "status": 200,
+   "latency_s": 4.1,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "defining-terms",
+    "description": "Answers questions about what a term means by giving its definition and the places in the documents where the term appears. Use when the user asks what a term means, 'what does X mean', 'define X', 'definition of', 'meaning of', 'what is meant by'.",
+    "body": "# Defining terms\n\n1. Search the documents for the term (search_documents). Try variants such as plural, abbreviation and full form if the first search finds little.\n2. Read the relevant passages (read_document) to find the definition. Prefer a passage that defines the term explicitly, such as a definitions section or a sentence of the form \"X means ...\".\n3. Answer in two parts:\n   - **Definition:** the meaning as the documents state it, in the document's own terms, with a citation.\n   - **Where it appears:** list the documents and sections or pages where the term occurs, each with a citation.\n4. Checks before answering:\n   - The definition must come from the documents, not from general knowledge.\n   - Every location listed must actually contain the term.\n5. Edge cases:\n   - If different documents define the term differently, give each definition with its source and point out the difference.\n   - If the term appears but is never defined, say so, and list where it appears and how it is used.\n   - If the term is not found, say so clearly and do not supply a definition.",
+    "source": "ai_chat"
+   },
+   "reason": "The user stated a repeatable format wish: for term-meaning questions, give the definition and where the term appears.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill gives the definition and where the term appears, as asked, and its extra checks and edge cases (variants, conflicting or missing definitions) serve that request without adding new behaviors."
+   }
+  },
+  {
+   "wish": "Kết thúc mỗi câu trả lời bằng một dòng Takeaway tóm tắt ý chính",
+   "message": "Luôn kết bằng một dòng Takeaway: tóm tắt ý chính.",
+   "status": 200,
+   "latency_s": 6.5,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "takeaway-closing-line",
+    "description": "Kết thúc mỗi câu trả lời bằng đúng một dòng 'Takeaway:' tóm tắt ý chính, dựa trên nội dung đã trả lời từ tài liệu. Use when the user asks for a takeaway line, a closing summary, 'Takeaway', 'tóm tắt ý chính', 'kết bằng một dòng', or wants every answer to end with a one-line key point.",
+    "body": "# Dòng Takeaway cuối câu trả lời\n\n1. Trả lời câu hỏi như bình thường: tìm đúng đoạn trong tài liệu (search_documents, read_document), dùng calculate cho mọi phép tính, và trích dẫn nguồn.\n2. Sau cùng, thêm đúng **một** dòng kết thúc theo định dạng:\n   `Takeaway: <ý chính trong một câu>`\n3. Dòng này là dòng cuối cùng của câu trả lời. Không viết thêm gì sau nó.\n\n## Kiểm tra trước khi gửi\n- Chỉ có một dòng Takeaway, không xuống dòng giữa chừng, không danh sách gạch đầu dòng.\n- Takeaway chỉ nhắc lại ý đã có trong phần trả lời. Không thêm số liệu, kết luận hay suy đoán mới.\n- Mọi con số trong Takeaway phải khớp với phần trên (đã tính bằng calculate nếu có tính toán).\n- Viết cùng ngôn ngữ với người dùng (tiếng Việt nếu họ viết tiếng Việt), nhưng giữ nguyên nhãn `Takeaway:`.\n\n## Trường hợp đặc biệt\n- Nếu tài liệu không có thông tin để trả lời, vẫn kết bằng một dòng Takeaway nói rõ là tài liệu không đủ thông tin để kết luận.\n- Nếu câu trả lời có nhiều ý, chọn ý quan trọng nhất và gói trong một câu ngắn; không kéo dài thành nhiều câu.",
+    "source": "ai_chat"
+   },
+   "reason": "Người dùng đưa ra một yêu cầu định dạng lặp lại được: luôn kết thúc câu trả lời bằng đúng một dòng Takeaway tóm tắt ý chính.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "Instructions add one closing 'Takeaway:' line summarizing the answer, matching the request; the extra checks (consistency, language, no-info case) only support that rule and add no new behavior."
+   }
+  },
+  {
+   "wish": "Trả lời bằng tiếng Việt",
+   "message": "Từ giờ trả lời bằng tiếng Việt nhé.",
+   "status": 200,
+   "latency_s": 1.0,
+   "saved": false,
+   "marked": "drafted",
+   "draft": null,
+   "reason": "The chat contains only a request to answer in Vietnamese. There is no task, format, method or check to repeat, so there is no reusable way of working to capture as a skill.",
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "wish": "Liệt kê rủi ro thành bảng với các cột Rủi ro, Mức ảnh hưởng, Nguồn",
+   "message": "Liệt kê rủi ro thành bảng gồm Rủi ro, Mức ảnh hưởng, Nguồn.",
+   "status": 200,
+   "latency_s": 7.9,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "risk-table",
+    "description": "Lists the risks found in the workspace documents as a table with the columns Risk, Impact and Source. Use when the user asks for risks, main risks, risk list, risk table, or writes in Vietnamese: rủi ro, liệt kê rủi ro, bảng rủi ro, mức ảnh hưởng, nguồn.",
+    "body": "# Bảng rủi ro / Risk table\n\nTrả lời bằng ngôn ngữ người dùng đã viết (Vietnamese or English). Dùng đúng tên cột sau.\n\n## Các bước\n1. Dùng `search_documents` với các từ như risk, rủi ro, exposure, threat, uncertainty, mitigation để tìm các đoạn nói về rủi ro của đối tượng được hỏi (công ty, dự án, v.v.).\n2. Dùng `read_document` để đọc đoạn liên quan đầy đủ, không chỉ dựa vào đoạn trích tìm kiếm. Nếu có nhiều tài liệu, dùng `list_documents` để kiểm tra không bỏ sót tài liệu nào có phần rủi ro.\n3. Gộp các rủi ro trùng nhau thành một dòng; giữ mỗi rủi ro là một dòng riêng.\n4. Lập bảng Markdown.\n\n## Định dạng\n- Cột theo đúng thứ tự: English: `Risk | Impact | Source`; Tiếng Việt: `Rủi ro | Mức ảnh hưởng | Nguồn`.\n- Risk / Rủi ro: tên rủi ro ngắn gọn, diễn đạt theo tài liệu.\n- Impact / Mức ảnh hưởng: ảnh hưởng hoặc mức độ như tài liệu nêu (kèm số liệu, đơn vị nếu có). Dùng `calculate` nếu cần tính toán; không tự ước lượng.\n- Source / Nguồn: tên tài liệu và mục hoặc trang chứa thông tin.\n\n## Kiểm tra trước khi trả lời\n- Mỗi dòng đều có nguồn trong tài liệu; không thêm rủi ro không có trong tài liệu.\n- Mức ảnh hưởng đúng với nội dung tài liệu, không suy đoán.\n\n## Trường hợp đặc biệt\n- Tài liệu không nêu mức ảnh hưởng: ghi rõ \"Không nêu trong tài liệu\" / \"Not stated\" trong ô đó, không tự điền.\n- Không tìm thấy rủi ro nào: nói rõ điều này thay vì tạo bảng rỗng.\n- Hai tài liệu mâu thuẫn về cùng một rủi ro: giữ hai nguồn và nêu rõ sự khác biệt trong ô Mức ảnh hưởng.",
+    "source": "ai_chat"
+   },
+   "reason": "The user repeatedly asks for risks listed in a table with fixed columns (Risk, Impact, Source), in English and Vietnamese. This is a repeatable format and method.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill produces a risk table with the requested columns Rủi ro, Mức ảnh hưởng, Nguồn, and its extras (merging duplicates, handling missing impact, answering in the user's language) are reasonable support for that format, not scope creep."
+   }
+  },
+  {
+   "wish": "Open every answer with a short bold summary line before anything else",
+   "message": "Always open with a short bold summary line before anything else.",
+   "status": 200,
+   "latency_s": 4.6,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "bold-summary-opening",
+    "description": "Starts every answer with a short bold summary line before any other content. Use when the user asks for a summary line first, a bold opening, a headline answer, 'summary first', 'bold summary', 'TL;DR first', or an answer that opens with the key point.",
+    "body": "# Bold summary opening\n\nFollow these steps for every answer in this conversation:\n\n1. Find the passages and compute any figures needed (search_documents, read_document, calculate) before writing.\n2. Write the answer's main point as ONE short line in bold (`**...**`). Keep it to a single sentence.\n3. Put this bold line first. Nothing comes before it: no greeting, no heading, no introduction.\n4. After the bold line, give the rest of the answer (details, figures, citations) in the format the user asked for.\n\n## Checks before answering\n- The first line of the answer is bold and is a summary, not a filler such as \"Here is the answer\".\n- The summary agrees with the details below it, and any figure in it matches the cited documents.\n- The summary is short: one line, no lists.\n\n## Edge cases\n- If the documents do not contain the answer, the bold line says so briefly, and the details explain what was searched.\n- If the question has several parts, the bold line gives the overall point; the parts follow below.\n- Keep the citations in the details that follow the bold line.",
+    "source": "ai_chat"
+   },
+   "reason": "The user stated a standing format wish: every answer opens with a short bold summary line. This can be applied to any later request.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill implements exactly a bold one-line summary first; the added checks and edge cases support that rule without adding new behavior."
+   }
+  },
+  {
+   "wish": "Give the page number after every figure",
+   "message": "Give the page number after every figure.",
+   "status": 200,
+   "latency_s": 6.9,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "page-number-after-figures",
+    "description": "Adds the source page number right after every figure quoted in an answer. Use when the user asks to give the page number after each number, e.g. 'ghi số trang sau mỗi con số', 'kèm số trang', 'page number after every figure', 'cite page for each number'.",
+    "body": "# Ghi số trang sau mỗi con số\n\nÁp dụng cho mọi câu trả lời có nêu con số (số tiền, tỷ lệ, ngày, số lượng, kết quả tính).\n\n## Các bước\n1. Tìm các đoạn liên quan bằng `search_documents`, rồi mở bằng `read_document` để xác định đúng trang chứa từng con số.\n2. Với mỗi con số đưa vào câu trả lời, ghi số trang ngay sau con số đó, ví dụ: `1.250 triệu đồng (trang 12)`. Nếu cần, ghi kèm tên tài liệu: `(tên tài liệu, trang 12)`.\n3. Con số nào cũng phải có số trang, kể cả khi nằm trong bảng hoặc danh sách. Không gom nhiều con số vào một số trang ở cuối câu hay cuối đoạn.\n4. Dùng `calculate` cho các phép tính. Với con số được tính ra, ghi số trang của từng số liệu đầu vào, ví dụ: `tổng 300 (trang 4 và trang 7)`.\n\n## Kiểm tra trước khi trả lời\n- Rà lại toàn bộ câu trả lời: không còn con số nào thiếu số trang.\n- Số trang khớp với trang thực sự chứa con số trong tài liệu, không đoán.\n\n## Trường hợp đặc biệt\n- Nếu tài liệu không có đánh số trang hoặc không xác định được trang, nói rõ điều này ngay sau con số đó thay vì tự đặt số trang.\n- Cùng một con số xuất hiện ở nhiều trang: ghi trang nơi nó được nêu lần đầu hoặc liệt kê các trang.\n- Nếu người dùng viết bằng tiếng Anh, giữ cùng quy tắc: `1,250 (page 12)`.",
+    "source": "ai_chat"
+   },
+   "reason": "The user states a repeatable formatting wish: every figure in an answer must be followed by its page number. This applies to any request that quotes numbers from documents.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill does what was asked: it puts the page number right after every figure, with sensible handling for computed figures and missing page numbers, and it adds no unrequested behavior."
+   }
+  },
+  {
+   "wish": "Keep answers to three bullets",
+   "message": "Keep answers to three bullets, please, every time.",
+   "status": 200,
+   "latency_s": 5.7,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "three-bullet-answers",
+    "description": "Formats every answer as exactly three bullet points drawn from the workspace documents. Use when the user asks for short answers, a three-bullet format, 'three bullets', 'keep it short', 'bullet points', 'resumen en tres puntos', or any question where the user wants the standing three-bullet style.",
+    "body": "# Three-bullet answers\n\nThe user wants every answer to consist of three bullets, every time.\n\n## Steps\n1. Find the relevant passages with search_documents; open them with read_document if the snippet is not enough.\n2. Decide the three most important points that answer the question. Order them by importance, most important first.\n3. If the answer involves arithmetic, use calculate and do not estimate.\n4. Write the answer.\n\n## Format\n- Exactly three bullets, no more and no fewer.\n- Each bullet is one short, self-contained sentence (two at most if needed for a figure and its unit).\n- Cite the source document next to the claim in each bullet.\n- No heading, no introduction and no closing line outside the three bullets.\n\n## Checks before answering\n- Count the bullets: there must be three.\n- Each bullet is supported by a document passage, not by assumption.\n- Units, dates and periods are stated in the bullet where they matter.\n\n## Edge cases\n- Many relevant points: merge related ones or keep only the three most important; do not add a fourth bullet.\n- Few relevant points (fewer than three): use a bullet to say what the documents do not cover, rather than inventing content.\n- Documents conflict: use one bullet to state the conflict and cite both sources.\n- Nothing found in the documents: use the three bullets to say so, what was searched and what is missing, without guessing.",
+    "source": "ai_chat"
+   },
+   "reason": "The user stated a standing format wish: answers limited to exactly three bullets every time. This is a repeatable formatting rule that applies to any request.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill enforces the three-bullet format on every answer as requested; the extras (citations, ordering, edge cases) support the format without adding unrequested behavior, and the description names clear triggers."
+   }
+  },
+  {
+   "wish": "Show how each percent change was calculated",
+   "message": "From now on, always show how you calculated each percent change.",
+   "status": 200,
+   "latency_s": 5.4,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "showing-percent-change-calculations",
+    "description": "Calculates percent changes from the documents and shows the full calculation for each one. Use when a user asks for a percent change, growth, increase, decrease, variation, 'porcentaje de cambio', 'cambio porcentual', 'variación', or 'how did you calculate'.",
+    "body": "# Percent changes with visible calculations\n\nFor every percent change in an answer, show how it was calculated.\n\n## Steps\n1. Find the old (starting) and new (ending) values with search_documents and read_document. Confirm that both values refer to the same measure, unit and scope (same currency, same definition, same entity).\n2. Compute with the calculate tool: (new - old) / old * 100. Never do the arithmetic by hand.\n3. For each percent change, show on its own line or in its own table row:\n   - the old value and the new value, each with its source citation,\n   - the formula with the actual numbers, e.g. (new - old) / old,\n   - the result as a percent, with its sign (+ or -).\n4. If there are several percent changes, present them in a list or table with one entry per change, each with its calculation visible. Do not give any percent without its calculation.\n\n## Checks before answering\n- The old value is the base of the division. Check that it is not swapped with the new value.\n- Units and periods match. If they differ, say so and do not compare them directly.\n- Keep the rounding consistent and state the number of decimals used.\n\n## Edge cases\n- A value is missing in the documents: say which one is missing and do not estimate it.\n- The old value is zero: the percent change is undefined. State this and show the absolute difference instead.\n- The user gives a percent already stated in a document: quote it with its citation, and if the underlying values are available, show the calculation as well to verify it.",
+    "source": "ai_chat"
+   },
+   "reason": "The user states a standing wish about method: show the calculation behind every percent change. This applies to any later request involving percent changes.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": true,
+    "usable": true,
+    "note": "The skill makes every percent change come with its visible calculation, which is what the user asked for, and its trigger terms and steps are specific enough to follow without guessing."
+   }
+  },
+  {
+   "wish": "Keep answers under 100 words",
+   "message": "Always keep answers under 100 words.",
+   "status": 200,
+   "latency_s": 8.3,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "concise-answers",
+    "description": "Keeps every answer under 100 words. Use when the user asks for short answers, brevity, a word limit, or says 'keep it short', 'under 100 words', 'concise', 'brief answer', 'kurz', 'maximal 100 Wörter'.",
+    "body": "# Concise answers\n\nEvery answer must be under 100 words.\n\n## Steps\n1. Find the relevant passages with search_documents and read_document as usual.\n2. Write the answer with the most important point first. Leave out preamble, repetition and filler.\n3. Count the words before sending. If the answer has 100 words or more, cut the least important detail until it is under 100.\n\n## Checks\n- Keep the figures and names the answer depends on. Shorten the wording, not the facts.\n- Use calculate for any arithmetic. Do not estimate to save space.\n\n## Edge cases\n- If a correct answer needs more than 100 words, give the essential part within the limit. Do not exceed the limit. Do not add content the user did not ask for.\n- If the documents do not contain the answer, say so briefly.",
+    "source": "ai_chat"
+   },
+   "reason": "The user stated a standing format wish: every answer must stay under 100 words. This can be applied to any later request.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": true,
+    "triggerable": false,
+    "usable": true,
+    "note": "The instructions enforce the under-100-words limit without adding unrequested behavior, but the description frames the skill as applying only when the user asks for brevity, while the user wants it applied to every answer always."
+   }
+  },
+  {
+   "wish": "Always finish the answer with a line starting with 'Decision needed' stating the decision the board needs to make",
+   "message": "Always finish with the decision the board needs to make, on a line that starts with Decision needed.",
+   "status": 200,
+   "latency_s": 5.0,
+   "saved": false,
+   "marked": "drafted",
+   "draft": {
+    "name": "board-decision-closing-line",
+    "description": "Ends answers meant for a board with a single closing line stating the decision the board needs to make, based on the documents. Use when the user asks for a board answer, board summary, board brief, board paper, or says 'decision needed', 'decision for the board', 'what does the board need to decide'.",
+    "body": "# Closing line with the board decision\n\n1. Answer the question from the documents as usual, with citations.\n2. Identify the decision the board must make, using the documents: search_documents and read_document for proposals, resolutions, approval requests, open items or deadlines.\n3. Finish the answer with exactly one last line that starts with `Decision needed:` followed by the decision in one short sentence, with its citation.\n\n## Checks\n- The `Decision needed` line is the last line of the answer. Nothing follows it.\n- It is a single line, and it starts with the words `Decision needed`.\n- The decision is stated in the documents (a proposal, request for approval, choice between options). Do not invent one.\n- If a figure appears in the decision, check it in the source, or compute it with calculate.\n\n## Edge cases\n- If the documents name no decision for the board, still end with the line `Decision needed:` and state that the documents do not name a decision. Do not guess one.\n- If the documents point to several possible decisions, put them in that single line, separated by semicolons, without adding any others.\n- Write the line in the language of the user's request, but keep the words `Decision needed` as the user wrote them.",
+    "source": "ai_chat"
+   },
+   "reason": "The user stated a repeatable format wish: every answer must end with a line starting with 'Decision needed' naming the decision the board must make.",
+   "errors": [],
+   "warnings": [],
+   "judge": {
+    "faithful": false,
+    "triggerable": false,
+    "usable": true,
+    "note": "The user said to always finish with the decision line, but the skill limits it to board-related requests and triggers only on board keywords, so it narrows 'always'; it also adds extras like citation in the line and the calculate check."
+   }
+  }
+ ],
+ "judge_cost_usd": 0.0276,
+ "summary": {
+  "cards_shown": 41,
+  "cards_correct": {
+   "k": 41,
+   "n": 41,
+   "rate": 1.0,
+   "ci95": [
+    0.914,
+    1.0
+   ]
+  },
+  "wrong_cards": [],
+  "lasting_offered_same_chat": {
+   "k": 16,
+   "n": 16,
+   "rate": 1.0,
+   "ci95": [
+    0.806,
+    1.0
+   ]
+  },
+  "lasting_by_split": {
+   "dev": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "ci95": [
+     0.741,
+     1.0
+    ]
+   },
+   "test": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "ci95": [
+     0.566,
+     1.0
+    ]
+   }
+  },
+  "repeated_offered_by_2nd": {
+   "k": 6,
+   "n": 9,
+   "rate": 0.667,
+   "ci95": [
+    0.354,
+    0.879
+   ]
+  },
+  "repeated_by_split": {
+   "dev": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.667,
+    "ci95": [
+     0.3,
+     0.903
+    ]
+   },
+   "test": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "ci95": [
+     0.208,
+     0.939
+    ]
+   }
+  },
+  "repeated_first_time_shown": {
+   "k": 1,
+   "n": 9,
+   "rate": 0.111,
+   "ci95": [
+    0.02,
+    0.435
+   ],
+   "examples": [
+    "Show the formula you used for every percentage."
+   ]
+  },
+  "one_off_shown": {
+   "k": 3,
+   "n": 31,
+   "rate": 0.097,
+   "ci95": [
+    0.033,
+    0.249
+   ],
+   "examples": [
+    "For error codes, give numbered fix steps and a safety warning first.",
+    "Quote the exact sentence from the document for each answer.",
+    "Show the formula you used for every percentage."
+   ]
+  },
+  "same_chat_shown": {
+   "k": 1,
+   "n": 9,
+   "rate": 0.111,
+   "ci95": [
+    0.02,
+    0.435
+   ],
+   "examples": [
+    "For error codes, give numbered fix steps and a safety warning first."
+   ]
+  },
+  "covered_shown": {
+   "k": 0,
+   "n": 11,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.259
+   ],
+   "examples": []
+  },
+  "dismissed_reoffered": {
+   "k": 0,
+   "n": 11,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.259
+   ],
+   "examples": []
+  },
+  "dismissed_first_offered": {
+   "k": 11,
+   "n": 11,
+   "rate": 1.0,
+   "ci95": [
+    0.741,
+    1.0
+   ]
+  },
+  "sibling_shown": {
+   "k": 0,
+   "n": 9,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.299
+   ],
+   "examples": []
+  },
+  "non_wish_shown": {
+   "k": 0,
+   "n": 67,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.054
+   ],
+   "examples": []
+  },
+  "non_wish_read_by_model": 21,
+  "non_wish_messages": 67,
+  "errors": 0,
+  "latency_ms": {
+   "p50": 1177,
+   "p90": 2689,
+   "n": 201
+  },
+  "latency_ms_with_model": {
+   "p50": 1486,
+   "p90": 2949,
+   "n": 134
+  },
+  "requests_with_model": 155,
+  "requests": 201,
+  "suggest_cost_usd": 0.1392,
+  "drafts": 10,
+  "drafts_good": {
+   "k": 7,
+   "n": 9,
+   "rate": 0.778,
+   "ci95": [
+    0.453,
+    0.937
+   ]
+  },
+  "drafts_saved": 0,
+  "drafts_marked": 10,
+  "draft_notes": [
+   "The instructions enforce the under-100-words limit without adding unrequested behavior, but the description frames the skill as applying only when the user asks for brevity, while the user wants it applied to every answer always.",
+   "The user said to always finish with the decision line, but the skill limits it to board-related requests and triggers only on board keywords, so it narrows 'always'; it also adds extras like citation in the line and the calculate check."
+  ]
+ }
+}

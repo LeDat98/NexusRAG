@@ -1,0 +1,668 @@
+{
+ "started": "2026-12-12 01:36",
+ "sample_filter": {
+  "records": 1953,
+  "names": 707,
+  "shown": 529
+ },
+ "workspaces": {
+  "src": 405,
+  "dst": 406
+ },
+ "skills": {
+  "name": "weekly-ops-brief-12120136",
+  "item_id": 1,
+  "timings_ms": {
+   "submit_ms": 33.8,
+   "publish_ms": 7.9,
+   "install_ms": 10.3,
+   "preview_ms": 7.7,
+   "apply_ms": 9.2
+  }
+ },
+ "registry": {
+  "queries": 16,
+  "runs": {
+   "uncached": [
+    {
+     "q": "github",
+     "status": 200,
+     "ms": 1161.7,
+     "server_ms": 1149,
+     "cached": false,
+     "entries": 136,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "slack",
+     "status": 200,
+     "ms": 275.5,
+     "server_ms": 270,
+     "cached": false,
+     "entries": 12,
+     "seen": 32,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "notion",
+     "status": 200,
+     "ms": 353.4,
+     "server_ms": 348,
+     "cached": false,
+     "entries": 7,
+     "seen": 22,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "jira",
+     "status": 200,
+     "ms": 372.4,
+     "server_ms": 366,
+     "cached": false,
+     "entries": 7,
+     "seen": 29,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "postgres",
+     "status": 200,
+     "ms": 311.4,
+     "server_ms": 305,
+     "cached": false,
+     "entries": 15,
+     "seen": 46,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "weather",
+     "status": 200,
+     "ms": 581.6,
+     "server_ms": 574,
+     "cached": false,
+     "entries": 112,
+     "seen": 172,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "search",
+     "status": 200,
+     "ms": 1041.1,
+     "server_ms": 1028,
+     "cached": false,
+     "entries": 282,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "docs",
+     "status": 200,
+     "ms": 949.0,
+     "server_ms": 938,
+     "cached": false,
+     "entries": 241,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "calendar",
+     "status": 200,
+     "ms": 609.1,
+     "server_ms": 601,
+     "cached": false,
+     "entries": 92,
+     "seen": 136,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "email",
+     "status": 200,
+     "ms": 835.3,
+     "server_ms": 825,
+     "cached": false,
+     "entries": 250,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "stripe",
+     "status": 200,
+     "ms": 413.9,
+     "server_ms": 408,
+     "cached": false,
+     "entries": 9,
+     "seen": 22,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "linear",
+     "status": 200,
+     "ms": 289.3,
+     "server_ms": 283,
+     "cached": false,
+     "entries": 7,
+     "seen": 16,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "hugging",
+     "status": 200,
+     "ms": 253.7,
+     "server_ms": 248,
+     "cached": false,
+     "entries": 12,
+     "seen": 14,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "maps",
+     "status": 200,
+     "ms": 830.7,
+     "server_ms": 824,
+     "cached": false,
+     "entries": 98,
+     "seen": 120,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "translate",
+     "status": 200,
+     "ms": 286.9,
+     "server_ms": 281,
+     "cached": false,
+     "entries": 18,
+     "seen": 23,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "news",
+     "status": 200,
+     "ms": 931.3,
+     "server_ms": 921,
+     "cached": false,
+     "entries": 257,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    }
+   ],
+   "cached": [
+    {
+     "q": "github",
+     "status": 200,
+     "ms": 7.7,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 136,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "slack",
+     "status": 200,
+     "ms": 4.8,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 12,
+     "seen": 32,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "notion",
+     "status": 200,
+     "ms": 4.2,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 7,
+     "seen": 22,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "jira",
+     "status": 200,
+     "ms": 3.2,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 7,
+     "seen": 29,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "postgres",
+     "status": 200,
+     "ms": 3.3,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 15,
+     "seen": 46,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "weather",
+     "status": 200,
+     "ms": 5.0,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 112,
+     "seen": 172,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "search",
+     "status": 200,
+     "ms": 8.1,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 282,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "docs",
+     "status": 200,
+     "ms": 7.6,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 241,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "calendar",
+     "status": 200,
+     "ms": 5.1,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 92,
+     "seen": 136,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "email",
+     "status": 200,
+     "ms": 7.8,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 250,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    },
+    {
+     "q": "stripe",
+     "status": 200,
+     "ms": 3.0,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 9,
+     "seen": 22,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "linear",
+     "status": 200,
+     "ms": 3.1,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 7,
+     "seen": 16,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "hugging",
+     "status": 200,
+     "ms": 3.0,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 12,
+     "seen": 14,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "maps",
+     "status": 200,
+     "ms": 4.8,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 98,
+     "seen": 120,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "translate",
+     "status": 200,
+     "ms": 3.6,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 18,
+     "seen": 23,
+     "complete": true,
+     "detail": null
+    },
+    {
+     "q": "news",
+     "status": 200,
+     "ms": 7.9,
+     "server_ms": 0,
+     "cached": true,
+     "entries": 257,
+     "seen": 300,
+     "complete": false,
+     "detail": null
+    }
+   ]
+  },
+  "uncached_ok": 16,
+  "cached_ok": 16,
+  "uncached_p50_ms": 497.8,
+  "uncached_p95_ms": 1071.2,
+  "cached_p50_ms": 4.8,
+  "cached_p95_ms": 8.0
+ },
+ "connectors": [
+  {
+   "name": "ops",
+   "url": "http://127.0.0.1:8711/mcp",
+   "questions": [
+    {
+     "question": "What is the status of ticket OPS-21?",
+     "error": null,
+     "latency_s": 9.9,
+     "tools": [
+      "ops__ticket_status"
+     ],
+     "received": [
+      "ticket_status"
+     ],
+     "has_words": true,
+     "answer": "OPS-21 is **in progress**[nv7t].\n\n- **Owner:** Lan[nv7t]\n- **Priority:** medium[nv7t]\n- **Task:** renew the TLS certificate of the billing portal before 2026-12-20[nv7t]",
+     "tool_sources": 1
+    },
+    {
+     "question": "Who owns OPS-12 and what is its priority?",
+     "error": null,
+     "latency_s": 1.8,
+     "tools": [
+      "ops__ticket_status"
+     ],
+     "received": [
+      "ticket_status"
+     ],
+     "has_words": true,
+     "answer": "OPS-12 is owned by **Lan** and has **high** priority[b392]. It is open, was opened on 2026-11-28, and concerns the VPN dropping every 20 minutes for the Hanoi office[b392].",
+     "tool_sources": 1
+    },
+    {
+     "question": "Ticket OPS-15 đã đóng chưa?",
+     "error": null,
+     "latency_s": 2.2,
+     "tools": [
+      "ops__ticket_status"
+     ],
+     "received": [
+      "ticket_status"
+     ],
+     "has_words": true,
+     "answer": "Ticket OPS-15 đã đóng. Đây là cập nhật driver máy in ở tầng 3, do Minh phụ trách và có mức ưu tiên thấp[m5ok].",
+     "tool_sources": 1
+    }
+   ],
+   "from_registry": null,
+   "add_ms": 411.2,
+   "tools_seen": [
+    "post_note",
+    "search_tickets",
+    "ticket_status"
+   ],
+   "flagged": {},
+   "install_ms": 42.0,
+   "since_check": {
+    "item_id": 2,
+    "version": 1,
+    "tools_added_since_check": [],
+    "tools_gone_since_check": []
+   },
+   "tools_on": [
+    "search_tickets",
+    "ticket_status"
+   ]
+  },
+  {
+   "name": "hf",
+   "url": "https://huggingface.co/mcp",
+   "questions": [
+    {
+     "question": "Search the Hugging Face Hub for the model BAAI/bge-m3 and tell me its task.",
+     "error": null,
+     "latency_s": 9.2,
+     "tools": [
+      "hf__hub_repo_details"
+     ],
+     "received": null,
+     "has_words": true,
+     "answer": "The task for BAAI/bge-m3 is **sentence-similarity**[g5gg].\n\nThe model uses the `sentence-transformers` library and an XLM-RoBERTa architecture. It is also tagged `feature-extraction`, and its license is MIT[g5gg].",
+     "tool_sources": 1
+    },
+    {
+     "question": "Find a Hugging Face dataset about Vietnamese text and name one.",
+     "error": null,
+     "latency_s": 3.9,
+     "tools": [
+      "hf__hf_fs"
+     ],
+     "received": null,
+     "has_words": true,
+     "answer": "One Hugging Face dataset about Vietnamese text is **th1nhng0/vietnamese-legal-documents**[gq4u]. It is public and has 51 likes and 1,689 downloads[gq4u].\n\nTwo other text datasets turned up in the same search:\n- **vanhai123/vietnamese-social-comments**[gq4u]\n- **5CD-AI/Vietnamese-395k-meta-math-MetaMathQA-gg-translated**[gq4u]",
+     "tool_sources": 1
+    }
+   ],
+   "from_registry": null,
+   "add_ms": 417.5,
+   "tools_seen": [
+    "hf_fs",
+    "hf_whoami",
+    "hub_repo_details"
+   ],
+   "flagged": {},
+   "install_ms": 397.6,
+   "since_check": {
+    "item_id": 3,
+    "version": 1,
+    "tools_added_since_check": [],
+    "tools_gone_since_check": []
+   },
+   "tools_on": [
+    "hf_fs",
+    "hf_whoami",
+    "hub_repo_details"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "a submission waits for review",
+   "ok": true,
+   "detail": "v1"
+  },
+  {
+   "check": "a pending skill is not in the catalog",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "it is in the admin's review queue",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "the reviewer sees the checks and a matching hash",
+   "ok": true,
+   "detail": "0 warnings"
+  },
+  {
+   "check": "published, it is listed for every workspace",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "the installed copy is exactly the approved content (hash)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "it is an ordinary skill, on, marked as from the catalog",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "a new version is never applied by itself",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "the workspace sees that an update is out",
+   "ok": true,
+   "detail": "v1 → v2"
+  },
+  {
+   "check": "the update shows what changes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "only the version the editor looked at is applied",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "after the update the copy is exactly v2 (hash)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "after a takedown the copy stays and says why",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "a taken-down skill leaves the catalog",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "registry answered every uncached search",
+   "ok": true,
+   "detail": "16/16"
+  },
+  {
+   "check": "uncached p50 ≤ 1.5 s",
+   "ok": true,
+   "detail": "497.8 ms"
+  },
+  {
+   "check": "cached p50 ≤ 50 ms",
+   "ok": true,
+   "detail": "4.8 ms"
+  },
+  {
+   "check": "every live entry is a usable https streamable-http remote marked unreviewed",
+   "ok": true,
+   "detail": "1555 entries"
+  },
+  {
+   "check": "ops: admin checked and added it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ops: the owner installed it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ops: every tool starts off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ops: tools turned on by the owner",
+   "ok": true,
+   "detail": "search_tickets, ticket_status"
+  },
+  {
+   "check": "ops: 'What is the status of ticket OPS-21?' used the installed tool and answered",
+   "ok": true,
+   "detail": "tools=['ops__ticket_status'] words=True"
+  },
+  {
+   "check": "ops: 'Who owns OPS-12 and what is its priority?' used the installed tool and answered",
+   "ok": true,
+   "detail": "tools=['ops__ticket_status'] words=True"
+  },
+  {
+   "check": "ops: 'Ticket OPS-15 đã đóng chưa?' used the installed tool and answered",
+   "ok": true,
+   "detail": "tools=['ops__ticket_status'] words=True"
+  },
+  {
+   "check": "hf: admin checked and added it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "hf: the owner installed it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "hf: every tool starts off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "hf: tools turned on by the owner",
+   "ok": true,
+   "detail": "hf_fs, hf_whoami, hub_repo_details"
+  },
+  {
+   "check": "hf: 'Search the Hugging Face Hub for the model BAAI/bge' used the installed tool and answered",
+   "ok": true,
+   "detail": "tools=['hf__hub_repo_details'] words=True"
+  },
+  {
+   "check": "hf: 'Find a Hugging Face dataset about Vietnamese text ' used the installed tool and answered",
+   "ok": true,
+   "detail": "tools=['hf__hf_fs'] words=True"
+  }
+ ],
+ "passed": 31,
+ "total": 31
+}

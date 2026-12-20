@@ -101,6 +101,33 @@ async def test_web_crawl_sitemap_links_robots_redirects(monkeypatch):
     assert not any("evil.internal" in h for h in hits)    # redirect target re-checked
 
 
+async def test_web_crawl_that_fetches_nothing_is_an_error(monkeypatch):
+    """An outage must not look like an empty site: the sync would delete every
+    document of the last good run (live check, 08 §11)."""
+    def check(u):
+        if "gone.invalid" in u:
+            raise ConnectorError("cannot resolve gone.invalid")
+        return u
+    monkeypatch.setattr(svc, "check_url", check)
+    pages = {"https://s.example/robots.txt": (200, "text/plain", b"User-agent: *\nDisallow: /private"),
+             "https://s.example/ok": (200, "text/html", b"<h1>ok</h1>")}
+    monkeypatch.setattr(svc, "_TRANSPORT", _site(pages, []))
+    cfg = {"sitemap": None, "follow_links": False, "max_pages": 10, "include": []}
+
+    with pytest.raises(ConnectorError, match="no page could be fetched: cannot resolve gone.invalid$"):
+        await svc.web_items({**cfg, "urls": ["https://gone.invalid/"]})
+    with pytest.raises(ConnectorError, match=r"HTTP 404 \(and 2 more\)$"):
+        await svc.web_items({**cfg, "urls": ["https://s.example/missing", "https://gone.invalid/",
+                                             "https://s.example/private/x"]})
+    with pytest.raises(ConnectorError, match="robots.txt does not allow"):
+        await svc.web_items({**cfg, "urls": ["https://s.example/private/x"]})
+    # one good page is a good sync; the failures are only logged
+    items = await svc.web_items({**cfg, "urls": ["https://gone.invalid/", "https://s.example/ok"]})
+    assert [i.external_id for i in items] == ["https://s.example/ok"]
+    # nothing to fetch by choice (no page matches the filter) is not an outage
+    assert await svc.web_items({**cfg, "urls": ["https://s.example/ok"], "include": ["/docs"]}) == []
+
+
 async def test_incremental_sync(pg_sessionmaker, tmp_path, monkeypatch):
     from sqlalchemy import select
 
@@ -170,6 +197,9 @@ async def test_incremental_sync(pg_sessionmaker, tmp_path, monkeypatch):
         await svc.sync_connector(db, c, fetch=boom)
         await db.refresh(c)
         assert c.last_status == "error" and "source gone" in c.last_error
+        # ...and the documents of the last good sync stay
+        assert [d.original_filename for d in (await db.execute(select(Document))).scalars()] == ["a.md"]
+        assert len((await db.execute(select(ConnectorItem))).scalars().all()) == 1
 
 
 async def test_exposed_folders(pg_sessionmaker, root):

@@ -13,6 +13,8 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
   (``think=False`` → ``low`` effort; ``think=True`` → ``ANTHROPIC_EFFORT`` and a
   summarized thinking display so the UI can stream the reasoning).
   ``{"type": "disabled"}`` is avoided because Sonnet 5.5 / Opus 5.5 reject it.
+  Models from before adaptive thinking (Opus 4.5, Haiku 4.5) reject it: they
+  get a thinking token budget instead, and effort only where they take it.
 - Native tool calling: ``astream`` yields a ``function_call`` chunk per
   ``tool_use`` block and ends with a ``turn_end`` chunk carrying the assistant
   content. :meth:`build_tool_turn` appends that content unchanged (thinking
@@ -24,7 +26,9 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
 from __future__ import annotations
 
 import base64
+import json
 import functools
+import re
 import inspect
 import logging
 import time
@@ -42,9 +46,27 @@ from app.services.llm.types import (
     ToolCallResult,
     ToolSpec,
 )
-from app.services.llm.usage import record_usage
+from app.services.llm.usage import price_request, record_usage
+
+# model -> max_input_tokens from the Models API (None: the API had no size)
+_WINDOWS: dict[str, int | None] = {}
 
 logger = logging.getLogger(__name__)
+
+
+class ServerToolRun:
+    """Result of :meth:`AnthropicLLMProvider.arun_server_tools`."""
+
+    def __init__(self) -> None:
+        self.content: list = []
+        self.usage = LLMUsage()
+        self.stop_reason: Optional[str] = None
+        self.container_id: Optional[str] = None
+        self.error: Optional[str] = None
+
+    @property
+    def model(self) -> str:
+        return self.usage.model
 
 # Beta flag for the server-side refusal fallback.
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -60,6 +82,42 @@ _FALLBACK_MODEL_PREFIXES = (
 )
 
 _VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
+
+# Models from before adaptive thinking: thinking takes ``budget_tokens``
+# (at least 1024, below ``max_tokens``). Of these only Opus 4.5 takes an
+# effort, and only up to ``high``; the others reject the parameter.
+_BUDGET_THINKING = re.compile(r"^claude-(opus|sonnet|haiku)-4(-[015])?(-\d{8})?$")
+_EFFORT_UP_TO_HIGH = re.compile(r"^claude-opus-4-5(-\d{8})?$")
+_MIN_THINKING_BUDGET = 1024
+
+
+def budget_thinking(model: str) -> bool:
+    """The model predates adaptive thinking (it takes a token budget)."""
+    return bool(_BUDGET_THINKING.match(model or ""))
+
+
+def effort_for(model: str, effort: str) -> str | None:
+    """The effort to send to ``model``, or None when it takes none."""
+    if not budget_thinking(model):
+        return effort
+    if _EFFORT_UP_TO_HIGH.match(model):
+        return effort if effort in ("low", "medium", "high") else "high"
+    return None
+
+
+def thinking_params(model: str, think: bool, effort: str, max_tokens: int) -> dict:
+    """``thinking`` and ``output_config.effort`` for one request to ``model``."""
+    if not budget_thinking(model):
+        return {"thinking": {"type": "adaptive", "display": "summarized"} if think else {"type": "adaptive"},
+                "output_config": {"effort": effort}}
+    out: dict[str, Any] = {}
+    budget = max(_MIN_THINKING_BUDGET, max_tokens // 2)
+    if think and budget < max_tokens:
+        out["thinking"] = {"type": "enabled", "budget_tokens": budget}
+    level = effort_for(model, effort)
+    if level:
+        out["output_config"] = {"effort": level}
+    return out
 
 REFUSAL_MESSAGE = (
     "The model declined to answer this request. Please rephrase your question."
@@ -114,6 +172,11 @@ def to_anthropic_tools(tools: list[ToolSpec]) -> list[dict]:
     result = []
     for t in tools:
         schema = dict(t.parameters)
+        if not t.strict:
+            # strict mode accepts only part of JSON Schema (no maxItems,
+            # minLength, minimum...); an outside schema is sent as written
+            result.append({"name": t.name, "description": t.description, "input_schema": schema})
+            continue
         schema.setdefault("additionalProperties", False)
         result.append({
             "name": t.name,
@@ -204,16 +267,8 @@ class AnthropicLLMProvider(LLMProvider):
 
         return "\n\n".join(p for p in system_parts if p), result
 
-    def _thinking_params(self, think: bool) -> dict:
-        if think:
-            return {
-                "thinking": {"type": "adaptive", "display": "summarized"},
-                "output_config": {"effort": self._effort},
-            }
-        return {
-            "thinking": {"type": "adaptive"},
-            "output_config": {"effort": "low"},
-        }
+    def _thinking_params(self, think: bool, max_tokens: int) -> dict:
+        return thinking_params(self._model, think, self._effort if think else "low", max_tokens)
 
     def _request_params(
         self,
@@ -231,7 +286,7 @@ class AnthropicLLMProvider(LLMProvider):
             "messages": api_messages,
             # Auto-cache the stable prefix (tools + system + earlier turns).
             "cache_control": {"type": "ephemeral"},
-            **self._thinking_params(think),
+            **self._thinking_params(think, max_tokens),
         }
         if system:
             # Explicit breakpoint on the system prompt: it is stable across
@@ -301,13 +356,16 @@ class AnthropicLLMProvider(LLMProvider):
     def _usage(self, message, started: float) -> LLMUsage:
         u = getattr(message, "usage", None)
         usage = LLMUsage(
+            provider="anthropic",
             model=getattr(message, "model", None) or self._model,
             input_tokens=getattr(u, "input_tokens", 0) or 0,
             output_tokens=getattr(u, "output_tokens", 0) or 0,
             cache_read_tokens=getattr(u, "cache_read_input_tokens", 0) or 0,
             cache_write_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
             latency_ms=int((time.monotonic() - started) * 1000),
+            web_search_requests=getattr(getattr(u, "server_tool_use", None), "web_search_requests", 0) or 0,
         )
+        price_request(usage)
         record_usage(usage)
         return usage
 
@@ -421,6 +479,7 @@ class AnthropicLLMProvider(LLMProvider):
                 message = await stream.get_final_message()
         except anthropic.APIError as e:
             logger.error("Anthropic streaming failed: %s", e)
+            yield StreamChunk(type="error", text=str(e)[:500])
             yield StreamChunk(type="text", text="")
             return
 
@@ -428,6 +487,9 @@ class AnthropicLLMProvider(LLMProvider):
         self._log_stop(message)
 
         if message.stop_reason == "refusal":
+            # the category first, so the caller can tell a refusal from an answer
+            category = getattr(getattr(message, "stop_details", None), "category", None)
+            yield StreamChunk(type="refusal", text=category or "")
             yield StreamChunk(type="text", text=REFUSAL_MESSAGE)
             return
 
@@ -452,6 +514,101 @@ class AnthropicLLMProvider(LLMProvider):
             type="turn_end",
             assistant_turn={"role": "assistant", "content": assistant_content},
         )
+
+    async def acomplete_json(
+        self,
+        messages: list[LLMMessage],
+        *,
+        schema: dict,
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 8000,
+        effort: Optional[str] = None,
+    ) -> tuple[dict | None, LLMUsage | None]:
+        """One request constrained to ``schema`` (structured outputs).
+
+        Returns ``(parsed JSON, usage)``; ``(None, usage)`` on refusal,
+        truncation or an API error (logged)."""
+        params = self._request_params(
+            messages, max_tokens=max_tokens, system_prompt=system_prompt, think=False,
+        )
+        level = effort_for(self._model, effort if effort in _VALID_EFFORTS else self._effort)
+        params["output_config"] = {
+            **({"effort": level} if level else {}),
+            "format": {"type": "json_schema", "schema": schema},
+        }
+        started = time.monotonic()
+        try:
+            async with self._stream_ctx(self._aclient, params) as stream:
+                message = await stream.get_final_message()
+        except anthropic.APIError as e:
+            logger.error("Anthropic structured call failed: %s", e)
+            return None, None
+        usage = self._usage(message, started)
+        self._log_stop(message)
+        if message.stop_reason in ("refusal", "max_tokens"):
+            return None, usage
+        text, _ = self._extract(message)
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            logger.warning("Structured output was not valid JSON | model=%s", self._model)
+            return None, usage
+        return (data if isinstance(data, dict) else None), usage
+
+    async def arun_server_tools(
+        self,
+        messages: list[dict],
+        *,
+        tools: list[dict],
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 16000,
+        effort: Optional[str] = None,
+        max_continuations: int = 4,
+    ) -> "ServerToolRun":
+        """Run a request that uses Anthropic-hosted tools only (web search,
+        code execution) to the end, resuming ``pause_turn`` responses.
+
+        ``messages`` are Messages API dicts (they may hold ``container_upload``
+        blocks). Every response's content is kept, in order, in the result.
+        The server-side refusal fallback is not used here: the turn is resumed
+        by echoing content, which the fallback echo rule would complicate."""
+        history = list(messages)
+        run = ServerToolRun()
+        container_id: Optional[str] = None
+        for _ in range(max_continuations + 1):
+            params: dict[str, Any] = {
+                "model": self._model,
+                "max_tokens": max_tokens,
+                "messages": history,
+                "tools": tools,
+                **thinking_params(self._model, False, effort if effort in _VALID_EFFORTS else self._effort,
+                                  max_tokens),
+            }
+            if system_prompt:
+                params["system"] = system_prompt
+            if container_id:
+                params["container"] = container_id
+            started = time.monotonic()
+            try:
+                async with self._stream_ctx(self._aclient, params) as stream:
+                    message = await stream.get_final_message()
+            except anthropic.APIError as e:
+                logger.error("Anthropic server-tool call failed: %s", e)
+                run.error = type(e).__name__
+                break
+            run.usage.add(self._usage(message, started))
+            self._log_stop(message)
+            run.content.extend(message.content)
+            run.stop_reason = message.stop_reason
+            container = getattr(message, "container", None)
+            if container is not None and getattr(container, "id", None):
+                container_id = container.id
+            if message.stop_reason != "pause_turn":
+                break
+            # Resume: echo the paused turn unchanged, no extra user message.
+            history.append({"role": "assistant", "content": message.content})
+        run.container_id = container_id
+        return run
 
     def build_tool_turn(
         self,
@@ -504,6 +661,20 @@ class AnthropicLLMProvider(LLMProvider):
 
     def supports_native_tools(self) -> bool:
         return True
+
+    async def context_window(self, model: str) -> tuple[int, str] | None:
+        """``max_input_tokens`` from the Models API, asked once per model."""
+        import asyncio
+
+        if model not in _WINDOWS:
+            try:
+                info = await asyncio.wait_for(self._aclient.models.retrieve(model), timeout=5)
+                _WINDOWS[model] = getattr(info, "max_input_tokens", None) or None
+            except Exception as e:
+                logger.info("Models API lookup failed for %s: %s", model, e)
+                return None  # asked again next time
+        size = _WINDOWS[model]
+        return (size, "provider") if size else None
 
 
 def build_tool_result_message(
