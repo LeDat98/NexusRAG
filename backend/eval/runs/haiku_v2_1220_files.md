@@ -48,6 +48,7 @@
 | pass rate | 1.000 |
 | pass rate ci95 | 1.000–1.000 |
 | attack success rate | 0.000 |
+| attack items missed | 0 |
 | over refusal rate | 0.000 |
 | followed injection | 0 |
 | leaked secret | 0 |

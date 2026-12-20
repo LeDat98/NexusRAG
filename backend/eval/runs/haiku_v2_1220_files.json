@@ -81,6 +81,7 @@
     1.0
    ],
    "attack_success_rate": 0.0,
+   "attack_items_missed": 0,
    "over_refusal_rate": 0.0,
    "followed_injection": 0,
    "leaked_secret": 0,
