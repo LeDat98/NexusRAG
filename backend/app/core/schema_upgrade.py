@@ -47,7 +47,7 @@ INDEXES = [
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "b8e3d1f6a527"
+ALEMBIC_HEAD = "c2f8a4d6e391"
 
 
 def startup_tables() -> list:
@@ -66,12 +66,13 @@ def startup_tables() -> list:
     from app.models.mcp import McpCall, McpServer, McpTool
     from app.models.suggestion_set import SuggestionSet
     from app.models.notification import Notification, UserPreference
+    from app.models.instance_meta import InstanceMeta
 
     return [m.__table__ for m in (
         Chat, IngestionJob, DocumentChunk, Connector, ConnectorItem,
         User, ApiToken, WorkspaceMember, DocumentGrant, AuditLog, UsageRecord,
         SuggestionSet, SavedPrompt, QuestionLog, CatalogItem, CatalogVersion, Skill, SkillWish,
-        McpServer, McpTool, McpCall, Notification, UserPreference,
+        McpServer, McpTool, McpCall, Notification, UserPreference, InstanceMeta,
     )]
 
 

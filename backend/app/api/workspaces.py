@@ -221,15 +221,28 @@ async def delete_workspace(
     try:
         from app.services.knowledge_graph_service import KnowledgeGraphService
         kg = KnowledgeGraphService(workspace_id)
-        await kg.delete_project_data()
+        kg.delete_project_data()
     except Exception as e:
         logger.warning(f"Failed to delete KG data for workspace {workspace_id}: {e}")
 
-    # Clean up image files
+    # Clean up image files. Parser output is kept by workspace id, so another
+    # database's workspace with the same id may share the folder: remove this
+    # workspace's images, and the folder only once nothing else is left in it.
     import shutil
-    from app.core.config import settings
+    from pathlib import Path
+    from app.core import instance
+    from app.models.document import DocumentImage
+    image_paths = (await db.execute(
+        select(DocumentImage.file_path).join(Document, DocumentImage.document_id == Document.id)
+        .where(Document.workspace_id == workspace_id)
+    )).scalars().all()
+    for p in image_paths:
+        if p:
+            Path(p).unlink(missing_ok=True)
     images_dir = settings.BASE_DIR / "data" / "docling" / f"kb_{workspace_id}"
-    if images_dir.exists():
+    if images_dir.exists() and (
+        instance.current() is None or not any(f.is_file() for f in images_dir.rglob("*"))
+    ):
         shutil.rmtree(images_dir, ignore_errors=True)
     from app.services.file_search import remove_workspace_files
     remove_workspace_files(workspace_id)

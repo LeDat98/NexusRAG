@@ -266,7 +266,7 @@ Open http://localhost:5174
 
 The workspace from the [demo video](#see-it-in-action): a fictional company with an annual report (PDF), a sales ledger (CSV) and a board e-mail (EML), plus skills, a marketplace, a connected MCP tool and a demo user with a budget. It needs an Anthropic key.
 
-Start from **Option B** (`./setup.sh` done) in a fresh clone. Stop `./run_bk.sh` if it is running: the demo API takes its port. Then:
+Start from **Option B** (`./setup.sh` done). Stop `./run_bk.sh` if it is running: the demo API takes its port. Then:
 
 ```bash
 source venv/bin/activate
@@ -283,7 +283,7 @@ export DEMO_USER_EMAIL=maya@example.test   DEMO_USER_PASSWORD='choose-another-on
 python demo/setup_demo.py   # registers the accounts, uploads and indexes the documents, fills the marketplace
 ```
 
-Open http://localhost:5174/?ui=v2 and sign in as `DEMO_USER_EMAIL`. The script is safe to run again; it deletes nothing. A fresh clone matters because uploaded files are stored under `backend/data/` by workspace number, so demo workspaces would sit next to your own. To record the videos as well, see [`demo/README.md`](demo/README.md).
+Open http://localhost:5174/?ui=v2 and sign in as `DEMO_USER_EMAIL`. The script is safe to run again; it deletes nothing. Your own clone works: each database keeps its own folders under `backend/data/` and its own Chroma collections, so the demo workspaces never mix with yours. To record the videos as well, see [`demo/README.md`](demo/README.md).
 
 > **Try the v2 interface:** open http://localhost:5174/?ui=v2 (the choice is remembered), or build the frontend with `VITE_UI_V2=1` to make it the default.
 
@@ -979,9 +979,10 @@ python -m evalkit run --workspace <id> --label mine --search-mode hybrid \
 python -m evalkit regrade <label> --only-failed   # re-judge without re-running chats
 ```
 
-Run it against a database and a `backend/data/` folder that hold no other workspaces: the file
-tools read `backend/data/files/kb_<id>`, so a workspace with the same number from another
-database (a demo, say) would show up in the answers.
+Run it against a database of its own. It can share `backend/data/` and the Chroma server with
+other databases (a demo, say): the file-tools mirror, the knowledge graph and the vector
+collections are kept per database, so a workspace with the same number elsewhere never shows up
+in the answers.
 
 </details>
 

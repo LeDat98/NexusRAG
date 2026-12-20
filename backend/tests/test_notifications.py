@@ -805,7 +805,7 @@ def test_migration_is_the_alembic_head_and_matches_the_models():
         downs.add(d)
     heads = revs - downs
     assert heads == {ALEMBIC_HEAD}
-    src = (versions / f"{ALEMBIC_HEAD}_add_notifications.py").read_text()
+    src = (versions / "b8e3d1f6a527_add_notifications.py").read_text()
     for table in (Notification.__table__, UserPreference.__table__):
         cols = re.findall(r"sa\.Column\('(\w+)'", src.split(f"'{table.name}'", 1)[1].split("op.create", 1)[0])
         assert cols == [c.name for c in table.columns], table.name

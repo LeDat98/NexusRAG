@@ -13,9 +13,11 @@ from app.models.skill_wish import SkillWish
 from app.models.mcp import McpCall, McpServer, McpTool
 from app.models.catalog import CatalogItem, CatalogVersion
 from app.models.notification import Notification, UserPreference
+from app.models.instance_meta import InstanceMeta
 
 __all__ = ["KnowledgeBase", "Document", "DocumentImage", "DocumentTable", "Chat", "ChatMessage",
            "IngestionJob", "JobKind", "JobStatus", "DocumentChunk", "Connector", "ConnectorItem",
            "User", "ApiToken", "WorkspaceMember", "DocumentGrant", "AuditLog", "UsageRecord", "SuggestionSet",
            "SavedPrompt", "QuestionLog", "Skill", "SkillWish",
-           "McpServer", "McpTool", "McpCall", "CatalogItem", "CatalogVersion", "Notification", "UserPreference"]
+           "McpServer", "McpTool", "McpCall", "CatalogItem", "CatalogVersion", "Notification", "UserPreference",
+           "InstanceMeta"]

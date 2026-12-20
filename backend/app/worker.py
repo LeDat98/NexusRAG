@@ -24,6 +24,9 @@ logger = logging.getLogger("nexusrag.worker")
 
 async def main(once: bool) -> None:
     import app.models  # noqa: F401  (register all mappers)
+    from app.core import instance
+
+    await instance.load(engine)  # same per-database data paths as the API
 
     worker = IngestionWorker()
     try:
