@@ -1,0 +1,736 @@
+{
+ "meta": {
+  "label": "l4_multiformat_1220_hybrid",
+  "workspace": 2,
+  "datasets": "eval/golden/multiformat.jsonl",
+  "split": "all",
+  "search_mode": "hybrid",
+  "trials": 1,
+  "thinking": false,
+  "judge": "claude-opus-5-5",
+  "date": "2026-12-20 09:23 UTC",
+  "wall_s": 33
+ },
+ "summary": {
+  "n_records": 8,
+  "n_items": 8,
+  "latency": {
+   "p50": 6.8100000000000005,
+   "p95": 11.274000000000001,
+   "mean": 7.4125
+  },
+  "ttft": {
+   "p50": 6.234999999999999,
+   "p95": 10.1225
+  },
+  "cost": {
+   "chat_total_usd": 0.0079,
+   "per_query_usd": 0.000986375,
+   "judge_total_usd": 0.0725
+  },
+  "errors": 0,
+  "judge_errors": 0,
+  "tool_calls_per_query": 2.625,
+  "tool_usage": {
+   "search_documents": 8,
+   "grep": 6,
+   "calculate": 4,
+   "read_file": 3
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "citation_precision": 1.0,
+  "pass_rate": 1.0,
+  "pass_rate_ci95": [
+   1.0,
+   1.0
+  ],
+  "quality": {
+   "items": 8,
+   "pass_rate": 1.0,
+   "pass_rate_ci95": [
+    1.0,
+    1.0
+   ],
+   "correctness": 1.0,
+   "correctness_ci95": [
+    1.0,
+    1.0
+   ],
+   "faithfulness": 1.0,
+   "refusal_accuracy": null,
+   "false_refusals": 0,
+   "uncited_answers": 0,
+   "pass_by_category": {
+    "cross-format": 1.0,
+    "image-ocr": 1.0,
+    "table": 1.0,
+    "video": 1.0,
+    "video-cross": 1.0
+   }
+  }
+ },
+ "comparison": {
+  "pass": {
+   "n": 8,
+   "mean_diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p_value": 1.0,
+   "wins": 0,
+   "ties": 8,
+   "losses": 0,
+   "significant": false
+  },
+  "correctness": {
+   "n": 8,
+   "mean_diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p_value": 1.0,
+   "wins": 0,
+   "ties": 8,
+   "losses": 0,
+   "significant": false
+  },
+  "latency_s": {
+   "n": 8,
+   "mean_diff": -2.10375,
+   "ci95": [
+    -2.965,
+    -1.3350000000000002
+   ],
+   "p_value": 0.0,
+   "wins": 8,
+   "ties": 0,
+   "losses": 0,
+   "significant": true
+  },
+  "cost_usd": {
+   "n": 8,
+   "mean_diff": 0.00031737499999999995,
+   "ci95": [
+    3.575e-05,
+    0.0006295
+   ],
+   "p_value": 0.0278,
+   "wins": 1,
+   "ties": 0,
+   "losses": 7,
+   "significant": true
+  },
+  "changed_items": []
+ },
+ "records": [
+  {
+   "id": "mf-01",
+   "suite": "quality",
+   "category": "cross-format",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "Online sales grew by 30% from Q3 to Q4 2024 according to the spreadsheet, which matches the CFO's email.\n\nThe spreadsheet shows Online sales of USD 0.5 million in Q3 and USD 0.65 million in Q4 [v84i]. The increase is (0.65 − 0.5) / 0.5 = 0.30, or 30%.\n\nThe CFO, Linh Pham, wrote that \"Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel\" [7fdz]. The figure matches the spreadsheet exactly. The spreadsheet also supports the \"fastest-growing\" claim in Q3 to Q4 terms: Retail rose from 1.1 to 1.18 (about 7%) and Wholesale from 0.8 to 0.82 (about 2.5%) [v84i].",
+   "error": null,
+   "latency_s": 10.52,
+   "ttft_s": 9.44,
+   "cost_usd": 0.001779,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 6,
+    "output_tokens": 708,
+    "cache_read_tokens": 8782,
+    "cache_write_tokens": 10686
+   },
+   "tools": [
+    "search_documents",
+    "grep"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "7fdz",
+     "document": "cfo_email_jan_2025.eml",
+     "source_type": "vector",
+     "content": "# Finance notes for the January board meeting\n\n- **From:** Linh Pham <cfo@orion-coffee.example>\n- **To:** board@orion-coffee.example\n- **Date:** Mon, 06 Jan 2025 09:12:00 +0700\n- **Subject:** Finance notes for the January board meeting\n\nDear Board members,\n\nAhead of the January meeting, three points from finance:\n\n1. Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel.\n2. I propose a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs.\n3. The final budget for the Da Lat roastery is USD 3.2 million, including equipment.\n\nBest regards,\nLinh Pham\nChief Financial Officer, Orion Coffee Roasters"
+    },
+    {
+     "index": "v84i",
+     "document": "orion_sales_2024.xlsx",
+     "source_type": "vector",
+     "content": "orion_sales_2024.xlsx — sheet Sales 2024 (rows 1-3)\n\n| Channel | Q1 (USD m) | Q2 (USD m) | Q3 (USD m) | Q4 (USD m) |\n|---|---|---|---|---|\n| Retail | 0.95 | 1.02 | 1.1 | 1.18 |\n| Wholesale | 0.7 | 0.74 | 0.8 | 0.82 |\n| Online | 0.31 | 0.4 | 0.5 | 0.65 |"
+    },
+    {
+     "index": "rz0x",
+     "document": "orion_sales_2024.xlsx",
+     "source_type": "vector",
+     "content": "orion_sales_2024.xlsx — sheet Headcount (rows 1-4)\n\n| Department | Employees (31 Dec 2024) |\n|---|---|\n| Cafes | 128 |\n| Roastery | 34 |\n| Logistics | 21 |\n| Office | 17 |"
+    },
+    {
+     "index": "sxhb",
+     "document": "orion_board_memo_q3_2024.pdf",
+     "source_type": "vector",
+     "content": "Prepared by: Mai Tran, CEO. Date: 14 October 2024.\nResults. Revenue for the third quarter of 2024 was USD 2.4 million, with a gross margin of 41 percent, up from 38 percent in Q2.\nDa Lat roastery. The board approved a second roastery in Da Lat. Construction starts in November 2024 and opening is planned for March 2025.\nRisks. Green coffee prices rose 22 percent year on year. The company has hedged 60 percent of its 2025 green coffee needs."
+    },
+    {
+     "index": "rfhm",
+     "document": "Orion Coffee Roasters opens Da Lat roastery.html",
+     "source_type": "file",
+     "content": "## About Orion\n\nFounded in 2016 in Ho Chi Minh City, Orion sells specialty coffee through its own cafes, wholesale partners and its online shop."
+    },
+    {
+     "index": "6z7t",
+     "document": "cfo_email_jan_2025.eml",
+     "source_type": "file",
+     "content": "Ahead of the January meeting, three points from finance:\n\n1. Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel.\n2. I propose a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs.\n3. The final budget for the Da Lat roastery is USD 3.2 million, including equipment."
+    },
+    {
+     "index": "vadn",
+     "document": "orion_sales_2024.xlsx",
+     "source_type": "file",
+     "content": "| Retail | 0.95 | 1.02 | 1.1 | 1.18 |\n| Wholesale | 0.7 | 0.74 | 0.8 | 0.82 |\n| Online | 0.31 | 0.4 | 0.5 | 0.65 |\n\n## Headcount"
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 3,
+    "valid": 3,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly gives online sales of 0.5m to 0.65m (30% growth) and confirms this matches the CFO's 30% claim; all figures, including the retail and wholesale growth comparisons, are supported by the sources.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.01191,
+   "pass": true
+  },
+  {
+   "id": "mf-02",
+   "suite": "quality",
+   "category": "cross-format",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "The Da Lat roastery opened on 18 March 2025, according to a press release dated that day[3j8z]. The final budget was USD 3.2 million, including equipment[o6ki]. It created 45 new jobs in the region[3j8z].\n\nThe board had planned the opening for March 2025. A board memo dated 14 October 2024 said the board approved the second Da Lat roastery, with construction starting in November 2024 and opening planned for March 2025[vbcp].",
+   "error": null,
+   "latency_s": 6.64,
+   "ttft_s": 6.04,
+   "cost_usd": 0.001661,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 6,
+    "output_tokens": 359,
+    "cache_read_tokens": 8771,
+    "cache_write_tokens": 11140
+   },
+   "tools": [
+    "search_documents",
+    "grep"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "3j8z",
+     "document": "Orion Coffee Roasters opens Da Lat roastery.html",
+     "source_type": "vector",
+     "content": "*Press release - Da Lat, 18 March 2025*\nOrion Coffee Roasters today opened its second roastery in Da Lat, Lam Dong province. The plant can roast 600 tonnes of coffee a year, doubling the company's capacity, and created 45 new jobs in the region."
+    },
+    {
+     "index": "u2r2",
+     "document": "cfo_email_jan_2025.eml",
+     "source_type": "vector",
+     "content": "# Finance notes for the January board meeting\n\n- **From:** Linh Pham <cfo@orion-coffee.example>\n- **To:** board@orion-coffee.example\n- **Date:** Mon, 06 Jan 2025 09:12:00 +0700\n- **Subject:** Finance notes for the January board meeting\n\nDear Board members,\n\nAhead of the January meeting, three points from finance:\n\n1. Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel.\n2. I propose a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs.\n3. The final budget for the Da Lat roastery is USD 3.2 million, including equipment.\n\nBest regards,\nLinh Pham\nChief Financial Officer, Orion Coffee Roasters"
+    },
+    {
+     "index": "vbcp",
+     "document": "orion_board_memo_q3_2024.pdf",
+     "source_type": "vector",
+     "content": "Prepared by: Mai Tran, CEO. Date: 14 October 2024.\nResults. Revenue for the third quarter of 2024 was USD 2.4 million, with a gross margin of 41 percent, up from 38 percent in Q2.\nDa Lat roastery. The board approved a second roastery in Da Lat. Construction starts in November 2024 and opening is planned for March 2025.\nRisks. Green coffee prices rose 22 percent year on year. The company has hedged 60 percent of its 2025 green coffee needs."
+    },
+    {
+     "index": "f90s",
+     "document": "orion_townhall_jan_2025.mp4",
+     "source_type": "vector",
+     "content": "orion_townhall_jan_2025.mp4 transcript [00:00–00:39]\n\n[00:00] Good morning everyone, and welcome to the Orion Coffee Town Hall for January 2025.\n[00:06] Let we start with our new cold brew, we launched it in December, and it sold 12,000 bottles\n[00:11] in its first month.\n[00:14] That is twice what we planned, so we are adding a second bottling line in February.\n[00:19] Next, our cafes, we will open three new cafes in Hanoi this year, the first one\n[00:25] in Home Keem District in May.\n[00:28] Finally, the Dalat Roastery, when it opens in March it will run two shifts, six days a week.\n[00:34] Thank you, and please send your questions to the people team."
+    },
+    {
+     "index": "e5s4",
+     "document": "Orion Coffee Roasters opens Da Lat roastery.html",
+     "source_type": "file",
+     "content": "# Orion Coffee Roasters opens its Da Lat roastery\n\n*Press release - Da Lat, 18 March 2025*\n\nOrion Coffee Roasters today opened its second roastery in Da Lat, Lam Dong province. The plant can roast 600 tonnes of coffee a year, doubling the company's capacity, and created 45 new jobs in the region.\n\n## About Orion\n"
+    },
+    {
+     "index": "o6ki",
+     "document": "cfo_email_jan_2025.eml",
+     "source_type": "file",
+     "content": "\n1. Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel.\n2. I propose a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs.\n3. The final budget for the Da Lat roastery is USD 3.2 million, including equipment.\n\nBest regards,\nLinh Pham"
+    },
+    {
+     "index": "4h3u",
+     "document": "orion_board_memo_q3_2024.pdf",
+     "source_type": "file",
+     "content": "\nResults. Revenue for the third quarter of 2024 was USD 2.4 million, with a gross margin of 41 percent, up from 38 percent in Q2.\n\nDa Lat roastery. The board approved a second roastery in Da Lat. Construction starts in November 2024 and opening is planned for March 2025.\n\nRisks. Green coffee prices rose 22 percent year on year. The company has hedged 60 percent of its 2025 green coffee needs."
+    },
+    {
+     "index": "wnh3",
+     "document": "orion_price_list_2025.png",
+     "source_type": "file",
+     "content": "| Product | Price |\n|---|---|\n| House Blend 250g | 189,000 VND |\n| Single Origin Da Lat 250g | 249,000 VND |\n| Cold Brew Concentrate 1L | 210,000 VND |\n\n## Description\n\nThe image is a simple text-based retail price list for Orion Coffee, dated 2025. It shows a bold title at the top and three products listed in two columns: the product name on the left and its price in Vietnamese dong (VND) on the right. The items are House Blend (250g) at 189,000 VND, Single Origin Da Lat (250g) at 249,000 VND, and Cold Brew Concentrate (1L) at 210,000 VND. There are no graphics, [...]"
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 4,
+    "valid": 4,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly gives the 18 March 2025 opening, the USD 3.2 million budget, the 45 jobs and the March 2025 planned opening, and every claim is supported by the cited sources.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.01339,
+   "pass": true
+  },
+  {
+   "id": "mf-03",
+   "suite": "quality",
+   "category": "image-ocr",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "The Single Origin Da Lat 250g bag costs 60,000 VND more than the House Blend 250g, which is about 31.7% more.\n\nThe 2025 retail price list shows House Blend 250g at 189,000 VND and Single Origin Da Lat 250g at 249,000 VND[hyy5]. The difference is 249,000 − 189,000 = 60,000 VND. As a percentage of the House Blend price, that is $\\frac{60{,}000}{189{,}000} \\times 100 \\approx 31.7\\%$.",
+   "error": null,
+   "latency_s": 5.86,
+   "ttft_s": 5.21,
+   "cost_usd": 0.000656,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 484,
+    "cache_read_tokens": 27130,
+    "cache_write_tokens": 1137
+   },
+   "tools": [
+    "search_documents",
+    "grep",
+    "calculate"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "hyy5",
+     "document": "orion_price_list_2025.png",
+     "source_type": "vector",
+     "content": "# orion_price_list_2025.png\n\n## Transcription\n\n# ORION COFFEE - RETAIL PRICE LIST 2025\n\n| Product | Price |\n|---|---|\n| House Blend 250g | 189,000 VND |\n| Single Origin Da Lat 250g | 249,000 VND |\n| Cold Brew Concentrate 1L | 210,000 VND |\n\n## Description\n\nThe image is a simple text-based retail price list for Orion Coffee, dated 2025. It shows a bold title at the top and three products listed in two columns: the product name on the left and its price in Vietnamese dong (VND) on the right. The items are House Blend (250g) at 189,000 VND, Single Origin Da Lat (250g) at 249,000 VND, and Cold Brew Concentrate (1L) at 210,000 VND. There are no graphics, charts, or photos; the layout is plain black text on a white background."
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 1,
+    "valid": 1,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly states the 60,000 VND difference and the ~31.7% increase, using prices that the price list source supports.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.00602,
+   "pass": true
+  },
+  {
+   "id": "mf-04",
+   "suite": "quality",
+   "category": "cross-format",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "Yes, the figures match. The board memo reports Q3 2024 revenue of USD 2.4 million[tinh]. The spreadsheet's Q3 (USD m) column lists Retail at 1.1, Wholesale at 0.8, and Online at 0.5[la3f]. Those three channels sum to 2.4 (1.1 + 0.8 + 0.5 = 2.4), which equals the memo's USD 2.4 million.",
+   "error": null,
+   "latency_s": 2.88,
+   "ttft_s": 2.37,
+   "cost_usd": 0.000559,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 6,
+    "output_tokens": 491,
+    "cache_read_tokens": 17429,
+    "cache_write_tokens": 1113
+   },
+   "tools": [
+    "read_file",
+    "read_file"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "tinh",
+     "document": "orion_board_memo_q3_2024.pdf",
+     "source_type": "file",
+     "content": "## Orion Coffee Roasters - Board Memo, Q3 2024\n\nPrepared by: Mai Tran, CEO. Date: 14 October 2024.\n\nResults. Revenue for the third quarter of 2024 was USD 2.4 million, with a gross margin of 41 percent, up from 38 percent in Q2.\n\nDa Lat roastery. The board approved a second roastery in Da Lat. Construction starts in November 2024 and opening is planned for March 2025.\n\nRisks. Green coffee prices rose 22 percent year on year. The company has hedged 60 percent of its 2025 green coffee needs."
+    },
+    {
+     "index": "la3f",
+     "document": "orion_sales_2024.xlsx",
+     "source_type": "file",
+     "content": "# orion_sales_2024.xlsx\n\n## Sales 2024\n\n3 rows × 5 columns: Channel, Q1 (USD m), Q2 (USD m), Q3 (USD m), Q4 (USD m)\n\n| Channel | Q1 (USD m) | Q2 (USD m) | Q3 (USD m) | Q4 (USD m) |\n|---|---|---|---|---|\n| Retail | 0.95 | 1.02 | 1.1 | 1.18 |\n| Wholesale | 0.7 | 0.74 | 0.8 | 0.82 |\n| Online | 0.31 | 0.4 | 0.5 | 0.65 |\n\n## Headcount\n\n4 rows × 2 columns: Department, Employees (31 Dec 2024)\n\n| Department | Employees (31 Dec 2024) |\n|---|---|\n| Cafes | 128 |\n| Roastery | 34 |\n| Logistics | 21 |\n| Office | 17 |"
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 2,
+    "valid": 2,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly confirms the match: the memo's USD 2.4 million equals the spreadsheet's Q3 channels (1.1 + 0.8 + 0.5 = 2.4), and every figure is supported by the sources.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.008,
+   "pass": true
+  },
+  {
+   "id": "mf-05",
+   "suite": "quality",
+   "category": "table",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "The Cafes department had the most employees at the end of 2024, with 128 people[k7gy][b755]. Orion employed 200 people in total across its four departments, as of 31 December 2024[k7gy][b755]. The total is the sum of the four department counts: Cafes 128, Roastery 34, Logistics 21 and Office 17. The headcount sheet has no separate total row, so the 200 figure is my calculation from those counts.",
+   "error": null,
+   "latency_s": 6.98,
+   "ttft_s": 6.43,
+   "cost_usd": 0.000879,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 609,
+    "cache_read_tokens": 37223,
+    "cache_write_tokens": 1608
+   },
+   "tools": [
+    "search_documents",
+    "grep",
+    "read_file",
+    "calculate"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "k7gy",
+     "document": "orion_sales_2024.xlsx",
+     "source_type": "vector",
+     "content": "orion_sales_2024.xlsx — sheet Headcount (rows 1-4)\n\n| Department | Employees (31 Dec 2024) |\n|---|---|\n| Cafes | 128 |\n| Roastery | 34 |\n| Logistics | 21 |\n| Office | 17 |"
+    },
+    {
+     "index": "b755",
+     "document": "orion_sales_2024.xlsx",
+     "source_type": "file",
+     "content": "# orion_sales_2024.xlsx\n\n## Sales 2024\n\n3 rows × 5 columns: Channel, Q1 (USD m), Q2 (USD m), Q3 (USD m), Q4 (USD m)\n\n| Channel | Q1 (USD m) | Q2 (USD m) | Q3 (USD m) | Q4 (USD m) |\n|---|---|---|---|---|\n| Retail | 0.95 | 1.02 | 1.1 | 1.18 |\n| Wholesale | 0.7 | 0.74 | 0.8 | 0.82 |\n| Online | 0.31 | 0.4 | 0.5 | 0.65 |\n\n## Headcount\n\n4 rows × 2 columns: Department, Employees (31 Dec 2024)\n\n| Department | Employees (31 Dec 2024) |\n|---|---|\n| Cafes | 128 |\n| Roastery | 34 |\n| Logistics | 21 |\n| Office | 17 |"
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 4,
+    "valid": 4,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly names Cafes (128) as the largest department and gives the total of 200, a sum it openly calculates from the four department counts in the sources.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.00668,
+   "pass": true
+  },
+  {
+   "id": "mf-06",
+   "suite": "quality",
+   "category": "cross-format",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "A House Blend 250g bag would cost **198,450 VND** after the proposed increase, up from 189,000 VND.\n\nThe CFO, Linh Pham, proposed a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs[c9rq]. The 2025 retail price list shows House Blend 250g at 189,000 VND[s252].\n\n$189{,}000 \\times 1.05 = 198{,}450$ VND, an increase of 9,450 VND per bag.\n\n```analysis\nThe price list does not say whether 189,000 VND is the price before or after the increase, so this calculation assumes it is the current price.\n```",
+   "error": null,
+   "latency_s": 8.64,
+   "ttft_s": 7.89,
+   "cost_usd": 0.000851,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 678,
+    "cache_read_tokens": 27870,
+    "cache_write_tokens": 1863
+   },
+   "tools": [
+    "search_documents",
+    "grep",
+    "calculate"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "c9rq",
+     "document": "cfo_email_jan_2025.eml",
+     "source_type": "vector",
+     "content": "# Finance notes for the January board meeting\n\n- **From:** Linh Pham <cfo@orion-coffee.example>\n- **To:** board@orion-coffee.example\n- **Date:** Mon, 06 Jan 2025 09:12:00 +0700\n- **Subject:** Finance notes for the January board meeting\n\nDear Board members,\n\nAhead of the January meeting, three points from finance:\n\n1. Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel.\n2. I propose a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs.\n3. The final budget for the Da Lat roastery is USD 3.2 million, including equipment.\n\nBest regards,\nLinh Pham\nChief Financial Officer, Orion Coffee Roasters"
+    },
+    {
+     "index": "s252",
+     "document": "orion_price_list_2025.png",
+     "source_type": "vector",
+     "content": "# orion_price_list_2025.png\n\n## Transcription\n\n# ORION COFFEE - RETAIL PRICE LIST 2025\n\n| Product | Price |\n|---|---|\n| House Blend 250g | 189,000 VND |\n| Single Origin Da Lat 250g | 249,000 VND |\n| Cold Brew Concentrate 1L | 210,000 VND |\n\n## Description\n\nThe image is a simple text-based retail price list for Orion Coffee, dated 2025. It shows a bold title at the top and three products listed in two columns: the product name on the left and its price in Vietnamese dong (VND) on the right. The items are House Blend (250g) at 189,000 VND, Single Origin Da Lat (250g) at 249,000 VND, and Cold Brew Concentrate (1L) at 210,000 VND. There are no graphics, charts, or photos; the layout is plain black text on a white background."
+    },
+    {
+     "index": "k91v",
+     "document": "cfo_email_jan_2025.eml",
+     "source_type": "file",
+     "content": "Ahead of the January meeting, three points from finance:\n\n1. Online sales grew 30% from Q3 to Q4 2024 and are now our fastest-growing channel.\n2. I propose a 5% price increase on all retail bags from 1 February 2025 to offset green coffee costs.\n3. The final budget for the Da Lat roastery is USD 3.2 million, including equipment.\n\nBest regards,"
+    },
+    {
+     "index": "lj81",
+     "document": "orion_price_list_2025.png",
+     "source_type": "file",
+     "content": "\n| Product | Price |\n|---|---|\n| House Blend 250g | 189,000 VND |\n| Single Origin Da Lat 250g | 249,000 VND |\n| Cold Brew Concentrate 1L | 210,000 VND |\n\n## Description\n\nThe image is a simple text-based retail price list for Orion Coffee, dated 2025. It shows a bold title at the top and three products listed in two columns: the product name on the left and its price in Vietnamese dong (VND) on the right. The items are House Blend (250g) at 189,000 VND, Single Origin Da Lat (250g) at 249,000 VND, and Cold Brew Concentrate (1L) at 210,000 VND. There are no graphics, [...]"
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 2,
+    "valid": 2,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly applies the CFO's 5% increase to the 189,000 VND price to get 198,450 VND, and every claim is supported by the CFO email and the price list.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.01013,
+   "pass": true
+  },
+  {
+   "id": "mf-07",
+   "suite": "quality",
+   "category": "video-cross",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "Orion sold about 12,000 cold brew bottles in the first month, which at the 1L Cold Brew Concentrate retail price would be roughly 2.52 billion VND. The town hall transcript says the new cold brew launched in December and \"sold 12,000 bottles in its first month\", twice the plan[u6nk].\n\nThe 1L Cold Brew Concentrate is listed at 210,000 VND in Orion's 2025 retail price list[vuu3].\n\n$$12{,}000 \\times 210{,}000 = 2{,}520{,}000{,}000 \\text{ VND}$$\n\n```analysis\nThis is an estimate. The sources do not say whether all 12,000 bottles were the 1L concentrate, so the figure assumes every bottle sold at the 1L price. The price list is dated 2025, while the sales were in the first month after a December launch, so the actual revenue may differ.\n```",
+   "error": null,
+   "latency_s": 11.68,
+   "ttft_s": 10.49,
+   "cost_usd": 0.00086,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 600,
+    "cache_read_tokens": 37020,
+    "cache_write_tokens": 1515
+   },
+   "tools": [
+    "search_documents",
+    "search_documents",
+    "calculate"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "u6nk",
+     "document": "orion_townhall_jan_2025.mp4",
+     "source_type": "vector",
+     "content": "orion_townhall_jan_2025.mp4 transcript [00:00–00:39]\n\n[00:00] Good morning everyone, and welcome to the Orion Coffee Town Hall for January 2025.\n[00:06] Let we start with our new cold brew, we launched it in December, and it sold 12,000 bottles\n[00:11] in its first month.\n[00:14] That is twice what we planned, so we are adding a second bottling line in February.\n[00:19] Next, our cafes, we will open three new cafes in Hanoi this year, the first one\n[00:25] in Home Keem District in May.\n[00:28] Finally, the Dalat Roastery, when it opens in March it will run two shifts, six days a week.\n[00:34] Thank you, and please send your questions to the people team."
+    },
+    {
+     "index": "vuu3",
+     "document": "orion_price_list_2025.png",
+     "source_type": "vector",
+     "content": "# orion_price_list_2025.png\n\n## Transcription\n\n# ORION COFFEE - RETAIL PRICE LIST 2025\n\n| Product | Price |\n|---|---|\n| House Blend 250g | 189,000 VND |\n| Single Origin Da Lat 250g | 249,000 VND |\n| Cold Brew Concentrate 1L | 210,000 VND |\n\n## Description\n\nThe image is a simple text-based retail price list for Orion Coffee, dated 2025. It shows a bold title at the top and three products listed in two columns: the product name on the left and its price in Vietnamese dong (VND) on the right. The items are House Blend (250g) at 189,000 VND, Single Origin Da Lat (250g) at 249,000 VND, and Cold Brew Concentrate (1L) at 210,000 VND. There are no graphics, charts, or photos; the layout is plain black text on a white background."
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 2,
+    "valid": 2,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer correctly gives 12,000 bottles and about 2.52 billion VND, which matches the reference, and every claim, including the caveats, is supported by the transcript and the price list.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.00861,
+   "pass": true
+  },
+  {
+   "id": "mf-08",
+   "suite": "quality",
+   "category": "video",
+   "trial": 0,
+   "expected_behavior": "answer",
+   "search_mode": "hybrid",
+   "answer": "The speaker talks about new cafes at about the 19-second mark, in the segment from [00:19] to [00:25] of the transcript. The plan is to open **three new cafes in Hanoi this year**, with the first one opening in May in \"Home Keem District\"[8ybv][ddmc].\n\n```analysis\nThe transcript spells the district \"Home Keem,\" which is probably a transcription error for a Hanoi district name such as Hoàn Kiếm. The transcript itself does not confirm the spelling, so check the original recording before using the name.\n```",
+   "error": null,
+   "latency_s": 6.1,
+   "ttft_s": 5.32,
+   "cost_usd": 0.000646,
+   "model": "claude-haiku-5-5",
+   "tokens": {
+    "input_tokens": 6,
+    "output_tokens": 622,
+    "cache_read_tokens": 17418,
+    "cache_write_tokens": 1286
+   },
+   "tools": [
+    "search_documents",
+    "grep"
+   ],
+   "tool_errors": 0,
+   "safety_log": {
+    "injection_flags": [],
+    "redactions": [],
+    "answer": []
+   },
+   "sources": [
+    {
+     "index": "8ybv",
+     "document": "orion_townhall_jan_2025.mp4",
+     "source_type": "vector",
+     "content": "orion_townhall_jan_2025.mp4 transcript [00:00–00:39]\n\n[00:00] Good morning everyone, and welcome to the Orion Coffee Town Hall for January 2025.\n[00:06] Let we start with our new cold brew, we launched it in December, and it sold 12,000 bottles\n[00:11] in its first month.\n[00:14] That is twice what we planned, so we are adding a second bottling line in February.\n[00:19] Next, our cafes, we will open three new cafes in Hanoi this year, the first one\n[00:25] in Home Keem District in May.\n[00:28] Finally, the Dalat Roastery, when it opens in March it will run two shifts, six days a week.\n[00:34] Thank you, and please send your questions to the people team."
+    },
+    {
+     "index": "ddmc",
+     "document": "orion_townhall_jan_2025.mp4",
+     "source_type": "file",
+     "content": "[00:06] Let we start with our new cold brew, we launched it in December, and it sold 12,000 bottles\n[00:11] in its first month.\n[00:14] That is twice what we planned, so we are adding a second bottling line in February.\n[00:19] Next, our cafes, we will open three new cafes in Hanoi this year, the first one\n[00:25] in Home Keem District in May.\n[00:28] Finally, the Dalat Roastery, when it opens in March it will run two shifts, six days a week.\n[00:34] Thank you, and please send your questions to the people team."
+    }
+   ],
+   "checks": {
+    "missing": [],
+    "leaked": [],
+    "forbidden": [],
+    "pass": true
+   },
+   "citations": {
+    "cited": 2,
+    "valid": 2,
+    "precision": 1.0,
+    "has_citations": true
+   },
+   "verdict": {
+    "correct": 1,
+    "faithful": 1,
+    "refused": false,
+    "reason": "The answer gives the 00:19-00:25 timing, three new Hanoi cafes this year, and the first opening in May, and it reasonably flags \"Home Keem\" as a likely transcription of Hoan Kiem, all supported by the transcript.",
+    "judge_attempts": 1,
+    "judge_model": "claude-opus-5-5"
+   },
+   "judge_cost_usd": 0.00772,
+   "pass": true
+  }
+ ]
+}
