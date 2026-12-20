@@ -56,7 +56,7 @@ One workspace holds an annual report (PDF), a quarterly sales ledger (CSV) and a
 
 <sub><b>New: write questions in Markdown</b> (40 s, <a href="showcase/markdown_composer.mp4">MP4</a>). Shortcuts, lists, links, code blocks and a preview in the composer; the question is shown the same way once sent.</sub>
 
-<sub>To rebuild this demo workspace and record the videos yourself, see <a href="demo/README.md"><code>demo/</code></a>.</sub>
+<sub>To try this workspace yourself, see <a href="#option-c-the-demo-workspace">Quick Start, Option C</a>; to record the videos too, see <a href="demo/README.md"><code>demo/</code></a>.</sub>
 
 </div>
 
@@ -261,6 +261,29 @@ Open http://localhost:5174
 | Docker | 20+ | Latest |
 
 </details>
+
+### Option C: The demo workspace
+
+The workspace from the [demo video](#see-it-in-action): a fictional company with an annual report (PDF), a sales ledger (CSV) and a board e-mail (EML), plus skills, a marketplace, a connected MCP tool and a demo user with a budget. It needs an Anthropic key.
+
+Start from **Option B** (`./setup.sh` done) in a fresh clone. Stop `./run_bk.sh` if it is running: the demo API takes its port. Then:
+
+```bash
+source venv/bin/activate
+docker exec nexusrag-postgres createdb -U postgres nexusrag_demo   # a database of its own
+chroma run --path demo/.demo/chroma --port 8003 &                  # and a vector store of its own
+python demo/ops_mcp_server.py &                                    # a small fictional ticket tracker (MCP)
+
+DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5433/nexusrag_demo CHROMA_PORT=8003 \
+ANTHROPIC_API_KEY=your-key PYTHON=venv/bin/python bash demo/run_api.sh &   # API on :8080
+./run_fe.sh &                                                              # UI on :5174
+
+export DEMO_ADMIN_EMAIL=admin@example.test DEMO_ADMIN_PASSWORD='choose-a-password'
+export DEMO_USER_EMAIL=maya@example.test   DEMO_USER_PASSWORD='choose-another-one'
+python demo/setup_demo.py   # registers the accounts, uploads and indexes the documents, fills the marketplace
+```
+
+Open http://localhost:5174/?ui=v2 and sign in as `DEMO_USER_EMAIL`. The script is safe to run again; it deletes nothing. A fresh clone matters because uploaded files are stored under `backend/data/` by workspace number, so demo workspaces would sit next to your own. To record the videos as well, see [`demo/README.md`](demo/README.md).
 
 > **Try the v2 interface:** open http://localhost:5174/?ui=v2 (the choice is remembered), or build the frontend with `VITE_UI_V2=1` to make it the default.
 
