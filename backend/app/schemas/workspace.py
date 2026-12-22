@@ -1,7 +1,7 @@
 """
 Knowledge Base (Workspace) schemas for request/response validation.
 """
-from typing import ClassVar, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import BaseModel, Field
 from datetime import datetime
@@ -23,6 +23,9 @@ class WorkspaceUpdate(BaseModel):
     # Owner-only settings (L5). "" resets provider / model / key to the server default.
     chat_provider: str | None = Field(default=None, max_length=20)
     chat_model: str | None = Field(default=None, max_length=100)
+    chat_effort: Literal["", "low", "medium", "high", "xhigh", "max"] | None = None  # "" = server default
+    # Models people may pick for a chat; [] = every model the server offers
+    allowed_models: list[Annotated[str, Field(min_length=1, max_length=100)]] | None = Field(default=None, max_length=100)
     chat_api_key: str | None = Field(default=None, max_length=500)  # write-only, stored encrypted
     monthly_budget_usd: float | None = Field(default=None, ge=0)
     clear_budget: bool = False
@@ -36,7 +39,8 @@ class WorkspaceUpdate(BaseModel):
     web_allowed_domains: list[str] | None = Field(default=None, max_length=64)  # [] = any domain
 
     OWNER_FIELDS: ClassVar[tuple[str, ...]] = (
-        "chat_provider", "chat_model", "chat_api_key", "monthly_budget_usd", "budget_action", "redact_pii_at_index",
+        "chat_provider", "chat_model", "chat_effort", "allowed_models", "chat_api_key", "monthly_budget_usd",
+        "budget_action", "redact_pii_at_index",
         "retention_days", "allow_web_search", "allow_code_execution", "web_allowed_domains")
 
 
@@ -55,6 +59,8 @@ class WorkspaceResponse(BaseModel):
     role: str | None = None
     chat_provider: str | None = None
     chat_model: str | None = None
+    chat_effort: str | None = None
+    allowed_models: list[str] | None = None
     has_api_key: bool = False
     monthly_budget_usd: float | None = None
     budget_action: str | None = None

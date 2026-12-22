@@ -203,7 +203,7 @@
 .v2 .composer textarea{display:block;width:100%;border:0;resize:none;background:transparent;font-size:16px;line-height:26px;padding:0 4px;height:26px;max-height:208px;color:var(--text-1)}
 .v2 .composer textarea::placeholder{color:var(--text-3)}
 .v2 .cbar{display:flex;align-items:center;gap:8px;margin-top:8px}
-.v2 .send{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.v2 .send{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
 .v2 .send[disabled]{background:var(--surface-sunken);color:var(--text-3);cursor:default}
 .v2 .hint{font-size:12px;line-height:16px;color:var(--text-3);text-align:center;margin-top:8px}
 .v2 .hint .tn{cursor:default}
@@ -226,6 +226,17 @@
 .v2 .mi.two svg{margin-top:2px}
 .v2 .msep{height:1px;background:var(--border);margin:4px 0}
 .v2 .mhd{font-size:12px;line-height:16px;color:var(--text-3);padding:8px 8px 4px}
+/* model picker: effort levels and a note under the models */
+.v2 .menu .seg.eff{display:flex;margin:0 8px}
+.v2 .menu .seg.eff button{flex:1;padding:0 4px;text-align:center;white-space:nowrap}
+.v2 .mnote{font-size:12px;line-height:16px;color:var(--text-2);padding:8px;margin:0}
+.v2 .btn.mdl{min-width:0;flex-shrink:1}
+.v2 .btn.mdl .mdn{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.v2 .cbar{gap:4px}.v2 .btn.mdl{padding:0 8px;flex:none}.v2 .btn.mdl .mdn,.v2 .btn.mdl .mde,.v2 .btn.mdl .mdc{display:none}}
+/* the models people can pick (workspace settings) */
+.v2 .mdlist{display:grid;gap:4px;margin:4px 0 0 28px}
+.v2 .mdlist label{display:flex;align-items:flex-start;gap:8px;padding:4px 0}
+.v2 .mdlist input{margin-top:4px}
 .v2 .ovl{position:fixed;inset:0;background:var(--scrim);z-index:90}
 .v2 .dlg{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-2);padding:24px}
 .v2 .dlg h2{font-size:20px;line-height:28px;font-weight:600;margin-bottom:8px}

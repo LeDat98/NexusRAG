@@ -6,6 +6,9 @@ export interface Chat {
   workspace_id: number;
   title: string;
   title_source: "auto" | "user";
+  /** picked for this chat; null: the workspace's setting */
+  model?: string | null;
+  effort?: Effort | null;
   created_at: string;
   updated_at: string;
 }
@@ -210,6 +213,39 @@ export interface Suggestion {
 }
 
 export type Mode = "Quick" | "Thorough" | "Research";
+
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+
+/** null: the workspace's setting. */
+export interface ModelChoice {
+  model: string | null;
+  effort: Effort | null;
+}
+
+export interface ModelOption {
+  model: string;
+  provider: string;
+  billing: Exclude<Billing, "mixed">;
+  price: { input: number; output: number } | null;
+  /** the owner lets people pick it (the default always is) */
+  allowed: boolean;
+  /** empty: the model takes no effort */
+  efforts: Effort[];
+  /** what plans and writes a Research report when this model is picked */
+  research_model: string;
+}
+
+/** GET /workspaces/{id}/models */
+export interface ModelOptions {
+  provider: string;
+  default_model: string;
+  /** the server's own default for this provider */
+  server_model: string;
+  default_effort: Effort;
+  server_effort: Effort;
+  research_effort: Effort;
+  models: ModelOption[];
+}
 
 /** Why an outside tool call waits for the user (backend app/services/mcp_agent.py). */
 export type AskReason = "policy" | "document_content" | "long_args" | "limit";

@@ -62,11 +62,11 @@ def test_migration_matches_the_model():
     import re
     from pathlib import Path
 
-    from app.core.schema_upgrade import ALEMBIC_HEAD, startup_tables
+    from app.core.schema_upgrade import startup_tables
     from app.models.instance_meta import InstanceMeta
 
     src = (Path(__file__).resolve().parent.parent / "alembic/versions"
-           / f"{ALEMBIC_HEAD}_add_instance_meta.py").read_text()
+           / "c2f8a4d6e391_add_instance_meta.py").read_text()
     assert re.findall(r"sa\.Column\('(\w+)'", src) == [c.name for c in InstanceMeta.__table__.columns]
     assert InstanceMeta.__table__ in startup_tables()
 

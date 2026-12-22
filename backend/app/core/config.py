@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # Effort when thinking is enabled: "low" | "medium" | "high" | "xhigh" | "max"
     # (thinking off → "low"). Claude thinking is always adaptive.
     ANTHROPIC_EFFORT: str = Field(default="high")
+    # Models people can pick for a chat, comma-separated, for LLM_PROVIDER.
+    # Empty: a built-in list (Ollama: what is installed). A workspace owner can
+    # narrow it down. The default model is always offered.
+    NEXUSRAG_CHAT_MODELS: str = Field(default="")
     # Server-side refusal fallback (Sonnet and Opus 5.5 / 5.6; Haiku has none)
     ANTHROPIC_ENABLE_FALLBACK: bool = Field(default=True)
     # Optional custom endpoint (proxy / gateway)

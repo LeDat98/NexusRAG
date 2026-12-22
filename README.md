@@ -69,6 +69,7 @@ The v2 interface is a new front end over the same API. It is behind a flag while
 | | What it does |
 |---|---|
 | 🗂️ **Many chats per workspace** | A sidebar of chats grouped by day, rename and delete, a context pane for sources and documents, <kbd>⌘⇧O</kbd> for a new chat. |
+| 🎛️ **Model and effort per chat** | A button in the question box shows the model and effort of the chat and changes them, with prices; the chat remembers the choice. Owners set the default and can limit the list. |
 | 💡 **Grounded suggestions** | Starter questions on a new chat and follow-ups under each answer, written from the documents and kept only if a check finds the answer in them. Typing a known question shows its end; <kbd>Tab</kbd> accepts it. |
 | 🔖 **Saved prompts and ⌘K** | Save any question as a prompt; the questions you ask most are grouped by meaning. <kbd>⌘K</kbd> searches chats, documents, prompts and actions. |
 | 🧩 **Skills** | Short instructions (the open `SKILL.md` format) for a kind of request: picked by the agent when they fit, or called with `/name`. Draft one from a chat or a brief; NexusRAG offers to make one when you keep asking for the same thing. Import and export as `.zip`. |
@@ -709,6 +710,8 @@ Administrators act as owners everywhere and alone may create folder connectors (
 
 **Per-workspace model.** Owners pick the chat provider and model of a workspace and may give it its own API key, stored encrypted (Fernet, key derived from `NEXUSRAG_SECRET_KEY`) and never returned by the API.
 
+**Model and effort per chat.** In the v2 screen a button beside the answer mode shows the model and effort of the chat and changes them; the chat remembers the choice, and a chat without one follows the workspace. Only models of the workspace's own provider are offered, each with its price. Claude models show the effort levels they accept (Opus 4.5 stops at `high`, the 4.6 models have no `xhigh`, Haiku 4.5 has none); Gemini and Ollama models can be picked but take no effort. Quick answers always run at `low`. In Deep Research the picked model plans and writes when it is strong enough, else the configured orchestrator does, and the button says which. Owners set the default model and effort and may limit the list in *Settings → Workspace*; without a limit members can pick any listed model, and budgets still apply. `NEXUSRAG_CHAT_MODELS` replaces the built-in list for the whole server. API: `GET /workspaces/{id}/models`, and `model` / `effort` on the chat request.
+
 **Budgets.** Every model call records tokens and estimated cost per user and workspace. Monthly limits per user (`monthly_budget_usd`, default `NEXUSRAG_DEFAULT_USER_MONTHLY_BUDGET_USD`) and per workspace: a notice from `NEXUSRAG_BUDGET_NOTICE_RATIO`, a warning from `NEXUSRAG_BUDGET_WARN_RATIO`, and at the limit chat answers **402** (or only warns, per `NEXUSRAG_BUDGET_ACTION`). Each threshold also sends a notification. `GET /me/usage`, `GET /workspaces/{id}/budget` and `GET /workspaces/{id}/usage` show month-to-date spend.
 
 **Audit trail.** Every write request (POST / PUT / PATCH / DELETE, plus SSO sign-ins) is recorded with time, actor, action, path, status, workspace, IP and user agent, including refused and failed ones (wrong passwords, 403s, 404s). Request bodies are never stored. Administrators read `GET /audit` (and the *Administration* page); owners read `GET /workspaces/{id}/audit`.
@@ -1180,7 +1183,8 @@ cp .env.example .env
 | `OLLAMA_HOST` | `http://localhost:11434` | Ollama server URL |
 | `OLLAMA_MODEL` | `gemma3:12b` | Ollama model name |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Claude model (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-opus-5-6`) |
-| `ANTHROPIC_EFFORT` | `high` | Effort when thinking is on: `low` / `medium` / `high` / `xhigh` / `max` |
+| `ANTHROPIC_EFFORT` | `high` | Effort when thinking is on: `low` / `medium` / `high` / `xhigh` / `max`; a workspace or a chat can use another one |
+| `NEXUSRAG_CHAT_MODELS` | — | Models people can pick for a chat, comma-separated, for `LLM_PROVIDER` (default: a built-in list; Ollama: the installed ones) |
 | `ANTHROPIC_ENABLE_FALLBACK` | `true` | Server-side refusal fallback (Sonnet and Opus, 5.5 / 5.6) |
 | `ANTHROPIC_BASE_URL` | — | Optional custom API endpoint |
 

@@ -21,6 +21,10 @@ class KnowledgeBase(Base):
     # Per-workspace chat model (L5). None = the server default provider/model.
     chat_provider: Mapped[str | None] = mapped_column(String(20), nullable=True, default=None)
     chat_model: Mapped[str | None] = mapped_column(String(100), nullable=True, default=None)
+    # Default effort of the chat model (None = ANTHROPIC_EFFORT), and the models
+    # people may pick for a chat (None = every model the server offers).
+    chat_effort: Mapped[str | None] = mapped_column(String(10), nullable=True, default=None)
+    allowed_models: Mapped[list | None] = mapped_column(JSON, nullable=True, default=None)
     # Provider API key, Fernet-encrypted with a key derived from NEXUSRAG_SECRET_KEY.
     chat_api_key_enc: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
     monthly_budget_usd: Mapped[float | None] = mapped_column(Float, nullable=True, default=None)

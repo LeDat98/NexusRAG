@@ -19,7 +19,8 @@ import { qk, useWorkspaceList } from "./data";
 import { kindOn, usePrefs, useSavePreferences, type UiPrefs } from "./prefs";
 import { fmtTokens, fmtUsd, shortModel } from "./usage";
 import { ConfirmDialog, Ic } from "./ui";
-import type { Mode } from "./types";
+import { EFFORT_LABEL, priceLine, useModels } from "./ModelPicker";
+import type { Mode, ModelOptions } from "./types";
 
 export const SECTIONS = [
   { id: "account", label: "Account", icon: UserIcon },
@@ -502,11 +503,89 @@ function MembersField({ ws }: { ws: number }) {
   );
 }
 
+interface ModelForm {
+  model: string; // "": the server's default
+  effort: string; // "": the server's default
+  limit: boolean;
+  allowed: string[];
+}
+
+const modelForm = (kb: WorkspaceFull): ModelForm => ({
+  model: kb.chat_model ?? "",
+  effort: kb.chat_effort ?? "",
+  limit: !!kb.allowed_models?.length,
+  allowed: kb.allowed_models ?? [],
+});
+
+/** The workspace's default model and effort, and which models people can pick for a chat. */
+function ModelsField({ form, options, onChange }: { form: ModelForm; options: ModelOptions; onChange: (f: ModelForm) => void }) {
+  const def = form.model || options.server_model;
+  // the server's default may be missing from the list while another model is the workspace's
+  const efforts = options.models.find((m) => m.model === def)?.efforts ?? options.models[0]?.efforts ?? [];
+  const toggle = (m: string, on: boolean) =>
+    onChange({ ...form, allowed: on ? [...form.allowed, m] : form.allowed.filter((x) => x !== m) });
+  return (
+    <>
+      <Field label="Default model" help="Used when nobody picks another one, and for suggested questions and drafts. A chat can use another model of the same provider.">
+        <div style={{ display: "grid", gap: 8, maxWidth: 440 }}>
+          <span className="sel">
+            <select aria-label="Default model" value={form.model} onChange={(e) => onChange({ ...form, model: e.target.value })}>
+              <option value="">Server default ({shortModel(options.server_model)})</option>
+              {options.models.map((m) => (
+                <option key={m.model} value={m.model}>{shortModel(m.model)} · {priceLine(m)}</option>
+              ))}
+            </select>
+            <Ic icon={ChevronDown} />
+          </span>
+          {efforts.length > 0 && (
+            <label className="row" style={{ gap: 8 }}>
+              <span className="t2">Effort</span>
+              <span className="sel" style={{ width: 220 }}>
+                <select aria-label="Default effort" value={form.effort} onChange={(e) => onChange({ ...form, effort: e.target.value })}>
+                  <option value="">Server default ({EFFORT_LABEL[options.server_effort]})</option>
+                  {efforts.map((e) => <option key={e} value={e}>{EFFORT_LABEL[e]}</option>)}
+                </select>
+                <Ic icon={ChevronDown} />
+              </span>
+            </label>
+          )}
+        </div>
+      </Field>
+      <Field label="Models people can pick" help="For their own chats, from the model button in the question box. The default model is always one of them.">
+        <div style={{ maxWidth: 440 }}>
+          <div role="radiogroup" aria-label="Models people can pick">
+            {([[false, "Every model", "New models on this server are included."], [true, "Only these", "Pick the ones that fit your budget."]] as const).map(([v, l, d]) => (
+              <div key={l} role="radio" tabIndex={0} aria-checked={form.limit === v} className={`radio ${form.limit === v ? "on" : ""}`}
+                onClick={() => onChange({ ...form, limit: v })}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onChange({ ...form, limit: v }))}>
+                <i aria-hidden="true" />
+                <span><span style={{ display: "block", fontWeight: 500 }}>{l}</span><span className="sm t2">{d}</span></span>
+              </div>
+            ))}
+          </div>
+          {form.limit && (
+            <div className="mdlist">
+              {options.models.map((m) => (
+                <label key={m.model}>
+                  <input type="checkbox" checked={m.model === def || form.allowed.includes(m.model)} disabled={m.model === def}
+                    onChange={(e) => toggle(m.model, e.target.checked)} />
+                  <span>{shortModel(m.model)}<span className="sm t2" style={{ display: "block" }}>{priceLine(m)}</span></span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      </Field>
+    </>
+  );
+}
+
 function WorkspaceSection({ ws }: { ws: number }) {
   const qc = useQueryClient();
   const signedIn = useAuthStore((s) => s.config?.mode === "required");
   const q = useQuery({ queryKey: ["v2", "workspace", ws], queryFn: () => api.get<WorkspaceFull>(`/workspaces/${ws}`) });
-  const [form, setForm] = useState<{ name: string; description: string; budget: string; action: "block" | "warn" } | null>(null);
+  const [form, setForm] = useState<{ name: string; description: string; budget: string; action: "block" | "warn"; models: ModelForm } | null>(null);
+  const options = useModels(ws).data;
   useEffect(() => {
     if (q.data)
       setForm({
@@ -514,6 +593,7 @@ function WorkspaceSection({ ws }: { ws: number }) {
         description: q.data.description ?? "",
         budget: q.data.monthly_budget_usd ? String(q.data.monthly_budget_usd) : "",
         action: q.data.budget_action ?? "block",
+        models: modelForm(q.data),
       });
   }, [q.data]);
   const kb = q.data;
@@ -525,7 +605,8 @@ function WorkspaceSection({ ws }: { ws: number }) {
     return (
       form.name !== kb.name ||
       form.description !== (kb.description ?? "") ||
-      (owner && (form.budget !== (kb.monthly_budget_usd ? String(kb.monthly_budget_usd) : "") || form.action !== (kb.budget_action ?? "block")))
+      (owner && (form.budget !== (kb.monthly_budget_usd ? String(kb.monthly_budget_usd) : "") || form.action !== (kb.budget_action ?? "block") ||
+        JSON.stringify(form.models) !== JSON.stringify(modelForm(kb))))
     );
   }, [kb, form, owner]);
   if (q.isLoading || !form || !kb) return <Ic icon={Loader2} className="spin" />;
@@ -538,6 +619,17 @@ function WorkspaceSection({ ws }: { ws: number }) {
       if (budgetNum === null || budgetNum === 0) body.clear_budget = true;
       else body.monthly_budget_usd = budgetNum;
       body.budget_action = form.action;
+      const was = modelForm(kb);
+      const m = form.models;
+      if (m.model !== was.model) {
+        // a model needs its provider named with it
+        if (m.model && options) body.chat_provider = options.provider;
+        body.chat_model = m.model;
+      }
+      if (m.effort !== was.effort) body.chat_effort = m.effort;
+      if (m.limit !== was.limit || JSON.stringify(m.allowed) !== JSON.stringify(was.allowed))
+        // "only these" with nothing ticked means the default model alone
+        body.allowed_models = m.limit ? (m.allowed.length ? m.allowed : [m.model || (options?.server_model ?? "")]) : [];
     }
     try {
       await api.put(`/workspaces/${ws}`, body);
@@ -545,6 +637,7 @@ function WorkspaceSection({ ws }: { ws: number }) {
         qc.invalidateQueries({ queryKey: ["v2", "workspace", ws] }),
         qc.invalidateQueries({ queryKey: qk.workspaces }),
         qc.invalidateQueries({ queryKey: qk.budget(ws) }),
+        qc.invalidateQueries({ queryKey: qk.models(ws) }),
       ]);
       toast.success("Workspace saved");
     } catch (e) {
@@ -582,6 +675,7 @@ function WorkspaceSection({ ws }: { ws: number }) {
           </div>
         </Field>
       )}
+      {owner && options && <ModelsField form={form.models} options={options} onChange={(models) => setForm({ ...form, models })} />}
       {editor && (
         <div className="savebar">
           <button className="btn pri" disabled={!dirty || !form.name.trim() || budgetBad} onClick={save}>Save changes</button>
@@ -590,7 +684,7 @@ function WorkspaceSection({ ws }: { ws: number }) {
       )}
       {owner && signedIn && <MembersField ws={ws} />}
       {owner && (
-        <Field label="Model, key and more" help="The chat model and API key, research tools, retention, PII redaction and the knowledge graph are in the classic screen for now.">
+        <Field label="Provider, key and more" help="The model provider and API key, research tools, retention, PII redaction and the knowledge graph are in the classic screen for now.">
           <a className="btn sec" href={`/knowledge-bases/${ws}`}>Open in the classic screen<Ic icon={ExternalLink} /></a>
         </Field>
       )}

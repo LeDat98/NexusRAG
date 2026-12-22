@@ -19,6 +19,7 @@ export const qk = {
   mcp: (ws: number) => ["v2", "mcp", ws] as const,
   mcpCalls: (ws: number) => ["v2", "mcp-calls", ws] as const,
   budget: (ws: number) => ["v2", "budget", ws] as const,
+  models: (ws: number) => ["v2", "models", ws] as const,
 };
 
 /** Sources that are not a document of the workspace: they have no page to open. */

@@ -36,6 +36,11 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("usage_records", "billing VARCHAR(10)"),
     ("chat_messages", "usage JSON"),
     ("knowledge_bases", "budget_action VARCHAR(10)"),
+    # Model and effort per chat; workspace default effort and allowed models
+    ("chats", "model VARCHAR(100)"),
+    ("chats", "effort VARCHAR(10)"),
+    ("knowledge_bases", "chat_effort VARCHAR(10)"),
+    ("knowledge_bases", "allowed_models JSON"),
 ]
 
 INDEXES = [
@@ -47,7 +52,7 @@ INDEXES = [
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "c2f8a4d6e391"
+ALEMBIC_HEAD = "a6e3b9d1f748"
 
 
 def startup_tables() -> list:

@@ -27,6 +27,9 @@ class Chat(Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False, default="New chat")
     # "auto" until the user renames the chat; an auto title may be improved later
     title_source: Mapped[str] = mapped_column(String(10), nullable=False, default="auto")
+    # The model and effort picked for this chat; None = the workspace's setting
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True, default=None)
+    effort: Mapped[str | None] = mapped_column(String(10), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     # Last activity: the sidebar groups and orders chats by it
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)

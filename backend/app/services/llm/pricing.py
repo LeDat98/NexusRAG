@@ -193,15 +193,22 @@ def combine(kinds: dict[str, int]) -> str | None:
     return None
 
 
-def workspace_model(kb) -> tuple[str, str]:
-    """(provider, model) a workspace chats with, without building a client."""
+def server_model(provider: str) -> str:
+    """The server's default model of ``provider``."""
+    from app.core.config import settings
+
+    return {"ollama": settings.OLLAMA_MODEL, "anthropic": settings.ANTHROPIC_MODEL}.get(
+        provider, settings.LLM_MODEL_FAST)
+
+
+def workspace_model(kb, model: str | None = None) -> tuple[str, str]:
+    """(provider, model) a workspace chats with, without building a client.
+    ``model``: the one picked for a chat, if any."""
     from app.core.config import settings
 
     provider = ((getattr(kb, "chat_provider", None) if kb is not None else None) or settings.LLM_PROVIDER).lower()
     custom = getattr(kb, "chat_model", None) if kb is not None and getattr(kb, "chat_provider", None) else None
-    default = {"ollama": settings.OLLAMA_MODEL, "anthropic": settings.ANTHROPIC_MODEL}.get(
-        provider, settings.LLM_MODEL_FAST)
-    return provider, custom or default
+    return provider, model or custom or server_model(provider)
 
 
 def describe(provider: str, model: str) -> dict:

@@ -86,7 +86,7 @@ export function slashMatches(skills: readonly Skill[], q: string): Skill[] {
 export const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.xls,.csv,.tsv,.txt,.md,.html,.htm,.eml,.json,.png,.jpg,.jpeg,.mp3,.wav,.m4a,.mp4";
 
 export function Composer({
-  ws, placeholder, running, onSend, onStop, disabled, hint, big, autoFocus, completions = [], meter,
+  ws, placeholder, running, onSend, onStop, disabled, hint, big, autoFocus, completions = [], meter, picker,
 }: {
   ws: number;
   placeholder: string;
@@ -101,6 +101,8 @@ export function Composer({
   completions?: readonly string[];
   /** context window meter of the latest answer (08 §10.7) */
   meter?: React.ReactNode;
+  /** the model button; what it shows depends on the answer mode */
+  picker?: (mode: Mode) => React.ReactNode;
 }) {
   const [text, setText] = useState("");
   const [caret, setCaret] = useState(0);
@@ -399,6 +401,7 @@ export function Composer({
           {mode}
           <Ic icon={ChevronDown} />
         </MenuButton>
+        {picker?.(mode)}
         <button
           className="ib"
           aria-pressed={preview}

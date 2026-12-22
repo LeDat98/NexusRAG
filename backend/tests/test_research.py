@@ -327,7 +327,7 @@ def research_on(monkeypatch):
     monkeypatch.setattr(settings, "NEXUSRAG_RESEARCH_ENABLED", True)
 
     def install(orch, worker):
-        monkeypatch.setattr(research, "build_providers", lambda kb: (orch, worker))
+        monkeypatch.setattr(research, "build_providers", lambda kb, *a: (orch, worker))
 
     return install
 

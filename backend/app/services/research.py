@@ -134,11 +134,14 @@ def _anthropic_key(kb) -> str | None:
     return settings.ANTHROPIC_API_KEY or None
 
 
-def orchestrator_model_for(kb) -> str:
-    """The workspace's chat model when it is strong enough, else the
-    configured orchestrator (Sonnet 5.5 unless changed)."""
+def orchestrator_model_for(kb, picked: str | None = None) -> str:
+    """The model picked for the chat, else the workspace's chat model, when it
+    is strong enough; else the configured orchestrator (Sonnet 5.5 unless
+    changed)."""
     from app.core.config import settings
 
+    if picked and is_orchestrator_model(picked):
+        return picked
     if kb is not None and (kb.chat_provider or "").lower() == "anthropic" \
             and is_orchestrator_model(kb.chat_model):
         return kb.chat_model
@@ -175,10 +178,11 @@ async def data_documents(db: AsyncSession, workspace_id: int, visible: list[int]
     ]
 
 
-async def research_capabilities(db: AsyncSession, kb, visible: list[int] | None) -> ResearchCapabilities:
+async def research_capabilities(db: AsyncSession, kb, visible: list[int] | None,
+                                model: str | None = None) -> ResearchCapabilities:
     from app.core.config import settings
 
-    orchestrator = orchestrator_model_for(kb)
+    orchestrator = orchestrator_model_for(kb, model)
     worker = settings.NEXUSRAG_RESEARCH_WORKER_MODEL
     reason = None
     if not settings.NEXUSRAG_RESEARCH_ENABLED:
@@ -203,8 +207,9 @@ async def research_capabilities(db: AsyncSession, kb, visible: list[int] | None)
 _provider_cache: dict[tuple, object] = {}
 
 
-def build_providers(kb) -> tuple[object, object]:
-    """(orchestrator, worker) Anthropic providers for a workspace."""
+def build_providers(kb, model: str | None = None, effort: str | None = None) -> tuple[object, object]:
+    """(orchestrator, worker) Anthropic providers for a workspace. ``model``
+    and ``effort``: what was picked for the chat; they steer the orchestrator."""
     from app.core.config import settings
     from app.services.llm.anthropic import AnthropicLLMProvider
 
@@ -225,7 +230,8 @@ def build_providers(kb) -> tuple[object, object]:
         return _provider_cache[sig]
 
     return (
-        _get(orchestrator_model_for(kb), settings.NEXUSRAG_RESEARCH_EFFORT),
+        _get(orchestrator_model_for(kb, model),
+             effort or getattr(kb, "chat_effort", None) or settings.NEXUSRAG_RESEARCH_EFFORT),
         _get(settings.NEXUSRAG_RESEARCH_WORKER_MODEL, "low"),
     )
 
@@ -825,6 +831,8 @@ async def run_research(
     session_factory: Callable | None = None,
     usage_sink: LLMUsage | None = None,
     control: ResearchControl | None = None,
+    model: str | None = None,
+    effort: str | None = None,
 ) -> AsyncGenerator[dict, None]:
     """Run Deep Research and yield chat-agent style events
     (``status``, ``research_plan``, ``research_task``, ``sources``,
@@ -840,10 +848,10 @@ async def run_research(
     from app.core.config import settings
 
     started = time.monotonic()
-    caps = await research_capabilities(db, kb, document_ids)
+    caps = await research_capabilities(db, kb, document_ids, model)
     if not caps.available:
         raise ValueError(caps.reason)
-    orchestrator, worker = providers or build_providers(kb)
+    orchestrator, worker = providers or build_providers(kb, model, effort)
     redact_pii = settings.NEXUSRAG_SAFETY_REDACT_PII
     max_tasks = DEPTH_TASKS.get(depth, DEPTH_TASKS["standard"])
     kinds = ["documents"]

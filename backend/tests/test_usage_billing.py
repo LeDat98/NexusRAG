@@ -314,7 +314,7 @@ async def test_local_workspace_is_never_blocked_by_budget(env, fake_search, use_
 
     await _set_ws(env, ws, chat_provider="ollama", chat_model="gemma3:12b")
     from app.services import llm as llm_pkg
-    monkeypatch.setattr(llm_pkg, "get_chat_provider", lambda kb: FakeProvider([text_turn("free", usage=LLMUsage(
+    monkeypatch.setattr(llm_pkg, "get_chat_provider", lambda kb, *a: FakeProvider([text_turn("free", usage=LLMUsage(
         provider="ollama", model="gemma3:12b", input_tokens=100, output_tokens=10))]))
     r = await env.client.post(f"/api/v1/rag/chat/{ws}/stream", json={"message": "hi"}, headers=env.h("alice"))
     assert r.status_code == 200 and "free" in r.text

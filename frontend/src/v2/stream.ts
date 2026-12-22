@@ -11,7 +11,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { BASE_URL, api, authHeaders, toApiError } from "@/lib/api";
 import type { ResearchInfo, ResearchRun, ResearchTask, ToolCall } from "@/types";
 import { qk } from "./data";
-import type { Approval, Chat, Mode, StatusStep, V2Message } from "./types";
+import type { Approval, Chat, Mode, ModelChoice, StatusStep, V2Message } from "./types";
 
 export const newKey = (ws: number) => `new:${ws}`;
 
@@ -70,6 +70,8 @@ export interface SendArgs {
   chatId: number | null; // null: start a new chat
   message: string;
   mode: Mode;
+  /** a model and effort picked on this page; absent: the chat keeps its own */
+  choice?: ModelChoice;
   history: { role: string; content: string }[];
   qc: QueryClient;
   onChat?: (chat: Chat & { created: boolean }) => void;
@@ -375,6 +377,7 @@ export async function sendTurn(a: SendArgs): Promise<void> {
         history: a.history.slice(-20),
         ...(a.chatId ? { chat_id: a.chatId } : { new_chat: true }),
         ...modeFlags(a.mode),
+        ...(a.choice ? { model: a.choice.model ?? "default", effort: a.choice.effort ?? "default" } : {}),
         can_approve: true, // this UI shows the approval card for outside tools (08 F4)
       }),
       signal: abort.signal,

@@ -102,6 +102,8 @@ _VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 # effort, and only up to ``high``; the others reject the parameter.
 _BUDGET_THINKING = re.compile(r"^claude-(opus|sonnet|haiku)-4(-[015])?(-\d{8})?$")
 _EFFORT_UP_TO_HIGH = re.compile(r"^claude-opus-4-5(-\d{8})?$")
+# ``xhigh`` came after these.
+_EFFORT_NO_XHIGH = re.compile(r"^claude-(opus|sonnet)-4-6(-\d{8})?$")
 _MIN_THINKING_BUDGET = 1024
 
 
@@ -111,19 +113,32 @@ def budget_thinking(model: str) -> bool:
 
 
 def effort_for(model: str, effort: str) -> str | None:
-    """The effort to send to ``model``, or None when it takes none."""
-    if not budget_thinking(model):
-        return effort
-    if _EFFORT_UP_TO_HIGH.match(model):
-        return effort if effort in ("low", "medium", "high") else "high"
-    return None
+    """The effort to send to ``model``, or None when it takes none. A level the
+    model lacks becomes the highest one below it."""
+    levels = supported_efforts(model)
+    if not levels or effort in levels:
+        return effort if levels else None
+    order = ("low", "medium", "high", "xhigh", "max")
+    below = [x for x in levels if effort in order and order.index(x) < order.index(effort)]
+    return below[-1] if below else "high"
+
+
+def supported_efforts(model: str) -> tuple[str, ...]:
+    """The effort levels ``model`` accepts, lowest first; empty when none."""
+    if _EFFORT_UP_TO_HIGH.match(model or ""):
+        return ("low", "medium", "high")
+    if budget_thinking(model):
+        return ()
+    if _EFFORT_NO_XHIGH.match(model or ""):
+        return ("low", "medium", "high", "max")
+    return ("low", "medium", "high", "xhigh", "max")
 
 
 def thinking_params(model: str, think: bool, effort: str, max_tokens: int) -> dict:
     """``thinking`` and ``output_config.effort`` for one request to ``model``."""
     if not budget_thinking(model):
         return {"thinking": {"type": "adaptive", "display": "summarized"} if think else {"type": "adaptive"},
-                "output_config": {"effort": effort}}
+                "output_config": {"effort": effort_for(model, effort)}}
     out: dict[str, Any] = {}
     budget = max(_MIN_THINKING_BUDGET, max_tokens // 2)
     if think and budget < max_tokens:
