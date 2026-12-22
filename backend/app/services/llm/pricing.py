@@ -19,7 +19,8 @@ either ``"local"`` or USD per million tokens::
 ``cache_read`` to 0.1x input. ``above`` with ``input``/``output``/``cache_read``
 prices a request whose prompt is longer than ``above`` tokens.
 
-Sources (checked 2026-12-12): Claude prices from Anthropic's model table;
+Sources (checked 2026-12-12; Opus 5.6 and Sonnet 5.6 on 2026-12-22): Claude
+prices from Anthropic's pricing page;
 Gemini 2.5 prices from LiteLLM's model_prices_and_context_window.json (Google's
 page was not reachable from the build machine). Gemini 3.x models carry dated
 introductory prices that change on 2027-01-01 and are not built in.
@@ -82,12 +83,14 @@ BUILTIN: dict[str, Price] = {
     "claude-mythos-5-1": Price(10.00, 50.00, 0.25),
     "claude-fable-5": Price(10.00, 50.00),
     "claude-mythos-5": Price(10.00, 50.00),
+    "claude-opus-5-6": Price(4.00, 20.00, 0.20),
     "claude-opus-5-5": Price(4.00, 20.00, 0.20),
     "claude-opus-5": Price(5.00, 25.00),
     "claude-opus-4-8": Price(5.00, 25.00),
     "claude-opus-4-7": Price(5.00, 25.00),
     "claude-opus-4-6": Price(5.00, 25.00),
     "claude-opus-4-5": Price(5.00, 25.00),  # deprecated, retires 2027-01-22
+    "claude-sonnet-5-6": Price(2.00, 10.00, 0.10),
     "claude-sonnet-5-5": Price(2.00, 10.00, 0.10),
     "claude-sonnet-5": Price(2.00, 10.00),
     "claude-sonnet-4-6": Price(3.00, 15.00),
@@ -190,15 +193,22 @@ def combine(kinds: dict[str, int]) -> str | None:
     return None
 
 
-def workspace_model(kb) -> tuple[str, str]:
-    """(provider, model) a workspace chats with, without building a client."""
+def server_model(provider: str) -> str:
+    """The server's default model of ``provider``."""
+    from app.core.config import settings
+
+    return {"ollama": settings.OLLAMA_MODEL, "anthropic": settings.ANTHROPIC_MODEL}.get(
+        provider, settings.LLM_MODEL_FAST)
+
+
+def workspace_model(kb, model: str | None = None) -> tuple[str, str]:
+    """(provider, model) a workspace chats with, without building a client.
+    ``model``: the one picked for a chat, if any."""
     from app.core.config import settings
 
     provider = ((getattr(kb, "chat_provider", None) if kb is not None else None) or settings.LLM_PROVIDER).lower()
     custom = getattr(kb, "chat_model", None) if kb is not None and getattr(kb, "chat_provider", None) else None
-    default = {"ollama": settings.OLLAMA_MODEL, "anthropic": settings.ANTHROPIC_MODEL}.get(
-        provider, settings.LLM_MODEL_FAST)
-    return provider, custom or default
+    return provider, model or custom or server_model(provider)
 
 
 def describe(provider: str, model: str) -> dict:

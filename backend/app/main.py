@@ -109,6 +109,10 @@ async def lifespan(app: FastAPI):
     else:
         logger.info("AUTO_CREATE_TABLES=false — skipping auto-migration")
 
+    # Per-workspace data outside the database is kept apart per database
+    from app.core import instance
+    await instance.load(engine)
+
     from app.services import ingestion_queue
     if settings.NEXUSRAG_INGESTION_WORKER_ENABLED:
         ingestion_queue.start_worker()
@@ -202,4 +206,4 @@ else:
     app.mount("/static/doc-images", StaticFiles(directory=str(_docling_data)), name="static_doc_images")
 
 # Import models so SQLAlchemy registers them
-from app.models import knowledge_base, document, chat, chat_message, ingestion_job, document_chunk, connector, auth, suggestion_set  # noqa: E402, F401
+from app.models import knowledge_base, document, chat, chat_message, ingestion_job, document_chunk, connector, auth, suggestion_set, instance_meta  # noqa: E402, F401

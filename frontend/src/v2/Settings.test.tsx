@@ -116,6 +116,43 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+const MODELS = {
+  provider: "anthropic", default_model: "claude-sonnet-5-5", server_model: "claude-sonnet-5-5",
+  default_effort: "high", server_effort: "high", research_effort: "high",
+  models: ["claude-opus-5-6", "claude-sonnet-5-5", "claude-haiku-5-5"].map((m) => ({
+    model: m, provider: "anthropic", billing: "paid", price: { input: 2, output: 10 }, allowed: true,
+    efforts: ["low", "medium", "high", "xhigh", "max"], research_model: m,
+  })),
+};
+
+describe("workspace models", () => {
+  it("saves a default model with its provider, an effort and a limit", async () => {
+    serve({ "/workspaces/2/models": MODELS });
+    vi.mocked(api.put).mockResolvedValue({});
+    wrap("workspace");
+    await userEvent.selectOptions(await screen.findByLabelText("Default model"), "claude-opus-5-6");
+    await userEvent.selectOptions(screen.getByLabelText("Default effort"), "medium");
+    await userEvent.click(screen.getByRole("radio", { name: /Only these/ }));
+    const def = screen.getByRole("checkbox", { name: /Opus 5.6/ }) as HTMLInputElement;
+    expect(def.checked && def.disabled).toBe(true); // the default stays available
+    await userEvent.click(screen.getByRole("checkbox", { name: /Haiku 5.5/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Save/ }));
+    expect(api.put).toHaveBeenCalledWith("/workspaces/2", expect.objectContaining({
+      chat_provider: "anthropic", chat_model: "claude-opus-5-6", chat_effort: "medium", allowed_models: ["claude-haiku-5-5"],
+    }));
+  });
+  it("sends nothing about models when only the name changes", async () => {
+    serve({ "/workspaces/2/models": MODELS });
+    vi.mocked(api.put).mockResolvedValue({});
+    wrap("workspace");
+    await screen.findByLabelText("Default model");
+    await userEvent.type(screen.getByDisplayValue(WS.name), "x");
+    await userEvent.click(screen.getByRole("button", { name: /^Save/ }));
+    const body = vi.mocked(api.put).mock.calls[0][1] as Record<string, unknown>;
+    expect(Object.keys(body).filter((k) => /model|effort|provider/.test(k))).toEqual([]);
+  });
+});
+
 describe("sections", () => {
   it("picks the section from ?s= and falls back to Account", () => {
     expect(sectionOf("usage")).toBe("usage");

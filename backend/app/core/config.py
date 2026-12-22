@@ -33,12 +33,16 @@ class Settings(BaseSettings):
 
     # Anthropic (Claude) — used when LLM_PROVIDER=anthropic
     ANTHROPIC_API_KEY: str = Field(default="")
-    # e.g. claude-haiku-5-5 (fast, cheap) | claude-sonnet-5-5 | claude-opus-5-5
+    # e.g. claude-haiku-5-5 (fast, cheap) | claude-sonnet-5-6 | claude-opus-5-6 | claude-sonnet-5-5
     ANTHROPIC_MODEL: str = Field(default="claude-sonnet-5-5")
     # Effort when thinking is enabled: "low" | "medium" | "high" | "xhigh" | "max"
     # (thinking off → "low"). Claude thinking is always adaptive.
     ANTHROPIC_EFFORT: str = Field(default="high")
-    # Server-side refusal fallback (Sonnet 5.5 / Opus 5.5; Haiku has none)
+    # Models people can pick for a chat, comma-separated, for LLM_PROVIDER.
+    # Empty: a built-in list (Ollama: what is installed). A workspace owner can
+    # narrow it down. The default model is always offered.
+    NEXUSRAG_CHAT_MODELS: str = Field(default="")
+    # Server-side refusal fallback (Sonnet and Opus 5.5 / 5.6; Haiku has none)
     ANTHROPIC_ENABLE_FALLBACK: bool = Field(default=True)
     # Optional custom endpoint (proxy / gateway)
     ANTHROPIC_BASE_URL: str = Field(default="")

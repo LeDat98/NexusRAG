@@ -3,8 +3,8 @@ Anthropic (Claude) LLM Provider
 ================================
 Concrete implementation using the official ``anthropic`` Python SDK.
 
-Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
-``claude-opus-5-5`` ...). Notes on the request shape these models accept:
+Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-6``,
+``claude-opus-5-6``, the 5.5 models ...). Notes on the request shape these models accept:
 
 - Sampling parameters (``temperature`` …) are not sent: current models reject
   non-default values and the SDK no longer exposes them. The ``temperature``
@@ -12,7 +12,9 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
 - Thinking is always adaptive. Depth is controlled with ``output_config.effort``
   (``think=False`` → ``low`` effort; ``think=True`` → ``ANTHROPIC_EFFORT`` and a
   summarized thinking display so the UI can stream the reasoning).
-  ``{"type": "disabled"}`` is avoided because Sonnet 5.5 / Opus 5.5 reject it.
+  ``{"type": "disabled"}`` is avoided because Sonnet and Opus reject it from
+  5.5 on. From 5.6 on a summary arrives in one piece when its block ends, and
+  a block may have none.
   Models from before adaptive thinking (Opus 4.5, Haiku 4.5) reject it: they
   get a thinking token budget instead, and effort only where they take it.
 - Native tool calling: ``astream`` yields a ``function_call`` chunk per
@@ -22,6 +24,12 @@ Targets the current Claude models (``claude-haiku-5-5``, ``claude-sonnet-5-5``,
 - Refusals (``stop_reason == "refusal"``) are handled explicitly. For models
   that support it, the server-side refusal fallback is enabled
   (``fallbacks="default"``).
+- From 5.6 on, a schema (structured output or a strict tool) can fail: the
+  response ends with ``schema_enforcement_failed``. It is dropped and the
+  request is sent once more (``_SCHEMA_ATTEMPTS``).
+- From 5.6 on, a thinking block is refused (400) once the system prompt, the
+  tools or an earlier message changed. Histories here are append-only within a
+  turn; a caller that must change the request calls :meth:`forget_reasoning`.
 """
 from __future__ import annotations
 
@@ -75,11 +83,17 @@ _FALLBACK_BETA = "server-side-fallback-2026-07-01"
 # (Claude Haiku 5.5 has no server-side fallback.)
 _FALLBACK_MODEL_PREFIXES = (
     "claude-sonnet-5-5",
-    "claude-opus-5-5",
-    "claude-opus-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5",  # and 5.5, 5.6
     "claude-fable-",
     "claude-mythos-",
 )
+
+# Requests sent when the output does not match the schema: the first one and
+# one more (it is billed again, and sending it again often succeeds).
+_SCHEMA_FAILED = "schema_enforcement_failed"
+_SCHEMA_ATTEMPTS = 2
+SCHEMA_FAILED_MESSAGE = "The model's tool call did not match the tool's format. Please try again."
 
 _VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 
@@ -88,6 +102,8 @@ _VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 # effort, and only up to ``high``; the others reject the parameter.
 _BUDGET_THINKING = re.compile(r"^claude-(opus|sonnet|haiku)-4(-[015])?(-\d{8})?$")
 _EFFORT_UP_TO_HIGH = re.compile(r"^claude-opus-4-5(-\d{8})?$")
+# ``xhigh`` came after these.
+_EFFORT_NO_XHIGH = re.compile(r"^claude-(opus|sonnet)-4-6(-\d{8})?$")
 _MIN_THINKING_BUDGET = 1024
 
 
@@ -97,19 +113,32 @@ def budget_thinking(model: str) -> bool:
 
 
 def effort_for(model: str, effort: str) -> str | None:
-    """The effort to send to ``model``, or None when it takes none."""
-    if not budget_thinking(model):
-        return effort
-    if _EFFORT_UP_TO_HIGH.match(model):
-        return effort if effort in ("low", "medium", "high") else "high"
-    return None
+    """The effort to send to ``model``, or None when it takes none. A level the
+    model lacks becomes the highest one below it."""
+    levels = supported_efforts(model)
+    if not levels or effort in levels:
+        return effort if levels else None
+    order = ("low", "medium", "high", "xhigh", "max")
+    below = [x for x in levels if effort in order and order.index(x) < order.index(effort)]
+    return below[-1] if below else "high"
+
+
+def supported_efforts(model: str) -> tuple[str, ...]:
+    """The effort levels ``model`` accepts, lowest first; empty when none."""
+    if _EFFORT_UP_TO_HIGH.match(model or ""):
+        return ("low", "medium", "high")
+    if budget_thinking(model):
+        return ()
+    if _EFFORT_NO_XHIGH.match(model or ""):
+        return ("low", "medium", "high", "max")
+    return ("low", "medium", "high", "xhigh", "max")
 
 
 def thinking_params(model: str, think: bool, effort: str, max_tokens: int) -> dict:
     """``thinking`` and ``output_config.effort`` for one request to ``model``."""
     if not budget_thinking(model):
         return {"thinking": {"type": "adaptive", "display": "summarized"} if think else {"type": "adaptive"},
-                "output_config": {"effort": effort}}
+                "output_config": {"effort": effort_for(model, effort)}}
     out: dict[str, Any] = {}
     budget = max(_MIN_THINKING_BUDGET, max_tokens // 2)
     if think and budget < max_tokens:
@@ -125,7 +154,12 @@ REFUSAL_MESSAGE = (
 
 # Block types that must not be echoed when they appear *before* the last
 # ``fallback`` block of a response (they belong to the model that declined).
-_PRE_FALLBACK_DROP = {"thinking", "redacted_thinking", "tool_use"}
+_REASONING_BLOCKS = {"thinking", "redacted_thinking"}
+_PRE_FALLBACK_DROP = _REASONING_BLOCKS | {"tool_use"}
+
+
+def _block_type(block) -> str | None:
+    return block.get("type") if isinstance(block, dict) else getattr(block, "type", None)
 
 
 @functools.lru_cache(maxsize=8)
@@ -382,6 +416,8 @@ class AnthropicLLMProvider(LLMProvider):
             logger.warning(
                 "Claude response truncated at max_tokens | model=%s", self._model,
             )
+        elif message.stop_reason == _SCHEMA_FAILED:
+            logger.warning("Claude output did not match the schema | model=%s", self._model)
 
     # ------------------------------------------------------------------
     # LLMProvider interface
@@ -451,7 +487,10 @@ class AnthropicLLMProvider(LLMProvider):
 
         Yields ``thinking`` / ``text`` chunks as they arrive, then a
         ``function_call`` chunk per ``tool_use`` block, a ``usage`` chunk and
-        finally a ``turn_end`` chunk carrying the assistant content.
+        finally a ``turn_end`` chunk carrying the assistant content. A
+        response whose tool call does not match the schema is dropped (a
+        ``restart`` chunk when some of its text was already sent) and asked
+        for once more.
         """
         params = self._request_params(
             messages,
@@ -460,31 +499,42 @@ class AnthropicLLMProvider(LLMProvider):
             think=think,
             tools=tools,
         )
-        started = time.monotonic()
 
-        try:
-            async with self._stream_ctx(self._aclient, params) as stream:
-                async for event in stream:
-                    if event.type == "content_block_start":
-                        if getattr(event.content_block, "type", None) == "fallback":
-                            # A fallback model took over mid-response; it
-                            # restarts the answer from the beginning.
-                            logger.info("Claude fallback engaged | model=%s", self._model)
-                    elif event.type == "content_block_delta":
-                        delta = event.delta
-                        if delta.type == "text_delta" and delta.text:
-                            yield StreamChunk(type="text", text=delta.text)
-                        elif delta.type == "thinking_delta" and delta.thinking:
-                            yield StreamChunk(type="thinking", text=delta.thinking)
-                message = await stream.get_final_message()
-        except anthropic.APIError as e:
-            logger.error("Anthropic streaming failed: %s", e)
-            yield StreamChunk(type="error", text=str(e)[:500])
-            yield StreamChunk(type="text", text="")
-            return
+        for attempt in range(1, _SCHEMA_ATTEMPTS + 1):
+            started = time.monotonic()
+            text_sent = False
+            try:
+                async with self._stream_ctx(self._aclient, params) as stream:
+                    async for event in stream:
+                        if event.type == "content_block_start":
+                            if getattr(event.content_block, "type", None) == "fallback":
+                                # A fallback model took over mid-response; it
+                                # restarts the answer from the beginning.
+                                logger.info("Claude fallback engaged | model=%s", self._model)
+                        elif event.type == "content_block_delta":
+                            delta = event.delta
+                            if delta.type == "text_delta" and delta.text:
+                                text_sent = True
+                                yield StreamChunk(type="text", text=delta.text)
+                            elif delta.type == "thinking_delta" and delta.thinking:
+                                yield StreamChunk(type="thinking", text=delta.thinking)
+                    message = await stream.get_final_message()
+            except anthropic.APIError as e:
+                logger.error("Anthropic streaming failed: %s", e)
+                yield StreamChunk(type="error", text=str(e)[:500])
+                yield StreamChunk(type="text", text="")
+                return
 
-        yield StreamChunk(type="usage", usage=self._usage(message, started))
-        self._log_stop(message)
+            yield StreamChunk(type="usage", usage=self._usage(message, started))
+            self._log_stop(message)
+            if message.stop_reason != _SCHEMA_FAILED:
+                break
+            if text_sent:
+                yield StreamChunk(type="restart")
+            if attempt == _SCHEMA_ATTEMPTS:
+                yield StreamChunk(type="error", text=SCHEMA_FAILED_MESSAGE)
+                yield StreamChunk(type="text", text="")
+                return
 
         if message.stop_reason == "refusal":
             # the category first, so the caller can tell a refusal from an answer
@@ -527,7 +577,8 @@ class AnthropicLLMProvider(LLMProvider):
         """One request constrained to ``schema`` (structured outputs).
 
         Returns ``(parsed JSON, usage)``; ``(None, usage)`` on refusal,
-        truncation or an API error (logged)."""
+        truncation, output that does not match the schema twice in a row, or
+        an API error (logged). ``usage`` covers every request sent."""
         params = self._request_params(
             messages, max_tokens=max_tokens, system_prompt=system_prompt, think=False,
         )
@@ -536,16 +587,24 @@ class AnthropicLLMProvider(LLMProvider):
             **({"effort": level} if level else {}),
             "format": {"type": "json_schema", "schema": schema},
         }
-        started = time.monotonic()
-        try:
-            async with self._stream_ctx(self._aclient, params) as stream:
-                message = await stream.get_final_message()
-        except anthropic.APIError as e:
-            logger.error("Anthropic structured call failed: %s", e)
-            return None, None
-        usage = self._usage(message, started)
-        self._log_stop(message)
-        if message.stop_reason in ("refusal", "max_tokens"):
+        usage: LLMUsage | None = None
+        for _ in range(_SCHEMA_ATTEMPTS):
+            started = time.monotonic()
+            try:
+                async with self._stream_ctx(self._aclient, params) as stream:
+                    message = await stream.get_final_message()
+            except anthropic.APIError as e:
+                logger.error("Anthropic structured call failed: %s", e)
+                return None, usage
+            spent = self._usage(message, started)
+            if usage is None:
+                usage = spent
+            else:
+                usage.add(spent)
+            self._log_stop(message)
+            if message.stop_reason != _SCHEMA_FAILED:
+                break
+        if message.stop_reason in ("refusal", "max_tokens", _SCHEMA_FAILED):
             return None, usage
         text, _ = self._extract(message)
         try:
@@ -652,6 +711,18 @@ class AnthropicLLMProvider(LLMProvider):
             LLMMessage(role="assistant", _raw_provider_content=assistant_turn),
             LLMMessage(role="user", _raw_provider_content={"role": "user", "content": blocks}),
         ]
+
+    def forget_reasoning(self, messages: list[LLMMessage]) -> list[LLMMessage]:
+        """Earlier assistant turns without their thinking blocks (new
+        messages; the given ones are left as they are)."""
+        out = []
+        for m in messages:
+            raw = m._raw_provider_content
+            if isinstance(raw, dict) and raw.get("role") == "assistant" and isinstance(raw.get("content"), list):
+                content = [b for b in raw["content"] if _block_type(b) not in _REASONING_BLOCKS]
+                m = LLMMessage(role=m.role, content=m.content, _raw_provider_content={**raw, "content": content})
+            out.append(m)
+        return out
 
     def supports_vision(self) -> bool:
         return True

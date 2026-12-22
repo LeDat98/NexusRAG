@@ -34,6 +34,7 @@ async def drain(agen):
 
 from app.services.llm.anthropic import (  # noqa: E402
     REFUSAL_MESSAGE,
+    SCHEMA_FAILED_MESSAGE,
     AnthropicLLMProvider,
     build_tool_result_message,
     to_anthropic_tools,
@@ -201,6 +202,88 @@ async def test_claude_truncated_tool_call_is_not_run():
     install_claude_stream(p, [], claude_message([tool_use], stop_reason="max_tokens"))
     chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[TOOL]))
     assert "function_call" not in [c.type for c in chunks]
+
+
+# ── Sonnet 5.6 / Opus 5.6 ────────────────────────────────────────────────
+
+def install_claude_streams(provider, turns):
+    """One ``(events, final message)`` per request, in order; returns the requests sent."""
+    sent = []
+
+    def stream(**params):
+        events, final = turns[len(sent)]
+        sent.append(params)
+        return FakeClaudeStream(events, final)
+
+    messages_ns = NS(stream=stream)
+    provider._aclient = NS(messages=messages_ns, beta=NS(messages=messages_ns))
+    return sent
+
+
+def _text_event(text):
+    return NS(type="content_block_delta", delta=NS(type="text_delta", text=text))
+
+
+def _tool_use(**args):
+    return NS(type="tool_use", id="t1", name="search_documents", input=args)
+
+
+@pytest.mark.parametrize("model", ["claude-sonnet-5-6", "claude-opus-5-6"])
+def test_claude_5_6_request(model):
+    p = claude(model)._request_params(
+        [LLMMessage(role="user", content="hi")], max_tokens=100, system_prompt=None, think=False)
+    assert p["thinking"] == {"type": "adaptive"} and p["output_config"] == {"effort": "low"}
+    assert p["fallbacks"] == "default" and p["betas"]
+
+
+async def test_claude_schema_failure_drops_the_response_and_asks_again():
+    p = claude("claude-opus-5-6")
+    failed = claude_message([_tool_use(query="cut of")], stop_reason="schema_enforcement_failed")
+    good = claude_message([_tool_use(query="revenue")], stop_reason="tool_use")
+    sent = install_claude_streams(p, [([_text_event("Let me")], failed), ([_text_event("Looking.")], good)])
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[TOOL]))
+    assert [c.type for c in chunks] == ["text", "usage", "restart", "text", "usage", "function_call", "turn_end"]
+    assert [c.function_call["args"] for c in chunks if c.type == "function_call"] == [{"query": "revenue"}]
+    assert len(sent) == 2 and sent[0] == sent[1]
+
+
+async def test_claude_schema_failure_twice_is_an_error_and_runs_nothing():
+    p = claude("claude-opus-5-6")
+    failed = ([], claude_message([_tool_use(query="x")], stop_reason="schema_enforcement_failed"))
+    sent = install_claude_streams(p, [failed, failed])
+    chunks = await drain(p.astream([LLMMessage(role="user", content="q")], tools=[TOOL]))
+    # both requests are billed; no text was sent, so nothing to take back
+    assert [c.type for c in chunks] == ["usage", "usage", "error", "text"]
+    assert chunks[2].text == SCHEMA_FAILED_MESSAGE and len(sent) == 2
+
+
+async def test_claude_structured_output_that_misses_the_schema():
+    p = claude("claude-sonnet-5-6")
+    ask = [LLMMessage(role="user", content="q")]
+    failed = ([], claude_message([NS(type="text", text='{"a": ')], stop_reason="schema_enforcement_failed"))
+    good = ([], claude_message([NS(type="text", text='{"a": 1}')]))
+    install_claude_streams(p, [failed, good])
+    data, usage = await p.acomplete_json(ask, schema={"type": "object"})
+    assert data == {"a": 1}
+    assert usage.input_tokens == 2 * 1200 and usage.output_tokens == 2 * 80  # both requests counted
+
+    # cut-short JSON that happens to parse is not used either
+    failed = ([], claude_message([NS(type="text", text="{}")], stop_reason="schema_enforcement_failed"))
+    sent = install_claude_streams(p, [failed, failed])
+    data, usage = await p.acomplete_json(ask, schema={"type": "object"})
+    assert data is None and usage.output_tokens == 2 * 80 and len(sent) == 2
+
+
+def test_claude_forget_reasoning_drops_only_thinking_blocks():
+    turn = {"role": "assistant", "content": [
+        NS(type="thinking", thinking="t"), {"type": "redacted_thinking"}, NS(type="text", text="a"), _tool_use(query="x")]}
+    result = {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "R"}]}
+    before = [LLMMessage(role="user", content="q"), LLMMessage(role="assistant", _raw_provider_content=turn),
+              LLMMessage(role="user", _raw_provider_content=result)]
+    after = claude("claude-opus-5-6").forget_reasoning(before)
+    assert after[0] is before[0] and after[2] is before[2]
+    assert [b.type for b in after[1]._raw_provider_content["content"]] == ["text", "tool_use"]
+    assert len(turn["content"]) == 4  # the given turn is untouched
 
 
 def test_claude_fallback_echo_rule():

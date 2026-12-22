@@ -54,6 +54,7 @@ OFFICIAL_CLAUDE = {
     "claude-fable-5-2": (8, 40, 10, 0.20), "claude-mythos-5-2": (8, 40, 10, 0.20),
     "claude-fable-5-1": (10, 50, 12.50, 0.25), "claude-mythos-5-1": (10, 50, 12.50, 0.25),
     "claude-fable-5": (10, 50, 12.50, 1), "claude-mythos-5": (10, 50, 12.50, 1),
+    "claude-opus-5-6": (4, 20, 5, 0.20), "claude-sonnet-5-6": (2, 10, 2.50, 0.10),  # checked 2026-12-22
     "claude-opus-5-5": (4, 20, 5, 0.20), "claude-opus-5": (5, 25, 6.25, 0.50),
     "claude-opus-4-8": (5, 25, 6.25, 0.50), "claude-opus-4-7": (5, 25, 6.25, 0.50),
     "claude-opus-4-6": (5, 25, 6.25, 0.50), "claude-opus-4-5": (5, 25, 6.25, 0.50),
@@ -313,7 +314,7 @@ async def test_local_workspace_is_never_blocked_by_budget(env, fake_search, use_
 
     await _set_ws(env, ws, chat_provider="ollama", chat_model="gemma3:12b")
     from app.services import llm as llm_pkg
-    monkeypatch.setattr(llm_pkg, "get_chat_provider", lambda kb: FakeProvider([text_turn("free", usage=LLMUsage(
+    monkeypatch.setattr(llm_pkg, "get_chat_provider", lambda kb, *a: FakeProvider([text_turn("free", usage=LLMUsage(
         provider="ollama", model="gemma3:12b", input_tokens=100, output_tokens=10))]))
     r = await env.client.post(f"/api/v1/rag/chat/{ws}/stream", json={"message": "hi"}, headers=env.h("alice"))
     assert r.status_code == 200 and "free" in r.text

@@ -1111,7 +1111,12 @@ async def chat_with_documents(
     """Chat with documents using NexusRAG retrieval + LLM answer generation."""
     kb = await verify_workspace_access(workspace_id, db, principal)
     from app.services.budget import enforce_budget, record_usage
-    budget = await enforce_budget(db, principal, kb)
+    from app.services.llm import choice as model_choice
+    try:
+        picked = await model_choice.resolve(kb, request.model, request.effort)
+    except model_choice.ChoiceError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from None
+    budget = await enforce_budget(db, principal, kb, model=picked.model)
     # Retrieval sees only the documents this caller may read.
     document_ids = scope_document_ids(request.document_ids, await _visible(db, principal, workspace_id))
 
@@ -1290,7 +1295,7 @@ async def chat_with_documents(
     from app.services.llm.types import LLMImagePart, LLMMessage, LLMResult
     from app.services.llm.usage import track_usage, usage_to_dict
 
-    provider = get_chat_provider(kb)
+    provider = get_chat_provider(kb, picked.model, picked.effort)
 
     # ── Prompt architecture for local models (gemma3, etc.) ──────────
     # Key insight: Local models ignore system prompts when context is long.

@@ -170,6 +170,15 @@ class LLMProvider(ABC):
             LLMMessage(role="user", content="\n\n".join(parts), images=images),
         ]
 
+    def forget_reasoning(self, messages: list[LLMMessage]) -> list[LLMMessage]:
+        """``messages`` without the model's reasoning from earlier turns.
+
+        Call it before asking again with other tools or another system prompt
+        in the same turn: a provider can tie reasoning to the exact request
+        that produced it and refuse it after such a change.
+        """
+        return messages
+
     @abstractmethod
     def supports_vision(self) -> bool:
         """Whether this provider/model supports image inputs."""

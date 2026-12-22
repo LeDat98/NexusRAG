@@ -47,20 +47,66 @@ class VectorStore:
     """
 
     COLLECTION_PREFIX = "kb_"
+    OWNER_KEY = "nexusrag_db"  # collection metadata: the database that owns it
 
     def __init__(self, workspace_id: int):
         self.workspace_id = workspace_id
-        self.collection_name = f"{self.COLLECTION_PREFIX}{workspace_id}"
+        self._collection_name: str | None = None
         self._collection = None
+
+    @property
+    def collection_name(self) -> str:
+        """``kb_<id>`` for the database that owns that collection, else
+        ``kb_<database>_<id>``, so two databases sharing one Chroma server
+        keep their workspaces apart (app.core.instance). An unmarked
+        ``kb_<id>`` left by an earlier version is claimed by the first
+        database that uses it."""
+        if self._collection_name is None:
+            self._collection_name = self._resolve_name()
+        return self._collection_name
+
+    def _resolve_name(self) -> str:
+        from app.core import instance
+
+        legacy = f"{self.COLLECTION_PREFIX}{self.workspace_id}"
+        iid = instance.current()
+        if iid is None:
+            return legacy
+        own = f"{self.COLLECTION_PREFIX}{iid}_{self.workspace_id}"
+        client = get_chroma_client()
+        for name in (own, legacy):
+            try:
+                col = client.get_collection(name)
+            except Exception as e:  # NotFoundError (older Chroma: ValueError)
+                if type(e).__name__ == "NotFoundError" or "does not exist" in str(e):
+                    continue
+                raise
+            meta = dict(col.metadata or {})
+            owner = meta.get(self.OWNER_KEY)
+            if name == own or owner == iid:
+                return name
+            if owner is None:
+                # Chroma refuses metadata that names the distance function
+                # again; the collection keeps it either way.
+                meta = {k: v for k, v in meta.items() if not k.startswith("hnsw:")}
+                col.modify(metadata={**meta, self.OWNER_KEY: iid})
+                logger.info(f"Collection {legacy} now belongs to database {iid}")
+                return legacy
+        return own
 
     @property
     def collection(self) -> chromadb.Collection:
         """Get or create the collection."""
         if self._collection is None:
+            from app.core import instance
+
+            metadata = {"hnsw:space": "cosine"}
+            if instance.current():
+                metadata[self.OWNER_KEY] = instance.current()
             client = get_chroma_client()
             self._collection = client.get_or_create_collection(
                 name=self.collection_name,
-                metadata={"hnsw:space": "cosine"},
+                metadata=metadata,
             )
         return self._collection
 

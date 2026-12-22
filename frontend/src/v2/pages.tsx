@@ -16,6 +16,7 @@ import { Answer } from "./Answer";
 import { UserText } from "./UserText";
 import { plainText } from "./markdown";
 import { ACCEPT, Composer, currentMode } from "./Composer";
+import { ModelPicker, useModelChoice, usePicks } from "./ModelPicker";
 import { useThread } from "./ctx";
 import {
   useChats, useDocuments, useFollowups, useHistory, usePromptLibrary, useRenameChat, useRenameDocument, useStarters, useUpload,
@@ -245,6 +246,7 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
   const wsName = wsList.data?.find((w) => w.id === ws)?.name ?? "this workspace";
   const noDocs = docs.isSuccess && (docs.data ?? []).length === 0;
 
+  const model = useModelChoice(ws, chatId, hist.data?.chat);
   const send = (text: string, mode: Mode) => {
     pinned.current = true;
     sendTurn({
@@ -252,10 +254,13 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
       chatId,
       message: text,
       mode,
+      choice: model.picked,
       history: messages.filter((m) => !m.error).map((m) => ({ role: m.role, content: m.content })),
       qc,
       onChat: (c) => {
-        if (!chatId) nav(`/w/${ws}/c/${c.id}`, { replace: true });
+        if (chatId) return;
+        usePicks.getState().move(newKey(ws), String(c.id));
+        nav(`/w/${ws}/c/${c.id}`, { replace: true });
       },
     });
   };
@@ -298,6 +303,9 @@ export function ChatPage({ ws, chatId }: { ws: number; chatId: number | null }) 
       onSend={send}
       onStop={() => stopTurn(liveKey)}
       completions={completions}
+      picker={(mode) => (
+        <ModelPicker options={model.options} current={model.current} mode={mode} onChange={model.set} up={!big} />
+      )}
       meter={big ? undefined : <ContextMeterButton ctx={latestContext(messages)} />}
       hint={
         !big && showHint && messages.some((m) => m.provenance?.traces.length) ? (

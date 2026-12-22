@@ -103,35 +103,43 @@ def get_embedding_provider() -> EmbeddingProvider:
 # Per-workspace chat provider (L5)
 # ---------------------------------------------------------------------------
 
-_workspace_providers: dict[int, tuple[tuple, LLMProvider]] = {}
+# (workspace id, model, effort) -> (settings it was built from, provider)
+_workspace_providers: dict[tuple[int, str | None, str | None], tuple[tuple, LLMProvider]] = {}
+_MAX_WORKSPACE_PROVIDERS = 256
 
 
 def clear_workspace_provider_cache(workspace_id: int | None = None) -> None:
-    if workspace_id is None:
-        _workspace_providers.clear()
-    else:
-        _workspace_providers.pop(workspace_id, None)
+    for key in list(_workspace_providers):
+        if workspace_id is None or key[0] == workspace_id:
+            _workspace_providers.pop(key, None)
 
 
-def get_chat_provider(kb) -> LLMProvider:
+def get_chat_provider(kb, model: str | None = None, effort: str | None = None) -> LLMProvider:
     """The chat provider for a workspace: its own provider / model / API key
-    when set (the key is stored encrypted), else the server default."""
+    when set (the key is stored encrypted), else the server default.
+
+    ``model`` / ``effort``: what a person picked for a chat (checked by
+    :func:`app.services.llm.choice.resolve`); None = the workspace's."""
     from app.core.config import settings
 
-    if kb is None or not getattr(kb, "chat_provider", None):
+    own_provider = getattr(kb, "chat_provider", None) if kb is not None else None
+    own_effort = getattr(kb, "chat_effort", None) if kb is not None else None
+    if kb is None or not (own_provider or own_effort or model or effort):
         return get_llm_provider()
-    signature = (kb.chat_provider, kb.chat_model, kb.chat_api_key_enc)
-    cached = _workspace_providers.get(kb.id)
+    signature = (own_provider, kb.chat_model, kb.chat_api_key_enc, own_effort)
+    cache_key = (kb.id, model, effort)
+    cached = _workspace_providers.get(cache_key)
     if cached and cached[0] == signature:
         return cached[1]
 
     key = None
-    if kb.chat_api_key_enc:
+    if own_provider and kb.chat_api_key_enc:
         from app.core.auth import decrypt_secret
         key = decrypt_secret(kb.chat_api_key_enc)
         if key is None:
             raise ValueError("The workspace API key cannot be decrypted; an owner must set it again")
-    provider = kb.chat_provider.lower()
+    from app.services.llm.pricing import workspace_model
+    provider, name = workspace_model(kb, model)
     if provider == "anthropic":
         from app.services.llm.anthropic import AnthropicLLMProvider
 
@@ -139,7 +147,7 @@ def get_chat_provider(kb) -> LLMProvider:
         if not key:
             raise ValueError("No Anthropic API key for this workspace")
         llm: LLMProvider = AnthropicLLMProvider(
-            api_key=key, model=kb.chat_model or settings.ANTHROPIC_MODEL, effort=settings.ANTHROPIC_EFFORT,
+            api_key=key, model=name, effort=effort or own_effort or settings.ANTHROPIC_EFFORT,
             enable_fallback=settings.ANTHROPIC_ENABLE_FALLBACK, base_url=settings.ANTHROPIC_BASE_URL or None)
     elif provider == "gemini":
         from app.services.llm.gemini import GeminiLLMProvider
@@ -147,15 +155,16 @@ def get_chat_provider(kb) -> LLMProvider:
         key = key or settings.GOOGLE_AI_API_KEY
         if not key:
             raise ValueError("No Google AI API key for this workspace")
-        llm = GeminiLLMProvider(api_key=key, model=kb.chat_model or settings.LLM_MODEL_FAST,
-                                thinking_level=settings.LLM_THINKING_LEVEL)
+        llm = GeminiLLMProvider(api_key=key, model=name, thinking_level=settings.LLM_THINKING_LEVEL)
     elif provider == "ollama":
         from app.services.llm.ollama import OllamaLLMProvider
 
-        llm = OllamaLLMProvider(host=settings.OLLAMA_HOST, model=kb.chat_model or settings.OLLAMA_MODEL)
+        llm = OllamaLLMProvider(host=settings.OLLAMA_HOST, model=name)
     else:
         raise ValueError(f"Unknown workspace chat provider {provider!r}")
-    _workspace_providers[kb.id] = (signature, llm)
+    if len(_workspace_providers) >= _MAX_WORKSPACE_PROVIDERS:
+        _workspace_providers.pop(next(iter(_workspace_providers)))
+    _workspace_providers[cache_key] = (signature, llm)
     return llm
 
 

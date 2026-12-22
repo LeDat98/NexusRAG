@@ -139,6 +139,14 @@ async def list_chats(db: AsyncSession, workspace_id: int, user_id: int | None) -
     )).scalars().all())
 
 
+async def existing_chat(db: AsyncSession, workspace_id: int, user_id: int | None,
+                        chat_id: int | None, new_chat: bool) -> Chat | None:
+    """The chat :func:`resolve_chat` will continue; None when it will start one."""
+    if chat_id is not None:
+        return await get_chat(db, workspace_id, user_id, chat_id)
+    return None if new_chat else await latest_chat(db, workspace_id, user_id)
+
+
 async def resolve_chat(
     db: AsyncSession, workspace_id: int, user_id: int | None,
     chat_id: int | None, new_chat: bool, message: str,
@@ -169,6 +177,8 @@ def chat_dict(chat: Chat) -> dict:
         "workspace_id": chat.workspace_id,
         "title": chat.title,
         "title_source": chat.title_source,
+        "model": chat.model,
+        "effort": chat.effort,
         "created_at": chat.created_at.isoformat() if chat.created_at else "",
         "updated_at": chat.updated_at.isoformat() if chat.updated_at else "",
     }

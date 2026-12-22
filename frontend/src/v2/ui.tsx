@@ -61,6 +61,7 @@ export function Menu({
   align = "left",
   up = false,
   width = 240,
+  footer,
 }: {
   anchor: HTMLElement;
   items: (MenuItem | "sep")[];
@@ -69,6 +70,8 @@ export function Menu({
   align?: "left" | "right";
   up?: boolean;
   width?: number;
+  /** below the items; what it holds does not close the menu */
+  footer?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -133,6 +136,12 @@ export function Menu({
           </button>
         ),
       )}
+      {footer && (
+        <>
+          <div className="msep" />
+          {footer}
+        </>
+      )}
     </div>
   );
 }
@@ -153,6 +162,7 @@ export function MenuButton({
   align?: "left" | "right";
   up?: boolean;
   width?: number;
+  footer?: ReactNode;
 }) {
   const [el, setEl] = useState<HTMLElement | null>(null);
   return (

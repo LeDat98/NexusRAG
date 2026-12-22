@@ -253,6 +253,16 @@ def calls_turn(*calls: tuple[str, dict]) -> list[StreamChunk]:
     return chunks
 
 
+async def test_a_restarted_request_takes_its_text_back(use_provider, fake_search):
+    use_provider(Claudeish([[
+        StreamChunk(type="text", text="Half an ans"), StreamChunk(type="restart"),
+        StreamChunk(type="text", text="The whole answer."),
+    ]]))
+    events = await run_agent("hi")
+    assert len(events["token"]) == 2 and len(events["token_rollback"]) == 1
+    assert events["complete"][0]["answer"] == "The whole answer."
+
+
 async def test_parallel_tool_calls_run_and_are_answered_together(use_provider, fake_search):
     provider = use_provider(Claudeish([
         calls_turn(("search_documents", {"query": "Helios revenue"}),

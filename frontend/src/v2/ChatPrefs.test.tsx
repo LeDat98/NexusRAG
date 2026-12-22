@@ -36,6 +36,7 @@ function serve() {
         ],
       };
     if (path === "/documents/workspace/2") return [{ id: 1, status: "indexed", display_name: "MSA", original_filename: "msa.pdf", updated_at: "" }];
+    if (path === "/workspaces/2/models") return null; // no model button
     if (path === "/workspaces") return [{ id: 2, name: "Contracts", document_count: 1 }];
     if (path.includes("/messages/m-1/suggestions")) return { suggestions: [SUGGESTION] };
     if (path.includes("/suggestions/starters")) return { suggestions: [SUGGESTION] };

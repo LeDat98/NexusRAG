@@ -1053,6 +1053,11 @@ async def agent_chat_stream(
                 refused = chunk.text
             elif chunk.type == "refusal":
                 declined = chunk.text or "unspecified"
+            elif chunk.type == "restart":
+                # The provider asks again: take back what this request wrote
+                accumulated_text = ""
+                tokens_yielded = False
+                yield {"event": "token_rollback", "data": {}}
             elif chunk.type == "text":
                 # Speculative streaming — send tokens if no tool call seen yet
                 if not function_calls:
@@ -1073,6 +1078,7 @@ async def agent_chat_stream(
             tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
             from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
             effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            messages = provider.forget_reasoning(messages)
             outside_dropped = True
             yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools left out of this answer"}}
             continue
@@ -1084,6 +1090,7 @@ async def agent_chat_stream(
             tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
             from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
             effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            messages = provider.forget_reasoning(messages)
             outside_dropped = True
             yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools unavailable for this answer"}}
             continue
@@ -1433,7 +1440,16 @@ async def chat_stream_endpoint(
 
     principal = principal or LOCAL_ADMIN
     kb = await require_workspace(db, principal, workspace_id, "viewer")
-    budget = await enforce_budget(db, principal, kb, research=request.mode == "research")
+    # The model and effort of this chat; an unknown chat_id is a 404 here
+    from app.services import chats as chat_svc
+    from app.services.llm import choice as model_choice
+    before = await chat_svc.existing_chat(db, workspace_id, principal.user_id, request.chat_id, request.new_chat)
+    stored = model_choice.Choice(before.model, before.effort) if before is not None else model_choice.Choice()
+    try:
+        picked = await model_choice.resolve(kb, request.model, request.effort, stored)
+    except model_choice.ChoiceError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from None
+    budget = await enforce_budget(db, principal, kb, research=request.mode == "research", model=picked.model)
     # Every search of the turn (vector, files sandbox, list/read document)
     # sees only the documents this caller may read.
     document_ids = scope_document_ids(
@@ -1441,12 +1457,12 @@ async def chat_stream_endpoint(
     research_mode = request.mode == "research"
     if research_mode:
         from app.services.research import research_capabilities
-        caps = await research_capabilities(db, kb, document_ids)
+        caps = await research_capabilities(db, kb, document_ids, picked.model)
         if not caps.available:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, caps.reason)
         provider = None
     else:
-        provider = get_chat_provider(kb)
+        provider = get_chat_provider(kb, picked.model, picked.effort)
 
     # Build system prompt
     from app.api.chat_prompt import DEFAULT_SYSTEM_PROMPT, HARD_SYSTEM_PROMPT
@@ -1472,9 +1488,12 @@ async def chat_stream_endpoint(
 
     # The chat this turn belongs to (D1); an unknown chat_id is a 404 here,
     # before anything streams.
-    from app.services import chats as chat_svc
     chat, chat_created = await chat_svc.resolve_chat(
         db, workspace_id, principal.user_id, request.chat_id, request.new_chat, request.message)
+    if request.model is not None:
+        chat.model = picked.model
+    if request.effort is not None or request.model is not None:
+        chat.effort = picked.effort
     chat_info = chat_svc.chat_dict(chat)
     chat_info["created"] = chat_created
     chat_id = chat.id
@@ -1586,6 +1605,7 @@ async def chat_stream_endpoint(
                     document_ids=document_ids, depth=request.research_depth,
                     include_web=request.include_web, search_mode=request.search_mode,
                     usage_sink=spent, control=run.control if run is not None else None,
+                    model=picked.model, effort=picked.effort,
                 )
             else:
                 events = agent_chat_stream(

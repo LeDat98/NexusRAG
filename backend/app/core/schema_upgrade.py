@@ -36,6 +36,11 @@ ADDED_COLUMNS: list[tuple[str, str]] = [
     ("usage_records", "billing VARCHAR(10)"),
     ("chat_messages", "usage JSON"),
     ("knowledge_bases", "budget_action VARCHAR(10)"),
+    # Model and effort per chat; workspace default effort and allowed models
+    ("chats", "model VARCHAR(100)"),
+    ("chats", "effort VARCHAR(10)"),
+    ("knowledge_bases", "chat_effort VARCHAR(10)"),
+    ("knowledge_bases", "allowed_models JSON"),
 ]
 
 INDEXES = [
@@ -47,7 +52,7 @@ INDEXES = [
 # The revision a database is at once ``upgrade`` has run; a fresh database
 # created from schema.sql is stamped with it (tests keep it equal to the
 # Alembic head).
-ALEMBIC_HEAD = "b8e3d1f6a527"
+ALEMBIC_HEAD = "a6e3b9d1f748"
 
 
 def startup_tables() -> list:
@@ -66,12 +71,13 @@ def startup_tables() -> list:
     from app.models.mcp import McpCall, McpServer, McpTool
     from app.models.suggestion_set import SuggestionSet
     from app.models.notification import Notification, UserPreference
+    from app.models.instance_meta import InstanceMeta
 
     return [m.__table__ for m in (
         Chat, IngestionJob, DocumentChunk, Connector, ConnectorItem,
         User, ApiToken, WorkspaceMember, DocumentGrant, AuditLog, UsageRecord,
         SuggestionSet, SavedPrompt, QuestionLog, CatalogItem, CatalogVersion, Skill, SkillWish,
-        McpServer, McpTool, McpCall, Notification, UserPreference,
+        McpServer, McpTool, McpCall, Notification, UserPreference, InstanceMeta,
     )]
 
 

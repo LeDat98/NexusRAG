@@ -190,6 +190,12 @@ class ChatRequest(BaseModel):
     mode: Literal["chat", "research"] = "chat"
     research_depth: Literal["quick", "standard", "deep"] = "standard"
     include_web: bool = False  # web workers, when the workspace allows web search
+    # Model and effort for this chat, remembered from then on ("default": the
+    # workspace's setting; None: what the chat already has). The models are
+    # those of GET /workspaces/{id}/models. Effort applies with thinking on and
+    # to research; without thinking a turn runs at low effort.
+    model: str | None = Field(default=None, max_length=100)
+    effort: Literal["default", "low", "medium", "high", "xhigh", "max"] | None = None
     # Many chats per workspace (D1): the chat this turn belongs to, or a new
     # one. Neither: the caller's most recent chat (older clients).
     chat_id: int | None = None
@@ -272,6 +278,9 @@ class ChatSummary(BaseModel):
     workspace_id: int
     title: str
     title_source: str = "auto"
+    # picked for this chat; None = the workspace's setting
+    model: str | None = None
+    effort: str | None = None
     created_at: str
     updated_at: str
 

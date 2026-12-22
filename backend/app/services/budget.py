@@ -125,14 +125,16 @@ def _limit(scope: str, spent: float, limit: float, action: str, now: datetime) -
             "level": level(ratio), "action": action, "forecast_at": at.isoformat() + "Z" if at else None}
 
 
-async def budget_status(db: AsyncSession, principal: Principal, kb, *, research: bool = False) -> BudgetStatus:
+async def budget_status(db: AsyncSession, principal: Principal, kb, *, research: bool = False,
+                        model: str | None = None) -> BudgetStatus:
     """The caller's month-to-date budgets for work in ``kb``. ``research``:
-    the work runs on Claude whatever the workspace's chat model is."""
+    the work runs on Claude whatever the workspace's chat model is.
+    ``model``: the one picked for the chat, when it is not the workspace's."""
     from app.models.auth import User
     from app.services.llm import pricing
 
     now = datetime.utcnow()
-    out = BudgetStatus(billing=pricing.PAID if research else pricing.classify(*pricing.workspace_model(kb))[0])
+    out = BudgetStatus(billing=pricing.PAID if research else pricing.classify(*pricing.workspace_model(kb, model))[0])
     if principal.is_user:
         user = await db.get(User, principal.user_id)
         limit = user.monthly_budget_usd if user and user.monthly_budget_usd is not None \
@@ -147,10 +149,11 @@ async def budget_status(db: AsyncSession, principal: Principal, kb, *, research:
     return out
 
 
-async def enforce_budget(db: AsyncSession, principal: Principal, kb, *, research: bool = False) -> BudgetStatus:
+async def enforce_budget(db: AsyncSession, principal: Principal, kb, *, research: bool = False,
+                         model: str | None = None) -> BudgetStatus:
     """Raise 402 when a monthly limit set to block is used up (never for a
     local model); otherwise the status (with any warnings) for the response."""
-    st = await budget_status(db, principal, kb, research=research)
+    st = await budget_status(db, principal, kb, research=research, model=model)
     if st.exceeded:
         raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED,
                             f"Monthly budget reached ({st.message()}); ask an administrator to raise it")

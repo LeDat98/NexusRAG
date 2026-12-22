@@ -65,6 +65,8 @@ async def _enrich_response(db: AsyncSession, kb: KnowledgeBase, principal: Princ
         role=role,
         chat_provider=kb.chat_provider,
         chat_model=kb.chat_model,
+        chat_effort=kb.chat_effort,
+        allowed_models=kb.allowed_models or None,
         has_api_key=bool(kb.chat_api_key_enc) if owner else False,
         monthly_budget_usd=kb.monthly_budget_usd if owner else None,
         budget_action=(kb.budget_action or "block") if owner else None,
@@ -163,12 +165,19 @@ async def update_workspace(
         provider = body.chat_provider.strip().lower()
         if provider and provider not in CHAT_PROVIDERS:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"chat_provider must be one of {CHAT_PROVIDERS}")
+        server = settings.LLM_PROVIDER.lower()
+        if (provider or server) != (kb.chat_provider or server):
+            kb.allowed_models = None  # they name models of the old provider
         kb.chat_provider = provider or None
         if not provider:
             kb.chat_model = None
             kb.chat_api_key_enc = None
     if body.chat_model is not None:
         kb.chat_model = body.chat_model.strip() or None
+    if body.chat_effort is not None:
+        kb.chat_effort = body.chat_effort or None
+    if body.allowed_models is not None:
+        kb.allowed_models = list(dict.fromkeys(body.allowed_models)) or None
     if body.chat_api_key is not None:
         kb.chat_api_key_enc = encrypt_secret(body.chat_api_key.strip()) if body.chat_api_key.strip() else None
     if body.clear_budget:
@@ -221,15 +230,28 @@ async def delete_workspace(
     try:
         from app.services.knowledge_graph_service import KnowledgeGraphService
         kg = KnowledgeGraphService(workspace_id)
-        await kg.delete_project_data()
+        kg.delete_project_data()
     except Exception as e:
         logger.warning(f"Failed to delete KG data for workspace {workspace_id}: {e}")
 
-    # Clean up image files
+    # Clean up image files. Parser output is kept by workspace id, so another
+    # database's workspace with the same id may share the folder: remove this
+    # workspace's images, and the folder only once nothing else is left in it.
     import shutil
-    from app.core.config import settings
+    from pathlib import Path
+    from app.core import instance
+    from app.models.document import DocumentImage
+    image_paths = (await db.execute(
+        select(DocumentImage.file_path).join(Document, DocumentImage.document_id == Document.id)
+        .where(Document.workspace_id == workspace_id)
+    )).scalars().all()
+    for p in image_paths:
+        if p:
+            Path(p).unlink(missing_ok=True)
     images_dir = settings.BASE_DIR / "data" / "docling" / f"kb_{workspace_id}"
-    if images_dir.exists():
+    if images_dir.exists() and (
+        instance.current() is None or not any(f.is_file() for f in images_dir.rglob("*"))
+    ):
         shutil.rmtree(images_dir, ignore_errors=True)
     from app.services.file_search import remove_workspace_files
     remove_workspace_files(workspace_id)
@@ -363,6 +385,17 @@ async def workspace_budget(workspace_id: int, db: AsyncSession = Depends(get_db)
         "unpriced_requests": unpriced,
         "thresholds": {"notice": settings.NEXUSRAG_BUDGET_NOTICE_RATIO, "warn": settings.NEXUSRAG_BUDGET_WARN_RATIO},
     }
+
+
+@router.get("/{workspace_id}/models")
+async def workspace_models(workspace_id: int, db: AsyncSession = Depends(get_db),
+                           principal: Principal = Depends(get_principal)):
+    """The models a chat can run on here, with their prices, effort levels
+    and whether this workspace allows them (any member)."""
+    from app.services.llm import choice
+
+    kb = await require_workspace(db, principal, workspace_id)
+    return await choice.describe_options(kb)
 
 
 @router.get("/{workspace_id}/audit")

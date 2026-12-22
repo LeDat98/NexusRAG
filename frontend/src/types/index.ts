@@ -14,6 +14,8 @@ export interface KnowledgeBase {
   role?: WorkspaceRole | null;
   chat_provider?: string | null;
   chat_model?: string | null;
+  chat_effort?: string | null;
+  allowed_models?: string[] | null;
   has_api_key?: boolean;
   monthly_budget_usd?: number | null;
   redact_pii_at_index?: boolean;

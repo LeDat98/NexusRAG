@@ -623,9 +623,13 @@ DOCS_ROOT = "docs"
 
 
 def workspace_files_dir(workspace_id: int) -> Path:
+    """The workspace's mirror: ``data/files/db_<database>/kb_<id>``, so two
+    databases with the same workspace id never share one (app.core.instance).
+    The mirror is rebuilt from the database whenever it is missing."""
+    from app.core import instance
     from app.core.config import settings
 
-    return settings.BASE_DIR / "data" / "files" / f"kb_{workspace_id}"
+    return instance.workspace_dir(settings.BASE_DIR / "data" / "files", workspace_id, rebuildable=True)
 
 
 def _mirror_name(original: str, doc_id: int, taken: set[str]) -> str:

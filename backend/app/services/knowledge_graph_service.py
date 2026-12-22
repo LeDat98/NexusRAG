@@ -22,6 +22,7 @@ from typing import Optional
 
 import numpy as np
 
+from app.core import instance
 from app.core.config import settings
 from app.services.llm import get_embedding_provider, get_llm_provider
 from app.services.llm.types import LLMMessage
@@ -86,8 +87,10 @@ class KnowledgeGraphService:
         kg_entity_types: list[str] | None = None,
     ):
         self.workspace_id = workspace_id
+        # kb_<id>, or db_<database>/kb_<id> when another database owns that
+        # one (app.core.instance)
         self.working_dir = str(
-            settings.BASE_DIR / "data" / "lightrag" / f"kb_{workspace_id}"
+            instance.workspace_dir(settings.BASE_DIR / "data" / "lightrag", workspace_id)
         )
         # Per-workspace overrides (fallback to global settings)
         self.kg_language = kg_language or settings.NEXUSRAG_KG_LANGUAGE
