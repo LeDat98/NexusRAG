@@ -50,8 +50,10 @@ class StreamChunk:
       - ``usage``: token accounting for the request, in ``usage``.
       - ``error``: the provider refused or failed the request; the reason is in
         ``text``. An empty ``text`` chunk follows, as before.
+      - ``restart``: drop the ``text`` of this request received so far; the
+        provider is asking again (or an ``error`` follows).
     """
-    type: str  # "text" | "thinking" | "function_call" | "turn_end" | "usage" | "error"
+    type: str  # "text" | "thinking" | "function_call" | "turn_end" | "usage" | "error" | "refusal" | "restart"
     text: str = ""
     function_call: dict | None = None  # {"name": str, "args": dict, "id": str | None}
     assistant_turn: object | None = field(default=None, repr=False)

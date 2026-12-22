@@ -19,7 +19,8 @@ either ``"local"`` or USD per million tokens::
 ``cache_read`` to 0.1x input. ``above`` with ``input``/``output``/``cache_read``
 prices a request whose prompt is longer than ``above`` tokens.
 
-Sources (checked 2026-12-12): Claude prices from Anthropic's model table;
+Sources (checked 2026-12-12; Opus 5.6 and Sonnet 5.6 on 2026-12-22): Claude
+prices from Anthropic's pricing page;
 Gemini 2.5 prices from LiteLLM's model_prices_and_context_window.json (Google's
 page was not reachable from the build machine). Gemini 3.x models carry dated
 introductory prices that change on 2027-01-01 and are not built in.
@@ -82,12 +83,14 @@ BUILTIN: dict[str, Price] = {
     "claude-mythos-5-1": Price(10.00, 50.00, 0.25),
     "claude-fable-5": Price(10.00, 50.00),
     "claude-mythos-5": Price(10.00, 50.00),
+    "claude-opus-5-6": Price(4.00, 20.00, 0.20),
     "claude-opus-5-5": Price(4.00, 20.00, 0.20),
     "claude-opus-5": Price(5.00, 25.00),
     "claude-opus-4-8": Price(5.00, 25.00),
     "claude-opus-4-7": Price(5.00, 25.00),
     "claude-opus-4-6": Price(5.00, 25.00),
     "claude-opus-4-5": Price(5.00, 25.00),  # deprecated, retires 2027-01-22
+    "claude-sonnet-5-6": Price(2.00, 10.00, 0.10),
     "claude-sonnet-5-5": Price(2.00, 10.00, 0.10),
     "claude-sonnet-5": Price(2.00, 10.00),
     "claude-sonnet-4-6": Price(3.00, 15.00),

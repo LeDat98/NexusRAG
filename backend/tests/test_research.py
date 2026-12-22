@@ -90,6 +90,9 @@ def test_orchestrator_needs_a_strong_model(monkeypatch):
 
     kb = SimpleNamespace(chat_provider="anthropic", chat_model="claude-opus-5-5", chat_api_key_enc=None)
     assert research.orchestrator_model_for(kb) == "claude-opus-5-5"
+    for model in ("claude-sonnet-5-6", "claude-opus-5-6"):
+        kb.chat_model = model
+        assert research.orchestrator_model_for(kb) == model
     kb.chat_model = "claude-haiku-5-5"
     monkeypatch.setattr(settings, "NEXUSRAG_RESEARCH_ORCHESTRATOR_MODEL", "claude-haiku-5-5")
     assert research.orchestrator_model_for(kb) == "claude-sonnet-5-5"

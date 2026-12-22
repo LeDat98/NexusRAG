@@ -54,6 +54,7 @@ OFFICIAL_CLAUDE = {
     "claude-fable-5-2": (8, 40, 10, 0.20), "claude-mythos-5-2": (8, 40, 10, 0.20),
     "claude-fable-5-1": (10, 50, 12.50, 0.25), "claude-mythos-5-1": (10, 50, 12.50, 0.25),
     "claude-fable-5": (10, 50, 12.50, 1), "claude-mythos-5": (10, 50, 12.50, 1),
+    "claude-opus-5-6": (4, 20, 5, 0.20), "claude-sonnet-5-6": (2, 10, 2.50, 0.10),  # checked 2026-12-22
     "claude-opus-5-5": (4, 20, 5, 0.20), "claude-opus-5": (5, 25, 6.25, 0.50),
     "claude-opus-4-8": (5, 25, 6.25, 0.50), "claude-opus-4-7": (5, 25, 6.25, 0.50),
     "claude-opus-4-6": (5, 25, 6.25, 0.50), "claude-opus-4-5": (5, 25, 6.25, 0.50),

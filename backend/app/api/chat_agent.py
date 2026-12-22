@@ -1053,6 +1053,11 @@ async def agent_chat_stream(
                 refused = chunk.text
             elif chunk.type == "refusal":
                 declined = chunk.text or "unspecified"
+            elif chunk.type == "restart":
+                # The provider asks again: take back what this request wrote
+                accumulated_text = ""
+                tokens_yielded = False
+                yield {"event": "token_rollback", "data": {}}
             elif chunk.type == "text":
                 # Speculative streaming — send tokens if no tool call seen yet
                 if not function_calls:
@@ -1073,6 +1078,7 @@ async def agent_chat_stream(
             tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
             from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
             effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            messages = provider.forget_reasoning(messages)
             outside_dropped = True
             yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools left out of this answer"}}
             continue
@@ -1084,6 +1090,7 @@ async def agent_chat_stream(
             tools = [t for t in tools if not mcp_runner.handles(getattr(t, "name", None))]
             from app.services.mcp_agent import PROMPT_SECTION as MCP_PROMPT
             effective_system_prompt = effective_system_prompt.replace(MCP_PROMPT, "")
+            messages = provider.forget_reasoning(messages)
             outside_dropped = True
             yield {"event": "status", "data": {"step": "tool", "detail": "Outside tools unavailable for this answer"}}
             continue

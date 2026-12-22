@@ -14,7 +14,7 @@
 
 **Upload reports, spreadsheets, e-mails and recordings. Ask a question or commission a research brief.<br/>Get a cited answer, with charts computed from your data, in seconds.**
 
-NexusRAG combines hybrid retrieval (vectors + BM25 + reranking), a knowledge graph and Claude-Code-style file search with an agent that reads, calculates and writes. Strong models (Claude Sonnet 5.5, Opus 5.5, Fable) can orchestrate multi-agent **Deep Research** runs. Gemini and local Ollama models are supported too.
+NexusRAG combines hybrid retrieval (vectors + BM25 + reranking), a knowledge graph and Claude-Code-style file search with an agent that reads, calculates and writes. Strong models (Claude Sonnet 5.5 / 5.6, Opus 5.5 / 5.6, Fable) can orchestrate multi-agent **Deep Research** runs. Gemini and local Ollama models are supported too.
 
 **New in v2:** a redesigned workspace with many chats, follow-up questions your documents can answer, saved prompts and <kbd>⌘K</kbd>, reusable **skills**, **connected tools** (MCP) with approvals, an organisation **marketplace**, and costs you can see: a usage line under every answer, budgets with alerts, a context meter and a notification centre.
 
@@ -329,7 +329,7 @@ The chat system uses a semi-agentic architecture with real-time SSE streaming:
 <details open>
 <summary><b>Deep Research — plan, parallel workers, one cited report</b></summary>
 
-With a strong Claude model as orchestrator (Sonnet 5.5, Opus 5.5 or Fable 5.x), the chat gets a **Research** mode that turns one question into a cited multi-source report:
+With a strong Claude model as orchestrator (Sonnet 5.5 / 5.6, Opus 5.5 / 5.6 or Fable 5.x), the chat gets a **Research** mode that turns one question into a cited multi-source report:
 
 1. **Plan**: the orchestrator writes a research plan (structured output): an objective, a report outline and 3 / 5 / 8 sub-questions (depth `quick` / `standard` / `deep`), each one assigned to a worker kind.
 2. **Parallel workers** (`NEXUSRAG_RESEARCH_MAX_PARALLEL` at a time, 5-minute timeout each):
@@ -762,14 +762,18 @@ Extended thinking is automatically configured — Gemini 2.5 uses `thinking_budg
 |---|---|---|
 | `claude-haiku-5-5` | Fastest and cheapest ($0.10 / $0.50 per 1M tokens) — high-volume KG extraction & captioning | ✅ 9/9 smoke tests |
 | `claude-sonnet-5-5` | Balanced quality / speed ($2 / $10) — **Recommended default** for chat | ✅ 9/9 smoke tests |
+| `claude-sonnet-5-6` | Newer Sonnet, same price as 5.5 | ✅ 9/9 smoke tests |
 | `claude-opus-5-5` | Highest quality ($4 / $20) | — |
+| `claude-opus-5-6` | Newer Opus, same price as 5.5. Needs 30-day data retention; under zero data retention use `claude-opus-5-5` | ✅ 9/9 smoke tests |
+
+On the 5.6 models a reasoning summary shows up in one piece when that step's thinking ends, not word by word; the timer keeps running meanwhile. The published eval numbers below were not measured on 5.6.
 
 Native tool use (`search_documents`), vision captioning, and streamed thinking. Thinking is always *adaptive*: the UI "Thinking" toggle maps to `ANTHROPIC_EFFORT` (default `high`) with a summarized thinking display; with thinking off, requests run at `low` effort. Claude has no embedding model — keep `KG_EMBEDDING_PROVIDER` on Gemini, Ollama or sentence-transformers.
 
 ```bash
 LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=your-key
-ANTHROPIC_MODEL=claude-sonnet-5-5   # or claude-haiku-5-5
+ANTHROPIC_MODEL=claude-sonnet-5-5   # or claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
 KG_EMBEDDING_PROVIDER=sentence_transformers   # fully local
 KG_EMBEDDING_MODEL=BAAI/bge-m3
 KG_EMBEDDING_DIMENSION=1024
@@ -1175,9 +1179,9 @@ cp .env.example .env
 | `LLM_MAX_OUTPUT_TOKENS` | `8192` | Max output tokens (includes thinking) |
 | `OLLAMA_HOST` | `http://localhost:11434` | Ollama server URL |
 | `OLLAMA_MODEL` | `gemma3:12b` | Ollama model name |
-| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Claude model (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`) |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Claude model (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-opus-5-6`) |
 | `ANTHROPIC_EFFORT` | `high` | Effort when thinking is on: `low` / `medium` / `high` / `xhigh` / `max` |
-| `ANTHROPIC_ENABLE_FALLBACK` | `true` | Server-side refusal fallback (Sonnet 5.5 / Opus 5.5) |
+| `ANTHROPIC_ENABLE_FALLBACK` | `true` | Server-side refusal fallback (Sonnet and Opus, 5.5 / 5.6) |
 | `ANTHROPIC_BASE_URL` | — | Optional custom API endpoint |
 
 ### KG Embedding

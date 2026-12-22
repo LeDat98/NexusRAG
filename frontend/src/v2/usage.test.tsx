@@ -42,7 +42,7 @@ beforeEach(() => {
 
 describe("formatting", () => {
   it.each([
-    ["claude-sonnet-5-5", "Sonnet 5.5"], ["claude-opus-4-8", "Opus 4.8"], ["claude-fable-5", "Fable 5"],
+    ["claude-sonnet-5-5", "Sonnet 5.5"], ["claude-sonnet-5-6", "Sonnet 5.6"], ["claude-opus-5-6", "Opus 5.6"], ["claude-opus-4-8", "Opus 4.8"], ["claude-fable-5", "Fable 5"],
     ["claude-haiku-5-5-20261101", "Haiku 5.5"], ["gemini-2.5-flash", "gemini-2.5-flash"], ["gemma3:12b", "gemma3:12b"],
     [null, "Model"],
   ])("shortModel(%s) = %s", (m, out) => expect(shortModel(m)).toBe(out));

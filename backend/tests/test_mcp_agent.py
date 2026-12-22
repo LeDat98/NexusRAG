@@ -310,6 +310,27 @@ async def test_a_safety_refusal_with_outside_tools_asks_again_without_them(env, 
     assert "declined" not in ((await _stored_answer(env, ws))["provenance"] or {})
 
 
+@pytest.mark.parametrize("stop", ["declined", "rejected"])
+async def test_leaving_outside_tools_out_midway_forgets_the_reasoning(env, setup, use_provider, stop):
+    """Opus 5.6 and Sonnet 5.6 refuse (400) reasoning written under other tools
+    or another system prompt, so it must not be sent with the smaller request."""
+    from app.services.llm.types import LLMMessage, StreamChunk
+
+    class Bound(Claudeish):
+        def forget_reasoning(self, messages):
+            return [*messages, LLMMessage(role="user", content="FORGOTTEN")]
+
+    srv = setup()
+    ws = await _workspace(env, "alice", "A")
+    await _connect(env, ws, srv, policies={"ticket_status": "auto"})
+    failed = _declined() if stop == "declined" else [StreamChunk(type="error", text="bad"), StreamChunk(type="text", text="")]
+    provider = use_provider(Bound([calls_turn(("calculate", {"expression": "1+1"})), failed, text_turn("Two.")]))
+    done = (await _chat(env, ws, "hello"))["complete"][0]
+    assert done["answer"] == "Two."
+    marked = [any(m.content == "FORGOTTEN" for m in c["messages"]) for c in provider.calls]
+    assert marked == [False, False, True]
+
+
 async def test_a_second_safety_refusal_is_shown_as_declined(env, setup, use_provider):
     from app.services.llm.anthropic import REFUSAL_MESSAGE
     srv = setup()

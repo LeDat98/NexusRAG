@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 
 # Models strong enough to orchestrate (plan + write the report).
 ORCHESTRATOR_PREFIXES = (
-    "claude-sonnet-5-5", "claude-opus-5", "claude-fable-", "claude-mythos-",
+    "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-opus-5", "claude-fable-", "claude-mythos-",
 )
 DEPTH_TASKS = {"quick": 3, "standard": 5, "deep": 8}
 TASK_KINDS = ("documents", "web", "data")
