@@ -24,3 +24,7 @@ pytest>=8.0
 pytest-asyncio>=0.23
 ruff>=0.6
 openpyxl>=3.1.0
+
+# MCP client tests run a live server
+mcp>=2.3,<3
+uvicorn>=0.24.0
