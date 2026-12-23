@@ -451,8 +451,12 @@ def rrf_fuse(ranked_lists: list[list[EnrichedChunk]], k: int = 60) -> list[Enric
     scores: dict[str, float] = {}
     first_seen: dict[str, EnrichedChunk] = {}
     for ranked in ranked_lists:
+        seen_in_list: set[str] = set()
         for rank, chunk in enumerate(ranked, start=1):
             key = chunk.chunk_id or f"doc_{chunk.document_id}_chunk_{chunk.chunk_index}"
+            if key in seen_in_list:
+                continue
+            seen_in_list.add(key)
             scores[key] = scores.get(key, 0.0) + 1.0 / (k + rank)
             existing = first_seen.get(key)
             if existing is None:
@@ -497,14 +501,18 @@ def _split(value, sep: str) -> list[str]:
 
 
 def _chunk_from_meta(text: str, meta: dict, chunk_id: str, fallback_index: int) -> EnrichedChunk:
-    document_id = int(meta.get("document_id", 0) or 0)
-    chunk_index = int(meta.get("chunk_index", fallback_index) or 0)
+    raw_doc_id = meta.get("document_id")
+    document_id = int(raw_doc_id) if raw_doc_id is not None else 0
+    raw_chunk_idx = meta.get("chunk_index")
+    chunk_index = int(raw_chunk_idx) if raw_chunk_idx is not None else fallback_index
+    raw_page_no = meta.get("page_no")
+    page_no = int(raw_page_no) if raw_page_no is not None else 0
     return EnrichedChunk(
         content=text,
         chunk_index=chunk_index,
         source_file=meta.get("source", ""),
         document_id=document_id,
-        page_no=int(meta.get("page_no", 0) or 0),
+        page_no=page_no,
         heading_path=_split(meta.get("heading_path", ""), " > "),
         image_refs=_split(meta.get("image_ids", ""), "|"),
         table_refs=_split(meta.get("table_ids", ""), "|"),

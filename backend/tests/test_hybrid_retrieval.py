@@ -180,6 +180,42 @@ def test_rrf_keeps_context_from_any_list():
     assert fused[0].context == "situating context"
 
 
+def test_rrf_deduplicates_within_single_ranked_list():
+    fused = rrf_fuse([[_c(1), _c(1), _c(2)], [_c(2)]], k=60)
+    assert [c.chunk_index for c in fused] == [2, 1]
+
+
+def test_chunk_from_meta_uses_fallback_index_when_none():
+    from app.services.deep_retriever import _chunk_from_meta
+
+    chunk = _chunk_from_meta("body", {"chunk_index": None}, "c1", 7)
+    assert chunk.chunk_index == 7
+
+
+def test_chunk_dedup_boilerplate_matches_page_of_and_tren():
+    from app.services.chunk_dedup import _is_boilerplate
+
+    assert _is_boilerplate("Page 3 of 10") is True
+    assert _is_boilerplate("Trang 3 trên 10") is True
+    assert _is_boilerplate("3 / 10") is True
+
+
+def test_reranker_nonpositive_top_k_returns_empty(monkeypatch):
+    from app.services.reranker import RerankerService
+
+    svc = RerankerService(model_name="fake")
+
+    class _FakeModel:
+        def predict(self, pairs, batch_size=32):
+            import numpy as np
+
+            return np.array([0.9, 0.4][: len(pairs)])
+
+    svc._model = _FakeModel()
+    assert svc.rerank("q", ["a", "b"], top_k=0) == []
+    assert svc.rerank("q", ["a", "b"], top_k=-1) == []
+
+
 def test_merge_where_builds_valid_chroma_filters():
     assert _merge_where(None, None) is None
     assert _merge_where({"a": 1}, None) == {"a": 1}
