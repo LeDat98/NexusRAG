@@ -103,7 +103,7 @@ class RerankerService:
 
         # Apply top_k limit
         if top_k is not None:
-            results = results[:top_k]
+            results = [] if top_k <= 0 else results[:top_k]
 
         return results
 

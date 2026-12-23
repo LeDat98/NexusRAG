@@ -39,9 +39,9 @@ _BOILERPLATE_PATTERNS: list[re.Pattern] = [
         r"[\s\S]{0,300}$",
         re.IGNORECASE,
     ),
-    # Page number only  ("Page 3", "- 12 -", "3 / 10", "Trang 5")
+    # Page number only  ("Page 3", "- 12 -", "3 / 10", "Page 3 of 10", "Trang 5 trên 10")
     re.compile(
-        r"^\s*(?:page|trang|p\.?)?\s*\d{1,4}\s*(?:[/of|trên]\s*\d{1,4})?\s*$",
+        r"^\s*(?:page|trang|p\.?)?\s*\d{1,4}\s*(?:(?:[/|]|of|trên)\s*\d{1,4})?\s*$",
         re.IGNORECASE,
     ),
     # Repeated dashes / underscores / equals (visual separators)
